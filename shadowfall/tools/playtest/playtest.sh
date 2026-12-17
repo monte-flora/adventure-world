@@ -1,5 +1,5 @@
 #!/bin/sh
-# The automated playtester (README.md here): plays the game as a kid and as a pro, then builds
+# The automated playtester (the kid model: kid_hands.gd): plays the game as a kid and as a pro, then builds
 # docs/teen/playtest/report.html.   sh shadowfall/tools/playtest/playtest.sh [--skill kid|pro] [--only cave_name] [--headless]
 # Silent (dummy audio). A window opens (it takes the screenshots); --headless skips them.
 set -eu

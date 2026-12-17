@@ -1,6 +1,6 @@
 extends Node
 ## The automated playtester: plays Shadowfall start to end like a player would, and writes what
-## happened to <out>/run_<skill>.json for tools/playtest/report.py. (docs: tools/playtest/README.md)
+## happened to <out>/run_<skill>.json for tools/playtest/report.py.
 ##   godot --path shadowfall --fixed-fps 60 --audio-driver Dummy res://tools/playtest/playtest.tscn -- \
 ##     --skill=kid|pro [--seed=1] [--only=03_blue] [--out=/abs/dir] [--no-shots] [--minutes=8]
 ## The journey: title, then each land in story order: walk the map to each of its Mines (nearest
@@ -38,7 +38,7 @@ func _ready() -> void:
 	area_minutes = float(a.get("minutes", 8.0))
 	out_dir = str(a.get("out", ProjectSettings.globalize_path("res://").path_join("../docs/teen/playtest/run").simplify_path()))
 	shots = not a.has("no-shots") and DisplayServer.get_name() != "headless"
-	if a.has("tests"):                     # the test file drives a runner itself
+	if get_tree().current_scene != self:   # a test drives this runner itself
 		return
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -51,6 +51,7 @@ func _ready() -> void:
 
 func _go() -> void:
 	await play()
+	run["finished"] = true
 	print("playtest: wrote ", save())
 	get_tree().quit(0)
 
@@ -77,7 +78,7 @@ func setup(skill_name: String, s: int) -> void:
 	seen = {}
 	run = {"skill": skill, "seed": seed_value, "date": Time.get_datetime_string_from_system(true) + "Z",
 		"godot": Engine.get_version_info().string, "model": _model(), "areas": [], "legs": [], "story": [],
-		"shots": [], "notes": []}
+		"shots": [], "notes": [], "finished": false}
 
 
 func _model() -> Dictionary:
@@ -328,12 +329,16 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 			back = {"at": Scenes.args["mine"], "realm": Scenes.args.get("realm", "light")}
 		Scenes.goto("overworld", back)
 		await physics_frames(3)
+	if get_tree().current_scene == self:
+		save()                                     # after every place: a run cut short keeps what it saw
 	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
 		r["hits"].size(), r["knockouts"].size(), r["seconds"], r["why"]])
 	return r
 
 
 func _entry_shot() -> void:
+	if not shots:
+		return
 	await physics_frames(30)
 	await shot("entry", "entry")
 
