@@ -4,3 +4,5 @@
 */*.jpeg
 */*.webp
 !*/painted.webp
+# what pixi run local-caves paints a cave from (rock, background, words)
+*/local/
