@@ -34,7 +34,7 @@
  ],
  "hero": {
   "like": "hero_top",
-  "flip": ["idle_side", "walk_side", "attack_side"],
+  "flip": ["idle_side", "walk_side"],
   "box": [
    40,
    52

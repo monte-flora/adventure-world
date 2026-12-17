@@ -25,8 +25,18 @@ What there is (prompts/, 55 pictures):
   hero_lantern_raise (3 frames), hero_attack_*_sunfang (the same swing with Sunfang; until you make
   one the plain swing is used). Side views face right; the game mirrors them. Each picture is cut
   into its row (art/sheets/candidates/hero_top_<anim>.png) and written into the live sheet; a row
-  with no picture keeps today's drawn frames, so a few pictures already work. Roll and hurt stay
-  drawn (a tumbling cloak and a flash: Gemini won't keep those steady). The cave hero is not touched.
+  with no picture keeps today's drawn frames, so a few pictures already work. Walk_down, roll and
+  hurt come from the poses below (tools/hero_rows.gd TOP), so the map hero is the same as the cave hero.
+- The cave hero (art/sheets/hero_side.png, every row) is made from the same side pictures plus the
+  poses Gemini has none of (jump, fall, land, pogo, climb, wall slide, dash, swim, crawl, hurt,
+  death; the map's roll and walk_down): the model on this Mac paints each from one of Gemini's own
+  frames into local/ (git-ignored), about 2 minutes a pose. tools/hero_rows.gd says which picture
+  and which frame steps each row takes; the drawn sheet is kept in candidates/hero_side_drawn.png.
+      pixi run local-hero           paint the missing poses, then import-hero-side and import-hero
+      pixi run local-hero hero_side_jump --redo    paint one again (next seed)
+      pixi run import-hero-side     just rebuild hero_side.png from in/ and local/
+      pixi run hero-compare --side  art/sheets/candidates/hero_side_compare.png: every cave row,
+                                    drawn vs new, small then big
       pixi run import-hero      just the hero pictures again (import-characters does them too)
       pixi run hero-compare     art/sheets/candidates/hero_compare.png: per row, small (left drawn,
                                 right Gemini), then drawn big, then Gemini big

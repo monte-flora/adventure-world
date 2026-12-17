@@ -303,14 +303,17 @@ def mflux_missing():
     return "no local model: %s is missing. Get mflux and the model with:\n%s" % (what, INSTALL)
 
 
-def mflux(text, w, h, seed, out, run_cmd=subprocess.run):
-    """Runs the local picture model (gemini-next --local, local-caves): text -> a w x h picture at `out`
-    (a fresh path: mflux never writes over a file). None when it worked, else what went wrong."""
+def mflux(text, w, h, seed, out, run_cmd=subprocess.run, images=None):
+    """Runs the local picture model (gemini-next --local, local-caves, local-hero): text -> a w x h picture at
+    `out` (a fresh path: mflux never writes over a file). With `images` (paths) it paints from those
+    pictures (mflux's -edit tool), which keeps a character the same. None when it worked, else what went wrong."""
     missing_model = mflux_missing()
     if missing_model:
         return missing_model
-    cmd = [MFLUX, "--model", local_model(), "--base-model", "flux2-klein-4b", "--prompt", text, "--width", str(w),
-           "--height", str(h), "--steps", "4", "--seed", str(seed), "--output", out]
+    cmd = [MFLUX + "-edit" if images else MFLUX, "--model", local_model(), "--base-model", "flux2-klein-4b",
+           "--prompt", text, "--width", str(w), "--height", str(h), "--steps", "4", "--seed", str(seed), "--output", out]
+    if images:
+        cmd += ["--image-paths", *images]
     r = run_cmd(cmd, env=dict(os.environ, HF_HUB_OFFLINE="1"), capture_output=True, text=True, check=False)
     if r.returncode != 0 or not os.path.exists(out):
         lines = (getattr(r, "stderr", "") or "").strip().splitlines()

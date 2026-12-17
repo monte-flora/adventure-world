@@ -228,9 +228,10 @@ func test_import_one_hero_makes_a_row() -> void:
 
 func test_side_rows_are_flipped_to_face_right() -> void:
 	var h: Dictionary = CharImport.assets()["hero"]
-	for anim in ["idle_side", "walk_side", "attack_side", "attack_side_sunfang"]:
+	for anim in ["idle_side", "walk_side", "idle_side_sunfang"]:
 		check(CharImport.hero_flip(anim, h), "%s is mirrored (Gemini draws it facing left)" % anim)
-	check(not CharImport.hero_flip("walk_down", h), "other rows are not")
+	for anim in ["attack_side", "attack_side_sunfang", "lantern_raise", "walk_down"]:
+		check(not CharImport.hero_flip(anim, h), "%s is not (Gemini's swing already faces right)" % anim)
 	var meta := ArtSheet.meta("hero_top")
 	var img := Image.create(120, 80, false, Image.FORMAT_RGBA8)       # one figure, its dark half on the left
 	img.fill(Color(0, 0, 0, 0))

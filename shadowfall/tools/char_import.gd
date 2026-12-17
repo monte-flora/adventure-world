@@ -485,6 +485,7 @@ static func run(only := PackedStringArray()) -> PackedStringArray:
 		log.append(r if r.begins_with("!") else "%s <- %s" % [r.trim_prefix("res://"), f])
 		hero = hero or (n.begins_with("hero_") and not r.begins_with("!"))
 	if hero:
+		log.append_array(HeroRows.write_top_rows())     # walk_down, roll, hurt: made here, not cut from in/
 		var r := write_hero()
 		log.append(r if r.begins_with("!") else "%s <- %s" % [r.trim_prefix("res://"), ", ".join(hero_strips().keys())])
 	return log

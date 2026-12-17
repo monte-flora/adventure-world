@@ -9,3 +9,5 @@ art/gemini/redo.txt
 # what pixi run gemini-next --local made last run, all in one picture
 realm/gemini/local_sheet.jpg*
 art/gemini/local_sheet.jpg*
+# poses made on this Mac from your Gemini hero (pixi run local-hero)
+art/gemini/local/
