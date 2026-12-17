@@ -23,6 +23,22 @@ Keys while it waits: n = skip this cave, q = stop for now.
 Want different words for a cave? Change its prompt.txt: gemini-caves never overwrites it.
 It only copies and opens the page: you do the Gemini part yourself (no keys, no robots on the site).
 
+Paint the caves on this Mac, no website: pixi run local-caves
+
+Same caves, same order and same redo list as gemini-caves, but nothing to paste: a picture model on
+this Mac (mflux, FLUX.2 klein; about 72 s a cave) paints a rock texture and a far background for the
+cave's place (the Place: line of its prompt.txt). The rock goes exactly where the cave file has #, with
+a lit lip on ledge tops and a dark rim into the air, and polish import makes painted.webp.
+Gemini paints the whole picture from the map (prettier, by hand); local-caves keeps the walls exact
+and runs on its own (leave it running).
+
+  pixi run local-caves                  every cave with no painting (redos first)
+  pixi run local-caves --count 3        the first 3
+  pixi run local-caves 04 --gain 1.5    just this one, brighter (dark: yes caves start at 2.0)
+  pixi run local-caves --list           which caves are painted
+The parts (rock.png, air.png, words.txt) stay in <cave>/local/: a named cave is only redrawn, a cave
+on the redo list (pixi run gemini-caves --redo NAME "what to fix") gets new parts with the fix.
+
 Paint a realm screen with Gemini: pixi run gemini-realm B3
 
 One screen of the realm (30 x 17 squares) as one painting (levels/polish/realm_B3/).
