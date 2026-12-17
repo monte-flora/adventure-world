@@ -26,6 +26,7 @@ var _gold := 0
 var _stones := 0
 var _check := Vector2.ZERO
 var _miss_cool := 0
+var _iframes := 0                    # the hero's i-frames after the last step (a hit makes them jump up)
 var on_event: Callable               # (kind: String, data: Dictionary) for screenshots
 
 
@@ -64,10 +65,14 @@ func _physics_process(_dt: float) -> void:
 		return
 	var snap: Dictionary = get_meta("twin")._snap
 	rec["frames"] = frame
-	if h.iframes == HeroSide.IFRAMES - 1:              # hurt this step
+	# Hurt this step: the i-frames jumped up. Not "== IFRAMES - 1": a hit freezes the hero for the
+	# hit-stop, so that frame comes ~10 frames later, when the hearts and the place have moved on.
+	var hurt := h.iframes > _iframes
+	_iframes = h.iframes
+	if hurt:
 		var cause: String = snap.get("cause", "other")
 		rec["hits"].append({"t": snapshot_t(), "cause": cause, "x": snap.pos.x, "y": snap.pos.y})
-		if int(snap.get("hearts", 2)) <= 1:
+		if Game.hearts >= Game.max_hearts:              # a hit that leaves every heart: the last one went, you woke at the shrine
 			rec["knockouts"].append({"t": snapshot_t(), "cause": cause})
 			on_event.call("knockout", {"cause": cause})
 		elif rec["hits"].size() == 1:

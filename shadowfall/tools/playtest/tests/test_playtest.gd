@@ -71,3 +71,32 @@ func test_a_run_over_an_easy_cave_writes_its_json() -> void:
 	check(d is Dictionary and d["areas"].size() == 1 and d["skill"] == "pro", "the JSON has the area")
 	DirAccess.remove_absolute(path)
 	runner.queue_free()
+
+
+## 5 hearts: 5 hits make 1 knockout (a hit's hit-stop freezes the hero, so the watcher must see the
+## hit on its own frame, not ~10 frames later when the hearts have already moved on).
+func test_watch_counts_five_hits_as_one_knockout() -> void:
+	Scenes.goto("cave", {"text": "theme: stone\n##########\n#........#\n#S......E#\n##########"})
+	await physics_frames(2)
+	var cave: CaveScene = Scenes.screen
+	cave.hero.set_meta("test", true)
+	var rec := {"hits": [], "knockouts": [], "near_misses": [], "rewards": [], "new": [], "frames": 0}
+	PlayWatch.pair(cave, cave, rec, {}, func(_k, _d): pass)
+	Game.max_hearts = 5
+	Game.hearts = 5
+	await physics_frames(5)
+	for i in 5:
+		cave.hero.iframes = 0
+		cave.hurt_hero(cave.hero.position + Vector2(20, 0), 1)
+		await physics_frames(30)
+	check_eq(rec["hits"].size(), 5, "hits")
+	check_eq(rec["knockouts"].size(), 1, "knockouts")
+	check_eq(Game.hearts, 5, "woke at the shrine with every heart")
+
+
+func test_outcome_keeps_robot_limits_apart_from_difficulty() -> void:
+	const PT := preload("res://tools/playtest/playtest.gd")
+	check_eq(PT.outcome({"completed": true, "why": ""}), "done", "done")
+	check_eq(PT.outcome({"completed": false, "why": "3 knockouts"}), "too hard", "knockouts ran out")
+	check_eq(PT.outcome({"completed": false, "why": "robot: no route from (2, 18)"}), "robot can't", "no route")
+	check_eq(PT.outcome({"completed": false, "why": "over 6 minutes"}), "timed out", "time cap")

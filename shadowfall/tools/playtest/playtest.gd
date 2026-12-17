@@ -319,6 +319,7 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	r["gave_up"] = bot.gave_up
 	if not ok and r["why"] == "":
 		r["why"] = "robot: " + (bot.log[-1] if bot.log.size() > 0 else "no route")
+	r["outcome"] = outcome(r)
 	r["robot_log"] = Array(bot.log.slice(maxi(0, bot.log.size() - 8)))
 	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	bot.gave_up = true                           # stops the keeper
@@ -334,6 +335,18 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
 		r["hits"].size(), r["knockouts"].size(), r["seconds"], r["why"]])
 	return r
+
+
+## done; too hard (a kid's knockouts ran out: difficulty); robot can't (no route or stuck: the robot
+## has no rope, dash or wall climb, so this says nothing about difficulty); timed out (unclear).
+static func outcome(r: Dictionary) -> String:
+	if r["completed"]:
+		return "done"
+	if str(r["why"]).ends_with("knockouts") or str(r["why"]).ends_with("losses"):
+		return "too hard"
+	if str(r["why"]).begins_with("over "):
+		return "timed out"
+	return "robot can't"
 
 
 func _entry_shot() -> void:
@@ -448,6 +461,7 @@ func play_throne() -> void:
 		hook.hero = f.hero
 		await get_tree().physics_frame
 	r["completed"] = boss.fight.won
+	r["outcome"] = outcome(r)
 	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	r["frames"] = frame - start
 	if r["completed"]:

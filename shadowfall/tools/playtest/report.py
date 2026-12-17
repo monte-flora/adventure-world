@@ -66,15 +66,27 @@ def reward_gaps(a):
 
 
 def hardness(a):
-    return 0 if not a else len(a["hits"]) + 3 * len(a["knockouts"]) + (8 if a.get("gave_up") else 0)
+    return 0 if not a else len(a["hits"]) + 3 * len(a["knockouts"]) + (8 if too_hard(a) else 0)
 
 
 def status(a):
+    """done | too hard (knockouts ran out: difficulty) | robot can't (no route: rope, dash, wall climb;
+    not difficulty) | timed out."""
     if not a:
         return "-"
+    if "outcome" in a:
+        return a["outcome"]
     if a["completed"]:
         return "done"
-    return "stuck" if a.get("gave_up") else "robot can't"
+    return "too hard" if str(a.get("why", "")).endswith("knockouts") else "robot can't"
+
+
+def too_hard(a):
+    return status(a) == "too hard"
+
+
+def robot_cant(a):
+    return status(a) in ("robot can't", "timed out")
 
 
 def causes(a):
@@ -160,8 +172,8 @@ def timeline(story, total, title, h=90):
 
 def auto_fixes(rows, kid, pro):
     fixes = []
-    hard = [r for r in rows if r["kid"] and hardness(r["kid"]) >= KID_HITS_HARD]
-    stuck = [r for r in rows if r["kid"] and r["kid"].get("gave_up") and r["pro"] and r["pro"]["completed"]]
+    hard = [r for r in rows if r["kid"] and not robot_cant(r["kid"]) and hardness(r["kid"]) >= KID_HITS_HARD]
+    stuck = [r for r in rows if r["kid"] and too_hard(r["kid"]) and r["pro"] and r["pro"]["completed"]]
     if stuck:
         names = ", ".join(r["name"] for r in stuck[:5])
         fixes.append({"area": "difficulty", "score": 10, "problem": f"A kid gets stuck in {len(stuck)} place(s) the pro beats",
@@ -276,7 +288,7 @@ def build(run_dir, out_path, findings_path):
     p.append(tiles(kid, pro, rows))
     # 1 difficulty
     p.append("<h2>1 · Difficulty curve (play order)</h2>")
-    mark = lambda r: "✗" if r["kid"] and r["kid"].get("gave_up") else ("?" if r["pro"] and not r["pro"]["completed"] and not (r["kid"] and r["kid"]["completed"]) else "")
+    mark = lambda r: "✗" if r["kid"] and too_hard(r["kid"]) else ("?" if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"])) else "")
     p.append(bars(rows, [("kid hits", KID, lambda r: len(r["kid"]["hits"]) if r["kid"] else 0),
                          ("kid knockouts", RED, lambda r: len(r["kid"]["knockouts"]) if r["kid"] else 0),
                          ("pro hits", PRO, lambda r: len(r["pro"]["hits"]) if r["pro"] else 0)],
@@ -312,7 +324,7 @@ def build(run_dir, out_path, findings_path):
     p.append("</table>")
     # 5 hardest
     p.append("<h2>5 · The 10 hardest spots for a kid</h2><table><tr><th></th><th>#</th><th>place</th><th>land</th><th>kid</th><th>pro</th><th>hits by cause (kid)</th><th>near misses</th><th>time kid/pro</th><th>why stopped</th></tr>")
-    ranked = sorted([r for r in rows if r["kid"]], key=lambda r: -hardness(r["kid"]))[:10]
+    ranked = sorted([r for r in rows if r["kid"] and not robot_cant(r["kid"])], key=lambda r: -hardness(r["kid"]))[:10]
     for r in ranked:
         k, pr = r["kid"], r["pro"]
         shot = next((s for s in k["shots"] if "_hit" in s or "_ko" in s), k["shots"][0] if k["shots"] else "")
@@ -338,6 +350,9 @@ def build(run_dir, out_path, findings_path):
     p.append("<h2>7 · Walked vs jumped, and notes</h2>")
     p.append(f'<div class="small">map legs walked {len(legs) - len(jumped)}/{len(legs)}. Jumped: ' +
              "; ".join(f'{esc(l["to"])} ({esc(l["why"])})' for l in jumped[:20]) + "</div>")
+    cant = [r for r in rows if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"]))]
+    p.append(f'<div class="small"><b>Robot can\'t play {len(cant)} place(s)</b> (no difficulty reading; play by hand): ' +
+             "; ".join(f'{esc(r["name"])} ({esc((r["pro"] or r["kid"])["why"])[:50]})' for r in cant) + "</div>")
     p.append("<ul class='small'>" + "".join(f"<li>{esc(n)}</li>" for n in notes) + "</ul>")
     p.append("</body></html>")
     os.makedirs(os.path.join(out_dir, "thumbs"), exist_ok=True)

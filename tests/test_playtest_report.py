@@ -10,9 +10,9 @@ report = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(report)
 
 
-def _area(order, name, completed, hits, kos=0, gave_up=False, rewards=(), seconds=60.0):
+def _area(order, name, completed, hits, kos=0, gave_up=False, rewards=(), seconds=60.0, why=None):
     return {"file": f"caves/{order:02d}_{name}.txt", "name": name, "land": "emberhold", "kind": "caves",
-            "order": order, "completed": completed, "gave_up": gave_up, "why": "3 knockouts" if gave_up else "",
+            "order": order, "completed": completed, "gave_up": gave_up, "why": why if why is not None else ("3 knockouts" if gave_up else ""),
             "seconds": seconds, "hits": [{"t": 5.0 * i, "cause": "spike trap"} for i in range(hits)],
             "knockouts": [{"t": 1.0, "cause": "spike trap"}] * kos, "near_misses": [{"t": 2.0, "what": "spikes"}],
             "rewards": [{"t": t, "kind": "gem", "gold": 1} for t in rewards], "new": [], "lines": [],
@@ -39,8 +39,10 @@ def test_report_builds_from_a_fixture(tmp_path):
     (run / "shots").mkdir(parents=True)
     (run / "shots" / "001_kid_hit_t.jpg").write_bytes(b"\xff\xd8\xff\xd9")
     kid = _run("kid", [_area(1, "a", False, 9, kos=3, gave_up=True, rewards=[50.0], seconds=90.0),
-                       _area(2, "b", True, 1, rewards=[5.0, 10.0])])
-    pro = _run("pro", [_area(1, "a", True, 1, rewards=[20.0]), _area(2, "b", True, 0, rewards=[5.0])])
+                       _area(2, "b", True, 1, rewards=[5.0, 10.0]),
+                       _area(3, "ropes", False, 0, why="robot: no route from (2, 18)")])
+    pro = _run("pro", [_area(1, "a", True, 1, rewards=[20.0]), _area(2, "b", True, 0, rewards=[5.0]),
+                       _area(3, "ropes", False, 0, why="robot: no route from (2, 18)")])
     (run / "run_kid.json").write_text(json.dumps(kid))
     (run / "run_pro.json").write_text(json.dumps(pro))
     findings = tmp_path / "findings.json"
@@ -55,5 +57,7 @@ def test_report_builds_from_a_fixture(tmp_path):
     assert "A kid gets stuck in 1 place" in page          # a kid gives up where the pro wins
     assert "never shown" in page                           # the story card in data only
     assert (tmp_path / "page" / "thumbs" / "001_kid_hit_t.jpg").exists()
+    assert "Robot can't play 1 place" in page             # a robot limit, kept apart from difficulty
+    assert report.status(kid["areas"][0]) == "too hard" and report.status(kid["areas"][2]) == "robot can't"
     assert report.reward_gaps(kid["areas"][0]) == [50.0, 40.0]
     assert len(report.repeated(kid["shots"])) == 1        # two screens with the same thumbprint
