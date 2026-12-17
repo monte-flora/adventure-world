@@ -103,7 +103,20 @@ func _cause(h: HeroSide) -> String:
 	for j in cave.jets:
 		if cave.jet_fire(j).intersects(r):
 			return "flame jet"
-	return "fall" if h.velocity.y > 300.0 else "other"
+	if h.velocity.y > 300.0:
+		return "fall"
+	var wide := h.rect().grow(T)                       # the hit came from just out of reach (a lunge, a trap's edge)
+	for m in cave.monsters.get_children():
+		if m is CaveMonster and m.rect().intersects(wide):
+			return "monster:" + NOVEL.get(m.kind, m.kind)
+	var near := ""
+	for cell in cave.cells_in(wide):
+		var ch := cave.letter(cell)
+		if DANGER.has(ch):
+			return DANGER[ch]
+		if ch not in "#. " and ch not in near:
+			near += ch
+	return "other:" + near
 
 
 func _near_miss(h: HeroSide) -> void:
