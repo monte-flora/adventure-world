@@ -170,49 +170,78 @@ def timeline(story, total, title, h=90):
 
 # ------------------------------------------------------------------ the fix list
 
+CHANGE_FOR = {   # what to change for the cause that hurts a kid most
+    "Zombie": "Zombies: a longer arms-up tell before the lunge (30 -> 45 f), a shorter lunge, at most 1 on screen in the first lands",
+    "arrow": "Skeletons: a longer bow glow (1.2 -> 2 s), slower arrows, and they keep their distance less far so a kid can reach them",
+    "spikes": "Spikes: fewer in a row over pits, a gap of 2 safe squares between spike runs, and the safe spot after a hit on the near side",
+    "spike trap": "Spike traps: a visible warning before they pop (like the jets' fizzle) and a longer quiet time (TRAP_DOWN 78 -> 110 f)",
+    "lava": "Lava: a 1-square stone rim round pools, and a glow on the edge; rising lava slower for kids (LAVA_RISE 1 -> 0.6 tiles/s)",
+    "rising lava": "Rising lava: wait longer (LAVA_WAIT 2 -> 4 s) and rise slower",
+}
+
+
 def auto_fixes(rows, kid, pro):
     fixes = []
-    hard = [r for r in rows if r["kid"] and not robot_cant(r["kid"]) and hardness(r["kid"]) >= KID_HITS_HARD]
-    stuck = [r for r in rows if r["kid"] and too_hard(r["kid"]) and r["pro"] and r["pro"]["completed"]]
+    played = [r for r in rows if r["kid"] and not robot_cant(r["kid"])]
+    stuck = [r for r in played if too_hard(r["kid"]) and r["pro"] and r["pro"]["completed"] and r["kind"] != "throne"]
     if stuck:
-        names = ", ".join(r["name"] for r in stuck[:5])
-        fixes.append({"area": "difficulty", "score": 10, "problem": f"A kid gets stuck in {len(stuck)} place(s) the pro beats",
-                      "evidence": names, "change": "Add a lantern shrine (C) before the worst stretch and replace one hazard with a gap kids can see; keep the hard line as an optional side path", "effort": "S"})
+        fixes.append({"area": "difficulty", "score": 10, "where": stuck[0]["name"],
+                      "problem": f"A kid gives up in {len(stuck)} place(s) the pro clears",
+                      "evidence": "; ".join(f'{r["name"]}: kid {len(r["kid"]["hits"])}h/{len(r["kid"]["knockouts"])}ko in {r["kid"]["seconds"]:.0f}s, pro {len(r["pro"]["hits"])}h in {r["pro"]["seconds"]:.0f}s' for r in stuck[:4]),
+                      "change": "A lantern shrine (C) and a healing spring (u) half way; take out the worst hazard in each (see the hardest-spots table)", "effort": "S"})
+    both = [r for r in played if too_hard(r["kid"]) and r["pro"] and too_hard(r["pro"])]
+    if both:
+        fixes.append({"area": "difficulty", "score": 9, "where": both[0]["name"],
+                      "problem": f"{len(both)} place(s) even the frame-perfect robot can't survive",
+                      "evidence": "; ".join(f'{r["name"]}: pro {len(r["pro"]["hits"])}h/{len(r["pro"]["knockouts"])}ko, top cause {max(causes(r["pro"]).items(), key=lambda x: x[1])[0]}' for r in both[:4]),
+                      "change": "Rebalance these first: fewer monsters per screen, slower rising lava, a shrine before each lava run", "effort": "M"})
+    throne = next((r for r in rows if r["kind"] == "throne"), None)
+    if throne and throne["kid"] and not throne["kid"]["completed"]:
+        k = throne["kid"]
+        phases = sorted({h["cause"] for h in k["hits"]})
+        fixes.append({"area": "difficulty", "score": 9, "where": throne["name"],
+                      "problem": "A kid can't get past the Shadow King's first phase",
+                      "evidence": f'kid lost {len(k["knockouts"])} times, {len(k["hits"])} hits in {k["seconds"]:.0f}s, all in {", ".join(phases)}; a boss hit takes 2 of 5 hearts (3 hits a life); pro won in {throne["pro"]["seconds"] if throne["pro"] else 0:.0f}s',
+                      "change": "Boss hits take 1 heart in phase 1; slower slash wind-up; a heart drop after each phase", "effort": "S"})
     cause_tot = {}
-    for r in rows:
+    for r in played:
         for c, n in causes(r["kid"]).items():
-            cause_tot[c] = cause_tot.get(c, 0) + n
-    if cause_tot:
-        top = sorted(cause_tot.items(), key=lambda x: -x[1])[:3]
-        fixes.append({"area": "difficulty", "score": 8, "problem": f"Most kid hits come from {top[0][0]}",
-                      "evidence": ", ".join(f"{c} {n}" for c, n in top),
-                      "change": f"Make {top[0][0]} easier to read and to time: a longer warning (TRAP_WARN), a wider safe window, or fewer in a row", "effort": "S"})
-    if hard:
-        fixes.append({"area": "difficulty", "score": 7, "problem": f"{len(hard)} cave(s) cost a kid ≥{KID_HITS_HARD} hits (or knockouts)",
-                      "evidence": ", ".join(f'{r["name"]} {len(r["kid"]["hits"])}h/{len(r["kid"]["knockouts"])}ko' for r in sorted(hard, key=lambda r: -hardness(r["kid"]))[:5]),
-                      "change": "Sort caves by the kid curve: easy ones first in each land; a spring (u) or shrine (C) at the midpoint", "effort": "M"})
-    gaps = [(max(reward_gaps(r["kid"]) or [0]), r) for r in rows if r["kid"]]
-    long = [(g, r) for g, r in gaps if g > REWARD_GAP_LONG]
+            if not c.startswith("the Shadow King"):
+                cause_tot[c] = cause_tot.get(c, 0) + n
+    top = sorted(cause_tot.items(), key=lambda x: -x[1])[:4]
+    for i, (c, n) in enumerate(top[:2]):
+        worst = max(played, key=lambda r: causes(r["kid"]).get(c, 0))
+        fixes.append({"area": "difficulty", "score": 8 - i, "where": worst["name"],
+                      "problem": f"{c} cause {n} of the kid's cave hits" + (" (the most)" if i == 0 else ""),
+                      "evidence": f'all kid hits: {", ".join(f"{a} {m}" for a, m in top)}; most in {worst["name"]} ({causes(worst["kid"]).get(c, 0)})',
+                      "change": CHANGE_FOR.get(c, f"Make {c} easier to see coming and to time"), "effort": "S"})
+    gaps = [(max(reward_gaps(r["kid"]) or [0]), r) for r in played if r["kind"] != "throne"]
+    long = sorted([(g, r) for g, r in gaps if g > REWARD_GAP_LONG], key=lambda x: -x[0])
     if long:
-        fixes.append({"area": "rewards", "score": 7, "problem": f"{len(long)} cave(s) go >{int(REWARD_GAP_LONG)} s with nothing to pick up",
-                      "evidence": ", ".join(f'{r["name"]} {g:.0f}s' for g, r in sorted(long, key=lambda x: -x[0])[:5]),
-                      "change": "A gem ($) trail along the route every 10-15 s of walking, and a chest (T) before the hard part", "effort": "S"})
-    lost = sum(1 for r in rows if r["kid"] for w in r["kid"]["rewards"] if w["kind"] == "lost gold")
+        fixes.append({"area": "rewards", "score": 7, "where": long[0][1]["name"],
+                      "problem": f"{len(long)} place(s) go >{int(REWARD_GAP_LONG)} s with nothing to pick up",
+                      "evidence": ", ".join(f'{r["name"]} {g:.0f}s' for g, r in long[:5]) + "; castle levels: 0 rewards for a kid",
+                      "change": "A gem ($) trail every 10-15 s of the route, a chest (T) before the hard part, gems in the castle", "effort": "S"})
+    lost = [(r, sum(1 for w in r["kid"]["rewards"] if w["kind"] == "lost gold")) for r in played]
+    lost = [(r, n) for r, n in lost if n]
     if lost:
-        fixes.append({"area": "rewards", "score": 8, "problem": "A knockout takes all the kid's gold (the Lost Light)",
-                      "evidence": f"gold lost {lost} time(s) in the kid run",
-                      "change": "Turn on assist_keep_gold by default (the flag exists), or lose only half", "effort": "S"})
+        fixes.append({"area": "rewards", "score": 8, "where": lost[0][0]["name"],
+                      "problem": "Every knockout takes all the kid's gold (the Lost Light)",
+                      "evidence": f'gold lost {sum(n for _, n in lost)} times in {len(lost)} places (' + ", ".join(r["name"] for r, _ in lost[:4]) + ")",
+                      "change": "Turn on assist_keep_gold by default for kids (the flag exists), or lose only half", "effort": "S"})
     shots = (kid or pro or {}).get("shots", [])
-    dark = [s for s in shots if s["near_black"] > TOO_DARK or s["brightness"] < DIM]
+    dark = sorted([s for s in shots if s["near_black"] > TOO_DARK or s["brightness"] < DIM], key=lambda s: -s["near_black"])
     if dark:
-        fixes.append({"area": "visuals", "score": 8, "problem": f"{len(dark)} of {len(shots)} screens are mostly near-black",
-                      "evidence": ", ".join(sorted({s["area"] for s in dark}))[:160],
-                      "change": "Raise the gloom floor for kids (cap gloom stage at 1), a bigger lantern radius, brighter cave backdrops", "effort": "M"})
+        fixes.append({"area": "visuals", "score": 8, "where": dark[0]["area"], "shot": dark[0]["name"],
+                      "problem": f"{len(dark)} of {len(shots)} screens are mostly near-black (mean brightness {statistics.mean(s['brightness'] for s in shots):.2f})",
+                      "evidence": ", ".join(f'{s["area"]} {s["near_black"]:.0%}' for s in dark[:6]),
+                      "change": "For 7-8: cap the gloom at stage 1, a bigger lantern pool, brighter dark-cave backdrops and title", "effort": "M"})
     same = repeated(shots)
     if same:
-        fixes.append({"area": "visuals", "score": 4, "problem": f"{len(same)} screen pair(s) look nearly the same",
-                      "evidence": "; ".join(f"{a['area']} ≈ {b['area']}" for a, b in same[:4]),
-                      "change": "Give each cave a painted backdrop (levels/polish/) or a theme prop so it reads as a new place", "effort": "L"})
+        fixes.append({"area": "visuals", "score": 4, "where": same[0][0]["area"],
+                      "problem": f"{len(same)} screen pair(s) look nearly the same (mostly the dark entries)",
+                      "evidence": "; ".join(f"{a['area']} ≈ {b['area']}" for a, b in same[:3]),
+                      "change": "A painted backdrop (levels/polish/) for each cave so each reads as a new place", "effort": "L"})
     return fixes
 
 
@@ -268,7 +297,7 @@ def thumb(name, run_dir, out_dir, used):
     if not os.path.exists(src):
         return ""
     used.add(name)
-    return f'<img src="thumbs/{esc(name)}_t.jpg" width="120" height="68" alt="">'
+    return f'<img src="thumbs/{esc(name)}_t.jpg" width="88" height="50" alt="">'
 
 
 def build(run_dir, out_path, findings_path):
@@ -319,8 +348,8 @@ def build(run_dir, out_path, findings_path):
         key = (s["where"], s["who"])
         by.setdefault(key, []).append(s)
     p.append("<table><tr><th>where</th><th>who</th><th>#</th><th>first line</th></tr>")
-    for (where, who), ls in list(by.items())[:24]:
-        p.append(f'<tr><td>{esc(where)}</td><td>{esc(who)}</td><td>{len(ls)}</td><td>{esc(ls[0]["text"][:150])}{"" if ls[0].get("shown", True) else " <b>(never shown)</b>"}</td></tr>')
+    for (where, who), ls in list(by.items())[:8]:
+        p.append(f'<tr><td>{esc(where)}</td><td>{esc(who)}</td><td>{len(ls)}</td><td>{esc(ls[0]["text"][:110])}{"" if ls[0].get("shown", True) else " <b>(never shown)</b>"}</td></tr>')
     p.append("</table>")
     # 5 hardest
     p.append("<h2>5 · The 10 hardest spots for a kid</h2><table><tr><th></th><th>#</th><th>place</th><th>land</th><th>kid</th><th>pro</th><th>hits by cause (kid)</th><th>near misses</th><th>time kid/pro</th><th>why stopped</th></tr>")
@@ -339,21 +368,32 @@ def build(run_dir, out_path, findings_path):
         with open(findings_path) as f:
             fixes += json.load(f)["fixes"]
     fixes.sort(key=lambda f: -f["score"])
-    p.append("<h2>6 · Ranked fix list (waits for your go)</h2><table><tr><th>#</th><th>area</th><th>problem</th><th>evidence</th><th>proposed change</th><th>effort</th></tr>")
-    for i, f in enumerate(fixes, 1):
-        p.append(f'<tr><td>{i}</td><td>{esc(f["area"])}</td><td>{esc(f["problem"])}</td><td class="small">{esc(f["evidence"])}</td><td>{esc(f["change"])}</td><td class="{f["effort"]}"><b>{f["effort"]}</b></td></tr>')
+    p.append("<h2>6 · Ranked fix list, top 10 (waits for your go)</h2><table><tr><th>#</th><th></th><th>area</th><th>problem</th><th>evidence</th><th>proposed change</th><th>effort</th></tr>")
+    by_area = {}
+    for sh in base.get("shots", []):
+        by_area.setdefault(sh["area"], []).append(sh["name"])
+    for i, f in enumerate(fixes[:10], 1):
+        names = by_area.get(f.get("where", ""), [])
+        tagged = [sh["name"] for sh in base.get("shots", []) if f.get("shot_tag") and sh["tag"] == f["shot_tag"]]
+        pick = f.get("shot") or (tagged[0] if tagged else "") or next((n for n in names if "_hit" in n or "_ko" in n), names[0] if names else "")
+        p.append(f'<tr><td>{i}</td><td>{thumb(pick, run_dir, out_dir, used)}</td><td>{esc(f["area"])}<div class="small">{esc(f.get("where", ""))}</div></td><td>{esc(f["problem"])}</td><td class="small">{esc(f["evidence"])}</td><td>{esc(f["change"])}</td><td class="{f["effort"]}"><b>{f["effort"]}</b></td></tr>')
     p.append("</table>")
+    if fixes[10:]:
+        p.append('<div class="small">Also: ' + "; ".join(f'{esc(f["problem"])} ({f["effort"]})' for f in fixes[10:]) + "</div>")
     # what wasn't played
     legs = base["legs"]
     jumped = [l for l in legs if not l["walked"]]
     notes = base.get("notes", [])
     p.append("<h2>7 · Walked vs jumped, and notes</h2>")
+    whys = {}
+    for l in jumped:
+        whys.setdefault(l["why"] or "the step didn't open it", []).append(l["to"].split("/")[-1].replace(".txt", ""))
     p.append(f'<div class="small">map legs walked {len(legs) - len(jumped)}/{len(legs)}. Jumped: ' +
-             "; ".join(f'{esc(l["to"])} ({esc(l["why"])})' for l in jumped[:20]) + "</div>")
+             "; ".join(f'{esc(w)}: {esc(", ".join(t))}' for w, t in whys.items()) + "</div>")
     cant = [r for r in rows if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"]))]
     p.append(f'<div class="small"><b>Robot can\'t play {len(cant)} place(s)</b> (no difficulty reading; play by hand): ' +
              "; ".join(f'{esc(r["name"])} ({esc((r["pro"] or r["kid"])["why"])[:50]})' for r in cant) + "</div>")
-    p.append("<ul class='small'>" + "".join(f"<li>{esc(n)}</li>" for n in notes) + "</ul>")
+    p.append('<div class="small">Notes: ' + " · ".join(esc(n) for n in notes) + "</div>")
     p.append("</body></html>")
     os.makedirs(os.path.join(out_dir, "thumbs"), exist_ok=True)
     for n in used:

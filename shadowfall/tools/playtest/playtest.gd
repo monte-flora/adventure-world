@@ -390,7 +390,10 @@ func play_endgame(world: WorldMap) -> void:
 			await physics_frames(3)
 	# the castle: the map draws it (C) but stepping on it opens nothing today
 	var castle := night._first("C")
-	run["notes"].append("castle square %s: walking onto it does nothing (overworld._arrive has no C); jumped to castle 1" % str(castle))
+	if castle.x < 0:
+		run["notes"].append("Nightfall's map has no castle square (C): no way in on foot; jumped to castle 1")
+	else:
+		run["notes"].append("castle square %s: stepping on it opens nothing (overworld._arrive has no C); jumped to castle 1" % str(castle))
 	for n in range(1, Castle.LEVELS + 1):
 		await play_castle(n)
 	await play_throne()

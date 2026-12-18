@@ -54,7 +54,7 @@ def test_report_builds_from_a_fixture(tmp_path):
     page = out.read_text()
     assert n >= 4
     assert "Difficulty curve" in page and "<svg" in page
-    assert "A kid gets stuck in 1 place" in page          # a kid gives up where the pro wins
+    assert "A kid gives up in 1 place" in page          # a kid gives up where the pro wins
     assert "never shown" in page                           # the story card in data only
     assert (tmp_path / "page" / "thumbs" / "001_kid_hit_t.jpg").exists()
     assert "Robot can't play 1 place" in page             # a robot limit, kept apart from difficulty
