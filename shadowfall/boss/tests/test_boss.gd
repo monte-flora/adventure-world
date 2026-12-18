@@ -259,3 +259,24 @@ func test_the_throne_room_map_matches_the_hall() -> void:
 				bad += 1
 	check(lf.width == 30 and lf.height == 17, "30 x 17 blocks")
 	check_eq(bad, 0, "every block matches the hall's walls, floor and ceiling")
+
+
+## Kinder for 7-8 (playtest round 2): a new phase gives hearts back, the first phase throws fewer
+## fireballs, and a lost fight starts again from the phase you reached.
+func test_a_new_phase_gives_hearts_and_a_retry_keeps_the_phase() -> void:
+	var f := ThroneFight.new(1)
+	Game.hearts = 1
+	f._phase(2)
+	check_eq(Game.hearts, mini(Game.max_hearts, 1 + ThroneFight.PHASE_HEARTS), "hearts back at a new phase")
+	var g := ThroneFight.new(2)
+	g.start_at_phase(3)
+	check_eq(g.phase, 3, "a retry can start at phase 3")
+	check_eq(g.hp, ThroneFight.PHASE_3_AT, "with phase 3's hp")
+	check(ThroneFight.FIREBALLS < 3 and ThroneFight.RETRY_FROM_PHASE, "fewer fireballs, phase checkpoints")
+	Scenes.goto("boss")
+	await physics_frames(2)
+	var screen = Scenes.screen
+	screen.set_meta("test", true)
+	screen.fight.phase = 2
+	screen._retry()
+	check_eq(screen.fight.phase, 2, "losing in phase 2: try again from phase 2")
