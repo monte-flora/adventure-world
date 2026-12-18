@@ -28,7 +28,7 @@ What there is (prompts/, 55 pictures):
   with no picture keeps today's drawn frames, so a few pictures already work. Walk_down, roll and
   hurt come from the poses below (tools/hero_rows.gd TOP), so the map hero is the same as the cave hero.
 - The cave hero (art/sheets/hero_side.png, every row) is made from the same side pictures plus the
-  poses Gemini has none of (jump, fall, land, pogo, climb, wall slide, dash, swim, crawl, hurt,
+  poses Gemini has none of (jump, fall, land, pogo, wall slide, dash, swim, crawl, hurt,
   death; the map's roll and walk_down): the model on this Mac paints each from one of Gemini's own
   frames into local/ (git-ignored), about 2 minutes a pose. tools/hero_rows.gd says which picture
   and which frame steps each row takes; the drawn sheet is kept in candidates/hero_side_drawn.png.

@@ -25,8 +25,8 @@ const SIDE := {
 	"idle": {"pic": "hero_idle_side", "n": 4, "flip": true, "frames": [0, 1, 2, 3]},
 	"run": {"pic": "hero_walk_side", "n": 4, "flip": true,
 		"frames": [{"f": 0, "rot": 4}, {"f": 0, "rot": 4, "dy": -1}, {"f": 1, "rot": 4}, {"f": 2, "rot": 4}, {"f": 2, "rot": 4, "dy": -1}, {"f": 3, "rot": 4}]},
-	"jump": {"pic": "hero_side_jump", "n": 1, "h": 52, "frames": [{"f": 0, "sx": 0.94, "sy": 1.05}, 0, {"from": "fall", "f": 0}]},
 	"fall": {"pic": "hero_side_fall", "n": 1, "h": 54, "frames": [0, {"f": 0, "dy": -1}]},
+	"jump": {"pic": "hero_side_jump", "n": 1, "h": 52, "frames": [{"f": 0, "sx": 0.94, "sy": 1.05}, 0, {"from": "fall", "f": 0}]},
 	"land": {"pic": "hero_side_land", "n": 1, "h": 44, "frames": [0, {"from": "idle", "f": 0, "sx": 1.05, "sy": 0.94}]},
 	"attack": {"pic": "hero_attack_side", "n": 3, "frames": [0, 1, 2, 2]},
 	"air_attack": {"pic": "hero_attack_side", "n": 3, "frames": [0, 1, 2]},
@@ -34,7 +34,7 @@ const SIDE := {
 	"attack_sunfang": {"pic": "hero_attack_side_sunfang", "n": 3, "frames": [0, 1, 2, 2]},
 	"air_attack_sunfang": {"pic": "hero_attack_side_sunfang", "n": 3, "frames": [0, 1, 2]},
 	"pogo_sunfang": {"pic": "hero_side_pogo", "n": 1, "h": 56, "frames": [{"f": 0, "gold": true}, {"f": 0, "dy": 2, "gold": true}]},
-	"climb": {"pic": "hero_side_climb", "n": 2, "frames": [0, {"f": 0, "dy": -1}, 1, {"f": 1, "dy": -1}]},
+	"climb": {"pic": "hero_walk_up", "n": 4, "frames": [0, {"f": 1, "dy": -1}, 2, {"f": 3, "dy": -1}]},   # Gemini's back view (the model draws its own ladder)
 	"wall_slide": {"pic": "hero_side_wall_slide", "n": 1, "h": 52, "frames": [0]},
 	"dash": {"pic": "hero_side_dash", "n": 1, "h": 46, "frames": [{"f": 0, "dx": -2}, 0, {"f": 0, "dx": 1}]},
 	"swim": {"pic": "hero_side_swim", "n": 1, "h": 26, "frames": [{"f": 0, "dy": -1}, 0, {"f": 0, "dy": 1}, 0]},
@@ -103,10 +103,45 @@ static func cut(img: Image, n: int, h: int, flip := false) -> Array[Image]:
 		low = mini(low, f.get_height())
 	var s := float(h) / low
 	for f in figs:
-		var g := shrink(f, s)
+		var g := drop_specks(shrink(f, s))
 		if flip:
 			g.flip_x()
 		out.append(g)
+	return out
+
+
+## The figure without stray bits (a piece of the next frame's swing): every separate blob (touching
+## pixels, corners too) with under `share` of the pixels goes.
+static func drop_specks(img: Image, share := 0.02) -> Image:
+	var w := img.get_width()
+	var h := img.get_height()
+	var seen := PackedByteArray()
+	seen.resize(w * h)
+	var blobs: Array[PackedInt32Array] = []
+	var total := 0
+	for i in w * h:
+		if seen[i] or img.get_pixel(i % w, i / w).a <= 0.5:
+			continue
+		var blob := PackedInt32Array([i])
+		seen[i] = 1
+		var k := 0
+		while k < blob.size():
+			var j := blob[k]
+			k += 1
+			for dy in [-1, 0, 1]:
+				for dx in [-1, 0, 1]:
+					var x: int = j % w + dx
+					var y: int = j / w + dy
+					if x >= 0 and y >= 0 and x < w and y < h and not seen[y * w + x] and img.get_pixel(x, y).a > 0.5:
+						seen[y * w + x] = 1
+						blob.append(y * w + x)
+		blobs.append(blob)
+		total += blob.size()
+	var out := img.duplicate() as Image
+	for blob in blobs:
+		if blob.size() < total * share:
+			for j in blob:
+				out.set_pixel(j % w, j / w, Color(0, 0, 0, 0))
 	return out
 
 

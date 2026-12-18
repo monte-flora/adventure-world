@@ -31,7 +31,6 @@ HERO = ("The same hooded hero from the reference picture: same dark navy hood an
         "sword. Same pixel-art style. Full body, one figure only, centred, on a flat pure magenta #FF00FF "
         "background, no shadow, no ground. ")
 SIDE = "Side view facing right. Pose: "
-BACK = "Seen from behind (back view, no face visible). Pose: "
 # name: (Gemini picture, which figure, of how many, mirror it to face right, words, [w, h])
 POSES = {
     "hero_side_jump": ("hero_idle_side", 0, 4, True, HERO + SIDE + "jumping up into the air, knees tucked up, "
@@ -55,8 +54,6 @@ POSES = {
                        "arms flung out, one foot lifted, face wincing."),
     "hero_side_death": ("hero_idle_side", 0, 4, True, HERO + SIDE + "collapsed, kneeling and slumping forward "
                         "onto the ground, defeated, lantern dropped beside him."),
-    "hero_side_climb": ("hero_walk_up", 0, 4, False, HERO + BACK + "climbing a ladder, left arm reaching high "
-                        "up, right arm lower gripping, right knee raised, lantern hanging from the belt.", None, 2),
     "hero_top_roll": ("hero_idle_side", 0, 4, True, HERO + SIDE + "curled up into a tight round ball "
                       "mid-somersault, tumbling forward, knees to chest, head tucked, cloak wrapped around the body."),
     "hero_top_walk_down": ("hero_idle_down", -1, 4, False, "The same hooded hero from the reference picture, "
@@ -65,8 +62,6 @@ POSES = {
                            "left foot forward, frame 2 feet together, frame 3 right foot forward, frame 4 feet "
                            "together. Lantern in his left hand, sword at the hip.", (1376, 768)),
 }
-# climb is two pictures side by side (left arm up, right arm up): painted one by one, then joined
-CLIMB_B = ("climbing a ladder, left arm reaching high up", "climbing a ladder, right arm reaching high up")
 
 
 def source(name, folder=IN):
@@ -95,47 +90,24 @@ def reference(src, index, count, mirror, dst, size=(SIZE, SIZE)):
     return dst
 
 
-def join(paths, dst):
-    """Pictures side by side (the climb's two frames)."""
-    pics = [pygame.image.load(p) for p in paths]
-    out = pygame.Surface((sum(p.get_width() for p in pics), max(p.get_height() for p in pics)))
-    x = 0
-    for p in pics:
-        out.blit(p, (x, 0))
-        x += p.get_width()
-    pygame.image.save(out, dst)
-    return dst
-
-
 def paint(name, seed=SEED, folder=IN, local=LOCAL, run_cmd=subprocess.run):
     """Paints one pose into local/<name>.png. None when it worked, else why not."""
     pic, index, count, mirror, words, *rest = POSES[name]
-    size = rest[0] if rest and rest[0] else (SIZE, SIZE)
-    parts = rest[1] if len(rest) > 1 else 1
+    size = rest[0] if rest else (SIZE, SIZE)
     src = source(pic, folder)
     if not src:
         return "no Gemini picture %s in %s" % (pic, folder)
     os.makedirs(local, exist_ok=True)
     ref = reference(src, index, count, mirror, os.path.join(local, name + ".ref.png"), size)
-    made = []
-    for k in range(parts):
-        text = words.replace(CLIMB_B[0], CLIMB_B[1]).replace("right knee", "left knee") if k else words
-        raw = os.path.join(local, "%s.raw%d.png" % (name, k))
-        if os.path.exists(raw):
-            os.remove(raw)                              # mflux never writes over a file
-        why = gn.mflux(text, size[0], size[1], seed, raw, run_cmd, images=[ref])
-        if why:
-            return why
-        gn.fix_background(raw, raw, MAGENTA)
-        made.append(raw)
-    out = os.path.join(local, name + ".png")
-    if len(made) > 1:
-        join(made, out)
-    else:
-        os.replace(made[0], out)
-    for p in made + [ref]:
-        if os.path.exists(p):
-            os.remove(p)
+    raw = os.path.join(local, name + ".raw.png")
+    if os.path.exists(raw):
+        os.remove(raw)                                  # mflux never writes over a file
+    why = gn.mflux(words, size[0], size[1], seed, raw, run_cmd, images=[ref])
+    os.remove(ref)
+    if why:
+        return why
+    gn.fix_background(raw, raw, MAGENTA)
+    os.replace(raw, os.path.join(local, name + ".png"))
     with open(os.path.join(local, name + ".local.txt"), "w") as f:
         f.write("seed: %d\nfrom: %s\n%s\n" % (seed, os.path.basename(src), words))
     return None

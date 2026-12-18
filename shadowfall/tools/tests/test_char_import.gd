@@ -214,13 +214,14 @@ func test_write_hero_into_the_live_sheet_passes_art_check() -> void:
 func test_import_one_hero_makes_a_row() -> void:
 	var had := DirAccess.dir_exists_absolute(ProjectSettings.globalize_path(CharImport.CANDIDATES))
 	var src := OS.get_user_data_dir() + "/zz_hero.png"
+	var mine := _keep(CharImport.CANDIDATES + "hero_top_attack_up.png")      # a real row made from your picture
 	_picture(3, 60, 120).save_png(src)
 	var r := CharImport.import_one(src, "hero_attack_up", CharImport.assets())
 	check_eq(r, "res://art/sheets/candidates/hero_top_attack_up.png", "a candidate row")
 	var img := Image.load_from_file(ProjectSettings.globalize_path(r))
 	check(img != null and img.get_size() == Vector2i(48 * 3, 56), "3 attack cells: %s" % (img.get_size() if img else Vector2i.ZERO))
 	check(r not in CharImport.painted(), "a candidate is not listed as live art")
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(r))
+	_put_back(r, mine)
 	DirAccess.remove_absolute(src)
 	if not had:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CharImport.CANDIDATES))

@@ -72,16 +72,6 @@ def test_paint_uses_the_edit_model_with_the_reference(tmp_path, monkeypatch):
     ok(sorted(os.listdir(local)) == ["hero_side_jump.local.txt", "hero_side_jump.png"], "no leftovers: %s" % os.listdir(local))
 
 
-def test_climb_is_two_pictures_joined(tmp_path, monkeypatch):
-    folder, local = setup(tmp_path, monkeypatch)
-    calls = []
-    ok(lh.paint("hero_side_climb", 1, folder, local, fake_edit(calls)) is None, "painted")
-    ok(len(calls) == 2, "two paintings")
-    p0, p1 = (c[c.index("--prompt") + 1] for c in calls)
-    ok("left arm reaching high" in p0 and "right arm reaching high" in p1, "one arm up, then the other")
-    ok(pygame.image.load(os.path.join(local, "hero_side_climb.png")).get_size() == (2048, 1024), "side by side")
-
-
 def test_main_skips_made_poses_and_lists(tmp_path, monkeypatch, capsys):
     folder, local = setup(tmp_path, monkeypatch)
     calls = []

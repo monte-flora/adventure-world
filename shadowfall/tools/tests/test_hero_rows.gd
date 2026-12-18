@@ -73,8 +73,9 @@ func test_steps() -> void:
 func test_gild_turns_the_low_steel_gold() -> void:
 	var img := Image.create(10, 20, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.8, 0.8, 0.82))
+	var steel := img.get_pixel(5, 2)                  # as stored (8 bits a channel)
 	HeroRows.gild(img)
-	check(img.get_pixel(5, 2).is_equal_approx(Color(0.8, 0.8, 0.82)), "the top (shoulder plates) stays steel")
+	check(img.get_pixel(5, 2) == steel, "the top (shoulder plates) stays steel")
 	check(img.get_pixel(5, 18).s > 0.4, "the blade below is gold")
 
 
@@ -82,10 +83,11 @@ func test_rim_draws_round_the_figure() -> void:
 	var img := Image.create(8, 8, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	img.set_pixel(4, 4, SKIN)
+	var skin := img.get_pixel(4, 4)                   # as stored (8 bits a channel)
 	HeroRows.rim(img)
 	check(img.get_pixel(4, 3).is_equal_approx(HeroRows.RIM) and img.get_pixel(5, 4).is_equal_approx(HeroRows.RIM), "next to it: rim")
 	check(img.get_pixel(3, 3).a == 0.0, "corners stay empty")
-	check(img.get_pixel(4, 4).is_equal_approx(SKIN), "the figure stays")
+	check(img.get_pixel(4, 4) == skin, "the figure stays")
 
 
 func test_every_recipe_row_is_in_its_json() -> void:
@@ -151,3 +153,14 @@ func test_side_compare_has_every_row() -> void:
 	for anim in ArtSheet.meta("hero_side")["anims"]:
 		h += hc.compare(hc.side_row(img, anim), hc.side_row(img, anim)).get_height()
 	check_eq(all.get_height(), h, "one block per row")
+
+
+func test_drop_specks_keeps_the_figure() -> void:
+	var img := Image.create(40, 60, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	img.fill_rect(Rect2i(10, 10, 20, 45), SKIN)
+	img.fill_rect(Rect2i(30, 30, 8, 2), SKIN)                 # a sword: touches the body
+	img.fill_rect(Rect2i(2, 2, 1, 4), SKIN)                   # a stray bit
+	var out := HeroRows.drop_specks(img)
+	check(out.get_pixel(2, 3).a == 0.0, "the stray bit goes")
+	check(out.get_pixel(36, 31).a > 0.5 and out.get_pixel(20, 20).a > 0.5, "the figure and its sword stay")
