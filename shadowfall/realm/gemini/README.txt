@@ -23,6 +23,18 @@ THE EASY WAY (Mac): pixi run gemini-next
    - --downloads DIR               if your browser saves somewhere other than ~/Downloads
    It only opens the Gemini page. It never clicks, reads or logs in to anything.
 
+NO WEBSITE (Mac): pixi run gemini-next --local
+-----------------------------------------------
+A picture model on this Mac (mflux, FLUX.2 klein; about 40 s a picture) paints from the same words and
+the same to-do list (redos first, then missing), and the same import runs. No Gemini, no keys.
+   - pixi run gemini-next --local               everything on the list (leave it running)
+   - pixi run gemini-next --local --count 20    the first 20
+   - pixi run gemini-next --local oak           just the oak, again (also: --set characters, --seed 12)
+Look at local_sheet.jpg here afterwards: every picture it made that run. A picture it replaced is kept
+in rejected/<name>_was_<date>; in/<name>.local.txt has the words and the seed (a remake takes the next
+seed, so it differs). Not good? --redo NAME "what to fix", then --local again. Hero rows (hero_*) are
+left for Gemini unless you name one: the local model does not keep him the same from frame to frame.
+
 THE BY-HAND WAY
 ---------------
 1. Pick a prompt in prompts/ (ground_*.txt are the ground textures, the rest are props).

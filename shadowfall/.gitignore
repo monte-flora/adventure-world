@@ -6,3 +6,6 @@ levels/
 realm/gemini/redo.txt
 # your own redo list for pixi run gemini-next --set characters
 art/gemini/redo.txt
+# what pixi run gemini-next --local made last run, all in one picture
+realm/gemini/local_sheet.jpg*
+art/gemini/local_sheet.jpg*
