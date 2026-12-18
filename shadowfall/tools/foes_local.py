@@ -73,8 +73,9 @@ MONSTERS = {
                      "legs, glowing red eye sockets, cartoonish not creepy.", "walk", MAGENTA),
     "ember_imp": ("a small red ember imp with little horns, a crackling flame for hair, a cheeky grin, glowing "
                   "yellow eyes and a thin tail.", "walk", MAGENTA),
-    "barrow_wight": ("a barrow wight: a ghostly hooded figure in a dark tattered violet robe, no face under the "
-                     "hood, just two glowing pale blue eyes, a small skull pendant.", "slide", GREEN),
+    "barrow_wight": ("a barrow wight: a floating ghost in a dark tattered violet hooded robe, the hood EMPTY and "
+                     "pitch black inside (no face, no skin, no person), just two glowing pale blue eyes in the dark, "
+                     "the robe's ragged hem fading into wisps, a small bone pendant.", "slide", GREEN),
     "gloom_slime": ("a gloom slime: a round wobbly dark blue jelly blob with two big glowing eyes and a small "
                     "frown.", "slide", MAGENTA),
     "ice_mite": ("an ice mite: a beetle-like bug of pale blue ice with sharp ice crystals on its back and six "
@@ -93,8 +94,8 @@ MONSTERS = {
                    "its back, walking.", "walk", MAGENTA),
     "ash_scarab": ("an ash scarab: a big dark grey beetle with a hard shell cracked with glowing orange-red "
                    "lines, six legs and small pincers.", "walk", MAGENTA),
-    "bog_wisp": ("a bog wisp: a floating will-o'-the-wisp, a glowing pale green-yellow flame with a small "
-                 "ghostly face and a wispy tail.", "fly", MAGENTA),
+    "bog_wisp": ("a bog wisp: a floating will-o'-the-wisp, a bright swamp-green and yellow flame shaped like a "
+                 "teardrop, with two dark eyes and a small mouth, a flickering green flame tail.", "fly", MAGENTA),
     "umbral_hound": ("an umbral hound: a lean shadow dog of dark purple smoke and black fur, glowing violet "
                      "eyes, wisps of shadow trailing from its back.", "walk", GREEN),
     "stone_warden": ("a stone warden: a big stone golem of grey carved blocks with moss, a glowing orange rune "
