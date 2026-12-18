@@ -11,3 +11,6 @@ realm/gemini/local_sheet.jpg*
 art/gemini/local_sheet.jpg*
 # poses made on this Mac from your Gemini hero (pixi run local-hero)
 art/gemini/local/
+# foes-local (tools/foes_local.py): the King's and the monsters' local pictures and the sheets made from them
+art/gemini/foes/
+art/sheets/candidates/foes/

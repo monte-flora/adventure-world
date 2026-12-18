@@ -16,3 +16,7 @@ in `art/sheets/candidates/`, then the live `art/sheets/hero_top.png` rebuilt; ro
 frames; `pixi run import-hero` does only those); `hero_compare.gd` (`pixi run hero-compare`) puts the drawn
 hero next to the Gemini one, row by row.
 What it writes is listed in `art/gemini/painted.json`, which `ArtCheck` lets use any colour.
+`foes_local.py` (`pixi run foes-local`): the Shadow King (painted from his portrait) and the 18 monsters in the painted
+style, made on this Mac (mflux): one picture per pose in `art/gemini/foes/`, frames made in code into
+`art/sheets/candidates/foes/` (both git-ignored; same layout and size, the .json untouched), `install` backs the
+drawn sheet up to `~/local-art-test/foes_backup/` and lists the new one in `art/gemini/painted.json`.

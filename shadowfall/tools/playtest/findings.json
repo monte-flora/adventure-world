@@ -1,0 +1,43 @@
+{
+ "about": "Playtest findings the numbers can't show (seen while the playtester ran, or in the code it drives). report.py merges them with its own rules and ranks by score (10 = fix first). Edit freely. Robot limits (no route: ropes, dash, wall climbs) are not fixes: the report lists them apart.",
+ "fixes": [
+  {
+   "area": "story",
+   "score": 10,
+   "effort": "S",
+   "problem": "The end of the game can't be walked to: Nightfall's map has no castle to step into",
+   "evidence": "levels/realm/9_umbral_reach.txt draws a C (row 23) and has `castle: castle/1_... 22 45`, but WorldMap.mirror() builds Nightfall from the light realm's squares and dress() reads only its look: the C and the `castle:` line are dropped (playtester found no C). The playtester jumped to castle level 1",
+   "change": "Read `castle:` like `mine:`: put a C on the Nightfall map there; _arrive() on C opens Scenes.goto(\"boss\", {\"castle\": 1}) once the 3 shadow caves are done",
+   "where": "Nightfall (the Umbral Reach)",
+   "shot_tag": "nightfall"
+  },
+  {
+   "area": "story",
+   "score": 9,
+   "effort": "S",
+   "problem": "The opening story (5 cards: the Shadow King, the Shadowfall, the scattered Stones) is never shown",
+   "evidence": "rules/data/main_quest.json story.opening has 5 cards; nothing in ui/ calls Quests.story(); New Game goes title -> map",
+   "change": "Show the cards after New Game (one picture + 2 short lines each, any key skips); reuse them as the pause-menu 'Story so far'",
+   "where": "title",
+   "shot_tag": "title"
+  },
+  {
+   "area": "story",
+   "score": 6,
+   "effort": "S",
+   "problem": "Tone is teen-dark in places for a 7-8 year old",
+   "evidence": "\"The Hanged Witch's Hut\" (Mirefen landmark), \"bells still call the hour for the dead\", \"cold as a grave\", King: \"Kneel, and I will let your flame go out gently\", \"grief to iron\"",
+   "change": "Keep it epic, drop death words: \"The Old Witch's Hut\", \"the bells still ring below\", King: \"Kneel, little lantern, and give me your light!\"",
+   "where": "The Shadow King"
+  },
+  {
+   "area": "rewards",
+   "score": 6,
+   "effort": "S",
+   "problem": "Taking a Light Stone is only a flash and a 1/7 counter: nothing says what new power it gave",
+   "evidence": "Game.stone_taken -> light/light.gd flash only; HUD shows the count",
+   "change": "A big card: the Stone's name, its power (\"Dawnstone: now you can dash!\" with the key to press) and a 3-second fanfare",
+   "where": "The Crumbling Vigil"
+  }
+ ]
+}
