@@ -318,14 +318,15 @@ def summary(run):
             "Shadow King": next((status(x) for x in a if x["kind"] == "throne"), "-")}
 
 
-def before_after(before_dir, kid, pro):
+def before_after(before_dir, kid, pro, label="Before → after the fixes"):
     sums = {sk: (summary(load(before_dir, sk)), summary(now)) for sk, now in (("kid", kid), ("pro", pro))}
     keys = list(sums["kid"][1] or sums["pro"][1])
     rows = "".join(f'<tr><td>{esc(k)}</td>' + "".join(f'<td>{esc(sums[sk][0].get(k, "-"))} → <b>{esc(sums[sk][1].get(k, "-"))}</b></td>' for sk in ("kid", "pro")) + "</tr>" for k in keys)
-    return ("<h2>0 · Before → after the fixes (same seed)</h2><table><tr><th>measure</th><th>kid</th><th>pro</th></tr>" + rows + "</table>")
+    return (f"<h2>0 · {esc(label)} (same seed)</h2>"
+            "<table><tr><th>measure</th><th>kid</th><th>pro</th></tr>" + rows + "</table>")
 
 
-def build(run_dir, out_path, findings_path, before_dir=None):
+def build(run_dir, out_path, findings_path, before_dir=None, label="Before → after the fixes", extra=None):
     kid, pro = load(run_dir, "kid"), load(run_dir, "pro")
     if not kid and not pro:
         raise SystemExit(f"no run_kid.json or run_pro.json in {run_dir}")
@@ -341,7 +342,10 @@ def build(run_dir, out_path, findings_path, before_dir=None):
              f'gives up after {KIDGIVE(kid)} knockouts or {model["area_minutes"]:.0f} min · pro = CaveRobot frame-perfect</div>')
     p.append(tiles(kid, pro, rows))
     if before_dir and (load(before_dir, "kid") or load(before_dir, "pro")):
-        p.append(before_after(before_dir, kid, pro))
+        p.append(before_after(before_dir, kid, pro, label))
+    for name, run in (extra or {}).items():            # another seed's kid run, as one line
+        sm = summary(run)
+        p.append(f'<div class="small"><b>{esc(name)}:</b> ' + " · ".join(f"{esc(k)} {esc(v)}" for k, v in sm.items()) + "</div>")
     # 1 difficulty
     p.append("<h2>1 · Difficulty curve (play order)</h2>")
     mark = lambda r: "✗" if r["kid"] and too_hard(r["kid"]) else ("?" if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"])) else "")
@@ -444,8 +448,15 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "docs/teen/playtest/report.html"))
     ap.add_argument("--findings", default=os.path.join(HERE, "findings.json"))
     ap.add_argument("--before", default=None, help="an older run's folder: adds a before -> after table")
+    ap.add_argument("--label", default="Before → after the fixes")
+    ap.add_argument("--extra", nargs="*", default=[], help="name=path/to/run_kid.json: more runs, one line each")
     a = ap.parse_args()
-    path, n = build(a.run, a.out, a.findings, a.before)
+    extra = {}
+    for e in a.extra:
+        name, path = e.split("=", 1)
+        with open(path) as f:
+            extra[name] = json.load(f)
+    path, n = build(a.run, a.out, a.findings, a.before, a.label, extra)
     print(f"report: {path} ({n} fixes)")
 
 

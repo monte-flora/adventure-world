@@ -447,9 +447,12 @@ func _retry() -> void:
 	losses += 1
 	Game.flags["throne_losses"] = int(Game.flags.get("throne_losses", 0)) + 1
 	Game.hearts = Game.max_hearts
+	var reached: int = fight.phase
 	fight = ThroneFight.new(randi(), Castle.sword_damage())
 	fight.state = "idle"                         # no speech the second time: straight in
 	fight.t = -1.0
+	if ThroneFight.RETRY_FROM_PHASE:                # a checkpoint at each phase: try again from the one you reached
+		fight.start_at_phase(reached)
 	end_t = 0.0
 
 
