@@ -173,6 +173,8 @@ static func hero_strip(img: Image, n: int, box: Vector2i, meta: Dictionary, flip
 	var c := Vector2i(int(meta["cell"][0]), int(meta["cell"][1]))
 	var o := Vector2i(int(meta["origin"][0]), int(meta["origin"][1]))
 	var fr := fit_all(figures(img, n), box)
+	for i in fr.size():
+		fr[i] = HeroRows.drop_specks(fr[i])           # a piece of the next frame's swing
 	if flip:
 		for f in fr:
 			f.flip_x()
@@ -485,6 +487,7 @@ static func run(only := PackedStringArray()) -> PackedStringArray:
 		log.append(r if r.begins_with("!") else "%s <- %s" % [r.trim_prefix("res://"), f])
 		hero = hero or (n.begins_with("hero_") and not r.begins_with("!"))
 	if hero:
+		log.append_array(HeroRows.write_top_rows())     # walk_down, roll, hurt: made here, not cut from in/
 		var r := write_hero()
 		log.append(r if r.begins_with("!") else "%s <- %s" % [r.trim_prefix("res://"), ", ".join(hero_strips().keys())])
 	return log
