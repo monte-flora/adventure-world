@@ -68,6 +68,7 @@ func test_m_mutes() -> void:
 ## The MVP path can be lost: the last heart drops your gold as a Lost Light, you wake at the
 ## lantern shrine, and touching the Light gives the gold back.
 func test_you_can_lose_in_a_cave() -> void:
+	Game.flags["assist_keep_gold"] = false         # the Lost Light (Assist off; kids keep gold by default)
 	Scenes.goto("cave", {"text": "theme: stone\n##########\n#S.C....E#\n##########"})
 	await physics_frames(2)
 	var cave: CaveScene = Scenes.screen
@@ -91,6 +92,7 @@ func test_you_can_lose_in_a_cave() -> void:
 
 
 func test_you_can_lose_in_the_realm() -> void:
+	Game.flags["assist_keep_gold"] = false         # the Lost Light (Assist off; kids keep gold by default)
 	Scenes.goto("overworld")
 	await physics_frames(2)
 	var ow = Scenes.screen

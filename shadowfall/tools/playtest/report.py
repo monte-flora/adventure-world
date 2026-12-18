@@ -201,8 +201,8 @@ def auto_fixes(rows, kid, pro):
         phases = sorted({h["cause"] for h in k["hits"]})
         fixes.append({"area": "difficulty", "score": 9, "where": throne["name"],
                       "problem": "A kid can't get past the Shadow King's first phase",
-                      "evidence": f'kid lost {len(k["knockouts"])} times, {len(k["hits"])} hits in {k["seconds"]:.0f}s, all in {", ".join(phases)}; a boss hit takes 2 of 5 hearts (3 hits a life); pro won in {throne["pro"]["seconds"] if throne["pro"] else 0:.0f}s',
-                      "change": "Boss hits take 1 heart in phase 1; slower slash wind-up; a heart drop after each phase", "effort": "S"})
+                      "evidence": f'kid lost {len(k["knockouts"])} times, {len(k["hits"])} hits in {k["seconds"]:.0f}s (about {len(k["hits"]) / max(1, len(k["knockouts"])):.0f} a life), all in {", ".join(phases)}; pro won in {throne["pro"]["seconds"] if throne["pro"] else 0:.0f}s',
+                      "change": "A slower slash wind-up in phase 1, a heart drop after each phase, and a checkpoint at each new phase", "effort": "S"})
     cause_tot = {}
     for r in played:
         for c, n in causes(r["kid"]).items():
@@ -300,7 +300,32 @@ def thumb(name, run_dir, out_dir, used):
     return f'<img src="thumbs/{esc(name)}_t.jpg" width="88" height="50" alt="">'
 
 
-def build(run_dir, out_path, findings_path):
+def summary(run):
+    """The headline numbers of one run, for before -> after."""
+    if not run:
+        return {}
+    a = [x for x in run["areas"]]
+    shots = run.get("shots", [])
+    gaps = [max(reward_gaps(x) or [0]) for x in a if x["kind"] != "throne" and not robot_cant(x)]
+    return {"places cleared": sum(x["completed"] for x in a),
+            "knockouts": sum(len(x["knockouts"]) for x in a),
+            "hits": sum(len(x["hits"]) for x in a),
+            "hits by monsters": sum(1 for x in a for h in x["hits"] if h["cause"].startswith("monster:")),
+            "gave up (too hard)": sum(too_hard(x) for x in a),
+            "near-black screens": f'{sum(s["near_black"] > TOO_DARK for s in shots)}/{len(shots)}',
+            "gold lost (times)": sum(1 for x in a for w in x["rewards"] if w["kind"] == "lost gold"),
+            "longest gap without a pickup (s)": round(max(gaps or [0])),
+            "Shadow King": next((status(x) for x in a if x["kind"] == "throne"), "-")}
+
+
+def before_after(before_dir, kid, pro):
+    sums = {sk: (summary(load(before_dir, sk)), summary(now)) for sk, now in (("kid", kid), ("pro", pro))}
+    keys = list(sums["kid"][1] or sums["pro"][1])
+    rows = "".join(f'<tr><td>{esc(k)}</td>' + "".join(f'<td>{esc(sums[sk][0].get(k, "-"))} → <b>{esc(sums[sk][1].get(k, "-"))}</b></td>' for sk in ("kid", "pro")) + "</tr>" for k in keys)
+    return ("<h2>0 · Before → after the fixes (same seed)</h2><table><tr><th>measure</th><th>kid</th><th>pro</th></tr>" + rows + "</table>")
+
+
+def build(run_dir, out_path, findings_path, before_dir=None):
     kid, pro = load(run_dir, "kid"), load(run_dir, "pro")
     if not kid and not pro:
         raise SystemExit(f"no run_kid.json or run_pro.json in {run_dir}")
@@ -315,6 +340,8 @@ def build(run_dir, out_path, findings_path):
              f'(+{model["late_chance"]:.0%} very late), aim noise {model["aim_noise"]}, overhold {model["overhold_chance"]:.0%}, short hop {model["short_hop_chance"]:.0%}, '
              f'gives up after {KIDGIVE(kid)} knockouts or {model["area_minutes"]:.0f} min · pro = CaveRobot frame-perfect</div>')
     p.append(tiles(kid, pro, rows))
+    if before_dir and (load(before_dir, "kid") or load(before_dir, "pro")):
+        p.append(before_after(before_dir, kid, pro))
     # 1 difficulty
     p.append("<h2>1 · Difficulty curve (play order)</h2>")
     mark = lambda r: "✗" if r["kid"] and too_hard(r["kid"]) else ("?" if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"])) else "")
@@ -392,8 +419,12 @@ def build(run_dir, out_path, findings_path):
              "; ".join(f'{esc(w)}: {esc(", ".join(t))}' for w, t in whys.items()) + "</div>")
     cant = [r for r in rows if robot_cant(r["kid"]) and (not r["pro"] or robot_cant(r["pro"]))]
     p.append(f'<div class="small"><b>Robot can\'t play {len(cant)} place(s)</b> (no difficulty reading; play by hand): ' +
-             "; ".join(f'{esc(r["name"])} ({esc((r["pro"] or r["kid"])["why"])[:50]})' for r in cant) + "</div>")
-    p.append('<div class="small">Notes: ' + " · ".join(esc(n) for n in notes) + "</div>")
+             ", ".join(esc(r["name"]) for r in cant) + "</div>")
+    given = [n.split("'")[1] for n in notes if "given by the playtester" in n]
+    other = [n for n in notes if "given by the playtester" not in n]
+    if given:
+        other.insert(0, f"Light Stones given by the playtester so the journey goes on (not earned): {', '.join(given)}")
+    p.append('<div class="small">Notes: ' + " · ".join(esc(n) for n in other) + "</div>")
     p.append("</body></html>")
     os.makedirs(os.path.join(out_dir, "thumbs"), exist_ok=True)
     for n in used:
@@ -412,8 +443,9 @@ def main():
     ap.add_argument("--run", default=os.path.join(ROOT, "docs/teen/playtest/run"))
     ap.add_argument("--out", default=os.path.join(ROOT, "docs/teen/playtest/report.html"))
     ap.add_argument("--findings", default=os.path.join(HERE, "findings.json"))
+    ap.add_argument("--before", default=None, help="an older run's folder: adds a before -> after table")
     a = ap.parse_args()
-    path, n = build(a.run, a.out, a.findings)
+    path, n = build(a.run, a.out, a.findings, a.before)
     print(f"report: {path} ({n} fixes)")
 
 

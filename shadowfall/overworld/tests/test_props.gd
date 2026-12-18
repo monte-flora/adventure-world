@@ -100,6 +100,7 @@ func _diff(a: Color, b: Color) -> float:
 
 
 func test_painted_props_and_ground_follow_the_gloom() -> void:
+	Game.gloom_limit = 1.0                          # every stage (kids stop at stage 1: Game.GLOOM_LIMIT)
 	Game.gloom = 0.0
 	Scenes.goto("overworld")
 	await physics_frames(2)

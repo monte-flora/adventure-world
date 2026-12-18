@@ -140,6 +140,7 @@ func test_the_painted_vine_garden_keeps_every_block() -> void:
 
 
 func test_a_painting_follows_the_gloom_and_the_dark() -> void:
+	Game.gloom_limit = 1.0                          # every stage (kids stop at stage 1: Game.GLOOM_LIMIT)
 	CaveArt.polish_root = _fake_painting()
 	Game.gloom = 1.0
 	Scenes.goto("cave", {"file": FILE})

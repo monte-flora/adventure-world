@@ -39,6 +39,11 @@ func test_items_and_gold() -> void:
 
 
 func test_lost_light() -> void:
+	check(Vitals.KEEP_GOLD, "kids keep their gold by default")
+	Game.gold = 3
+	Vitals.die({})
+	check_eq(Game.gold, 3, "by default a knockout keeps the gold")
+	Game.flags["assist_keep_gold"] = false               # Assist off: the Lost Light
 	Game.gold = 40
 	Vitals.hurt(true); Vitals.hurt(true); Vitals.hurt(true)
 	Vitals.die({"scene": "cave", "x": 3})
@@ -61,6 +66,7 @@ func test_lost_light() -> void:
 
 func test_rules_state_saves() -> void:
 	var path := "user://test_rules_save.json"
+	Game.flags["assist_keep_gold"] = false
 	Vitals.give("shard", 4)
 	Vitals.give("sun_ore", 2)
 	Sigils.gain("hardy")

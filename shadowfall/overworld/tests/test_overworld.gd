@@ -214,7 +214,7 @@ func test_nightfall_mirrors_the_centre() -> void:
 	for p in night.cells:
 		if light.cells.has(from + p):
 			total += 1
-			if night.at(p) == light.at(from + p) or night.at(p) == "G":
+			if night.at(p) == light.at(from + p) or night.at(p) == "G" or p == night.castle:
 				same += 1
 	check(total > 0 and same == total, "same footprint as the centre screens")
 	check(night.mines.size() <= 3, "at most 3 shadow caves")
@@ -223,6 +223,21 @@ func test_nightfall_mirrors_the_centre() -> void:
 	check(night.land_name("nightfall") != "", "it has a name")
 	var ow = await _open({"realm": "nightfall"})
 	check(ow.world.nightfall and ow.map.get_used_cells().size() > 0, "the Umbral Reach opens")
+
+
+## The Shadow Castle stands in Nightfall (the umbral_reach file's `castle:` line), and stepping on
+## it opens castle level 1 (playtest 2026-12-18: there was no way in on foot).
+func test_nightfall_castle_opens_the_castle() -> void:
+	var night := WorldMap.load_nightfall()
+	check(night.castle.x >= 0, "Nightfall has a castle square")
+	check_eq(night.at(night.castle), "C", "drawn as C")
+	check(night.castle_file.begins_with("castle/1_"), "it leads to castle level 1")
+	check(night.walkable(night.castle), "you can walk onto it")
+	var ow = await _open({"realm": "nightfall"})
+	ow._arrive(ow.world.castle)
+	await physics_frames(2)
+	check_eq(Scenes.current, "boss", "stepping on it opens the castle")
+	check_eq(int(Scenes.args.get("castle", 0)), 1, "at level 1")
 
 
 func test_nightfall_is_painted() -> void:

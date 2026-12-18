@@ -193,7 +193,7 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
 		show_banner(world.land_name(id))
-	if starting and world.at(c) in "MSP":
+	if starting and world.at(c) in "MSPC":
 		return
 	match world.at(c):
 		"L":
@@ -201,6 +201,9 @@ func _arrive(c: Vector2i, starting := false) -> void:
 		"M", "S":
 			if world.cave_of.has(c):
 				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c})
+		"C":
+			if realm == "nightfall":                # the Shadow Castle: its first level (boss/castle.gd)
+				Scenes.goto("boss", {"castle": 1})
 		"P":
 			if realm == "nightfall":
 				Scenes.goto("overworld", {"realm": "light", "at": _portal_in_light()})
@@ -453,7 +456,7 @@ func _spawn_monsters() -> void:
 func _beside(c: Vector2i) -> Vector2i:
 	for d in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP,
 			Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
-		if world.walkable(c + d) and world.at(c + d) not in "MSP":
+		if world.walkable(c + d) and world.at(c + d) not in "MSPC":
 			return c + d
 	return c
 

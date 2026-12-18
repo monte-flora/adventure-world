@@ -34,6 +34,8 @@ var cave_of := {}                       # Mine cell -> cave file inside levels/ 
 var waystones := {}                     # cell -> land id (each land's L)
 var gates := {}                         # cell -> {"name", "needs"}: an ability id or a number of stones
 var nightfall := false
+var castle := Vector2i(-1, -1)          # Nightfall: the Shadow Castle's square (its file's `castle:` line)
+var castle_file := ""                   # the first castle level it opens ("castle/1_....txt")
 var painted_screens := {}               # screen (column, row) -> its levels/polish/ folder ("realm_B3"): PaintedScreen
 ## Props (levels/README.md "Props on the realm"): {"name", "at": Vector2 px (the prop's anchor), "meta"}.
 var props: Array[Dictionary] = []
@@ -168,6 +170,11 @@ func dress(lf: LevelFile, file := "") -> void:
 	land["crags"] = lf.setting("crags").split(" ", false)
 	for line in lf.all("prop"):
 		add_prop(line, Vector2i.ZERO, file)
+	var c := lf.setting("castle").split(" ", false)  # "castle/1_the_gate_and_the_lava_moat.txt 22 45": file, row, column
+	if c.size() == 3:
+		castle = Vector2i(int(c[2]), int(c[1]))
+		castle_file = c[0]
+		cells[castle] = "C"                         # the mirror copies the light realm's squares: put the castle back
 
 
 ## The Umbral Reach: the centre screens, same footprint, dark terrain. Its home is the Portal.

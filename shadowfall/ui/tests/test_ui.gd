@@ -43,6 +43,12 @@ func test_title_opens_and_menu_starts() -> void:
 	_fits(t, "title")
 	t.cursor = t.items.find("New journey")
 	t.press("jump")
+	check(t.showing_story(), "New journey opens the story cards first")
+	var n := 0
+	while t.showing_story() and n < 10:
+		t.press("jump")                              # SPACE: the next card
+		n += 1
+	check_eq(n, Quests.story("opening").size(), "one press a card")
 	await frames(2)
 	check_eq(Scenes.current, "overworld", "New journey goes to the realm")
 	_after()
