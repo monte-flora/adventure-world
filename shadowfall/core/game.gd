@@ -24,6 +24,7 @@ const ABILITY_OF := {
 const GLOOM_MINUTES := 90.0
 const GLOOM_PUSH := 0.25
 const GLOOM_CAP_DROP := 0.1
+const GLOOM_LIMIT := 0.5               # never darker than stage 1 for 7-8 year olds (playtest 2026-12-18); 1.0 = the full teen dark
 const START_HEARTS := 5
 const MAX_HEARTS := 10
 const SAVE_PATH := "user://shadowfall_save.json"
@@ -32,6 +33,7 @@ const TEST_SAVE_PATH := "user://shadowfall_test_save.json"
 
 var stones: Array[String] = []          # Light Stones taken, in the order taken
 var gloom := 0.0                        # 0 (bright) .. 1 (full dark)
+var gloom_limit := GLOOM_LIMIT          # tests (and a later setting) may set 1.0
 var hearts := START_HEARTS
 var max_hearts := START_HEARTS
 var gold := 0
@@ -44,6 +46,7 @@ var save_path := SAVE_PATH              # the test runner points this at TEST_SA
 func reset() -> void:
 	stones.clear()
 	gloom = 0.0
+	gloom_limit = GLOOM_LIMIT
 	hearts = START_HEARTS
 	max_hearts = START_HEARTS
 	gold = 0
@@ -65,7 +68,7 @@ func tick(seconds: float) -> void:
 
 
 func gloom_cap() -> float:
-	return maxf(0.0, 1.0 - GLOOM_CAP_DROP * stones.size())
+	return maxf(0.0, minf(gloom_limit, 1.0 - GLOOM_CAP_DROP * stones.size()))
 
 
 ## The art's 4 darkening stages (docs/teen/art/README.md): 0, 1, 2, 3.

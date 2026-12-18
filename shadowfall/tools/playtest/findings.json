@@ -1,26 +1,6 @@
 {
- "about": "Playtest findings the numbers can't show (seen while the playtester ran, or in the code it drives). report.py merges them with its own rules and ranks by score (10 = fix first). Edit freely. Robot limits (no route: ropes, dash, wall climbs) are not fixes: the report lists them apart.",
+ "about": "Playtest findings the numbers can't show (seen while the playtester ran, or in the code it drives). report.py merges them with its own rules and ranks by score (10 = fix first). Edit freely. Robot limits (no route: ropes, dash, wall climbs) are not fixes: the report lists them apart. Fixed 2026-12-18 and removed here: the castle you couldn't walk into, the opening story cards never shown.",
  "fixes": [
-  {
-   "area": "story",
-   "score": 10,
-   "effort": "S",
-   "problem": "The end of the game can't be walked to: Nightfall's map has no castle to step into",
-   "evidence": "levels/realm/9_umbral_reach.txt draws a C (row 23) and has `castle: castle/1_... 22 45`, but WorldMap.mirror() builds Nightfall from the light realm's squares and dress() reads only its look: the C and the `castle:` line are dropped (playtester found no C). The playtester jumped to castle level 1",
-   "change": "Read `castle:` like `mine:`: put a C on the Nightfall map there; _arrive() on C opens Scenes.goto(\"boss\", {\"castle\": 1}) once the 3 shadow caves are done",
-   "where": "Nightfall (the Umbral Reach)",
-   "shot_tag": "nightfall"
-  },
-  {
-   "area": "story",
-   "score": 9,
-   "effort": "S",
-   "problem": "The opening story (5 cards: the Shadow King, the Shadowfall, the scattered Stones) is never shown",
-   "evidence": "rules/data/main_quest.json story.opening has 5 cards; nothing in ui/ calls Quests.story(); New Game goes title -> map",
-   "change": "Show the cards after New Game (one picture + 2 short lines each, any key skips); reuse them as the pause-menu 'Story so far'",
-   "where": "title",
-   "shot_tag": "title"
-  },
   {
    "area": "story",
    "score": 6,

@@ -6,19 +6,21 @@ extends CharacterBody2D
 const T := 32.0
 const KINDS := {
 	#        hp  size (px)          colour
-	"z": [3, Vector2(22, 30), Color("6b8a5a")],    # Zombie: slow walk, arms up 30 f, grab lunge
-	"k": [2, Vector2(20, 30), Color("d8d0c0")],    # Skeleton: keeps 4-7 tiles off, bow glow 1.2 s, arrow
+	"z": [3, Vector2(22, 30), Color("6b8a5a")],    # Zombie: slow walk, arms up 45 f, grab lunge
+	"k": [2, Vector2(20, 30), Color("d8d0c0")],    # Skeleton: keeps 3-7 tiles off, bow glow 2 s, arrow
 	"c": [1, Vector2(20, 20), Color("e0753a")],    # Ember Skull: floats in, flares 1.5 s, blast 2.2 tiles
 	"x": [2, Vector2(24, 16), Color("4a3658")],    # Spider: rear-up 24 f, drops on a thread
 }
 const SEE := 9.0 * T                             # how far they notice you
 const ZOMBIE_WALK := 1.5 * T
-const ZOMBIE_LUNGE := 7.0 * T
-const ZOMBIE_TELL := 30
+const ZOMBIE_LUNGE := 5.5 * T                    # was 7 (playtest 2026-12-18: zombies hit 7-8 year olds most)
+const ZOMBIE_TELL := 45                          # arms up 0.75 s before the lunge (was 30)
+const ZOMBIE_LUNGE_FRAMES := 10                  # was 12
 const SKELETON_WALK := 2.0 * T
-const SKELETON_TELL := 72                        # 1.2 s bow glow
-const SKELETON_RELOAD := 132                     # an arrow every 2.2 s
-const ARROW_SPEED := 9.0 * T
+const SKELETON_TELL := 120                       # 2 s bow glow (was 1.2 s; playtest 2026-12-18)
+const SKELETON_RELOAD := 180                     # an arrow every 3 s (was 2.2 s)
+const SKELETON_KEEP_AWAY := 3.0 * T              # backs off when you are closer than this (was 4 tiles): easier to reach
+const ARROW_SPEED := 6.5 * T                     # was 9 tiles a second
 const SKULL_FLOAT := 2.2 * T
 const SKULL_FLARE := 90                          # 1.5 s
 const SKULL_BLAST := 2.2 * T
@@ -127,7 +129,7 @@ func _zombie(to: Vector2, side: float) -> void:
 		tell -= 1
 		velocity.x = 0.0
 		if tell == 0:
-			act = 12
+			act = ZOMBIE_LUNGE_FRAMES
 		return
 	if to.length() > SEE:
 		velocity.x = 0.0
@@ -143,7 +145,7 @@ func _skeleton(to: Vector2, side: float) -> void:
 	if to.length() > SEE:
 		return
 	var d := absf(to.x)
-	if d < 4.0 * T:
+	if d < SKELETON_KEEP_AWAY:
 		velocity.x = -side * SKELETON_WALK
 	elif d > 7.0 * T:
 		velocity.x = side * SKELETON_WALK

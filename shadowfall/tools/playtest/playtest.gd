@@ -111,9 +111,10 @@ func play() -> void:
 ## The opening story cards (rules/data/main_quest.json) as the game shows them, if it does.
 func _story_cards() -> void:
 	var cards := Quests.story("opening")
-	var shown := false                   # no screen shows them (no caller of Quests.story in ui/)
+	var title = Scenes.screen
+	var shown: bool = title != null and title.has_method("showing_story")   # New journey shows them (ui/title.gd)
 	for c in cards:
-		run["story"].append({"t": now(), "where": "opening (in data)", "who": c[0], "text": c[1], "shown": shown})
+		run["story"].append({"t": now(), "where": "opening" if shown else "opening (in data)", "who": c[0], "text": c[1], "shown": shown})
 
 
 func _all_cave_files() -> PackedStringArray:
@@ -219,7 +220,7 @@ func walk_to(world: WorldMap, to: Vector2i, label: String) -> bool:
 			leg["why"] = "stuck against something on the map"
 			break
 	leg["seconds"] = snappedf((frame - start) / 60.0, 0.1)
-	if Scenes.current == "cave":
+	if Scenes.current in ["cave", "boss"]:
 		leg["walked"] = true
 		return true
 	return await _jump_to(to, leg)
@@ -231,7 +232,7 @@ func _jump_to(to: Vector2i, leg: Dictionary) -> bool:
 	var ow = Scenes.screen
 	ow._arrive(to)                                # step onto the Mine
 	await physics_frames(2)
-	return Scenes.current == "cave"
+	return Scenes.current in ["cave", "boss"]
 
 
 func _fight_on_map(ow, hero: HeroTop) -> void:
@@ -388,12 +389,14 @@ func play_endgame(world: WorldMap) -> void:
 		if Scenes.current != "overworld" or Scenes.screen.realm != "nightfall":
 			Scenes.goto("overworld", {"realm": "nightfall", "at": mine})
 			await physics_frames(3)
-	# the castle: the map draws it (C) but stepping on it opens nothing today
+	# the castle: Nightfall's C square opens castle level 1
 	var castle := night._first("C")
 	if castle.x < 0:
 		run["notes"].append("Nightfall's map has no castle square (C): no way in on foot; jumped to castle 1")
 	else:
-		run["notes"].append("castle square %s: stepping on it opens nothing (overworld._arrive has no C); jumped to castle 1" % str(castle))
+		await walk_to(night, castle, "the Shadow Castle")
+		if Scenes.current != "boss":
+			run["notes"].append("castle square %s: stepping on it didn't open the castle; jumped to castle 1" % str(castle))
 	for n in range(1, Castle.LEVELS + 1):
 		await play_castle(n)
 	await play_throne()

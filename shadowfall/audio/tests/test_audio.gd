@@ -19,6 +19,7 @@ func test_stems_switch_with_gloom() -> void:
 	check_eq(Audio.dark, 0.0, "bright world: no dark stem")
 	check(s.get_sync_stream_volume(1) <= Audio.SILENT_DB, "dark stem silent at gloom 0")
 	check(is_equal_approx(s.get_sync_stream_volume(0), 0.0), "base stem full at gloom 0")
+	Game.gloom_limit = 1.0                # the full teen dark
 	Game.tick(Game.GLOOM_MINUTES * 60.0)  # all the way dark
 	check_eq(Game.gloom, 1.0, "gloom reached 1")
 	Audio.update()

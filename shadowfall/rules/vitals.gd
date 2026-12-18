@@ -9,6 +9,7 @@ const LUMEN_MAX := 3.0             # the meter holds 3 heal charges
 const LUMEN_PER_SWORD_HIT := 1.0 / 3.0   # 3 sword hits fill 1 charge
 const LUMEN_PER_ARROW_HIT := 1.0 / 9.0   # an arrow hit fills a third of a sword hit
 const ITEMS := ["arrows", "sun_ore", "shard"]
+const KEEP_GOLD := true            # a knockout keeps your gold (no Lost Light) unless Assist turns it off (playtest 2026-12-18)
 
 
 static func _items() -> Dictionary:
@@ -135,9 +136,9 @@ static func refund_lumen_charge() -> void:
 ## You fell. Your gold drops where you died as a Lost Light (any older one is gone for good),
 ## and your hearts come back for the respawn at the last checkpoint. `where` is whatever the
 ## caller needs to find the spot again, e.g. {"scene": "cave", "file": ..., "x": .., "y": ..}.
-## Assist can turn the Lost Light off (Game.flags["assist_keep_gold"] = true): then gold stays.
+## KEEP_GOLD: by default the gold stays (no Lost Light); Game.flags["assist_keep_gold"] = false brings the Lost Light back.
 static func die(where: Dictionary) -> void:
-	if Game.flags.get("assist_keep_gold", false):
+	if Game.flags.get("assist_keep_gold", KEEP_GOLD):
 		Game.flags.erase("lost_light")
 	elif Game.gold > 0:
 		Game.flags["lost_light"] = {"gold": Game.gold, "where": where}

@@ -22,6 +22,7 @@ const PHASE_2_AT := 54                  # 60%
 const PHASE_3_AT := 27                  # 30%
 const CROWN_HITS := 3
 const HIT := 2                          # bosses hit for 2 hearts
+const PHASE1_HIT := 1                   # ...but only 1 in the first phase, while you learn him (playtest 2026-12-18)
 const PIT := 1                          # falling into the void costs 1
 const KING_SIZE := Vector2(64, 120)
 const KING_SPEED := 80.0
@@ -180,6 +181,8 @@ func _face() -> void:
 func _hurt_hero(from_x: float, hearts := HIT) -> void:
 	if hero.untouchable() or won:
 		return
+	if phase == 1:
+		hearts = mini(hearts, PHASE1_HIT)
 	Game.hearts = maxi(0, Game.hearts - hearts)
 	hero.hurt(from_x)
 	hitstop = 10 * FR

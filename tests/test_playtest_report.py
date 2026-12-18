@@ -59,5 +59,9 @@ def test_report_builds_from_a_fixture(tmp_path):
     assert (tmp_path / "page" / "thumbs" / "001_kid_hit_t.jpg").exists()
     assert "Robot can't play 1 place" in page             # a robot limit, kept apart from difficulty
     assert report.status(kid["areas"][0]) == "too hard" and report.status(kid["areas"][2]) == "robot can't"
+    path, n = report.build(str(run), str(out), str(findings), before_dir=str(run))
+    page = out.read_text()
+    assert "Before → after" in page and "places cleared" in page
+    assert report.summary(kid)["places cleared"] == 1 and report.summary(kid)["gave up (too hard)"] == 1
     assert report.reward_gaps(kid["areas"][0]) == [50.0, 40.0]
     assert len(report.repeated(kid["shots"])) == 1        # two screens with the same thumbprint

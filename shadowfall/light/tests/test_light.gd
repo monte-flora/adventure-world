@@ -84,12 +84,12 @@ func test_lantern_and_crystals() -> void:
 	world.add_child(hero)
 	var l := _light(true)
 	var lan := l.follow(hero)
-	check_eq(lan.radius, 130.0, "lantern is 130 px")
+	check_eq(lan.radius, LightPool.LANTERN, "lantern is LightPool.LANTERN px")
 	l.add_crystal(world, Vector2(500, 300))
 	l.add_crystal(world, Vector2(5000, 300))          # off screen
 	var pools := l.screen_pools()
 	check_eq(pools.size(), 2, "lantern + the crystal on screen")
-	check(pools[0][0].is_equal_approx(Vector2(300, 200)) and pools[0][1] == 130.0, "lantern pool on the hero")
+	check(pools[0][0].is_equal_approx(Vector2(300, 200)) and pools[0][1] == LightPool.LANTERN, "lantern pool on the hero")
 	check(pools[1][1] >= 30.0 and pools[1][1] <= 40.0, "crystal pool 30-40 px")
 	hero.position.x += 50
 	check(l.screen_pools()[0][0].is_equal_approx(Vector2(350, 200)), "lantern walks with the hero")

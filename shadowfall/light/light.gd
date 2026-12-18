@@ -20,7 +20,7 @@ extends CanvasLayer
 
 const LAYER := 50
 const HUD_LAYER := 100
-const DARK_PLACE := 0.75             # ink0 alpha in a dark cave (art README: about 75%)
+const DARK_PLACE := 0.55             # ink0 alpha in a dark cave (was 0.75; playtest 2026-12-18: too dark for 7-8)
 const DARK_STAGE_3 := 0.5            # ink0 alpha at gloom stage 3 outside dark places
 const MAX_POOLS := 16
 const RINGS := [[0.45, 0.0], [0.72, 1.0 / 3.0], [1.0, 2.0 / 3.0]]   # [radius fraction, share of the dark]
