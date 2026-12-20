@@ -2,7 +2,7 @@ extends Node
 ## The automated playtester: plays Shadowfall start to end like a player would, and writes what
 ## happened to <out>/run_<skill>.json for tools/playtest/report.py.
 ##   godot --path shadowfall --fixed-fps 60 --audio-driver Dummy res://tools/playtest/playtest.tscn -- \
-##     --skill=kid|pro [--seed=1] [--only=03_blue] [--out=/abs/dir] [--no-shots] [--minutes=8]
+##     --skill=kid|pro [--seed=1] [--only=03_blue|throne|castle] [--out=/abs/dir] [--no-shots] [--minutes=8]
 ## The journey: title, then each land in story order: walk the map to each of its Mines (nearest
 ## first), play the cave with the robot (PlayRobot + KidHands), talk to the land's people; then the
 ## Shadowgate, the Portal, Nightfall's caves, the 5 castle levels and the Shadow King.
@@ -75,6 +75,7 @@ func setup(skill_name: String, s: int) -> void:
 	skill = skill_name
 	seed_value = s
 	hands = KidHands.new(skill, s)
+	seed(s)                                  # the game's own randi() (the Shadow King's retries) repeats too
 	seen = {}
 	run = {"skill": skill, "seed": seed_value, "date": Time.get_datetime_string_from_system(true) + "Z",
 		"godot": Engine.get_version_info().string, "model": _model(), "areas": [], "legs": [], "story": [],
@@ -90,6 +91,20 @@ func _model() -> Dictionary:
 
 func play() -> void:
 	setup(skill, seed_value)
+	if only == "throne":                     # --only=throne: just the Shadow King (all 7 stones, Sunfang)
+		for st in Game.STONES:
+			Game.take_stone(st)
+		Castle.forge_sunfang()
+		await play_throne()
+		return
+	if only == "castle-route":               # --only=castle-route: does the robot's planner find start -> key/lever -> door?
+		for n in range(1, Castle.LEVELS + 1):
+			print("  route castle %d: %s" % [n, await castle_route(n)])
+		return
+	if only == "castle":                     # --only=castle: the 5 castle levels in a row
+		for n in range(1, Castle.LEVELS + 1):
+			await play_castle(n)
+		return
 	if only != "":
 		for f in _all_cave_files():
 			if only in f:
@@ -402,6 +417,27 @@ func play_endgame(world: WorldMap) -> void:
 	await play_throne()
 
 
+## The planner's check of a castle level (no physics): a route from the start to the key (or next
+## to the lever), and from there to the door. "ok", or which leg has no route.
+func castle_route(n: int) -> String:
+	Scenes.goto("boss", {"castle": n})
+	await physics_frames(3)
+	var boss = Scenes.screen
+	var bot := PlayRobot.new(boss.cave, KidHands.new("pro", 1), true, boss)
+	var first: Array = boss.key_cells.filter(func(c): return bot.standable(c)) if not boss.key_cells.is_empty() else bot._goals_next_to("L")
+	var to_key := bot.route(first)
+	if to_key.is_empty() and bot.here() not in first:
+		return "no route to the key/lever"
+	if first.is_empty():
+		return "no key/lever cell"
+	var at: Vector2i = to_key[-1][1] if not to_key.is_empty() else bot.here()
+	boss.cave.hero.position = boss.cave._cell_spot(at)
+	boss.has_key = true
+	boss.cave.pull_lever()
+	var to_door := bot.route(bot._goals_on("D"))
+	return "ok (%d + %d moves)" % [to_key.size(), to_door.size()] if not to_door.is_empty() else "no route from the key to the door"
+
+
 func play_castle(n: int) -> void:
 	Scenes.goto("boss", {"castle": n})
 	await physics_frames(3)
@@ -460,7 +496,8 @@ func play_throne() -> void:
 			phase = f.phase
 			r["new"].append({"t": snappedf((frame - start) / 60.0, 0.1), "what": "Shadow King phase %d" % phase})
 		if Game.hearts < hearts:
-			r["hits"].append({"t": snappedf((frame - start) / 60.0, 0.1), "cause": "the Shadow King (phase %d)" % phase})
+			r["hits"].append({"t": snappedf((frame - start) / 60.0, 0.1), "cause": "the Shadow King (phase %d)" % phase,
+				"attack": f.state, "hazards": f.hazards.map(func(z): return z.get("kind", "")) if "hazards" in f else []})
 		hearts = Game.hearts
 		bot.drive(f)
 		hands.before(f.hero)

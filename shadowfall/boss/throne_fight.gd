@@ -18,11 +18,21 @@ const WALL_R := 928.0
 const CEIL_Y := 32.0
 const FR := 1.0 / 60.0                  # one frame
 const MAX_HP := 90                      # at Sunfang damage (7)
-const PHASE_2_AT := 54                  # 60%
+const PHASE_2_AT := 63                  # 70% (was 60%; playtest round 2: a shorter first phase for 7-8)
 const PHASE_3_AT := 27                  # 30%
 const CROWN_HITS := 3
 const HIT := 2                          # bosses hit for 2 hearts
 const PHASE1_HIT := 1                   # ...but only 1 in the first phase, while you learn him (playtest 2026-12-18)
+const PHASE2_HIT := 1                   # ...and in the Eclipse (playtest round 2); the Fall still takes 2
+const FIREBALLS := 1                    # fireballs a volley in the first phase (was 3; playtest round 2: 7-8 year olds were hit most by these)
+const FIREBALL_SPEED := 270.0           # px/s (tried 210 and 330: both are harder to jump)
+const FIREBALL_SIZE := 16.0            # px (was 22): a short hop clears it
+const FIREBALL_GAP := 0.7               # s between fireballs (was 0.45)
+const WAVE_SPEED := 270.0               # px/s, the slam's floor waves (was 330)
+const RETRY_FROM_PHASE := true          # lose, and you try again from the phase you reached (playtest round 2)
+const ECLIPSE_ORBS := 2                 # shadow orbs he casts in the Eclipse (was 3; playtest round 2)
+const ORB_HOME := 60.0                  # px/s the orbs drift after you (was 75)
+const PHASE_HEARTS := 2                 # hearts back when a new phase begins (a breather)
 const PIT := 1                          # falling into the void costs 1
 const KING_SIZE := Vector2(64, 120)
 const KING_SPEED := 80.0
@@ -183,6 +193,8 @@ func _hurt_hero(from_x: float, hearts := HIT) -> void:
 		return
 	if phase == 1:
 		hearts = mini(hearts, PHASE1_HIT)
+	elif phase == 2:
+		hearts = mini(hearts, PHASE2_HIT)
 	Game.hearts = maxi(0, Game.hearts - hearts)
 	hero.hurt(from_x)
 	hitstop = 10 * FR
@@ -246,15 +258,15 @@ func _blade_phase(dt: float) -> void:
 		"aim":                                       # 36 f: his hand fills with fire
 			_face()
 			if t >= 0.6:
-				shots = 3
+				shots = FIREBALLS
 				_go("throw")
-				t = 0.45
+				t = FIREBALL_GAP
 		"throw":
-			if t >= 0.45:
+			if t >= FIREBALL_GAP:
 				t = 0.0
 				shots -= 1
-				_add({"kind": "fireball", "rect": Rect2(king.x + facing * 40.0 - 11, FLOOR_Y - 24, 22, 22),
-					"vel": Vector2(facing * 270.0, 0), "life": 6.0, "dodge": "jump", "slash": true})
+				_add({"kind": "fireball", "rect": Rect2(king.x + facing * 40.0 - FIREBALL_SIZE / 2.0, FLOOR_Y - FIREBALL_SIZE - 2.0, FIREBALL_SIZE, FIREBALL_SIZE),
+					"vel": Vector2(facing * FIREBALL_SPEED, 0), "life": 6.0, "dodge": "jump", "slash": true})
 				_ev("sfx", {"name": "boss_fire"})
 				if shots <= 0:
 					_go("tired")
@@ -284,7 +296,7 @@ func _blade_phase(dt: float) -> void:
 				_ev("sfx", {"name": "boss_land"})
 				for dir in [-1, 1]:
 					_add({"kind": "wave", "rect": Rect2(king.x + dir * 36.0 - 8, FLOOR_Y - 18, 16, 18),
-						"vel": Vector2(dir * 330.0, 0), "life": 3.0, "dodge": "jump"})
+						"vel": Vector2(dir * WAVE_SPEED, 0), "life": 3.0, "dodge": "jump"})
 				_go("landed")
 		"landed":
 			if t >= 0.9:
@@ -353,9 +365,9 @@ func _eclipse_phase(_dt: float) -> void:
 		"cast":                                      # 36 f: shadow gathers in his hand
 			_face()
 			if t >= 0.6:
-				for i in 3:
+				for i in ECLIPSE_ORBS:
 					_add({"kind": "orb", "rect": Rect2(king.x - 12 + (i - 1) * 40, king.y - 70 - i * 10, 24, 24),
-						"vel": Vector2(), "life": 5.0, "home": 75.0 + i * 10.0, "dodge": "slash",
+						"vel": Vector2(), "life": 5.0, "home": ORB_HOME + i * 10.0, "dodge": "slash",
 						"pogo": true, "slash": true})
 				_go("spent")
 		"spent":
@@ -522,6 +534,8 @@ func _phase(n: int) -> void:
 	slowmo = 0.4
 	_shake(6, 30)
 	_ev("phase", {"phase": n})
+	Game.hearts = mini(Game.max_hearts, Game.hearts + PHASE_HEARTS)
+	Game.changed.emit()
 	if n == 2:
 		_say("eclipse")
 		_go("roar")
@@ -533,6 +547,16 @@ func _phase(n: int) -> void:
 		crown = king + Vector2(0, -KING_SIZE.y / 2.0 - 8)
 		crown_state = "float"
 		_go("shatter")
+
+
+## A retry that starts at phase n (2 or 3) with his hp at that phase's start.
+func start_at_phase(n: int) -> void:
+	if n >= 2:
+		hp = PHASE_2_AT
+		_phase(2)
+	if n >= 3:
+		_phase(3)
+	events.clear()
 
 
 ## The floor breaks into 5 platforms over the void, with 2 high ledges.
