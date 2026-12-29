@@ -11,7 +11,7 @@ extends Node2D
 ## (interact) to talk; the talk runs in ui/dialogue_box (music ducked), then may open the shop or forge.
 
 const TILE := LevelFile.TILE
-const MONSTERS_PER_LAND := 3
+const MONSTERS_PER_LAND := 4                 # 3 on the smaller map (30 × 17 screens): about as many per walk
 var world: WorldMap
 var realm := "light"
 var map: TileMapLayer                         # the ground: grass, path, water

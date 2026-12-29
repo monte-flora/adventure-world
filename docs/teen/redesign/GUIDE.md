@@ -82,21 +82,14 @@ gloom stage 1 a screenshot is ≤ 45 % near-black and mean brightness ≥ 0.20 (
 
 Shared by all: `mine_mouth`, `waystone`, the gates (`ivy_cliff`, `rubble_heap`, `shadow_thorns`, `riven_boulder`).
 
-**Map density** (per screen with ≥ 100 of the land's squares)
+**Room to walk** (overworld v2, 2026-12-29: this replaces the "map density" minimums; the lands looked crowded)
 
-| Number | Target |
-|---|---|
-| bare: squares with no prop or feature tile within 3 squares | ≤ 10 % |
-| dress: props + half the forest `F` and crag `X` squares, per 100 squares | ≥ 6 |
-| props: hand-placed `prop:` lines per 100 squares (15 on a full screen) | ≥ 3 |
-| kinds: different props on the screen | ≥ 6 |
-| own: props from the land's kit (not counting mine_mouth, waystone) | ≥ 50 % |
-| `ground: painted`; every prop has a file in `props/` | yes |
+The map is 6 × 5 screens of 38 × 21 squares (it was 30 × 17). The numbers, and how the map grew, are in
+`levels/realm/README.md` ("Room to walk"): paths 3 squares wide, at most 5 % of the open ground in a lane under
+3 wide, and a thing to do within 10 s of walking from anywhere. `ground: painted`; every prop has a file.
 
 Compose each screen: one landmark or cluster (a hut + fence + cart), a path that leads to it, 2-3 small groups
-of 3 (tree, bush, rock), and a clear walking lane 2 squares wide. Water and ice count as ground: dress them
-(crags, spires, reeds, drifts). Never cover `M S L H T + P`. Don't change the letters (gates, Mines, paths
-are tested); add and move `prop:` lines.
+of 3 (tree, bush, rock), and clear walking lanes 3 squares wide between the groups. Never cover `M S L H T + P`.
 
 ## (c) How a builder verifies
 
