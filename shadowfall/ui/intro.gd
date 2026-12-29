@@ -37,6 +37,18 @@ const GATE_DOOR := Vector2(256, 335)
 const BAND := 148.0                     # the caption band's height
 const STONES: Array[Color] = [Color("ffd24a"), Color("ff8a4a"), Color("7be07a"), Color("5ad0ff"),
 	Color("c8f0ff"), Color("b07cff"), Color("ffffff")]
+## The figures: every number that depends on a sprite sheet's drawing is here. `size` is its scale in
+## the world; the spots are in the sheet's own pixels from the feet (the JSON origin), sheet facing right.
+## Tuned to the painted sheets; the drawn stand-in sheets use the same cells, so they work too.
+const FIGURES := {
+	"shadow_king": {"size": 1.1, "eye": Vector2(-8, -190), "gem": Vector2(0, -150), "orb": Vector2(-58, -215)},
+	"hero_side": {"size": 3.0, "lantern": Vector2(14, -27), "lantern_up": Vector2(-14, -46)},
+	"people_warden": {"size": 3.0},
+	"monster_gloom_slime": {"size": 5.0},
+	"monster_cave_bat": {"size": 4.0},
+	"monster_shade": {"size": 3.5},
+	"monster_umbral_hound": {"size": 3.0},
+}
 ## What each card's picture word plays, and how much of the music's dark stem it lets in.
 const SCENES := {
 	"hollow": {"dark": 0.0}, "king": {"dark": 0.5}, "portal": {"dark": 0.7},
@@ -52,7 +64,7 @@ var key := ""                           # its scene: a key of SCENES
 var cam := REST                         # the world spot at the middle of the screen
 var zoom := 1.0
 var world: Node2D                       # the painting and all that stands on it
-var front: Node2D                       # moves more (mist, grass)
+var front: Node2D                       # moves more than the world (mist)
 var _scene: Control                     # all of the scene on screen; freeing it stops its tweens
 var _fader: ColorRect
 var _head: Label
@@ -194,45 +206,48 @@ func _scene_hollow() -> void:
 	_pulse(_light(world, SUN, Color(1.0, 0.92, 0.6, 0.5), 7.0), 0.5, 0.3, 0.0)
 	var gate := _gate()
 	cam = Vector2(672, 245)                 # the sun first, then down to the Gate
-	_camera(_look(672, HILL, 1.2), 1.2, 8.0)
+	_camera(_look(672, HILL, 1.2), 1.2, 5.5)
 	var t := _tw()
 	for i in 7:
 		var st := _stone(gate, i)
 		st.scale = Vector2.ZERO
-		t.tween_property(st, "scale", Vector2.ONE, 0.5).set_delay(2.0 + i * 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(st, "scale", Vector2.ONE, 0.5).set_delay(3.2 + i * 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	var ring := _light(world, _on_gate(GATE_DOOR), Color(1.0, 0.86, 0.45, 0.0), 5.0)
-	t.tween_callback(Audio.play_sfx.bind("stone")).set_delay(5.6)
-	t.tween_property(ring, "modulate:a", 0.4, 0.6).set_delay(5.6)
-	t.tween_property(ring, "scale", Vector2(9, 9), 2.4).set_delay(5.6)
-	t.tween_property(ring, "modulate:a", 0.1, 1.8).set_delay(6.4)
+	t.tween_callback(Audio.play_sfx.bind("stone")).set_delay(6.0)
+	t.tween_property(ring, "modulate:a", 0.4, 0.6).set_delay(6.0)
+	t.tween_property(ring, "scale", Vector2(9, 9), 2.4).set_delay(6.0)
+	t.tween_property(ring, "modulate:a", 0.1, 1.8).set_delay(6.8)
 	_motes(Color(1.0, 0.95, 0.6, 0.8), 26, Vector2(8, -6))
-	_grass(Color("2f5a34"), HILL)
 
 
 ## The Shadow King: the prince of the sunless Reach looks up at one beam of sun, and it is shut away.
 func _scene_king() -> void:
 	_back("reach_back")
-	var beam := Polygon2D.new()
-	beam.polygon = PackedVector2Array([Vector2(960, -40), Vector2(1100, -40), Vector2(1010, LEDGE + 24), Vector2(760, LEDGE + 24)])
-	beam.color = Color(1.0, 0.9, 0.55, 0.42)
-	beam.material = _additive()
-	world.add_child(beam)
-	var pool := _light(world, Vector2(885, LEDGE + 6), Color(1.0, 0.9, 0.55, 0.5), 5.0)
-	pool.scale.y = 1.2
-	var king := _actor("shadow_king", "float", Vector2(250, LEDGE), 1.25)
-	var eye := _light(king, Vector2(4, -196), Color(0.75, 0.4, 1.0, 0.0), 1.2)
+	var beam := _light(world, Vector2(900, LEDGE - 330), Color(1.0, 0.9, 0.55, 0.6), 1.0)   # a soft shaft of sun
+	beam.scale = Vector2(2.6, 9.0)
+	beam.rotation = 0.22
+	var pool := _light(world, Vector2(860, LEDGE - 4), Color(1.0, 0.9, 0.55, 0.5), 1.0)
+	pool.scale = Vector2(4.6, 1.3)
+	var king := _actor("shadow_king", "float", Vector2(250, LEDGE))
+	var eye := _spot(king, "eye", Color(0.75, 0.4, 1.0, 0.0), 0.7)
+	var gem := _spot(king, "gem", Color(0.75, 0.4, 1.0, 0.0), 0.9)
+	var orb := _spot(king, "orb", Color(0.8, 0.45, 1.0, 0.0), 1.3)
 	cam = _look(600, LEDGE, 1.0)
-	_camera(_look(700, LEDGE, 1.18), 1.18, 8.5)
+	_camera(_look(700, LEDGE, 1.15), 1.15, 8.5)
 	var t := _tw()
-	t.tween_property(king, "position:x", 640.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(king, "position:x", 610.0, 3.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_callback(king.play.bind("idle")).set_delay(3.4)
-	t.tween_property(beam, "color:a", 0.0, 2.4).set_delay(4.2)      # the sun is shut away
-	t.tween_property(beam, "scale:x", 0.2, 2.4).set_delay(4.2)
-	t.tween_property(beam, "position:x", 800.0, 2.4).set_delay(4.2)
-	t.tween_property(pool, "modulate:a", 0.0, 2.4).set_delay(4.2)
-	t.tween_callback(Audio.play_sfx.bind("king")).set_delay(6.4)
-	t.tween_property(eye, "modulate:a", 0.8, 1.5).set_delay(6.4)   # his crown of shadow wakes
-	t.tween_callback(_wisps.bind(Vector2(640, LEDGE), Color(0.6, 0.35, 0.95, 0.45))).set_delay(6.0)
+	for l: Sprite2D in [beam, pool]:                                # the sun is shut away
+		t.tween_property(l, "modulate:a", 0.0, 2.4).set_delay(4.2)
+	t.tween_property(beam, "scale:x", 0.5, 2.4).set_delay(4.2)
+	t.tween_callback(Audio.play_sfx.bind("king")).set_delay(6.6)
+	t.tween_callback(king.play.bind("cast")).set_delay(6.6)        # he takes up his crown of shadow
+	t.tween_property(orb, "modulate:a", 0.7, 0.5).set_delay(6.8)
+	t.tween_property(eye, "modulate:a", 0.7, 1.2).set_delay(6.8)
+	t.tween_property(gem, "modulate:a", 0.6, 1.2).set_delay(6.8)
+	t.tween_callback(_wisps.bind(Vector2(610, LEDGE), Color(0.6, 0.35, 0.95, 0.45))).set_delay(6.4)
+	t.tween_property(orb, "modulate:a", 0.0, 0.6).set_delay(9.4)
+	t.tween_callback(king.play.bind("idle")).set_delay(9.8)
 	_motes(Color(0.55, 0.85, 1.0, 0.6), 18, Vector2(-5, -8))
 	_mist(Color(0.5, 0.45, 0.9, 0.16), LEDGE)
 
@@ -277,7 +292,6 @@ func _scene_portal() -> void:
 		loop.tween_property(m, "modulate:a", 0.0, 0.3)
 	_pulse(seam, 0.75, 1.1, 7.0)
 	_mist(Color(0.55, 0.4, 0.9, 0.14), HILL)
-	_grass(Color("2a3e4a"), HILL)
 
 
 ## The Stones are scattered: seven lights fall away over the woods, and the gloom's creatures come looking.
@@ -301,26 +315,25 @@ func _scene_monsters() -> void:
 		t.tween_callback(trail.set_emitting.bind(false)).set_delay(when + 1.8)
 	t.tween_callback(Audio.play_sfx.bind("stone")).set_delay(0.5)
 	# the creatures: a slime hops in, a bat loops over, a shade peeks out, a hound trots up and sniffs
-	var slime := _actor("monster_gloom_slime", "move", Vector2(420, PATH), 5.0)
+	var slime := _actor("monster_gloom_slime", "move", Vector2(440, PATH))
 	slime.modulate.a = 0.0
-	t.tween_property(slime, "modulate:a", 1.0, 0.6).set_delay(4.6)
-	t.tween_property(slime, "position:x", 640.0, 4.5).set_delay(4.6)
+	t.tween_property(slime, "modulate:a", 1.0, 0.6).set_delay(5.2)
+	t.tween_property(slime, "position:x", 640.0, 4.5).set_delay(5.2)
 	_hop(slime, 22.0, 0.5)
-	var bat := _actor("monster_cave_bat", "move", Vector2(1420, 480), 4.0)
+	var bat := _actor("monster_cave_bat", "move", Vector2(1420, 500))
 	bat.flip_h = true
-	t.tween_property(bat, "position:x", 700.0, 6.0).set_delay(4.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(bat, "position:x", 720.0, 6.0).set_delay(5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_hop(bat, 34.0, 1.1)
-	var shade := _actor("monster_shade", "move", CAVE, 3.5)
+	var shade := _actor("monster_shade", "move", CAVE)
 	shade.flip_h = true
 	shade.modulate.a = 0.0
-	t.tween_property(shade, "modulate:a", 0.9, 1.4).set_delay(5.4)
-	var hound := _actor("monster_umbral_hound", "move", Vector2(1460, PATH + 20), 3.0)
+	t.tween_property(shade, "modulate:a", 0.9, 1.4).set_delay(6.0)
+	var hound := _actor("monster_umbral_hound", "move", Vector2(1460, PATH + 20))
 	hound.flip_h = true
-	t.tween_property(hound, "position:x", 900.0, 3.6).set_delay(5.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_callback(hound.set_speed_scale.bind(0.35)).set_delay(9.2)
+	t.tween_property(hound, "position:x", 900.0, 3.6).set_delay(6.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_callback(hound.set_speed_scale.bind(0.35)).set_delay(9.8)
 	_motes(Color(0.75, 1.0, 0.6, 0.8), 16, Vector2(4, -4))
 	_mist(Color(0.6, 0.8, 0.9, 0.16), PATH)
-	_grass(Color("1c2e30"), PATH)
 
 
 ## Emberhold: the last lit village. The hero walks in to Warden Maera at the lantern and lifts the light.
@@ -329,23 +342,24 @@ func _scene_light() -> void:
 	world.modulate = Color(0.8, 0.84, 1.0)
 	var lamp := _light(world, LAMP, Color(1.0, 0.78, 0.4, 0.55), 5.0)
 	_pulse(lamp, 0.55, 0.75, 0.0)
-	var maera := _actor("people_warden", "idle_side", Vector2(790, SQUARE), 3.0)
+	var maera := _actor("people_warden", "idle_side", Vector2(790, SQUARE))
 	maera.flip_h = true
-	var hero := _actor("hero_side", "run", Vector2(120, SQUARE), 3.0)
-	var shine := _light(hero, Vector2(8, -30), Color(1.0, 0.85, 0.5, 0.35), 1.0)
-	cam = Vector2(668, 330)                 # the lantern first, then back to show the whole square
-	zoom = 1.15
-	_camera(_look(660, SQUARE, 0.9), 0.9, 8.0)
+	var hero := _actor("hero_side", "run", Vector2(150, SQUARE))
+	var shine := _spot(hero, "lantern", Color(1.0, 0.85, 0.5, 0.35), 1.0)
+	var up: Vector2 = FIGURES["hero_side"]["lantern_up"]
+	cam = _look(600, SQUARE, 0.9)           # the whole square, lantern to cobbles, from the start
+	zoom = 0.9
+	_camera(_look(680, SQUARE, 0.94), 0.94, 8.0)
 	var t := _tw()
 	t.tween_property(hero, "position:x", 560.0, 3.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	t.tween_callback(hero.play.bind("idle")).set_delay(3.6)
 	t.tween_callback(hero.play.bind("lantern_raise")).set_delay(5.0)
 	t.tween_callback(Audio.play_sfx.bind("checkpoint")).set_delay(5.3)
-	t.tween_property(shine, "position:y", -52.0, 0.4).set_delay(5.0)
-	t.tween_property(shine, "scale", Vector2(3.4, 3.4), 1.6).set_delay(5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_property(shine, "modulate:a", 0.6, 1.6).set_delay(5.2)
+	t.tween_property(shine, "position", up, 0.3).set_delay(5.0)
+	t.tween_property(shine, "scale", shine.scale * 2.6, 1.6).set_delay(5.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	t.tween_property(shine, "modulate:a", 0.5, 1.6).set_delay(5.2)
 	t.tween_property(world, "modulate", Color(1.0, 0.97, 0.9), 2.4).set_delay(5.2)   # the square warms up
-	t.tween_callback(_embers.bind(Vector2(580, SQUARE - 60))).set_delay(5.2)
+	t.tween_callback(_embers.bind(Vector2(560, SQUARE - 150))).set_delay(5.2)
 	_embers(LAMP + Vector2(0, 20))
 	_motes(Color(1.0, 0.75, 0.4, 0.7), 14, Vector2(3, -10))
 
@@ -421,18 +435,26 @@ func _stone(_gate_sprite: Sprite2D, i: int) -> Node2D:
 	return st
 
 
-## One of the game's sprites standing on the world, feet on `at`.
-func _actor(sheet: String, anim: String, at: Vector2, size: float) -> AnimatedSprite2D:
+## One of the game's sprites standing on the world, feet on `at`, at its FIGURES size.
+func _actor(sheet: String, anim: String, at: Vector2) -> AnimatedSprite2D:
 	var a := AnimatedSprite2D.new()
 	a.name = sheet
 	a.sprite_frames = ArtSheet.frames(sheet)
 	a.offset = ArtSheet.offset(sheet)
 	a.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var size: float = FIGURES[sheet]["size"]
 	a.scale = Vector2(size, size)
 	a.position = at
 	world.add_child(a)
 	a.play(anim)
 	return a
+
+
+## A light on one of a figure's FIGURES spots (its eye, its lantern); it moves with the figure.
+func _spot(actor: AnimatedSprite2D, spot: String, colour: Color, size: float) -> Sprite2D:
+	var l := _light(actor, FIGURES[str(actor.name)][spot], colour, 1.0)
+	l.scale = Vector2(size, size) / actor.scale
+	return l
 
 
 ## A little up-and-down for ever (a hop, a flutter).
@@ -449,9 +471,7 @@ func _light(parent: Node, at: Vector2, colour: Color, size: float) -> Sprite2D:
 	s.material = _additive()
 	s.modulate = colour
 	s.position = at
-	s.scale = Vector2(size, size) / (parent.scale if parent is AnimatedSprite2D else Vector2.ONE)
-	if parent is AnimatedSprite2D:
-		s.position /= parent.scale
+	s.scale = Vector2(size, size)
 	parent.add_child(s)
 	return s
 
@@ -530,22 +550,6 @@ func _mist(colour: Color, ground: float) -> void:
 		var t := _scene.create_tween().set_loops()
 		t.tween_property(m, "position:x", m.position.x + 240.0 * (1 - 2 * i), 9.0).set_trans(Tween.TRANS_SINE)
 		t.tween_property(m, "position:x", m.position.x, 9.0).set_trans(Tween.TRANS_SINE)
-
-
-## Dark grass in the two bottom corners on the front plane: it slides faster than the world (depth).
-func _grass(colour: Color, ground: float) -> void:
-	for side in 2:
-		var pts := PackedVector2Array([Vector2(-200, 1000)])
-		for i in 30:                                 # blades: tall at the screen's edge, low towards the middle
-			pts.append(Vector2(-200 + i * 20, lerpf(ground - 150, ground + 40, i / 29.0) - (i % 2) * 30))
-		pts.append(Vector2(400, 1000))
-		var g := Polygon2D.new()
-		g.polygon = pts
-		g.color = colour
-		if side == 1:
-			g.scale.x = -1
-			g.position.x = BACK.x
-		front.add_child(g)
 
 
 static func _glow_texture() -> GradientTexture2D:
