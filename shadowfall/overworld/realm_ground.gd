@@ -16,7 +16,8 @@ const FALLBACK := {"cliff": "rocky_ground", "deep_water": "shallow_water", "fore
 const WATER := ["shallow_water", "deep_water"]   # these ripple (the shader moves them with TIME)
 const DIR := "res://realm/ground/"
 const VILLAGE_COBBLES := 3.5          # squares from a village's middle where the road is cobbled
-const COLS := 8                       # atlas textures per row
+const VARIANTS := 3                   # atlas columns: each texture's variants (<name>.png, <name>_2.png, <name>_3.png)
+const VARY := 150.0                   # px across a patch of one variant (the shader mixes them: no repeat shows)
 
 var world: WorldMap
 var have := {}                        # texture name -> its index in the atlas (1..)
@@ -68,28 +69,37 @@ func build() -> bool:
 		if water.has(t) and t not in order:
 			order.append(t)
 	var size := 256
-	var rows := ceili(order.size() / float(COLS))
-	atlas_image = Image.create(size * mini(order.size(), COLS), size * rows, false, Image.FORMAT_RGBA8)
+	atlas_image = Image.create(size * VARIANTS, size * order.size(), false, Image.FORMAT_RGBA8)    # a row per texture
 	for i in order.size():
-		var img: Image = (load(DIR + order[i] + ".png") as Texture2D).get_image()
-		img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(i % COLS, i / COLS) * size)
+		for v in VARIANTS:
+			var file: String = DIR + order[i] + ("" if v == 0 else "_%d" % (v + 1)) + ".png"
+			if not ResourceLoader.exists(file):
+				file = DIR + order[i] + ".png"               # no such variant: the first one again
+			var img: Image = (load(file) as Texture2D).get_image()
+			img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(v, i) * size)
 		have[order[i]] = i + 1
-	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_R8)
+	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RG8)     # r: the texture, g: 1 = a cliff top
 	for p in cell_tex:
-		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 0, 0))
+		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else 0, 0))
 	texture = ImageTexture.create_from_image(map_image)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://overworld/realm_ground.gdshader")
 	mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas_image))
 	mat.set_shader_parameter("count", order.size())
-	mat.set_shader_parameter("cols", COLS)
+	mat.set_shader_parameter("vary", VARY)
 	mat.set_shader_parameter("water_first", water_first)
 	mat.set_shader_parameter("tex_size", float(size))
 	mat.set_shader_parameter("tile", float(TILE))
 	material = mat
 	return true
+
+
+## Is p a wall square (X, not a gate rock)? The shader draws a rock face under its south edge, so
+## walls read as one raised cliff that joins up, not as a row of stamps.
+func is_cliff(p: Vector2i) -> bool:
+	return world.at(p) == "X" and not world.gates.has(p)
 
 
 ## The texture a land draws a role with: its `paint:` pick, else the shared one, else the fallback.
@@ -154,7 +164,6 @@ func _villages() -> Array:
 ## The shader's colour at realm pixel px at gloom `stage`, worked out on the CPU (tests check seams
 ## and the gloom with it). Keep in step with realm_ground.gdshader.
 func color_at(px: Vector2, stage := 0) -> Color:
-	var atlas := atlas_image
 	var cells := map_image.get_size()
 	var n := Vector2(_noise(px / 23.0), _noise(px / 23.0 + Vector2(17.3, 17.3))) - Vector2(0.5, 0.5)
 	var n2 := Vector2(_noise(px / 7.0 + Vector2(3.1, 3.1)), _noise(px / 7.0 + Vector2(9.7, 9.7))) - Vector2(0.5, 0.5)
@@ -168,10 +177,22 @@ func color_at(px: Vector2, stage := 0) -> Color:
 			var c := (b + Vector2i(i, j)).clamp(Vector2i.ZERO, cells - Vector2i.ONE)
 			var m := roundi(map_image.get_pixelv(c).r * 255.0)
 			var w := (1.0 - f.x if i == 0 else f.x) * (1.0 - f.y if j == 0 else f.y)
-			if m > 0:                    # the still frame: water's ripple is not worked out here
-				var t := Vector2i(int(fposmod(px.x, 256.0)), int(fposmod(px.y, 256.0))) + Vector2i((m - 1) % COLS, (m - 1) / COLS) * 256
-				col += atlas.get_pixelv(t) * w
+			if m > 0:                    # the still frame: no water ripple and no cliff face here
+				col += _variants_at(m, px) * w
 	return PaintedGloom.grade(col, stage)
+
+
+## Texture m's colour at px: its 3 variants mixed in big soft patches (the shader's tex_at).
+func _variants_at(m: int, px: Vector2) -> Color:
+	var na := _noise(px / VARY + Vector2(m * 7.1, m * 7.1))
+	var nb := _noise(px / VARY + Vector2(m * 3.7 + 40.0, m * 3.7 + 40.0))
+	var out := Color(0, 0, 0, 0)
+	var ws := [(1.0 - smoothstep(0.42, 0.58, na)) * (1.0 - smoothstep(0.55, 0.7, nb)),
+		smoothstep(0.42, 0.58, na) * (1.0 - smoothstep(0.55, 0.7, nb)), smoothstep(0.55, 0.7, nb)]
+	for v in VARIANTS:
+		var t := Vector2i(int(fposmod(px.x + v * 97.0, 256.0)), int(fposmod(px.y + v * 53.0, 256.0))) + Vector2i(v, m - 1) * 256
+		out += atlas_image.get_pixelv(t) * ws[v]
+	return out
 
 
 static func _hash(p: Vector2) -> float:
