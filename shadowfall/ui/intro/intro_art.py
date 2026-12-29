@@ -77,7 +77,8 @@ def paint(names, seed=None):
             mask = gemini_next.background_mask(px, w, h, key=key)
             rgba = bytearray(pygame.image.tobytes(pic, "RGBA"))
             for i in range(w * h):
-                if mask[i]:
+                r, g, b = rgba[4 * i], rgba[4 * i + 1], rgba[4 * i + 2]
+                if mask[i] or (r > g + 50 and b > g + 30):     # the background, and the pink shadow it paints
                     rgba[4 * i + 3] = 0
             pic = pygame.image.frombytes(bytes(rgba), (w, h), "RGBA")
         if pic.get_size() != kept:
@@ -133,11 +134,10 @@ def placeholders():
         "emberhold_back": back((20, 26, 64), (50, 56, 104), (28, 30, 60), (70, 66, 84), village),
     }
     gate = pygame.Surface((512, 512), pygame.SRCALPHA)
-    pygame.draw.rect(gate, (120, 122, 132), (86, 180, 340, 310))
-    pygame.draw.circle(gate, (120, 122, 132), (256, 190), 170)
-    pygame.draw.rect(gate, (58, 58, 72), (146, 230, 220, 260))
-    pygame.draw.circle(gate, (58, 58, 72), (256, 230), 110)
-    pygame.draw.line(gate, (30, 30, 40), (256, 122), (256, 490), 4)
+    pygame.draw.rect(gate, (120, 122, 132), (86, 85, 340, 360))          # foot at y 445, arch round (256, 215)
+    pygame.draw.rect(gate, (58, 58, 72), (166, 215, 180, 230))
+    pygame.draw.circle(gate, (58, 58, 72), (256, 215), 90)
+    pygame.draw.line(gate, (30, 30, 40), (256, 125), (256, 445), 4)
     pics["gate"] = gate
     for name, pic in pics.items():
         pygame.image.save(pic, os.path.join(HERE, name + ".png"))

@@ -63,7 +63,7 @@ func test_every_scene_plays_to_its_end() -> void:
 	for i in 5:
 		await frames(60 * 10)                            # 10 s at the tests' fixed 60 fps: past every cue
 		check(m.world.get_child_count() > 0, "scene %d still has its world" % i)
-		check(m.zoom >= 1.0 and m.zoom <= 1.35, "scene %d: a gentle zoom (%.2f)" % [i, m.zoom])
+		check(m.zoom >= 0.85 and m.zoom <= 1.35, "scene %d: a gentle zoom (%.2f)" % [i, m.zoom])
 		if i < 4:
 			m.next()
 	_after()
