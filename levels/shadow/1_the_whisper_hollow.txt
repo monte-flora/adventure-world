@@ -1,7 +1,6 @@
 theme: shadow
 name: The Whisper Hollow
 land: umbral_reach
-dark: yes
 about: Easy. One idea: dig the cracked rock. Hop the steps and ledges down the whispering tunnel, rest at the shrine, climb the hollow, dig into the nook for the Sun Shard, dig the diamond out of its rock, then up the ladder and down the steps to the exit
 ################################################################################
 ################################################################################

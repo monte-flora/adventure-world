@@ -1,7 +1,6 @@
 theme: shadow
 name: The Shadow Stairs
 land: umbral_reach
-dark: yes
 about: Hard. One idea: fire you have to time. Three floors, each a stair nearer the castle. Hop the flames and wait out the flame jets in the burning corridor, ride the steam geyser up, rest at the shrine, run the crumbly walkway and ride the platform over the lava, climb the ladder, dig the Sun Shard out from between two jets, dig out the diamond, and climb the last steps to the door
 ##############################################################
 ##############################################################

@@ -1,7 +1,6 @@
 theme: shadow
 name: The Hollow Stair
 land: umbral_reach
-dark: yes
 about: Medium. One idea: the lever opens the iron gate. Climb the hollow stair (a ladder goes down to a treasure cellar), rest at the shrine in the top hall, climb to the loft and pull the lever, go through the gate for the Sun Shard, down the deep ladder, ride the platform over the spikes, dig out the diamond and walk out
 ####################################################################################
 ####################################################################################
