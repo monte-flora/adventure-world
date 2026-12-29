@@ -1,7 +1,7 @@
 theme: lava
 name: red lvl 1
 land: cinder_wastes
-about: The kid drew this one in the cave editor (my_caves/red_lvl_1.txt). Rebuilt with the kid's idea: jump the fire, hop up the ledge stairs to the chest, jump the little lava pools, then climb up and dig the diamond out of its box. Secret: the steam geyser throws you up to a chest!
+about: The kid drew this one in the cave editor (my_caves/red_lvl_1.txt). Rebuilt with the kid's idea: jump the fire, climb the stairs to the chest, jump the little lava pools, then climb up and dig the diamond out of its box. Secret: the steam geyser throws you up to a chest!
 ############################################################
 ############################################################
 ############################################################
@@ -16,9 +16,9 @@ about: The kid drew this one in the cave editor (my_caves/red_lvl_1.txt). Rebuil
 #......$..................$$......................###......#
 #.................................................BBB......#
 #.T..$.!..$..$..........$.AA.$.....$......C..$k...B*B.$....#
-#################....$$########M########H###############H###
-#........######..=...==....#####........H.###.#####.....H..#
-.......$..........$$....$$.......$$.....H.###...........H..#
-..................==....................H.###...........H..#
-..S.$..!..$..z.............$.c.$.....$..H.###..E..$AA$..H..#
+##################..$$.########M########H###############H###
+#........######.....##.....#####........H.###.#####.....H..#
+.......$..........$$##..$$.......$$.....H.###...........H..#
+..................####..................H.###...........H..#
+..S.$..!..$..z....####.....$.c.$.....$..H.###..E..$AA$..H..#
 ########################~~#######~~#########################
