@@ -2,7 +2,7 @@ theme: castle
 name: The Tower
 land: umbral_reach
 locked door says: Locked! The lever is at the very top of the tower. Climb the walls (hold UP) and jump off them with SPACE!
-about: One idea: climbing walls (hold UP). Up the left side floor by floor: ledges, a climbing wall, crumbly ledges, a taller climbing wall, a ladder. Rest at the shrine at the top, pull the lever, then come down the right side to the door. A light shard hides behind cracked bricks.
+about: One idea: climbing walls (hold UP), with ledges beside them if you would rather hop. Up the left side floor by floor: ledges, a climbing wall, crumbly ledges, a taller climbing wall, a ladder. Rest at the shrine at the top, pull the lever, then come down the right side to the door. A light shard hides behind cracked bricks.
 ##############################
 ##############################
 #...f.....w.......f.....w....#
@@ -16,10 +16,10 @@ about: One idea: climbing walls (hold UP). Up the left side floor by floor: ledg
 #....$.....H.###..$....$$....#
 #...%..AA..H.###.....z.......#
 #...%###########.H.###########
-#.$.%###########.H.###########
-#...%.....w..###.H...i.......#
-#.$.%........###.H...........#
-#....$...$...###.H....$$..$..#
+#..$%###########.H.###########
+#.==%.....w..###.H...i.......#
+#$..%........###.H...........#
+#==..$...$...###.H....$$..$..#
 #......T.....###.H..u...T....#
 ##########...#############...#
 ##########...#############...#
@@ -28,10 +28,10 @@ about: One idea: climbing walls (hold UP). Up the left side floor by floor: ledg
 #....$....$--###..$.....$....#
 #......^^....#+B.....AA......#
 #...%###########.H.###########
-#.$.%###########.H.###########
-#...%....i...###.H...i.......#
-#.$.%........###.H...........#
-#...$...$....###.H..$....$...#
+#..$%###########.H.###########
+#.==%....i...###.H...i.......#
+#$..%........###.H...........#
+#==.$...$....###.H..$....$...#
 #.....z......###.H.....k.....#
 ##########...#############...#
 ##########$..#############...#
