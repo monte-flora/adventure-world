@@ -1,139 +1,147 @@
 land: hollowcrown
-at: 0 60
+at: 0 76
 screens: C1 C2 D1
 landmark: The Watch of Kings
 says: Broken towers of a fallen kingdom. Its crown was never found.
 about: Up the ivy cliffs. The Watch of Kings is the ring wall in D1. Rubble (O) on the causeway south to the Mere.
-mine: stone/3_the_sunken_bell.txt 8 45
-mine: caves/04_the_old_stone_cave.txt 5 10
-mine: caves/09_the_old_stone_maze.txt 28 22
+mine: stone/3_the_sunken_bell.txt 10 57
+mine: caves/04_the_old_stone_cave.txt 6 13
+mine: caves/09_the_old_stone_maze.txt 35 28
 ground: painted
 paint: grass hollowcrown_ground_heath
 paint: dirt_road hollowcrown_ground_kings_road
 forest: pine pine dead_tree
 crags: crag crag ruined_wall
-prop: mine_mouth 5 10
-prop: mine_mouth 8 45
-prop: mine_mouth 28 22
-prop: hollowcrown_throne 5.5 45
-prop: hollowcrown_banner 5 42.5
-prop: hollowcrown_banner 5 47.5
-prop: hollowcrown_statue 5 39
-prop: hollowcrown_statue 5 51
-prop: hollowcrown_statue 11.5 39
-prop: hollowcrown_statue 11.5 51
-prop: hollowcrown_pillar 7 41
-prop: hollowcrown_pillar 9.5 41
-prop: hollowcrown_pillar 7 49
-prop: hollowcrown_pillar 9.5 49
-prop: hollowcrown_heather 10.5 43
-prop: hollowcrown_heather 6.5 43.5
-prop: hollowcrown_heather 11 47
-prop: hollowcrown_heather 10 53
-prop: hollowcrown_broken_tower 3 37
-prop: hollowcrown_broken_tower 3 53
-prop: hollowcrown_broken_tower 13 37
-prop: hollowcrown_broken_tower 13 53
-prop: hollowcrown_fallen_arch 3 42.5
-prop: hollowcrown_fallen_arch 3 47.5
-prop: hollowcrown_fallen_arch 13 42.5
-prop: hollowcrown_broken_tower 21.5 9.5
-prop: hollowcrown_statue 22 6
-prop: hollowcrown_pillar 22.5 3.5
-prop: hollowcrown_pillar 27 3.5
-prop: hollowcrown_pillar 27 8.5
-prop: hollowcrown_banner 25.5 4
-prop: hollowcrown_banner 25.5 8
-prop: hollowcrown_heather 24 4
-prop: hollowcrown_heather 24.5 8
-prop: hollowcrown_heather 26.5 6
-prop: hollowcrown_statue 28.5 2.5
-prop: hollowcrown_heather 29.5 5.5
-prop: hollowcrown_banner 31.5 5.5
-prop: hollowcrown_broken_tower 2.5 5
-prop: ruined_wall 7.5 6.5
-prop: hollowcrown_banner 7.5 10
-prop: hollowcrown_fallen_arch 8.5 13
-prop: hollowcrown_heather 3 12
-prop: hollowcrown_heather 6.5 14
-prop: fallen_log 4 16
-prop: bush 2.5 15
-prop: hollowcrown_broken_tower 31 25.5
-prop: hollowcrown_statue 26 19
-prop: hollowcrown_statue 26 25
-prop: hollowcrown_banner 29.5 19
-prop: hollowcrown_heather 30 21.5
-prop: hollowcrown_heather 27 23.5
-prop: ruined_wall 31.5 19
-prop: campfire 18 14
-prop: cart 17 16.5
-prop: fallen_log 19.5 12.5
-prop: fence 16.5 11.5
-prop: hollowcrown_banner 16.5 14
-prop: campfire 10 24
-prop: cart 11.5 26.5
-prop: fallen_log 9 21.5
-prop: hollowcrown_banner 9.5 26
-prop: hollowcrown_fallen_arch 3.5 24
-prop: hollowcrown_broken_tower 2.5 31
-prop: hollowcrown_broken_tower 2.5 19
-prop: hollowcrown_pillar 16 34
-prop: hollowcrown_pillar 16 39
-prop: hollowcrown_pillar 16 45
-prop: hollowcrown_pillar 16 51
-prop: hollowcrown_pillar 16 56
-prop: hollowcrown_pillar 33 14
-prop: hollowcrown_pillar 33 20
-prop: hollowcrown_banner 15 39
-prop: hollowcrown_banner 15 45
-prop: hollowcrown_banner 32 14
-prop: hollowcrown_banner 32 20
-prop: hollowcrown_statue 8 3.5
-prop: hollowcrown_heather 8 2.5
-prop: hollowcrown_heather 14 10
-prop: hollowcrown_heather 14.5 30
-prop: hollowcrown_heather 15 50
-prop: hollowcrown_heather 20 8
-prop: hollowcrown_heather 22 22
-prop: hollowcrown_heather 18 26
-prop: hollowcrown_heather 11 57
-prop: hollowcrown_heather 6 57
-prop: ruined_wall 26 14
-prop: ruined_wall 29 11
-prop: campfire 28 13
-prop: bush 19 26.5
-prop: rocks 24 24
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XGGGGGGFXXGGGGGGGGGGGGGGGGGGGGXXXGGGGGGGGGGGFFFXXGGGGGGGGGGX
-XGGGGGGFXXGGGXGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGFFFXXGGGGGGGGGGX
-XGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGXXXXXGXXXXFXXXXGXXXXXGGXX
-XGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFXX
-XGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGXGFFX
-YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGXGGGGGGGGGGGGGGGGGGXGGFX
-YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGXGGGGGGGGGGGGGGGGGGXGGFX
-YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGGGGGGGGGGX
-YGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGXGGGX
-YGFFGGGXGGGGGGGGGGGGXGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGXGGGX
-XGXFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGXGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGXGGGGGGGGGGGGXGGGGGGGGGX
-XGGGGGGGGGGGGGGGXGGGGGGGGGGGGGXGGGGXXXXXGXXXXGXXXXGXXXXXGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGXGGGGGGGGGGGGGGGGXXXXXXXXXXOOOOOXXXXXXXXXXXXXXX
-XGGGGGGGGGGGGGGGGXXGGGGGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGXGGGGGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGXGGGGGGGGGGX..............................
-XFGGGGGGGGGGGGGGGGGGGGGGGGGXGX..............................
-XFGGGGGGGGGGXGGXGGGGGGGGGGGXGX..............................
-YGGGGGGGGGFGXGGXGGGGGGGGGGGGGX..............................
-YGGGGGLGGGFGGGGGGGGGGGGGGGGGGX..............................
-YGGFFGGGGGFGGGGGGGGGGGGGGGGGGX..............................
-YGGGGGGGGGGGGGGGGGGGGGGGGGGGGX..............................
-YGGGGGGGGGGGGFFFGGGGGGGGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGGGXGMGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX..............................
-XGGGTGGGGGGGGGGGGGGGGGGGGGGXGX..............................
-XGGGGGGGGGGGXXGGGGGGGGGGGGGGGX..............................
-XGGGGGGGGGGGGGGGGGGGGGGGGGXXGX..............................
-XXXXXXXXXXXXXXXOOOOOXXXXXXXXXX..............................
+prop: mine_mouth 6 13
+prop: mine_mouth 10 57
+prop: mine_mouth 35 28
+prop: hollowcrown_throne 6.5 57
+prop: hollowcrown_banner 6 53.5
+prop: hollowcrown_banner 6 60.5
+prop: hollowcrown_statue 6 49
+prop: hollowcrown_statue 6 65
+prop: hollowcrown_statue 13.5 49
+prop: hollowcrown_statue 13.5 65
+prop: hollowcrown_pillar 9 52
+prop: hollowcrown_pillar 11.5 52
+prop: hollowcrown_pillar 9 62
+prop: hollowcrown_pillar 11.5 62
+prop: hollowcrown_heather 12.5 55
+prop: hollowcrown_heather 8.5 55.5
+prop: hollowcrown_heather 13 60
+prop: hollowcrown_heather 12 68
+prop: hollowcrown_broken_tower 4 47
+prop: hollowcrown_broken_tower 4 68
+prop: hollowcrown_broken_tower 16 47
+prop: hollowcrown_broken_tower 16 68
+prop: hollowcrown_fallen_arch 4 53.5
+prop: hollowcrown_fallen_arch 4 60.5
+prop: hollowcrown_fallen_arch 16 53.5
+prop: hollowcrown_broken_tower 26.5 11.5
+prop: hollowcrown_statue 27 8
+prop: hollowcrown_pillar 27.5 3.5
+prop: hollowcrown_pillar 34 3.5
+prop: hollowcrown_pillar 34 10.5
+prop: hollowcrown_banner 31.5 5
+prop: hollowcrown_banner 31.5 10
+prop: hollowcrown_heather 29 5
+prop: hollowcrown_heather 29.5 10
+prop: hollowcrown_heather 33.5 8
+prop: hollowcrown_statue 35.5 2.5
+prop: hollowcrown_heather 36.5 6.5
+prop: hollowcrown_banner 38.5 6.5
+prop: hollowcrown_broken_tower 3.5 6
+prop: ruined_wall 9.5 8.5
+prop: hollowcrown_banner 9.5 13
+prop: hollowcrown_fallen_arch 10.5 16
+prop: hollowcrown_heather 4 15
+prop: hollowcrown_heather 8.5 17
+prop: fallen_log 5 20
+prop: bush 3.5 19
+prop: hollowcrown_broken_tower 38 32.5
+prop: hollowcrown_statue 33 24
+prop: hollowcrown_statue 33 32
+prop: hollowcrown_banner 36.5 24
+prop: hollowcrown_heather 37 27.5
+prop: hollowcrown_heather 34 29.5
+prop: ruined_wall 38.5 24
+prop: campfire 22 17
+prop: cart 21 20.5
+prop: fallen_log 23.5 15.5
+prop: fence 20.5 14.5
+prop: hollowcrown_banner 20.5 17
+prop: campfire 12 31
+prop: cart 13.5 33.5
+prop: fallen_log 11 27.5
+prop: hollowcrown_banner 11.5 33
+prop: hollowcrown_fallen_arch 4.5 31
+prop: hollowcrown_broken_tower 3.5 39
+prop: hollowcrown_broken_tower 3.5 24
+prop: hollowcrown_pillar 20 43
+prop: hollowcrown_pillar 20 49
+prop: hollowcrown_pillar 20 57
+prop: hollowcrown_pillar 20 65
+prop: hollowcrown_pillar 20 71
+prop: hollowcrown_pillar 41 17
+prop: hollowcrown_pillar 41 26
+prop: hollowcrown_banner 19 49
+prop: hollowcrown_banner 19 57
+prop: hollowcrown_banner 40 17
+prop: hollowcrown_banner 40 26
+prop: hollowcrown_statue 10 3.5
+prop: hollowcrown_heather 10 2.5
+prop: hollowcrown_heather 17 13
+prop: hollowcrown_heather 17.5 38
+prop: hollowcrown_heather 19 63
+prop: hollowcrown_heather 24 10
+prop: hollowcrown_heather 27 28
+prop: hollowcrown_heather 22 33
+prop: hollowcrown_heather 13 73
+prop: hollowcrown_heather 8 73
+prop: ruined_wall 33 17
+prop: ruined_wall 36 14
+prop: campfire 35 16
+prop: bush 23 33.5
+prop: rocks 29 31
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGFXXXGGGGGGGGGGGGGGGGGGGGGGGGGXXXXGGGGGGGGGGGGGGFFGFXXGGGGGGGGGGGGGX
+XGGGGGGGGGXXXGGGGGGGGGGGGGGGGGGGGGGGGGXXXXGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGX
+XGGGGGGGGFXXXGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGFFGFXXGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXGGXXGXXFGXXXXGGXXGXXXGGGXX
+XGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFXX
+XGGGGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGXGGFFX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGXGGGGGGGGGGGGGGGGGGGGGGGXGGGFX
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGXGGGGGGGGGGGGGGGGGGGGGGGXGGGFX
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGGGGGGGGGGGGGGX
+YGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGXGGGGX
+YGFFGGGGGXGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGXGGGGX
+XGXFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGXGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGXGGGGGGGGGGGGGGGXGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGXGGGGGGXXXXXGGXXGXXGGXXXXGGXXGXXXGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGXXXXXXXXXXXXOOOOOOOXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGX......................................
+XFGGGGGGGGGGGGGXGGGXGGGGGGGGGGGGGGGXGX......................................
+YGGGGGGGGGGGGFGXGGGXGGGGGGGGGGGGGGGGGX......................................
+YGGGGGGGLGGGGFGGGGGGGGGGGGGGGGGGGGGGGX......................................
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+YGGFGFGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGX......................................
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+YGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+YGGGGGGGGGGGGGGGFFGFGGGGGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGXGMGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGTGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGX......................................
+XGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGX......................................
+XXXXXXXXXXXXXXXXXXXOOOOOOOXXXXXXXXXXXX......................................

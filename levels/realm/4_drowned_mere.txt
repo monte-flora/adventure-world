@@ -1,137 +1,149 @@
 land: drowned_mere
-at: 17 60
+at: 21 76
 screens: C3 C4 D2 D3 D4 E3
 landmark: The Drowned Lighthouse
 says: A whole city lies under this black water. The bells still ring below.
 about: A lake round the Shadowgate. Walk the west and north shores; swim for the islands and the bay to the Wintermarch.
-mine: stone/4_the_drowned_bell_road.txt 47 5
-mine: caves/10_green_lvl_2.txt 25 77
-mine: caves/12_the_crystal_cave.txt 41 45
+mine: stone/4_the_drowned_bell_road.txt 58 6
+mine: caves/10_green_lvl_2.txt 31 98
+mine: caves/12_the_crystal_cave.txt 51 57
 ground: painted
 paint: deep_water drowned_mere_ground_black_water
 paint: shallow_water drowned_mere_ground_shallows
 paint: grass drowned_mere_ground_marsh_grass
 forest: dead_tree dead_tree pine
 crags: drowned_mere_sea_crag drowned_mere_sea_crag crag
-prop: mine_mouth 47 5
-prop: mine_mouth 25 77
-prop: mine_mouth 41 45
-prop: drowned_mere_lighthouse 6 43
-prop: drowned_mere_stilt_house 4 34
-prop: drowned_mere_stilt_house 5 38
-prop: drowned_mere_stilt_house 6 33
-prop: drowned_mere_stilt_house 4 42
-prop: drowned_mere_dock 7.4 36
-prop: drowned_mere_dock 7.4 47
-prop: drowned_mere_dock 2.4 45
-prop: drowned_mere_drowned_statue 3 47
-prop: drowned_mere_drowned_statue 3 53
-prop: drowned_mere_reeds 1 40
-prop: drowned_mere_reeds 1 52
-prop: drowned_mere_reeds 8 45
-prop: drowned_mere_reeds 8 57
-prop: drowned_mere_reeds 6 57.5
-prop: drowned_mere_stilt_house 21 5
-prop: drowned_mere_stilt_house 25 5
-prop: drowned_mere_stilt_house 29 5
-prop: drowned_mere_stilt_house 33 5
-prop: drowned_mere_stilt_house 37 5
-prop: drowned_mere_stilt_house 41 5
-prop: drowned_mere_stilt_house 31 7
-prop: drowned_mere_dock 23 9.8
-prop: drowned_mere_dock 31 9.8
-prop: drowned_mere_dock 39 9.8
-prop: drowned_mere_dock 46 9.8
-prop: drowned_mere_reeds 19.5 22
-prop: drowned_mere_reeds 24 7
-prop: drowned_mere_reeds 36 3
-prop: drowned_mere_drowned_statue 19 16
-prop: drowned_mere_drowned_statue 19 28
-prop: drowned_mere_stilt_house 27 72
-prop: drowned_mere_dock 22.3 72
-prop: drowned_mere_dock 29.4 77
-prop: drowned_mere_reeds 23 75
-prop: drowned_mere_reeds 28 74
-prop: drowned_mere_drowned_statue 39 41
-prop: drowned_mere_drowned_statue 44 43
-prop: drowned_mere_drowned_statue 43 49
-prop: drowned_mere_reeds 38.4 44
-prop: drowned_mere_reeds 41 51
-prop: drowned_mere_sunken_spire 21 20
-prop: drowned_mere_sunken_spire 27 18
-prop: drowned_mere_sunken_spire 33 15
-prop: drowned_mere_sunken_spire 40 30
-prop: drowned_mere_sunken_spire 47 30
-prop: drowned_mere_sunken_spire 30 60
-prop: drowned_mere_sunken_spire 32 70
-prop: drowned_mere_sunken_spire 27 88
-prop: drowned_mere_sunken_spire 20 66
-prop: drowned_mere_sunken_spire 36 52
-prop: drowned_mere_sunken_spire 48 56
-prop: drowned_mere_sunken_spire 19 76
-prop: drowned_mere_sunken_spire 22 86
-prop: drowned_mere_sunken_spire 11 40
-prop: drowned_mere_sunken_spire 13 56
-prop: drowned_mere_sunken_spire 31 45
-prop: drowned_mere_drowned_statue 25 33
-prop: drowned_mere_drowned_statue 28 66
-prop: drowned_mere_drowned_statue 34 34
-prop: drowned_mere_drowned_statue 42 58
-prop: drowned_mere_drowned_statue 19 50
-prop: drowned_mere_drowned_statue 12 47
-prop: drowned_mere_reeds 26 14
-prop: drowned_mere_reeds 36 12
-prop: drowned_mere_reeds 40 11
-prop: drowned_mere_reeds 22 69
-prop: drowned_mere_reeds 28 82
-..............................XXXXXXXXXXOOOOOXXXXXXXXXXXXXXX..............................
-..............................XWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGGGGGGGGGWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGGGGGGGGGWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGLGGGGGGGWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGGGGGGGGGWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGGGGGGGGGWX..............................
-..............................GGGGGGGGGGGGGGGGGGGGGGGGGGGGWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-..............................GGGGGGWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XXGGGGGGGGXXXXXOOOOOXXXXXXXXXXGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWXXXXXWWWWWWXXXXXXXXXXXXXXXXXXX
-XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-OWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWX
-OWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWX
-OWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGMGGGGWWWWWWWX
-OWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWX
-OWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWW...............WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGMGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGTGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGMGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XWGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX..............................
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..............................
+prop: mine_mouth 58 6
+prop: mine_mouth 31 98
+prop: mine_mouth 51 57
+prop: drowned_mere_lighthouse 7 55
+prop: drowned_mere_stilt_house 5 43
+prop: drowned_mere_stilt_house 6 48
+prop: drowned_mere_stilt_house 7 42
+prop: drowned_mere_stilt_house 5 53
+prop: drowned_mere_dock 8.4 46
+prop: drowned_mere_dock 8.4 60
+prop: drowned_mere_dock 2.4 57
+prop: drowned_mere_drowned_statue 3 60
+prop: drowned_mere_drowned_statue 3 68
+prop: drowned_mere_reeds 1 50
+prop: drowned_mere_reeds 1 66
+prop: drowned_mere_reeds 10 57
+prop: drowned_mere_reeds 10 73
+prop: drowned_mere_reeds 7 73.5
+prop: drowned_mere_stilt_house 26 6
+prop: drowned_mere_stilt_house 31 6
+prop: drowned_mere_stilt_house 36 6
+prop: drowned_mere_stilt_house 41 6
+prop: drowned_mere_stilt_house 46 6
+prop: drowned_mere_stilt_house 51 6
+prop: drowned_mere_stilt_house 39 9
+prop: drowned_mere_dock 28 11.8
+prop: drowned_mere_dock 39 11.8
+prop: drowned_mere_dock 48 11.8
+prop: drowned_mere_dock 57 11.8
+prop: drowned_mere_reeds 23.5 28
+prop: drowned_mere_reeds 29 9
+prop: drowned_mere_reeds 44 3
+prop: drowned_mere_drowned_statue 23 20
+prop: drowned_mere_drowned_statue 23 36
+prop: drowned_mere_stilt_house 34 91
+prop: drowned_mere_dock 27.3 91
+prop: drowned_mere_dock 36.4 98
+prop: drowned_mere_reeds 28 95
+prop: drowned_mere_reeds 35 93
+prop: drowned_mere_drowned_statue 48 52
+prop: drowned_mere_drowned_statue 55 55
+prop: drowned_mere_drowned_statue 53 62
+prop: drowned_mere_reeds 47.4 56
+prop: drowned_mere_reeds 51 65
+prop: drowned_mere_sunken_spire 26 26
+prop: drowned_mere_sunken_spire 34 23
+prop: drowned_mere_sunken_spire 41 19
+prop: drowned_mere_sunken_spire 50 38
+prop: drowned_mere_sunken_spire 58 38
+prop: drowned_mere_sunken_spire 37 76
+prop: drowned_mere_sunken_spire 40 89
+prop: drowned_mere_sunken_spire 34 111
+prop: drowned_mere_sunken_spire 24 84
+prop: drowned_mere_sunken_spire 44 66
+prop: drowned_mere_sunken_spire 59 71
+prop: drowned_mere_sunken_spire 23 97
+prop: drowned_mere_sunken_spire 27 109
+prop: drowned_mere_sunken_spire 14 50
+prop: drowned_mere_sunken_spire 16 71
+prop: drowned_mere_sunken_spire 39 57
+prop: drowned_mere_drowned_statue 31 42
+prop: drowned_mere_drowned_statue 35 84
+prop: drowned_mere_drowned_statue 42 43
+prop: drowned_mere_drowned_statue 52 74
+prop: drowned_mere_drowned_statue 23 63
+prop: drowned_mere_drowned_statue 15 60
+prop: drowned_mere_reeds 33 17
+prop: drowned_mere_reeds 44 15
+prop: drowned_mere_reeds 50 14
+prop: drowned_mere_reeds 27 88
+prop: drowned_mere_reeds 35 104
+......................................XXXXXXXXXXXXOOOOOOOXXXXXXXXXXXXXXXXXXX......................................
+......................................XWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGLGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+......................................GGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XXGGGGGGGGGGGXXXXXXOOOOOOOXXXXXXXXXXXXGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXX
+XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGMGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+OWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW....................WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGMGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGTGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGMGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XWGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX......................................
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX......................................

@@ -5,114 +5,122 @@ landmark: The Grieving Oak
 says: The trees weep black sap. Something old sleeps under their roots.
 about: Deepwood (A1) is dark. The Secret Mine is in the Deepwood. Ivy cliff (Y) on the east edge up to Hollowcrown.
 dark: A1
-mine: stone/2_the_weeping_deep.txt 8 50
-mine: secret/1_the_secret_mine.txt 4 5
-mine: caves/03_blue_lvl_1.txt 10 20
-mine: caves/05_green_lvl_1.txt 28 6
-gate: Riven Gap 10 50 dash
+mine: stone/2_the_weeping_deep.txt 10 63
+mine: secret/1_the_secret_mine.txt 5 6
+mine: caves/03_blue_lvl_1.txt 12 26
+mine: caves/05_green_lvl_1.txt 35 8
+gate: Riven Gap 12 63 dash
 ground: painted
 paint: grass weepingwold_ground_moss
 paint: forest_floor weepingwold_ground_leaf_litter
 forest: weepingwold_willow weepingwold_willow oak dead_tree pine
-prop: mine_mouth 4 5
-prop: mine_mouth 8 50
-prop: mine_mouth 10 20
-prop: mine_mouth 28 6
-prop: weepingwold_grieving_oak 25 19.5
-prop: weepingwold_standing_stone 22.5 12.5
-prop: weepingwold_standing_stone 27.5 12.5
-prop: weepingwold_standing_stone 27.5 17.5
-prop: weepingwold_standing_stone 22.5 17.5
-prop: weepingwold_toadstools 24 13.5
-prop: weepingwold_toadstools 26.5 16
-prop: weepingwold_hollow_stump 24 11
-prop: weepingwold_willow 29 14
-prop: flowers 24.5 15.5
-prop: weepingwold_standing_stone 2.5 2.5
-prop: weepingwold_standing_stone 2.5 8
-prop: weepingwold_standing_stone 7 3
-prop: weepingwold_standing_stone 7 8
-prop: weepingwold_toadstools 5 7
-prop: weepingwold_hollow_stump 3.5 10
-prop: weepingwold_willow 5 10
-prop: weepingwold_woodcutter_hut 26.5 3
-prop: weepingwold_woodcutter_hut 31 3.5
-prop: campfire 30 6.5
-prop: fallen_log 31.5 8
-prop: cart 29.5 1.5
-prop: lamppost 29 4.5
-prop: fence 28.5 1.5
-prop: bush 26.5 7.5
-prop: well 31 9.5
-prop: weepingwold_woodcutter_hut 9 36.5
-prop: campfire 11 40.5
-prop: fallen_log 12.5 38.5
-prop: cart 10.5 43
-prop: lamppost 10.5 38.5
-prop: fence 8 40
-prop: flowers 9.5 40
-prop: weepingwold_standing_stone 3 44
-prop: weepingwold_standing_stone 6 46
-prop: weepingwold_willow 2 41.5
-prop: weepingwold_willow 5 42
-prop: weepingwold_toadstools 4.5 44.5
-prop: weepingwold_hollow_stump 10 32
-prop: weepingwold_willow 12 21.5
-prop: weepingwold_toadstools 8.5 19
-prop: weepingwold_hollow_stump 9 22
-prop: weepingwold_standing_stone 7.5 56
-prop: weepingwold_standing_stone 12 56
-prop: weepingwold_willow 13.5 53.5
-prop: weepingwold_toadstools 14 38
-prop: weepingwold_toadstools 14.5 47
-prop: weepingwold_hollow_stump 13.5 41
-prop: weepingwold_toadstools 22 27
-prop: weepingwold_hollow_stump 22 26
-prop: weepingwold_toadstools 28.5 26
-prop: ruined_wall 31 17
-prop: ruined_wall 31 21
-prop: campfire 30 19
-prop: fallen_log 31.5 14.5
-prop: cart 29.5 21.5
-prop: bush 32 12
-prop: weepingwold_willow 29 22.5
-prop: weepingwold_toadstools 31 15.5
-prop: weepingwold_willow 21.5 9
-prop: weepingwold_toadstools 21 11
-prop: weepingwold_hollow_stump 20.5 23
-prop: flowers 21.5 12.5
-prop: weepingwold_standing_stone 17 9
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XGGGGGGGGFFFGGGGGGGGGGGGGFGGGGFFFFGFFGFFFGGGGGGFFFGGGFFGFFFX
-XGGGGGGGGFFFGGGGGGGGGGGFFFGTGGFFFFFFFGFFFGGGGGGFFFFFGFFFFFFX
-XFFFGGGGGGGGFFGGGGFFFFGFFFGGGGFFFFFFFFFFFGGGGGGFFFFFFFFFFFFX
-XFFFGSGGGGGGFFGGGGFFFFGFFGGGGGFFFFFFFFFFFGGGGGGGGGGGFFFFFFFX
-XGFFGGGGGGGGGGGGGGFFFFFFFGGGGGGFFFFFFFFFFGGGGGGGGGGGFFFFGGFX
-XGFFFGGGGGGFFFFGGGFFFFFFFGGGGGGGGGFFFFFFFFFFFFGGXXXXXFFFFGFY
-XFFFFFFFGGGFFFFGGFFFFFFFFFFFFGGGGGGGFFFFFFFFFFGGXGGGXFFFFGGY
-XFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFGGGGGGGFFFFFFFXGMGXFFFFGGY
-XGGGFFFGFFFFFFFFFFFGGGFFFFFFFFFFFFGGGGGGGFFFFFFFXGGGXGGFFGGY
-XGGGFFFGFFFFFFFFFFGGMGFFFFFFFFFFFFFGGGGGGGGGFFFFXXXXXGGGGGGY
-XGGGFFFGGFFFFFFFFFGGGGFFFGGFFFFFFFFGGGGGGGGGFFFFFFFGGGGFFFFX
-XFFGGGGGGFFFFFFFFFFGGFFFFGGFFFFFFFFGGGFFGGGGFFFFFFGGGGGFFFFX
-XFFFGGGGGGFFFFFFFFFGFFFFFFGFFFFFFFFGGGFFGGGGGFFGGGGGGGFFFFFX
-XFFFGGGGGGGGGGGGGGGGFFFFFFFFGFFFFFFGGFFFGGFFGFFGGGGGGGFFFFFX
-XFFFGGFFGFFGGGGGGGGGFFFFGGFFGFFFFFFGGFFFFFFFGFFFGGGFFFFFGFFX
-XFFFFGFFGFFGGGGGGGGGFFFFGGGGGGXXXXXXXXXXRRRRRRXXXXXXXXXXXXXX
-XGFFFGFFGFFGGGFFFFFFFFFFFGGGGX..............................
-XGGGGGGGFFFGGGFFFFFFFFFFFGGGFX..............................
-XGGFFFFGFFFGGGFFFFGGGFFFFFFFFX..............................
-XGGFFFFFFFFGGGGGGGGGGGGGGFFFFX..............................
-XFFGFFFFFFGGGGGGGFFFFGGGGGGGGX..............................
-XFFFFFFFGGGFFGGGFFFFFFFFFFFGGX..............................
-XFFFFFFGGFFFFGGGFFFFFFFFFFFFFX..............................
-XFFFFGGGGFFFGGGGGFFFFFFFFFFFFR..............................
-XGGGFFFFGFFFFFGLGFFFFFFFFFFFFR..............................
-XGGGFFFFGFFFFFGGGFFFFFFFFFFFGR..............................
-XGGGFGGGGFFFFFFGFFFGFFFFFFGGGR..............................
-XGGGGGMGGFFFFFFFFFFGFFFGGGGFFR..............................
-XGGGGGGGFGGFFFFFFFFGGFFFFGGFFX..............................
-XGGGGFFFFGGFFFFFFFFGGFFFFGGFFX..............................
-XGGGGFFFFFFFFFGGGGGGGGGFFGFFFX..............................
-XGGGGFFFFFFFFFGGGGGFFFFGGFFFFX..............................
-XXXXXXXXXXFFFFGGXXXXXXXXXXXXXX..............................
+prop: mine_mouth 5 6
+prop: mine_mouth 10 63
+prop: mine_mouth 12 26
+prop: mine_mouth 35 8
+prop: weepingwold_grieving_oak 31 24.5
+prop: weepingwold_standing_stone 27.5 15.5
+prop: weepingwold_standing_stone 34.5 15.5
+prop: weepingwold_standing_stone 34.5 22.5
+prop: weepingwold_standing_stone 27.5 22.5
+prop: weepingwold_toadstools 29 16.5
+prop: weepingwold_toadstools 33.5 21
+prop: weepingwold_hollow_stump 29 14
+prop: weepingwold_willow 36 17
+prop: flowers 29.5 19.5
+prop: weepingwold_standing_stone 3.5 2.5
+prop: weepingwold_standing_stone 3.5 10
+prop: weepingwold_standing_stone 9 3
+prop: weepingwold_standing_stone 9 10
+prop: weepingwold_toadstools 6 9
+prop: weepingwold_hollow_stump 4.5 13
+prop: weepingwold_willow 6 13
+prop: weepingwold_woodcutter_hut 33.5 3
+prop: weepingwold_woodcutter_hut 38 3.5
+prop: campfire 37 8.5
+prop: fallen_log 38.5 10
+prop: cart 36.5 1.5
+prop: lamppost 36 5.5
+prop: fence 35.5 1.5
+prop: bush 33.5 9.5
+prop: well 38 11.5
+prop: weepingwold_woodcutter_hut 11 46.5
+prop: campfire 13 50.5
+prop: fallen_log 15.5 48.5
+prop: cart 12.5 54
+prop: lamppost 12.5 48.5
+prop: fence 10 50
+prop: flowers 11.5 50
+prop: weepingwold_standing_stone 4 56
+prop: weepingwold_standing_stone 8 59
+prop: weepingwold_willow 3 52.5
+prop: weepingwold_willow 6 53
+prop: weepingwold_toadstools 5.5 56.5
+prop: weepingwold_hollow_stump 12 41
+prop: weepingwold_willow 15 27.5
+prop: weepingwold_toadstools 10.5 24
+prop: weepingwold_hollow_stump 11 28
+prop: weepingwold_standing_stone 9.5 71
+prop: weepingwold_standing_stone 15 71
+prop: weepingwold_willow 16.5 67.5
+prop: weepingwold_toadstools 17 48
+prop: weepingwold_toadstools 17.5 60
+prop: weepingwold_hollow_stump 16.5 52
+prop: weepingwold_toadstools 27 34
+prop: weepingwold_hollow_stump 27 33
+prop: weepingwold_toadstools 35.5 33
+prop: ruined_wall 38 22
+prop: ruined_wall 38 27
+prop: campfire 37 24
+prop: fallen_log 38.5 17.5
+prop: cart 36.5 27.5
+prop: bush 40 15
+prop: weepingwold_willow 36 28.5
+prop: weepingwold_toadstools 38 19.5
+prop: weepingwold_willow 26.5 11
+prop: weepingwold_toadstools 26 14
+prop: weepingwold_hollow_stump 24.5 29
+prop: flowers 26.5 15.5
+prop: weepingwold_standing_stone 21 11
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGFGFFGGGGGGGGGGGGGGGGFGGGGGGFFGFFGFGFGFFFGGGGGGGGGFFFGGGGFGFGFFGFX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGFGFFGGGGGGGGGGGGGGFFFGGTGGGFFGFFFFGFGFFFGGGGGGGGGFFFFFGGFGFFFFGFX
+XFFFGGGGGGGGGGGFFGGGGGGFFGFFGFFFGGGGGGFFGFFFFGFFFFFGGGGGGGGGFFFFFGFFGFFFFGFX
+XFFFGGSGGGGGGGGFFGGGGGGFFGFFGFFGGGGGGGFFGFFFFGFFFFFGGGGGGGGGGGGGGGFFGFFFFGFX
+XGFFGGGGGGGGGGGGGGGGGGGFFGFFFFFGGGGGGGGFGFFFFGFFFFFGGGGGGGGGGGGGGGFFGFFGGGFX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGFFGFGGGGGGGGFFFFGGGGGFFGFFFFFGGGGGGGGGGGGFFGFFFFFGFFFGFFGGGXXXXXXFGFFFGGFY
+XFFFGFFGFFGGGGFFFFGGGGFFFGFFFFFFGFFFGGGGGGGGGGFFFFFGFFFGFFGGGXGGGGXFGFFFGGGY
+XFFFGFFGFFFFGFFFFFGFGFFFFGFFFFFFGFFFGFFFGFFGGGGGGGGGFFFGFFGFFXGMGGXFGFFFGGGY
+XGGGGFFGFGFFGFFFFFGFGFFFGGGGFFFFGFFFGFFFGFFGGGGGGGGGFFFGFFGFFXGGGGXGGGFFGGGY
+XGGGGFFGFGFFGFFFFFGFGFFGGGMGFFFFGFFFGFFFGFFFGGGGGGGGGGGGFFGFFXXXXXXGGGGGGGGY
+XGGGGFFGFGGFGFFFFFGFGFFGGGGGFFFGGGFFGFFFGFFFGGGGGGGGGGGGFFGFFFFFGGGGGGFFFGFX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XFFGGGGGGGGFGFFFFFGFGFFFGGGFFFFGGGFFGFFFGFFFGGGGFFGGGGGGFFGFFFFGGGGGGGFFFGFX
+XFFFGGGGGGGGGFFFFFGFGFFFGGFFFFFFGGFFGFFFGFFFGGGGFFGGGGGGGFGFGGGGGGGGGFFFFGFX
+XFFFGGGGGGGGGGGGGGGGGGGGGGFFFFFFGFFGGFFFGFFFGGGFFFGGGFFGGFGFGGGGGGGGGFFFFGFX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XFFFGGGGFFGFGFGGGGGGGGGGGGFFFFGGGFFGGFFFGFFFGGGFFFRRRFFGRRRFFGGGFGFFGFFGFGFX
+XFFFGFGGFFGFGFGGGGGGGGGGGGFFFFGGGGGGGGXXXXXXXXXXXXRRRRRRRRRXXXXXXXXXXXXXXXXX
+XGFFGFGGFFGFGFGGGFGFGFFFFGFFFFFGGGGGGX......................................
+XGGGGGGGGGFFGFGGGFGFGFFFFGFFFFFGGGGFGX......................................
+XGGFGFFGFGFFGFGGGFGFGFFGGGGFFFFFGFFFGX......................................
+XGGFGFFGFFFFGFGGGGGGGGGGGGGGGGGFGFFFGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XFFGGFFGFFFFGGGGGGGGGGFFFGFGGGGGGGGGGX......................................
+XFFFGFFGFFGGGGFFGGGGGFFFFGFFFFFFGFGGGX......................................
+XFFFGFFGFGGFGFFFGGGGGFFFFGFFFFFFGFFRRX......................................
+XFFFGFGGGGGFGFFGGGGGGGFFFGFFFFFFGFFRRR......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRR......................................
+XGGGGFFGFFGFGFFFFGGLGGFFFGFFFFFFGFFFGR......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGR......................................
+XGGGGFFGFFGFGFFFFGGGGGFFFGFFFFFFGFFGGR......................................
+XGGGGFGGGGGFGFFFFFGGGFFFGGFFFFFFGGGGRR......................................
+XGGGGGGGMGGFGFFFFFGFGFFFGGFFFGGGGGFFRR......................................
+XGGGGGGGGGFGGGFFFFGFGFFFGGGFFFFGGGFRRX......................................
+XGGGGGFGFFFGGGFFFFGFGFFFGGGFFFFGGGFFGX......................................
+XGGGGGFGFFFFGFFFFGGGGGGGGGGGGFFGGFFFGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGGFGFFFFGFFFFGGGGGGGFGFFFGGFGFFFGX......................................
+XXXXXXXXXXXXXFFFFGGGGXXXXXXXXXXXXXXXXX......................................

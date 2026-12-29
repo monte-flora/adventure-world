@@ -2,10 +2,13 @@ class_name WorldMap
 ## The realm as one grid of letters, stitched from the land files in levels/world/ (levels/README.md,
 ## "The Phase 2 world map"): each file's `at: row col` puts its drawing on the big map, `.` is "not
 ## this land", squares no land draws are open water. B1 owns this file.
-## The realm is a grid of screens, 6 × 5 screens of 30 × 17 squares (docs/teen/levels R10); Nightfall
+## The realm is a grid of screens, 6 × 5 screens of 38 × 21 squares (228 × 105 in all); Nightfall
 ## (the Umbral Reach) is the 3 × 3 screens in the middle, the same footprint with dark terrain (R15).
+## A screen is a map square (A1 .. F5), a tad bigger than the 30 × 17 squares the camera shows at
+## once: the camera follows the hero. Until 2026-12-29 a screen was 30 × 17 (OLD_SCREEN).
 
-const SCREEN := Vector2i(30, 17)        # squares per screen (960 × 540 at 32 px)
+const SCREEN := Vector2i(38, 21)        # squares per screen
+const OLD_SCREEN := Vector2i(30, 17)    # before the map grew: old saves hold squares of that map (moved())
 const GRID := Vector2i(6, 5)            # screens across, down
 const MIRROR_FROM := Vector2i(2, 1)     # Nightfall mirrors screens C2..E4 (0-based column 2, row 1)
 const MIRROR_SIZE := Vector2i(3, 3)
@@ -311,6 +314,23 @@ static func realm_id(id: String) -> String:
 ## Which screen (column, row) a square is on.
 static func screen_of(p: Vector2i) -> Vector2i:
 	return Vector2i(p.x / SCREEN.x, p.y / SCREEN.y)
+
+
+## Where a square of the old, smaller map is now, near enough (each screen grew evenly).
+static func moved(p: Vector2i) -> Vector2i:
+	return Vector2i(p.x * SCREEN.x / OLD_SCREEN.x, p.y * SCREEN.y / OLD_SCREEN.y)
+
+
+## The waystone nearest to a square, or home if the map has none.
+func nearest_waystone(p: Vector2i) -> Vector2i:
+	var best := home
+	var far := INF
+	for w: Vector2i in waystones:
+		var d := float((w - p).length_squared())
+		if d < far or (d == far and w < best):
+			far = d
+			best = w
+	return best
 
 
 ## "B3" -> Vector2i(1, 2) (column letter, row number from 1), or (-1, -1).

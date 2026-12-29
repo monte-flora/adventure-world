@@ -117,6 +117,7 @@ func build(w: WorldMap) -> void:
 	hero.place(start)
 	last_cell = hero.cell()
 	respawn = w.home
+	_fit_save()
 	entities.add_child(hero)
 	_spawn_monsters()
 	_spawn_people()
@@ -338,6 +339,29 @@ func _can_stand(q: Vector2i) -> bool:
 func _show_people() -> void:
 	for p in people:
 		p.visible = Conversation.visible(p.id)
+
+
+## A save from the smaller map (30 × 17 screens) holds squares of that map. A lit waystone that is
+## no longer on a waystone lights the nearest one to where it went; a Lost Light on a square you can
+## no longer stand on waits at the nearest waystone (or home).
+func _fit_save() -> void:
+	var lead := "waystone_%s_" % realm
+	for key: String in Game.flags.keys():
+		var xy := key.trim_prefix(lead).split("_")
+		if not key.begins_with(lead) or xy.size() != 2:
+			continue
+		var c := Vector2i(int(xy[0]), int(xy[1]))
+		if world.at(c) != "L":
+			Game.flags.erase(key)
+			if not world.waystones.is_empty():
+				var to := world.nearest_waystone(WorldMap.moved(c))
+				Game.flags["waystone_%s_%d_%d" % [realm, to.x, to.y]] = true
+	var ll := lost_light_cell()
+	if ll.x >= 0 and not world.walkable(ll):
+		var to := world.nearest_waystone(WorldMap.moved(ll))
+		var where: Dictionary = Game.flags["lost_light"]["where"]
+		where["x"] = to.x
+		where["y"] = to.y
 
 
 ## Where this realm's Lost Light waits, or (-1, -1).
