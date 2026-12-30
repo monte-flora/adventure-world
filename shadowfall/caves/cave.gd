@@ -24,6 +24,9 @@ const LAVA_WAIT := 240                           # lava rises: yes: 4 s after th
 const LAVA_RISE := 0.6 * TILE                    # ...then 0.6 tiles a second (was 1), and stops just below E
 const SPRING_REFILL := 3600                      # u: a healing spring fills up again after 60 s
 const FLARE_REACH := 4.0 * TILE                  # Dawnbrand burns shadow thorns this close
+const DARK_SHOW := {"$": "gem", "T": "chest", "*": "ore_diamond", "s": "ore_sun", "u": "spring",
+	"C": "checkpoint", "H": "ladder", "V": "vine", "%": "climb_wall"}   # to take and to climb: seen in the dark
+const DARK_SHOW_ALPHA := 0.7                     # how strongly they show where the dark is full
 const GEM_GOLD := 1
 const CHEST_GOLD := 10
 const DIAMOND_GOLD := 25
@@ -38,6 +41,8 @@ var hero: HeroSide
 var monsters: Node2D
 var props: Node2D
 var overlay: Node2D
+var light: GloomLight
+var dark_show: Node2D                            # `dark: yes` only: DARK_SHOW letters and vines drawn again over the dark
 var checkpoint := Vector2.ZERO                   # where you wake up
 var clock := 0                                   # frames since the cave opened
 var crumbling := {}                              # Vector2i -> frames left before it falls
@@ -56,6 +61,8 @@ var art_sheet := "tiles_stone"                   # the theme's tile sheet (CaveA
 var art_tex: Texture2D
 var parallax: Array[Parallax2D] = []             # far, back, mid, front
 var painting: Sprite2D                           # levels/polish/<cave>/painted.*, in place of far/back/mid
+var painted_over := ""                           # the letters the painting shows, so no tile is drawn (CaveArt.hidden)
+var drawn_elsewhere := ""                        # letters another scene draws (the castle's key and door: boss.gd)
 var show_collision := false                      # F3 (dev): faint outlines of the blocks a painting hides
 var cam: Camera2D
 var juice: CaveJuice                             # hit-stop, shake, sparks, dust, hurt edge
@@ -102,8 +109,9 @@ func build(lf: LevelFile, from_file := "") -> void:
 	if paint:
 		painting = CaveArt.backdrop(paint, lf.width, lf.height)
 		add_child(painting)
-		for i in 3:
-			parallax[i].visible = false           # the painting covers the whole cave
+		painted_over = CaveArt.hidden(from_file, lf.width, lf.height)
+		for p in parallax:
+			p.visible = false                     # the painting covers the whole cave; the front rocks would sit on it as dark blobs
 	map = TileMapLayer.new()
 	map.tile_set = _tileset()
 	add_child(map)
@@ -142,9 +150,17 @@ func build(lf: LevelFile, from_file := "") -> void:
 	cam.limit_right = lf.width * TILE
 	cam.limit_bottom = lf.height * TILE
 	hero.add_child(cam)
-	var light := GloomLight.new()
+	light = GloomLight.new()
 	light.dark = lf.setting("dark") == "yes"
 	add_child(light)
+	if light.dark:                                 # things to take and to climb stay readable in the dark
+		var above := CanvasLayer.new()
+		above.layer = GloomLight.LAYER + 1
+		above.follow_viewport_enabled = true
+		add_child(above)
+		dark_show = Node2D.new()
+		dark_show.draw.connect(_draw_dark_show)
+		above.add_child(dark_show)
 	map.material = light.world_material
 	for p in parallax:
 		p.get_child(0).material = light.world_material
@@ -401,6 +417,8 @@ func _physics_process(dt: float) -> void:
 	heal.step(Input.is_action_pressed("heal"), hero.is_on_floor() and absf(hero.velocity.x) < 1.0)
 	_touch()
 	overlay.queue_redraw()
+	if dark_show:
+		dark_show.queue_redraw()
 
 
 func _touch() -> void:
@@ -740,7 +758,7 @@ func _tileset() -> TileSet:
 	for i in letters.length():                      # row 0: one tile per letter
 		var ch := letters[i]
 		var at := Vector2i(i * TILE, 0)
-		if ch == LADDER_TOP or (painting and ch in CaveArt.HIDE_PAINTED):
+		if ch == LADDER_TOP or ch in painted_over:
 			continue                                  # invisible: the ladder (or the painting) is drawn there
 		img.blit_rect(CaveArt.tile_image(art_sheet, CaveArt.MAP_TILE.get(ch, "solid_15")), Rect2i(0, 0, TILE, TILE), at)
 		if ch in "<>":                                # a one-way wall: the marker shows the side it opens from
@@ -794,13 +812,12 @@ func _draw_overlay() -> void:
 	var view := Rect2(hero.position - Vector2(700, 420), Vector2(1400, 840))
 	for cell in cells_in(view.intersection(Rect2(Vector2.ZERO, Vector2(level.width, level.height) * TILE))):
 		var ch := letter(cell)
-		if show_collision and painting and ch in CaveArt.HIDE_PAINTED and ch != "F":
+		if show_collision and ch in painted_over and ch != "F":
 			var h: float = TILE if ch == "#" else 8.0     # a ledge only stops you at its top
 			overlay.draw_rect(Rect2(Vector2(cell) * TILE, Vector2(TILE, h)), Color(0.4, 1.0, 0.9, 0.35), false, 1.0)
-		if ch == "." or ch == "#":
+		if ch == "." or ch == "#" or ch in drawn_elsewhere:
 			continue
 		var p := Vector2(cell) * TILE
-		var mid := p + Vector2(TILE, TILE) / 2.0
 		match ch:
 			"A":
 				_spr("spike_trap", p, 3 if trap_up() else 0)
@@ -835,12 +852,8 @@ func _draw_overlay() -> void:
 			"F":
 				if Game.has_ability("truesight"):
 					overlay.draw_rect(Rect2(p, Vector2(TILE, TILE)), Color(0.6, 0.5, 1.0, 0.35))
-			"i":
-				overlay.draw_circle(mid, 4.0 + (clock / 8) % 2, Color("ffb040"))
-			"w":
-				overlay.draw_rect(Rect2(p + Vector2(8, 4), Vector2(16, 22)), Color("8aa0d0"))
-			"f":
-				overlay.draw_rect(Rect2(p + Vector2(8, 0), Vector2(16, 24)), Color("7a2a3a"))
+			"~":
+				_lava(p, letter(cell + Vector2i.UP) == "~")
 			"-":
 				if crumbling.has(cell):
 					overlay.draw_rect(Rect2(p + Vector2(randf_range(-1, 1), 0), Vector2(TILE, 8)), Color(1, 1, 1, 0.25))
@@ -856,7 +869,58 @@ func _draw_overlay() -> void:
 		overlay.draw_circle(ll, 10.0 + (clock / 10) % 2 * 2, Color(1.0, 0.85, 0.4, 0.35))
 		overlay.draw_circle(ll, 5.0, Color("ffe08a"))
 	if lava_top < INF:
-		overlay.draw_rect(Rect2(Vector2(0, lava_top), Vector2(level.width * TILE, level.height * TILE - lava_top + 64)), Color(0.88, 0.27, 0.2, 0.9))
+		var x0 := maxi(0, int(view.position.x / TILE))
+		var x1 := mini(level.width, int(view.end.x / TILE) + 1)
+		var y := lava_top
+		while y < minf(view.end.y, level.height * TILE + 64.0):
+			for x in range(x0, x1):
+				_lava(Vector2(x * TILE, y), y > lava_top)
+			y += TILE
+
+
+## A square of lava. Under another one it has no surface: the tile's plain bottom quarter fills it.
+func _lava(p: Vector2, deep: bool) -> void:
+	if not deep:
+		_spr("lava", p)
+		return
+	var src := Rect2(ArtSheet.region(art_sheet, "lava"))
+	src = Rect2(src.position + Vector2(0, src.size.y * 0.75), Vector2(src.size.x, src.size.y * 0.25))
+	overlay.draw_texture_rect_region(art_tex, Rect2(p, Vector2(TILE, TILE)), src)
+
+
+## How strongly a DARK_SHOW thing at world point p is drawn again over the dark: nothing in the
+## light (the Hero is never drawn over there), DARK_SHOW_ALPHA where the dark is full.
+func dark_show_alpha(p: Vector2, pools: Variant = null) -> float:
+	if light == null or not light.dark:
+		return 0.0
+	if pools == null:
+		pools = light.screen_pools()
+	return DARK_SHOW_ALPHA * GloomLight.dark_share(overlay.get_global_transform_with_canvas() * p, pools)
+
+
+func _draw_dark_show() -> void:
+	var half := Vector2(TILE, TILE) / 2.0
+	var pools := light.screen_pools()
+	var view := Rect2(hero.position - Vector2(700, 420), Vector2(1400, 840))
+	for cell in cells_in(view.intersection(Rect2(Vector2.ZERO, Vector2(level.width, level.height) * TILE))):
+		var ch := letter(cell)
+		if not DARK_SHOW.has(ch):
+			continue
+		var p := Vector2(cell) * TILE
+		var a := dark_show_alpha(p + half, pools)
+		if a <= 0.01:
+			continue
+		var anim: String = DARK_SHOW[ch]
+		if ch == "C" and checkpoint == _cell_spot(cell):
+			anim = "checkpoint_lit"
+		var frame := 0 if ch in "Tu" or anim == "checkpoint" else CaveArt.frame_at(art_sheet, anim, clock)
+		dark_show.draw_texture_rect_region(art_tex, Rect2(p, Vector2(TILE, TILE)), Rect2(ArtSheet.region(art_sheet, anim, frame)), Color(1, 1, 1, a))
+	for r in props.get_children():
+		if r is CaveProps.Rope:
+			var tip: Vector2 = r.position + Vector2(sin(r.angle), cos(r.angle)) * r.length
+			var a := dark_show_alpha((r.position + tip) / 2.0, pools)
+			if a > 0.01:
+				dark_show.draw_line(r.position, tip, Color(Color("7fa35a"), a), 3.0)
 
 
 ## One tile of the theme's sheet at p (frame -1: play it at the sheet's fps).

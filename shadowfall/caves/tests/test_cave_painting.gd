@@ -38,6 +38,7 @@ func test_a_painting_fills_the_cave_behind_the_blocks() -> void:
 		check(mat != null and mat.shader.resource_path == "res://light/painted_gloom.gdshader",
 			"the painted gloom grade applies to it (not the banding palette swap)")
 	check(not cave.parallax[0].visible, "the parallax behind it is hidden")
+	check(not cave.parallax[3].visible, "and the front rocks: no dark half circles and triangles over the painting")
 	check(cave.map.get_used_cells().size() > 50, "the blocks are all there")
 	CaveArt.polish_root = ""
 
@@ -78,12 +79,31 @@ func test_a_painted_cave_hides_rock_but_keeps_its_collision() -> void:
 	var rock: Vector2i = _first(cave, "#")
 	var atlas: Vector2i = cave.map.get_cell_atlas_coords(rock)
 	check(_blank(cave, atlas), "rock is not drawn: the painting shows it")
-	check(_blank(cave, Vector2i(cave._solid_index["="], 0)), "ledges are not drawn")
 	check(cave.map.get_cell_tile_data(rock).get_collision_polygons_count(0) > 0, "rock still blocks")
-	for ch in "BMGo*s-<>n":                           # they change, move or must be readable
+	for ch in CaveTiles.SOLID + CaveTiles.LEDGE:      # you stand on them, hold them or are hurt by them
+		if ch in "#F":
+			continue
 		check(not _blank(cave, Vector2i(cave._solid_index[ch], 0)), "'%s' still draws" % ch)
 	for ch in CaveTiles.HAZARD + CaveTiles.PICKUP + CaveTiles.MONSTER + CaveTiles.MOVING + "ECLHV":
 		check(ch not in CaveArt.HIDE_PAINTED, "'%s' is never hidden" % ch)
+	check_eq(cave.painted_over, "#F", "only rock and secret walls are left to the painting")
+	CaveArt.polish_root = ""
+
+
+## A cave with all its layers painted (scene.json) has beams for its ledges; else the ledges draw.
+func test_only_a_full_set_of_layers_hides_the_ledges() -> void:
+	var root := ProjectSettings.globalize_path("user://polish_ledges")
+	var dir := root.path_join("05_green_lvl_1")
+	DirAccess.make_dir_recursive_absolute(dir)
+	var f := FileAccess.open(dir.path_join("scene.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"size": [40, 20], "layers": [{"image": "far.png"}]}))
+	f.close()
+	DirAccess.remove_absolute(dir.path_join("far.png"))
+	CaveArt.polish_root = root
+	check_eq(CaveArt.hidden(FILE, 40, 20), "#F", "a layer isn't painted: ledges draw")
+	Image.create(4, 4, false, Image.FORMAT_RGB8).save_png(dir.path_join("far.png"))
+	check_eq(CaveArt.hidden(FILE, 40, 20), "#F=", "every layer is there: its beams are the ledges")
+	check_eq(CaveArt.hidden(FILE, 41, 20), "#F", "made for another size of cave: ledges draw")
 	CaveArt.polish_root = ""
 
 

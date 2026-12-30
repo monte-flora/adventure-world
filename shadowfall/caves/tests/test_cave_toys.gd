@@ -187,3 +187,39 @@ func test_secret_wall_lets_you_through() -> void:
 	var h := await _open("theme: stone\n#########\n#S..F...#\n#########")
 	await _walk(h, 1.0, 50)
 	check(h.position.x > 5.0 * T, "walk right through F (%.0f)" % h.position.x)
+
+
+## `dark: yes`: things to take and to climb are drawn again above the dark, but only where it is dark.
+func test_things_to_take_and_climb_show_in_the_dark() -> void:
+	var rows := "#" + "#".repeat(38) + "#\n#S" + ".".repeat(31) + "$THV%*#\n" + "#".repeat(40)
+	var h := await _open("theme: stone\ndark: yes\n" + rows)
+	var cave = Scenes.screen
+	check(cave.dark_show != null, "a dark cave has the layer above the dark")
+	var above: CanvasLayer = cave.dark_show.get_parent()
+	check(above.layer > GloomLight.LAYER and above.layer < GloomLight.HUD_LAYER, "it sits over the dark and under the HUD")
+	check(above.follow_viewport_enabled, "it moves with the camera")
+	for ch in "$T*suCHV%":
+		check(cave.DARK_SHOW.has(ch), "%s shows in the dark" % ch)
+	check_eq(cave.dark_show_alpha(h.position), 0.0, "nothing is drawn again in the lantern's light")
+	var far: Vector2 = cave.cell_rect(cave.level.find("T")[0]).get_center()
+	check(is_equal_approx(cave.dark_show_alpha(far), cave.DARK_SHOW_ALPHA), "a chest far in the dark shows at part strength")
+	h = await _open("theme: stone\n" + rows)
+	check(Scenes.screen.dark_show == null, "a cave that isn't dark draws nothing extra")
+	check_eq(Scenes.screen.dark_show_alpha(far), 0.0, "and shows nothing through")
+
+
+## Every letter drawn over the tiles has its picture in every sheet (never the magenta square of an
+## unknown letter), the castle's key, door and light shard too.
+func test_every_overlay_letter_has_its_picture() -> void:
+	for ch in "iwfKD+" + CaveTiles.CLIMB + "E$T~^!JL":
+		check(CaveArt.SPRITE.has(ch), "'%s' has a picture" % ch)
+	for theme in CaveTiles.THEMES:
+		var anims: Dictionary = ArtSheet.meta(CaveArt.sheet(theme))["anims"]
+		for ch in CaveArt.SPRITE:
+			check(anims.has(CaveArt.SPRITE[ch]), "%s in the %s sheet" % [CaveArt.SPRITE[ch], theme])
+
+
+func test_the_castle_scene_draws_its_own_key_and_door() -> void:
+	Scenes.goto("boss", {"castle": 1})
+	await physics_frames(2)
+	check_eq(Scenes.screen.cave.drawn_elsewhere, "KD", "a taken key and an open door don't stay in the cave's own drawing")

@@ -11,8 +11,9 @@ extends CanvasLayer
 ## What it does:
 ## - Gloom stage (Game.gloom_stage(): 0..3) drives a palette swap on whatever uses world_material.
 ##   Characters don't use it, so they always read.
-## - Darkness (ink0) over the world, cut by every LightPool in 3 hard rings. On in `dark: yes`
-##   places, and (lighter) everywhere at gloom stage 3.
+## - Darkness (ink0) over the world, cut by every LightPool as a soft warm glow (clear to SOFT_FROM
+##   of the radius, then a smoothstep out to the edge). On in `dark: yes` places, and (lighter)
+##   everywhere at gloom stage 3.
 ## - A Light Stone taken: a burst of light from the lantern and a gold flash.
 ## The HUD is never darkened: this draws on canvas layer LAYER, and the HUD sits on a layer above it
 ## (HUD_LAYER or higher). Nothing here tints the main canvas: in the realm, RealmLight's CanvasModulate
@@ -23,7 +24,9 @@ const HUD_LAYER := 100
 const DARK_PLACE := 0.55             # ink0 alpha in a dark cave (was 0.75; playtest 2026-12-18: too dark for 7-8)
 const DARK_STAGE_3 := 0.5            # ink0 alpha at gloom stage 3 outside dark places
 const MAX_POOLS := 16
-const RINGS := [[0.45, 0.0], [0.72, 1.0 / 3.0], [1.0, 2.0 / 3.0]]   # [radius fraction, share of the dark]
+const SOFT_FROM := 0.3               # a pool is clear to this share of its radius, then fades out to its edge
+const WARM := Color("ffc56a")        # the lantern's gold, laid faintly over the lit part
+const WARM_ALPHA := 0.16             # its alpha at a pool's centre
 const BURST_SECONDS := 1.2
 const FLASH_SECONDS := 0.6
 const FLASH_ALPHA := 0.6
@@ -51,6 +54,9 @@ func _init() -> void:
 	painted_material.shader = preload("res://light/painted_gloom.gdshader")
 	_dark_material.shader = preload("res://light/darkness.gdshader")
 	_dark_material.set_shader_parameter("ink", INK)
+	_dark_material.set_shader_parameter("warm", WARM)
+	_dark_material.set_shader_parameter("warm_alpha", WARM_ALPHA)
+	_dark_material.set_shader_parameter("soft_from", SOFT_FROM)
 	for r: ColorRect in [overlay, flash]:
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -111,18 +117,23 @@ func darkness() -> float:
 	return DARK_STAGE_3 if stage >= 3 and not tinted else 0.0
 
 
+## The share of the dark (0 lit .. 1 dark) left at a screen point: each pool is clear to SOFT_FROM
+## of its radius and fades smoothly to its edge; pools multiply, so overlaps blend with no seam.
+static func dark_share(p: Vector2, pools: Array) -> float:
+	var k := 1.0
+	for pool in pools:                        # [screen position, radius]
+		k *= smoothstep(SOFT_FROM, 1.0, p.distance_to(pool[0]) / maxf(pool[1], 0.001))
+	return k
+
+
 ## The dark left at a screen point once the pools cut it (what the shader draws).
 static func darkness_at(p: Vector2, base: float, pools: Array) -> float:
-	var a := base
-	for pool in pools:                        # [screen position, radius]
-		var d: float = p.distance_to(pool[0]) / maxf(pool[1], 0.001)
-		var k := 1.0
-		for ring in RINGS:
-			if d < ring[0]:
-				k = ring[1]
-				break
-		a = minf(a, base * k)
-	return a
+	return base * dark_share(p, pools)
+
+
+## The warm glow's alpha at a screen point: WARM_ALPHA where it's fully lit, none in the dark.
+static func warm_at(p: Vector2, pools: Array) -> float:
+	return WARM_ALPHA * (1.0 - dark_share(p, pools))
 
 
 ## The light pools on screen now: [[screen position, screen radius], ...], the burst first.
