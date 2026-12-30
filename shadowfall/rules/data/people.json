@@ -1587,8 +1587,8 @@
     "if": "flag:ending:mercy",
     "place": {
      "land": "emberhold",
-     "row": 30,
-     "col": 51
+     "row": 19,
+     "col": 66
     },
     "gear": []
    },

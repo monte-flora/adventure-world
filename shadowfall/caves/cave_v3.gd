@@ -48,9 +48,9 @@ static func wants(a: Dictionary) -> bool:
 	return str(a.get("file", "")).begins_with("v3/")
 
 
-## The new cave in place of the old one it replaces, once the flag `caves_v3` is on (off for now).
+## The new cave in place of the old one it replaces, unless the flag `caves_v3` is off. Only the first Mine has one so far.
 static func swap(a: Dictionary) -> Dictionary:
-	if not Game.flags.get("caves_v3", false) or not a.has("file"):
+	if not Game.flags.get("caves_v3", true) or not a.has("file"):
 		return a
 	for f in Paths.level_files("v3"):
 		if LevelFile.load_file(Paths.level(f)).setting("replaces") == a["file"]:

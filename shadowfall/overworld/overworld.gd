@@ -31,6 +31,7 @@ var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
 var banner: Label
+var banner_line: Label                        # small, under a land's name: its file's `says:`
 var monsters: Array[MapMonster] = []
 var respawn := Vector2i.ZERO
 var last_cell := Vector2i(-1, -1)
@@ -176,6 +177,16 @@ func build(w: WorldMap) -> void:
 	banner.add_theme_color_override("font_outline_color", UiStyle.INK0)
 	banner.add_theme_constant_override("outline_size", 6)
 	banner.position.y = 56
+	banner_line = Label.new()
+	banner_line.position.y = UiStyle.BODY * 3 + 12
+	banner_line.size.x = 960
+	banner_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_line.add_theme_font_override("font", UiStyle.font("body"))
+	banner_line.add_theme_font_size_override("font_size", UiStyle.BODY)
+	banner_line.add_theme_color_override("font_color", UiStyle.INK7)
+	banner_line.add_theme_color_override("font_outline_color", UiStyle.INK0)
+	banner_line.add_theme_constant_override("outline_size", 4)
+	banner.add_child(banner_line)               # fades with the name
 	ui.add_child(banner)
 	hurt_edge = _hurt_edge()
 	ui.add_child(hurt_edge)
@@ -213,7 +224,7 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
-		show_banner(world.land_name(id))
+		show_banner(world.land_name(id), world.lands[id].says)
 	if starting and world.at(c) in "MSPC":
 		return
 	match world.at(c):
@@ -241,15 +252,18 @@ func _cross() -> void:
 	Scenes.goto("overworld", {"realm": "nightfall"})
 
 
-## A land's name across the top the first time you enter it: fades in, holds, fades out.
-func show_banner(text: String) -> void:
+## A land's name across the top the first time you enter it, its line small under it: fades in, holds, fades out.
+func show_banner(text: String, line := "") -> void:
 	banner.text = text.to_upper()
+	banner_line.text = line
 	banner.modulate.a = 0.0
 	var t := banner.create_tween()
 	t.tween_property(banner, "modulate:a", 1.0, 0.6)
-	t.tween_interval(2.2)
+	t.tween_interval(2.2 if line == "" else 4.5)
 	t.tween_property(banner, "modulate:a", 0.0, 0.8)
-	t.tween_callback(func(): banner.text = "")
+	t.tween_callback(func():
+		banner.text = ""
+		banner_line.text = "")
 
 
 ## A waystone is a lantern: lights for good, heals fully, and is where you wake after a fall.

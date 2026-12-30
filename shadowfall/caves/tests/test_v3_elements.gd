@@ -278,11 +278,13 @@ func test_pack_ore_and_lode_and_the_way_out() -> void:
 	check(left[0], "E is the way out")
 
 
-func test_the_new_cave_waits_for_its_flag() -> void:
+func test_only_the_first_mine_has_the_new_cave() -> void:
 	var a := {"file": "caves/01_the_easy_moss_cave.txt", "mine": Vector2i(3, 4)}
-	Game.flags.erase("caves_v3")
+	Game.flags["caves_v3"] = false
 	check_eq(CaveV3.swap(a), a, "off: the old cave")
-	Game.flags["caves_v3"] = true
+	Game.flags.erase("caves_v3")
+	var mines := WorldMap.load_realm().cave_of.values()
+	check_eq(mines.filter(func(f): return CaveV3.swap({"file": f}).file != f), [a.file], "one Mine on the map, no other")
 	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
 	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
 	Game.flags.erase("caves_v3")

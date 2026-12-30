@@ -167,6 +167,7 @@ func plan_caves(files: PackedStringArray, secret: PackedStringArray) -> void:
 ## lines (props in the mirror's own rows and columns).
 func dress(lf: LevelFile, file := "") -> void:
 	var land: Dictionary = lands["nightfall"]
+	land["says"] = lf.setting("says")
 	land["ground"] = lf.setting("ground")
 	land["paint"] = lf.all("paint")
 	land["forest"] = lf.setting("forest").split(" ", false)
