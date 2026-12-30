@@ -45,9 +45,8 @@ vec4 tex_at(int m, vec2 px, float time) {
 	return col;
 }
 
-bool cliff_at(sampler2D map, ivec2 c, ivec2 cells) {
-	return texelFetch(map, clamp(c, ivec2(0), cells - 1), 0).g > 0.5;
-}
+// Is square c a cliff top? (A macro: TEXTURE can't be handed to a function.)
+#define cliff_at(c) (texelFetch(TEXTURE, clamp(c, ivec2(0), cells - 1), 0).g > 0.5)
 
 void fragment() {
 	ivec2 cells = textureSize(TEXTURE, 0);
@@ -70,10 +69,10 @@ void fragment() {
 	vec2 qc = q + 0.5;
 	ivec2 oc = ivec2(floor(qc));
 	float fy = fract(qc.y);
-	bool here = cliff_at(TEXTURE, oc, cells);
+	bool here = cliff_at(oc);
 	float depth = -1.0;                                  // 0 at the lip .. 1 at the foot of the face
-	if (here && !cliff_at(TEXTURE, oc + ivec2(0, 1), cells) && fy > 0.5) depth = (fy - 0.5) / face;
-	if (!here && cliff_at(TEXTURE, oc - ivec2(0, 1), cells) && fy < face - 0.5) depth = (fy + 0.5) / face;
+	if (here && !cliff_at(oc + ivec2(0, 1)) && fy > 0.5) depth = (fy - 0.5) / face;
+	if (!here && cliff_at(oc - ivec2(0, 1)) && fy < face - 0.5) depth = (fy + 0.5) / face;
 	if (depth >= 0.0) {
 		ivec2 top = here ? oc : oc - ivec2(0, 1);
 		int m = int(round(texelFetch(TEXTURE, clamp(top, ivec2(0), cells - 1), 0).r * 255.0));
@@ -84,9 +83,9 @@ void fragment() {
 	else if (here) {                                     // the top's other edges: a dark line, then a lit rim
 		float fx = fract(qc.x);
 		float d = 1.0;
-		if (!cliff_at(TEXTURE, oc - ivec2(0, 1), cells)) d = min(d, fy);
-		if (!cliff_at(TEXTURE, oc - ivec2(1, 0), cells)) d = min(d, fx);
-		if (!cliff_at(TEXTURE, oc + ivec2(1, 0), cells)) d = min(d, 1.0 - fx);
+		if (!cliff_at(oc - ivec2(0, 1))) d = min(d, fy);
+		if (!cliff_at(oc - ivec2(1, 0))) d = min(d, fx);
+		if (!cliff_at(oc + ivec2(1, 0))) d = min(d, 1.0 - fx);
 		if (d < 0.26) {
 			int m = int(round(texelFetch(TEXTURE, oc, 0).r * 255.0));
 			col = vec4(tex_at(m, px, 0.0).rgb * (d < 0.08 ? 0.55 : 1.16), 1.0);
