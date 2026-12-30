@@ -99,6 +99,35 @@ LAYERS = {
                   "far queen's chair, at the edge of the light, stands one very tall thin figure, only a black "
                   "shape with no face, taller than the chair. The hall is lost in black, and the drawing is dark "
                   "right out to every edge and corner: no bare paper, no pale margin."),
+    # the other Stones' memories (rules/data/story.json), no stand-ins either
+    # (the one in use: a crease across the cloth's fold taken out by hand)
+    "mem_shroud": (204, [], ", with warm gold only in the hearth fire and its light on the faces",
+                   "Four women weavers of an old northern village sing together as they sew, in plain medieval wool dresses, their long hair in braids, "
+                   "bareheaded. They sit side by side behind one long low wooden table in a dark hall at night, seen whole from a little way off, small in a "
+                   "huge dark space, a hearth fire glowing low on the far left. Their faces are lifted and calm, eyes closed, mouths open in a "
+                   "slow song, not afraid. They sew one enormous plain black cloth that covers the table, spills off it and lies in heavy folds "
+                   "across the whole floor towards us; both hands of each woman rest on it, a needle and thread stands in it. Nobody looks at the cloth. Exactly four women, "
+                   "each with one head, two arms and two hands. The cloth is empty black, no pattern. The drawing is dark right out to every edge and corner: "
+                   "no bare paper, no pale margin."),
+    "mem_bells": (214, [], ", with warm gold only in the distant lit doorway of the feast",
+                  "A dark stone hall at night. On the far left, small and distant, an open arched doorway glows gold: through it a "
+                  "feast is seen, a long table with a few tiny guests as simple black shapes, and three big bronze bells swinging above them. "
+                  "On the right, near us and in deep shadow, stands one colossal shut door, many times taller than a man: one single "
+                  "smooth flat slab of bare black stone, plain and blank, no bars, no straps, no panels, no lines, no studs on it. "
+                  "At its foot one small thin person in a ragged cloak, seen from behind, beats on the door with one raised clenched fist; the other arm hangs down. "
+                  "Exactly one person at the door, two arms. The drawing is dark right out to every edge and corner: no bare paper, no pale margin."),
+    # (the one in use: the windows at the edges taken into the dark; moved up 55 pixels, so the words do not cover the shards)
+    "mem_hammer": (225, [], ", with blinding white-gold only in the fire on the anvil and in the shards",
+                   "A vast black forge hall. In the middle one heavy iron anvil with a blinding white-gold fire burning on top of it. One big medieval smith in a tunic and a long leather apron, "
+                   "a flat black shape seen from the side on the right of the anvil, holds one great hammer high above his head with both hands, about to strike. Two "
+                   "more smiths stand back on the left as still black shapes with their arms at their sides. On the dark floor in front of the anvil lie exactly "
+                   "seven small bright glowing shards, apart from each other. Exactly three people, every one has one head, two arms and two legs. Everything is small and in the upper "
+                   "half of a huge dark space; the lower third is only empty black floor. The drawing is dark right out to every edge and corner: no bare paper, no pale margin."),
+    "mem_lamplighter": (236, [], ", with warm gold only in the one ember inside the lantern",
+                        "One medieval lamplighter, a man in a long worn dark wool cloak with a hood over his head, walks away from us into thick grey fog on a narrow marsh path, seen whole from behind, "
+                        "small, in the middle of the picture, already half lost in the fog. One hand carries a small old square iron lantern with one gold ember "
+                        "glowing in it, the other arm hangs at his side, empty. Tall dark reeds stand on both sides. Exactly one man, two arms, two legs. "
+                        "No posts, no buildings. Night, quiet and empty. The drawing is dark right out to every edge and corner: no bare paper, no pale margin."),
     # (the one in use: his right hand mirrored from the left, which has all its fingers; the gem made plain)
     "kneel_old": (102, ["kneel_1", "third_morning"], "",
                   "The first picture again, the same dark cavern, the same thin grey beam of light, the same kneeling pose seen whole "
