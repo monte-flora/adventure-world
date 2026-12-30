@@ -55,10 +55,10 @@ breaks. Letter -> tile is in `CaveArt.MAP_TILE` (in the TileMap) and `CaveArt.SP
 animated at the sheet's fps). Parallax: `art/parallax/<theme>_{far,back,mid,front}` at 0, 0.25, 0.5 and
 1.4x; the front rocks only scroll sideways and are 60 % see-through so they never hide the floor.
 Painted backdrop: if `levels/polish/<cave file name>/painted.*` exists (made with Gemini, see
-`levels/README.md`), it is stretched over the cave's bounds behind the blocks (gloom applies) and the far,
-back and mid layers are hidden. The painting shows the static blocks, so rock, secret walls and `=` ledges
-(`CaveArt.HIDE_PAINTED`) are not drawn; their collision stays. Everything that moves, changes or hurts still
-draws. F3 (dev, not in the pause menu) shows the hidden collision as faint outlines, to check a painting's
+`levels/README.md`), it is stretched over the cave's bounds behind the blocks (gloom applies) and all four
+parallax layers are hidden (the front rocks showed as dark blobs on it). The painting shows the rock, so rock and secret walls
+(`CaveArt.HIDE_PAINTED`) are not drawn; their collision stays. Everything you stand on, take or are hurt by still
+draws, `=` ledges too (only a cave with all its layers painted hides them: they are beams in its layers). F3 (dev, not in the pause menu) shows the hidden collision as faint outlines, to check a painting's
 alignment. `tests/test_cave_painting.gd`.
 Monsters: z `barrow_wight`, k `bone_crawler`, c `ember_imp`, x `cave_bat`; hurt = white flash, telegraph =
 attack pose pulsing red. Hero: `hero_side`, animation from its state; `crawl` on the floor while rock is within a tile above its head. Still

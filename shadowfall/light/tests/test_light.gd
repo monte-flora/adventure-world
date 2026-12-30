@@ -1,5 +1,5 @@
 extends TestCase
-## Light (B3): gloom stages, the palette swap, darkness rings, lantern, crystals, dark caves,
+## Light (B3): gloom stages, the palette swap, the soft warm dark, lantern, crystals, dark caves,
 ## the Light Stone burst, and the HUD staying bright. test_render_* draws for real when a GPU is
 ## there (run without --headless); headless CI checks everything else.
 
@@ -49,15 +49,27 @@ func test_remap_off_palette_colours() -> void:
 	check(GloomLut.remap(Color("4f8a4b"), 2).is_equal_approx(Color("1f4031")), "palette colour lands on its swap")
 
 
-func test_darkness_has_three_hard_rings() -> void:
+func test_darkness_is_a_soft_warm_glow() -> void:
 	var b := GloomLight.DARK_PLACE
 	var pools := [[Vector2(100, 100), 100.0]]
-	check_eq(GloomLight.darkness_at(Vector2(130, 100), b, pools), 0.0, "inner ring is clear")
-	check(is_equal_approx(GloomLight.darkness_at(Vector2(160, 100), b, pools), b / 3.0), "middle ring 1/3")
-	check(is_equal_approx(GloomLight.darkness_at(Vector2(190, 100), b, pools), b * 2.0 / 3.0), "outer ring 2/3")
+	check_eq(GloomLight.darkness_at(Vector2(100 + 100 * GloomLight.SOFT_FROM - 1, 100), b, pools), 0.0, "the middle is clear")
 	check_eq(GloomLight.darkness_at(Vector2(210, 100), b, pools), b, "outside is full dark")
+	var mid := 100.0 + 100.0 * (GloomLight.SOFT_FROM + 1.0) / 2.0
+	check(is_equal_approx(GloomLight.darkness_at(Vector2(mid, 100), b, pools), b / 2.0), "half the dark half way down the fade")
+	var last := 0.0
+	var step := 0.0
+	for x in range(100, 211):                          # no ring: the dark only grows, a little at a time
+		var a := GloomLight.darkness_at(Vector2(x, 100), b, pools)
+		check(a >= last, "the dark never drops going out (x %d)" % x)
+		step = maxf(step, a - last)
+		last = a
+	check(step < b * 0.03, "no hard edge: the biggest 1 px step is %.4f" % step)
+	check(is_equal_approx(GloomLight.warm_at(Vector2(100, 100), pools), GloomLight.WARM_ALPHA), "warm at the centre")
+	check_eq(GloomLight.warm_at(Vector2(210, 100), pools), 0.0, "no warmth in the dark")
+	check(GloomLight.WARM.r > GloomLight.WARM.b, "the glow is warm")
 	pools.append([Vector2(250, 100), 100.0])
-	check_eq(GloomLight.darkness_at(Vector2(230, 100), b, pools), 0.0, "overlapping pools take the lowest dark")
+	check_eq(GloomLight.darkness_at(Vector2(230, 100), b, pools), 0.0, "overlapping pools: lit by either is lit")
+	check(GloomLight.darkness_at(Vector2(175, 100), b, pools) < GloomLight.darkness_at(Vector2(175, 100), b, pools.slice(0, 1)), "two pools are lighter than one")
 
 
 func test_dark_caves_and_stage_3() -> void:
@@ -106,7 +118,7 @@ func test_light_stone_burst() -> void:
 	await frames(30)
 	var pools := l.screen_pools()
 	check(pools[0][1] > 900.0, "the burst of light fills the screen")
-	check(GloomLight.darkness_at(Vector2(900, 500), l.darkness(), pools) == 0.0, "no dark during the burst")
+	check(GloomLight.darkness_at(Vector2(900, 500), l.darkness(), pools) < 0.01, "no dark during the burst")
 	await frames(60)
 	check(not l.bursting() and not l.flash.visible, "the burst ends")
 
@@ -171,9 +183,16 @@ func test_render_shaders_on_the_gpu() -> void:
 	var far := img.get_pixel(900, 500)
 	var want := Color("f4f1ea").lerp(GloomLight.INK, GloomLight.DARK_PLACE)
 	check(near.call(far, want), "far from the lantern is dark (got %s, want %s)" % [far.to_html(false), want.to_html(false)])
-	var ring := img.get_pixel(432 + 110, 232)        # outer ring: 2/3 of the dark
-	var want_ring := Color("f4f1ea").lerp(GloomLight.INK, GloomLight.DARK_PLACE * 2.0 / 3.0)
-	check(near.call(ring, want_ring), "outer ring is 2/3 dark (got %s)" % ring.to_html(false))
+	var at := Vector2(432 + 110, 232)                 # part way down the lantern's fade
+	var pools := light.screen_pools()
+	var ink_a := GloomLight.darkness_at(at, GloomLight.DARK_PLACE, pools)
+	var warm_a := GloomLight.warm_at(at, pools)
+	var bg_c := Color("f4f1ea")
+	var want_fade := Color(bg_c.r * (1.0 - ink_a - warm_a) + GloomLight.INK.r * ink_a + GloomLight.WARM.r * warm_a,
+		bg_c.g * (1.0 - ink_a - warm_a) + GloomLight.INK.g * ink_a + GloomLight.WARM.g * warm_a,
+		bg_c.b * (1.0 - ink_a - warm_a) + GloomLight.INK.b * ink_a + GloomLight.WARM.b * warm_a)
+	check(ink_a > 0.0 and ink_a < GloomLight.DARK_PLACE, "the test point is in the fade")
+	check(near.call(img.get_pixel(int(at.x), int(at.y)), want_fade), "the fade matches darkness_at (got %s, want %s)" % [img.get_pixel(int(at.x), int(at.y)).to_html(false), want_fade.to_html(false)])
 
 
 func test_demo_opens_a_dark_cave() -> void:
