@@ -2,8 +2,8 @@ extends Control
 ## The title screen: the Shadowfall logo, a line of lore, and the menu
 ## (Continue when there is a save, New journey, Quit on desktop). UP/DOWN choose, SPACE/G confirm.
 ## Applies the player's settings (volume, remapped keys) once per run.
-## New journey first shows the opening story cards (rules/data/main_quest.json "story.opening",
-## Quests.story): SPACE/G the next card, ESC skips them all. (playtest 2026-12-18: they were never shown.)
+## New journey first plays the opening movie (ui/intro.gd): one animated scene for each opening story
+## card (rules/data/main_quest.json "story.opening", Quests.story). SPACE/G the next scene, ESC skips them all.
 
 const LOGO := "res://ui/fonts/shadowfall_logo.png"
 const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer (art/src/make_hero.py)
@@ -13,8 +13,7 @@ static var _settings_applied := false
 var items: PackedStringArray = []
 var cursor := 0
 var _rows: Array[Label] = []
-var cards := []                         # the opening story cards still to show: [[title, words, picture], ...]
-var _card: Control                      # the card on screen
+var movie: Intro                        # the opening movie while it plays
 
 
 func _ready() -> void:
@@ -73,15 +72,15 @@ func _draw_menu() -> void:
 
 
 func showing_story() -> bool:
-	return _card != null
+	return movie != null
 
 
 func press(action: String) -> void:
 	if showing_story():
 		if action == "pause":
-			cards.clear()
-		if action in ["jump", "interact", "pause"]:
-			_next_card()
+			movie.skip()
+		elif action in ["jump", "interact"]:
+			movie.next()
 		return
 	match action:
 		"move_up":
@@ -102,42 +101,18 @@ func choose(item: String) -> void:
 			Scenes.goto("overworld")
 		"New journey":
 			Game.reset()
-			cards = Quests.story("opening")
-			_next_card()
+			movie = Intro.new()
+			add_child(movie)
+			movie.finished.connect(_story_done)
+			movie.start(Quests.story("opening"))
 		"Quit":
 			get_tree().quit()
 
 
-## One story card over the title (a dark panel, the card's title in gold, its words), or the realm
-## once they are all read.
-func _next_card() -> void:
-	if _card:
-		_card.queue_free()
-		_card = null
-	if cards.is_empty():
-		Scenes.goto("overworld")
-		return
-	var c: Array = cards.pop_front()
-	_card = ColorRect.new()
-	_card.color = UiStyle.INK0
-	_card.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_card)
-	var head := UiStyle.label(c[0], "body", UiStyle.LIGHT0, UiStyle.BODY * 2)
-	head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	head.position = Vector2(0, 150)
-	head.size.x = UiStyle.VIEW.x
-	_card.add_child(head)
-	var words := UiStyle.label(c[1], "body", UiStyle.INK6, UiStyle.BODY * 3 / 2)
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.position = Vector2(120, 220)
-	words.size = Vector2(UiStyle.VIEW.x - 240, 200)
-	_card.add_child(words)
-	var hint := UiStyle.label("SPACE next   ESC skip", "small", UiStyle.INK4)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.position = Vector2(0, UiStyle.VIEW.y - 24)
-	hint.size.x = UiStyle.VIEW.x
-	_card.add_child(hint)
+## The movie is over (its last scene, or ESC): on to the realm.
+func _story_done() -> void:
+	movie = null
+	Scenes.goto("overworld")
 
 
 func _unhandled_input(event: InputEvent) -> void:
