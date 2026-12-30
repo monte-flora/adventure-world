@@ -293,8 +293,8 @@
     "texture": "tex_rooftiles",
     "ramp": "rooftile",
     "wobble": 0.2,
-    "rim": 90,
-    "deep": 0.42,
+    "rim": 44,
+    "deep": 0.16,
     "cap": {
      "ramp": "vine",
      "depth": 3,
@@ -312,8 +312,8 @@
     "texture": "tex_plaster",
     "ramp": "plaster",
     "wobble": 0.15,
-    "rim": 90,
-    "deep": 0.42,
+    "rim": 44,
+    "deep": 0.16,
     "cap": null
    },
    {
@@ -326,8 +326,8 @@
     "texture": "tex_plaster",
     "ramp": "plaster",
     "wobble": 0.15,
-    "rim": 90,
-    "deep": 0.42,
+    "rim": 44,
+    "deep": 0.16,
     "cap": null
    },
    {
@@ -355,8 +355,8 @@
     "texture": "tex_rooftiles",
     "ramp": "blueroof",
     "wobble": 0.2,
-    "rim": 90,
-    "deep": 0.42,
+    "rim": 44,
+    "deep": 0.16,
     "cap": {
      "ramp": "vine",
      "depth": 3,

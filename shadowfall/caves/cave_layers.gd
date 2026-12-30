@@ -192,7 +192,7 @@ static func _gradient(fill: int, from: Vector2, to: Vector2) -> GradientTexture2
 	var g := Gradient.new()
 	g.set_color(0, Color.WHITE)
 	g.set_color(1, Color(1, 1, 1, 0))
-	g.add_point(0.45, Color(1, 1, 1, 0.38))
+	g.add_point(0.45 if fill == GradientTexture2D.FILL_RADIAL else 0.75, Color(1, 1, 1, 0.38 if fill == GradientTexture2D.FILL_RADIAL else 0.6))
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.width = 64

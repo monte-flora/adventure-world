@@ -25,7 +25,6 @@
   {"image": "pieces/lantern.webp", "at": [23.3, 21], "hang": true, "sway": 0.07},
   {"image": "pieces/mouse.webp", "at": [15.3, 26], "shy": 60},
   {"image": "pieces/moss_hang.webp", "at": [16.0, 22], "hang": true, "scale": 0.55, "z": "front", "sway": 0.07, "brush": true},
-  {"image": "pieces/root_hang.webp", "at": [9.0, 22], "hang": true, "scale": 0.6, "z": "front", "sway": 0.05, "brush": true},
   {"image": "pieces/pots.webp", "at": [10.2, 16]},
   {"image": "pieces/shelf.webp", "at": [12.6, 16]},
   {"image": "pieces/bookshelf.webp", "at": [15.2, 16]},
@@ -38,7 +37,7 @@
   {"image": "pieces/root_hang.webp", "at": [22.0, 9], "hang": true, "scale": 0.7, "flip": true, "sway": 0.05, "brush": true},
   {"image": "pieces/bracket_fungus.webp", "at": [24.6, 12]},
   {"image": "pieces/root_pillar.webp", "at": [44.0, 20.7], "scale": 2.6},
-  {"image": "pieces/root_arch.webp", "at": [44.0, 25.2], "scale": 1.15},
+  {"image": "pieces/root_arch.webp", "at": [44.0, 25.3], "scale": 1.22, "over": true},
   {"image": "pieces/hearth.webp", "at": [44.0, 25]},
   {"image": "pieces/root_hang.webp", "at": [29.5, 8], "hang": true, "sway": 0.05, "brush": true},
   {"image": "pieces/moss_hang.webp", "at": [35.0, 8], "hang": true, "sway": 0.05},
@@ -60,7 +59,7 @@
   {"image": "pieces/table.webp", "at": [63.2, 26]},
   {"image": "pieces/beam_frame.webp", "at": [66.0, 26]},
   {"image": "pieces/lantern.webp", "at": [66.6, 22], "hang": true, "sway": 0.07},
-  {"image": "pieces/fg_root.webp", "at": [22.5, 12.5], "hang": true, "z": "front", "scroll": 1.12},
+  {"image": "pieces/fg_root.webp", "at": [22.0, 13.4], "hang": true, "z": "front", "scroll": 1.08, "scale": 0.5},
   {"image": "pieces/fg_root.webp", "at": [66.0, 6.0], "hang": true, "z": "front", "scroll": 1.15, "flip": true},
   {"image": "pieces/fg_tuft.webp", "at": [70.6, 26.6], "z": "front"},
   {"image": "pieces/root_hang.webp", "at": [33.0, 8], "hang": true, "scale": 0.7, "z": "front", "sway": 0.06},
@@ -71,7 +70,7 @@
  ],
  "shafts": [
   {"at": [4.5, 0],
-   "size": [5.2, 26], "color": "fff0c0", "alpha": 0.3, "flicker": 0.08}
+   "size": [5.2, 26], "color": "fff0c0", "alpha": 0.5, "flicker": 0.08}
  ],
  "lights": [
   {"at": [4.5, 24.5], "radius": 4.5, "color": "fff0c0", "alpha": 0.3},

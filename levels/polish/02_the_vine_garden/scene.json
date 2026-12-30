@@ -57,7 +57,7 @@
   {"image": "pieces/cart.webp", "at": [62.3, 22]},
   {"image": "pieces/street_lamp.webp", "at": [67.0, 22], "flip": true},
   {"image": "pieces/table.webp", "at": [59.9, 22]},
-  {"image": "pieces/fg_vines.webp", "at": [38.0, 8.6], "hang": true, "z": "front", "scroll": 1.12, "scale": 0.8},
+  {"image": "pieces/fg_vines.webp", "at": [45.5, 8.8], "hang": true, "z": "front", "scroll": 1.1, "scale": 0.45},
   {"image": "pieces/fg_vines.webp", "at": [66.0, 9.0], "hang": true, "z": "front", "scroll": 1.15, "flip": true},
   {"image": "pieces/fg_roof.webp", "at": [3.5, 7.0], "hang": true, "z": "front", "scroll": 1.12},
   {"image": "pieces/moss_hang.webp", "at": [30.6, 9], "hang": true, "z": "front", "scale": 0.7, "sway": 0.06},

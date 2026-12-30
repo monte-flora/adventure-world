@@ -18,8 +18,9 @@ func _ready() -> void:
 	if a.has("flat"):
 		CaveArt.polish_root = str(a["flat"])
 	Scenes.host = self
-	Game.hearts = 99
-	Game.max_hearts = 99
+	if a.has("walk"):
+		Game.hearts = 99
+		Game.max_hearts = 99
 	Scenes.goto("cave", {"file": str(a.get("file", CaveScene.DEFAULT_FILE))})
 	await physics_frames(3)
 	var cave: CaveScene = Scenes.screen
