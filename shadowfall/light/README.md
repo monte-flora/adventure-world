@@ -22,7 +22,8 @@ Put the HUD on a `CanvasLayer` with `layer >= GloomLight.HUD_LAYER` (100); the d
 | Palette swap | `GloomLut`: Shadowfall 32 × 4 stages (32×4 LUT texture), same rule as `spikes/art/sf_art.py`. Off-palette colours move by their nearest colour's step |
 | Painted gloom | `painted_material` (`painted_gloom.gdshader`, `#include "painted_gloom.gdshaderinc"`): per stage desaturate, shift violet, darken by the palette swap's average step. For art off the Shadowfall 32 (realm props, painted ground, cave paintings), where the swap bands. CPU mirror for tests: `PaintedGloom.grade(color, stage)` |
 | `track(mat)` | a shader that grades itself (e.g. the realm's painted ground includes `painted_gloom.gdshaderinc`) gets its `stage` uniform set with the others in `refresh()` |
-| Darkness | `darkness.gdshader` on a full-screen rect: `ink0` at 75% (dark place) or 50% (stage 3), cut by up to 16 `LightPool`s in 3 hard rings (45/72/100% → 0, ⅓, ⅔ of the dark), merged by the lowest dark |
+| Darkness | `darkness.gdshader` on a full-screen rect: `ink0` at 55% (dark place, `DARK_PLACE`) or 50% (stage 3), cut by up to 16 `LightPool`s as a soft glow: clear to 30% of the radius (`SOFT_FROM`), then a smoothstep to the edge; pools multiply. The lit part gets a faint gold wash (`WARM` `#ffc56a`, 16% at the centre). CPU mirror: `GloomLight.darkness_at()`, `warm_at()` |
+| Seen in the dark | In a `dark: yes` cave, `cave.gd` draws things to take (`$ T * s u C`) and to climb (`H V % R`) again on layer 51, above the dark, at up to 70% (`DARK_SHOW_ALPHA`) × the dark's share there: nothing extra in the light |
 | Light Stone | `Game.stone_taken` → a light burst from the lantern clears the dark for ~1 s, plus a `light1` flash |
 | Tests | `light/tests/test_light.gd`; `test_render_shaders_on_the_gpu` reads real pixels when run without `--headless` |
 

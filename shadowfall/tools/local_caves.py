@@ -3,7 +3,7 @@
 Walks the same caves as gemini-caves (the redo list, levels/polish/redo.txt, first, then every cave with no
 painting). For each: the words (polish.py export, if missing) give the place (prompt.txt's "Place:" line);
 the local picture model (mflux, FLUX.2 klein, gemini_next.mflux) paints a tileable rock texture and a wide
-background; then the cave's own walls (# in the cave file) are drawn in that rock over that background,
+background; then the cave's own walls (# and the secret walls F in the cave file) are drawn in that rock over that background,
 with a lit lip on the ledge tops and a dark rim into the air, at 32 px a block. The picture goes into
 levels/polish/<cave>/ and polish.py import makes painted.webp. The parts stay in levels/polish/<cave>/local/
 (git-ignored) and are used again next time, so `pixi run local-caves 04 --gain 1.5` only redraws.
@@ -52,9 +52,10 @@ def load_rows(path):
 
 
 def mask(rows):
-    """[[True for rock (#), False for anything else]], every row as long as the longest."""
+    """[[True for rock (# and the secret wall F, which must look like rock), False for anything else]],
+    every row as long as the longest."""
     cols = max(len(r) for r in rows)
-    return [[ch == "#" for ch in r.ljust(cols)] for r in rows]
+    return [[ch in "#F" for ch in r.ljust(cols)] for r in rows]
 
 
 def is_dark(settings):
