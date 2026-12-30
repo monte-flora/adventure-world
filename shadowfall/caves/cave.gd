@@ -24,6 +24,9 @@ const LAVA_WAIT := 240                           # lava rises: yes: 4 s after th
 const LAVA_RISE := 0.6 * TILE                    # ...then 0.6 tiles a second (was 1), and stops just below E
 const SPRING_REFILL := 3600                      # u: a healing spring fills up again after 60 s
 const FLARE_REACH := 4.0 * TILE                  # Dawnbrand burns shadow thorns this close
+const DARK_SHOW := {"$": "gem", "T": "chest", "*": "ore_diamond", "s": "ore_sun", "u": "spring",
+	"C": "checkpoint", "H": "ladder", "V": "vine", "%": "climb_wall"}   # to take and to climb: seen in the dark
+const DARK_SHOW_ALPHA := 0.7                     # how strongly they show where the dark is full
 const GEM_GOLD := 1
 const CHEST_GOLD := 10
 const DIAMOND_GOLD := 25
@@ -38,6 +41,8 @@ var hero: HeroSide
 var monsters: Node2D
 var props: Node2D
 var overlay: Node2D
+var light: GloomLight
+var dark_show: Node2D                            # `dark: yes` only: DARK_SHOW letters and vines drawn again over the dark
 var checkpoint := Vector2.ZERO                   # where you wake up
 var clock := 0                                   # frames since the cave opened
 var crumbling := {}                              # Vector2i -> frames left before it falls
@@ -142,9 +147,17 @@ func build(lf: LevelFile, from_file := "") -> void:
 	cam.limit_right = lf.width * TILE
 	cam.limit_bottom = lf.height * TILE
 	hero.add_child(cam)
-	var light := GloomLight.new()
+	light = GloomLight.new()
 	light.dark = lf.setting("dark") == "yes"
 	add_child(light)
+	if light.dark:                                 # things to take and to climb stay readable in the dark
+		var above := CanvasLayer.new()
+		above.layer = GloomLight.LAYER + 1
+		above.follow_viewport_enabled = true
+		add_child(above)
+		dark_show = Node2D.new()
+		dark_show.draw.connect(_draw_dark_show)
+		above.add_child(dark_show)
 	map.material = light.world_material
 	for p in parallax:
 		p.get_child(0).material = light.world_material
@@ -400,6 +413,8 @@ func _physics_process(dt: float) -> void:
 	heal.step(Input.is_action_pressed("heal"), hero.is_on_floor() and absf(hero.velocity.x) < 1.0)
 	_touch()
 	overlay.queue_redraw()
+	if dark_show:
+		dark_show.queue_redraw()
 
 
 func _touch() -> void:
@@ -856,6 +871,41 @@ func _draw_overlay() -> void:
 		overlay.draw_circle(ll, 5.0, Color("ffe08a"))
 	if lava_top < INF:
 		overlay.draw_rect(Rect2(Vector2(0, lava_top), Vector2(level.width * TILE, level.height * TILE - lava_top + 64)), Color(0.88, 0.27, 0.2, 0.9))
+
+
+## How strongly a DARK_SHOW thing at world point p is drawn again over the dark: nothing in the
+## light (the Hero is never drawn over there), DARK_SHOW_ALPHA where the dark is full.
+func dark_show_alpha(p: Vector2, pools: Variant = null) -> float:
+	if light == null or not light.dark:
+		return 0.0
+	if pools == null:
+		pools = light.screen_pools()
+	return DARK_SHOW_ALPHA * GloomLight.dark_share(overlay.get_global_transform_with_canvas() * p, pools)
+
+
+func _draw_dark_show() -> void:
+	var half := Vector2(TILE, TILE) / 2.0
+	var pools := light.screen_pools()
+	var view := Rect2(hero.position - Vector2(700, 420), Vector2(1400, 840))
+	for cell in cells_in(view.intersection(Rect2(Vector2.ZERO, Vector2(level.width, level.height) * TILE))):
+		var ch := letter(cell)
+		if not DARK_SHOW.has(ch):
+			continue
+		var p := Vector2(cell) * TILE
+		var a := dark_show_alpha(p + half, pools)
+		if a <= 0.01:
+			continue
+		var anim: String = DARK_SHOW[ch]
+		if ch == "C" and checkpoint == _cell_spot(cell):
+			anim = "checkpoint_lit"
+		var frame := 0 if ch in "Tu" or anim == "checkpoint" else CaveArt.frame_at(art_sheet, anim, clock)
+		dark_show.draw_texture_rect_region(art_tex, Rect2(p, Vector2(TILE, TILE)), Rect2(ArtSheet.region(art_sheet, anim, frame)), Color(1, 1, 1, a))
+	for r in props.get_children():
+		if r is CaveProps.Rope:
+			var tip: Vector2 = r.position + Vector2(sin(r.angle), cos(r.angle)) * r.length
+			var a := dark_show_alpha((r.position + tip) / 2.0, pools)
+			if a > 0.01:
+				dark_show.draw_line(r.position, tip, Color(Color("7fa35a"), a), 3.0)
 
 
 ## One tile of the theme's sheet at p (frame -1: play it at the sheet's fps).
