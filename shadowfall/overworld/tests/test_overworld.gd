@@ -42,7 +42,7 @@ func test_every_land_loads() -> void:
 	check_eq(w.lands.size(), files.size(), "every file is a land")
 	for id in w.lands:
 		check(w.land_name(id) != "", "land %s has a name" % id)
-	check(w.at(w.home) == "H", "home is on a house")
+	check(w.walkable(w.home) and w.at(w.home) == "R", "home is on the village square")
 	check(w.mines.size() >= 12, "the Mines are found (%d)" % w.mines.size())
 	for m in w.mines:
 		check(w.cave_of.has(m), "Mine %s plays a cave" % m)
