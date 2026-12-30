@@ -57,34 +57,6 @@
     0.55
    ]
   },
-  "bracket_1": {
-   "words": "A broad thick grey-brown oyster fungus bracket, wide and low like a shelf, completely flat on top, pale gills underneath, a hairline crack across it. Wide, much wider than tall.",
-   "w": 74,
-   "seed": 5,
-   "size": [
-    768,
-    384
-   ],
-   "ramp": [
-    "bone",
-    0.45
-   ],
-   "light": 0.85
-  },
-  "bracket_2": {
-   "words": "Two overlapping old bracket fungus shelves, wide and low, flat on top, brown rings, ragged pale edge, gills underneath. Wide, much wider than tall.",
-   "w": 74,
-   "seed": 9,
-   "size": [
-    768,
-    384
-   ],
-   "ramp": [
-    "bone",
-    0.45
-   ],
-   "light": 0.85
-  },
   "stalactite_1": {
    "words": "A single long wet stone stalactite, broad at the top and hanging straight down to a thin point, a dark crack across it near the top, taller than wide.",
    "w": 22,
@@ -97,7 +69,8 @@
     "earth",
     0.5
    ],
-   "light": 1.15
+   "light": 1.15,
+   "h": 54
   },
   "stalactite_2": {
    "words": "A single rough crooked stalactite of brown stone, wide at the top, tapering down to a broken point, a crack near the top, taller than wide.",
@@ -111,17 +84,9 @@
     "earth",
     0.5
    ],
-   "light": 1.15
-  },
-  "stub_1": {
-   "words": "A thick broken stump of a stalactite lying upright in rubble, square and squat, its top broken off completely flat and level, small broken stones around the foot.",
-   "w": 42,
-   "seed": 4,
-   "ramp": [
-    "earth",
-    0.5
-   ],
-   "light": 1.1
+   "light": 1.15,
+   "rot": 180,
+   "h": 50
   },
   "dam": {
    "words": "A tall narrow bank of dried silt, clay and wedged sticks and small stones, packed like a beaver dam seen from the side, damp and dark at the bottom, taller than wide.",
@@ -148,20 +113,7 @@
     "earth",
     0.45
    ],
-   "light": 1.1
-  },
-  "niche": {
-   "words": "A small rough hollow scooped into a wall of dark earth and stones, black soot above it, an old iron hook, a stub of yellowed wax candle standing in the hollow, unlit.",
-   "w": 46,
-   "seed": 5,
-   "size": [
-    448,
-    576
-   ],
-   "ramp": [
-    "earth",
-    0.35
-   ]
+   "light": 1.35
   },
   "seep": {
    "words": "A mossy wet dark stone with a thin trickle of clear water running down it into a small hollow of water at its foot.",
@@ -182,19 +134,19 @@
    ]
   },
   "ore_1": {
-   "words": "A small lump of dark rock with a thin vein of dull yellow gold ore in a crack.",
-   "w": 20,
-   "seed": 3
+   "words": "A rough lump of dark brown rock with a thick bright vein of raw yellow gold running through a crack in it.",
+   "w": 24,
+   "seed": 31
   },
   "ore_2": {
-   "words": "A cracked dark stone with specks and one thin thread of dull gold ore.",
-   "w": 18,
-   "seed": 4
+   "words": "A jagged dark stone broken open, raw bright gold nuggets shining inside the break.",
+   "w": 22,
+   "seed": 32
   },
   "ore_3": {
-   "words": "Two small dark stones, one split open with a seam of dull gold ore inside.",
-   "w": 24,
-   "seed": 5
+   "words": "A small heap of dark broken rock with raw bright yellow gold flakes and nuggets stuck in it.",
+   "w": 28,
+   "seed": 33
   },
   "lode": {
    "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
@@ -216,6 +168,95 @@
    "words": "Smooth pale bloodless root skin seen close, off-white and grey, fine wrinkles and long faint grooves running straight up and down the picture, small dark specks.",
    "w": 24,
    "seed": 4
+  },
+  "bracket_1": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 21,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_2": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 22,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_3": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 23,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "stub_1": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 46,
+   "seed": 4,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.27,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "stub_2": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 48,
+   "seed": 9,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.3,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "niche": {
+   "words": "A crooked upright outcrop of wet brown rock and packed earth, wide at its foot, with a deep dark hollow worn into its middle; old wax has run down out of the hollow in thick drips, a short melted candle stub in it, unlit, black soot above. Natural rock, not built, no ring of stones.",
+   "w": 50,
+   "seed": 51,
+   "size": [
+    512,
+    640
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ]
   }
  }
 }

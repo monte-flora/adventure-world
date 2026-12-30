@@ -34,7 +34,7 @@ var _dir := ""
 var _material: Material
 var _rock: Sprite2D
 static var _spot: Texture2D
-static var _beam: Texture2D
+static var _beam: ImageTexture
 
 
 ## Adds the cave's layers if it has a scene. Returns the CaveLayers, or null when the cave has none.
@@ -167,7 +167,13 @@ func _light(g: Dictionary) -> void:
 ## A shaft of light falling from "at" (its top middle): size [w, h] in squares, color, alpha, flicker.
 func _shaft(b: Dictionary) -> void:
 	if _beam == null:
-		_beam = _gradient(GradientTexture2D.FILL_LINEAR, Vector2(0.5, 0.0), Vector2(0.5, 1.0))
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)      # soft on both sides, with paler rays in it, gone at its foot
+		for y in 64:
+			for x in 64:
+				var side := sin(PI * (x + 0.5) / 64.0)
+				var rays := 0.72 + 0.28 * sin(x * 0.55) * sin(x * 0.21 + 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, side * side * rays * smoothstep(0.0, 0.12, y / 63.0) * (1.0 - smoothstep(0.35, 1.0, y / 63.0))))
+		_beam = ImageTexture.create_from_image(img)
 	var s := _add_glow(_beam, b)
 	s.centered = false
 	s.offset = Vector2(-32.0, 0.0)

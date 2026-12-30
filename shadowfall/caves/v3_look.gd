@@ -13,7 +13,8 @@ const BONE := Color("cfc3a4")
 const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
 const EMBER := Color("e8a04a")
 const DAY := Color("9fb0b8")
-const WATER := Color("1b2a28")
+const WATER := Color("0e1512")
+const SHALLOW := Color("34413a")
 const RIM := 0.7
 
 var cave                                         # CaveV3
@@ -155,6 +156,7 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 	if pts.size() < 2:
 		return
 	var tex: Texture2D = pics(pic)[0] if not pics(pic).is_empty() else null
+	var size := tex.get_size() if tex else Vector2(32, 256)
 	var v := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var col := PackedColorArray()
@@ -169,7 +171,7 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 		for k in 4:                                   # across: dark edge, light, body, dark edge
 			var s: float = [1.0, 0.45, -0.35, -1.0][k]
 			v.append(pts[i] + n * w * s)
-			uv.append(Vector2(0.5 - s * 0.5, run / 192.0))
+			uv.append(Vector2(0.5 - s * w / size.x, run / size.y))      # a picture's pixel is a game pixel
 			col.append(tint.darkened([0.6, 0.0, 0.18, 0.7][k]))
 		if i > 0:
 			var a := (i - 1) * 4
@@ -214,6 +216,7 @@ func _draw_behind() -> void:
 		_pale(cave.roots[i], _curls[i])
 	for s in cave.stones:
 		_stone(behind, s, Color.WHITE)
+	_water(behind, 0.62, false)
 
 
 func _floor(cell: Vector2i) -> Vector2:
@@ -266,7 +269,7 @@ func _bracket(b: V3Props.Bracket) -> void:
 		behind.draw_line(Vector2(-33, 1), Vector2(33, 1), ramp[5], 2.0)
 		behind.draw_set_transform(Vector2.ZERO)
 	else:
-		stamp(behind, "bracket", at - Vector2(0, 3), b.cells[0], o)
+		stamp(behind, "bracket", at - Vector2(0, 11), b.cells[0], o)      # you stand among the caps
 
 
 ## Pale roots hang from the roof of their gap to its floor, and curl up out of the light.
@@ -390,29 +393,39 @@ func _tangles(ci: CanvasItem) -> void:
 		var w: float = r[1] * T
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
-		var many := int(w / 7.0) + 2
-		for i in many:                                # the ropes of it
+		var many := int(w / 13.0) + (1 if w > T else 2)
+		for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
 			var key := Vector2i(cell.x * 3 + i, cell.y)
 			var pts := PackedVector2Array()
 			var mid := x0 + w * (i + 0.5) / many
-			var steps := int(long / 10.0)
+			var ends := long * (0.84 + 0.2 * rnd(key, 1))
+			var steps := int(ends / 9.0)
 			for k in steps + 1:
 				var t := float(k) / steps
-				pts.append(Vector2(clampf(mid + sin(t * (5.0 + long / 60.0) + rnd(key) * TAU) * w * 0.24, x0 + 2, x0 + w - 2), y0 + t * long * (0.9 + 0.12 * rnd(key, 1))))
-			strip(ci, pts, 5.0 + 6.0 * rnd(key, 2), 2.5 + 2.0 * rnd(key, 4), ramp[3].lerp(ramp[5], 0.15 + 0.5 * float(i) / many), "bark", rnd(key, 3) * 90.0)
-		var y := y0 + 22.0
+				pts.append(Vector2(mid + sin(t * (4.0 + long / 70.0) + rnd(key) * TAU) * (6.0 + w * 0.16) + sin(t * 17.0 + i) * 2.0, y0 - 14.0 * rnd(key, 6) + t * ends))
+			strip(ci, pts, 8.0 + 6.0 * rnd(key, 2), 2.5, _wood(0.35 + 0.65 * rnd(key, 7)), "bark", rnd(key, 3) * 90.0)
+			for j in 3:                                  # hairs
+				var at := pts[int(pts.size() * (0.25 + 0.25 * j))]
+				ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
+		var y := y0 + 26.0
 		var j := 0
-		while y < y0 + long - 10.0:                    # loops a hand could hold
+		while w > T and y < y0 + long - 20.0:                    # and here and there a loop a hand could hold
 			var key := Vector2i(cell.x, int(y))
-			var a := Vector2(x0 + 2 + 6 * rnd(key), y)
-			var b := Vector2(x0 + w - 2 - 6 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 18.0)
+			var a := Vector2(x0 - 3 + 10 * rnd(key), y)
+			var b := Vector2(x0 + w + 3 - 10 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 34.0)
 			var pts := PackedVector2Array()
 			for k in 9:
 				var t := k / 8.0
-				pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (5.0 + 5.0 * rnd(key, 3))))
-			strip(ci, pts, 5.0, 3.5, ramp[4].lerp(ramp[5], 0.4 * rnd(key, 4)), "bark", j * 31.0)
-			y += 21.0 + 12.0 * rnd(key, 5)
+				pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (6.0 + 8.0 * rnd(key, 3))))
+			strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
+			y += 34.0 + 22.0 * rnd(key, 5)
 			j += 1
+
+
+## What your hands can hold is warmer and lighter than the wall (the bark picture darkens it).
+func _wood(k: float) -> Color:
+	var c := ramp[4].lerp(ramp[5], k)
+	return Color(c.r * 1.3, c.g * 1.36, c.b * 1.45) if not pics("bark").is_empty() else c
 
 
 # ---------------------------------------------------------------- over the rock, behind the Hero
@@ -435,15 +448,6 @@ func _draw_over() -> void:
 	for r in runs("*"):
 		_lode(over, r[0], 1.0)
 	_glints(over, 1.0)
-	for l in cave.logs:
-		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
-		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
-		if not stamp(over, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll}):
-			over.draw_set_transform(at, roll)
-			over.draw_rect(Rect2(-32, 0, 64, 20), ramp[2])
-			over.draw_rect(Rect2(-32, 0, 64, 4), ramp[4])
-			over.draw_circle(Vector2(31, 10), 9.0, ramp[3])
-			over.draw_set_transform(Vector2.ZERO)
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
 		for i in 40:
@@ -462,7 +466,7 @@ func _hanging(r: V3Props.Root) -> void:
 		var t := (i + 1) / 15.0
 		var a: float = r.angle * (0.75 + 0.25 * t) + sin(clock * 0.02 + t * 2.0) * 0.012 * t
 		pts.append(r.position + Vector2(sin(a), cos(a)) * long * t + Vector2(sin(t * 14.0) * 2.0, 0))
-	strip(over, pts, 11.0, 6.0, ramp[4].lerp(ramp[5], 0.3), "bark")
+	strip(over, pts, 11.0, 6.0, _wood(0.6), "bark")
 	var tip := pts[-1]
 	for i in 3:
 		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
@@ -531,33 +535,80 @@ func _plain_rock() -> void:
 # ---------------------------------------------------------------- water, in front of the Hero
 
 func _draw_front() -> void:
+	_logs()
+	_water(front, 0.22, true)
+	_spill()
+
+
+func _logs() -> void:
+	for l in cave.logs:
+		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
+		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
+		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll}):
+			front.draw_set_transform(at, roll)
+			front.draw_rect(Rect2(-32, 0, 64, 20), ramp[2])
+			front.draw_rect(Rect2(-32, 0, 64, 4), ramp[4])
+			front.draw_circle(Vector2(31, 10), 9.0, ramp[3])
+			front.draw_set_transform(Vector2.ZERO)
+
+
+func surface_shown(w: Vector2i) -> float:
+	while _level.has(w + Vector2i.UP):
+		w.y -= 1
+	return w.y * T + T * (1.0 - _level[w])
+
+
+## Drawn twice: under the rock's edge, so the bank cuts it off, and thinly over what is in it.
+func _water(ci: CanvasItem, alpha: float, lines: bool) -> void:
 	for w in _level:
 		var full: float = _level[w]
 		var p := Vector2(w) * T
 		var open := not _level.has(w + Vector2i.UP)
 		var y := p.y + T * (1.0 - full) if open else p.y
+		if open and cave.solid(cave.letter(w + Vector2i.UP)):
+			y = maxf(y, p.y + 7.0)                      # a hand of air under the roof, so it reads as water
 		var deepness := 0.0
 		var up: Vector2i = w
-		while _level.has(up + Vector2i.UP) and deepness < 6.0:
+		while _level.has(up + Vector2i.UP) and deepness < 12.0:
 			up += Vector2i.UP
 			deepness += 1.0
-		var c0 := Color(WATER.lerp(Color("36504c"), clampf(0.5 - deepness * 0.15, 0.0, 1.0)), 0.55 + minf(0.25, deepness * 0.07))
-		var x1 := p.x + T
-		var pts := PackedVector2Array()
+		var top := PackedVector2Array()
 		for i in 5:
 			var x := p.x + i * 8.0
-			pts.append(Vector2(x, y + (sin(x * 0.07 + clock * 0.045) * 1.6 if open else 0.0)))
-		var top := pts.duplicate()
-		pts.append(Vector2(x1, p.y + T))
-		pts.append(Vector2(p.x, p.y + T))
-		if pts[0].y < p.y + T - 1.0 and pts[4].y < p.y + T - 1.0:
-			front.draw_colored_polygon(pts, c0)
-		if open and not cave.solid(cave.letter(w + Vector2i.UP)):
-			front.draw_polyline(top, Color("7d9790", 0.75), 2.0)
+			top.append(Vector2(x, y + (sin(x * 0.07 + clock * 0.045) * 1.6 if open else 0.0)))
+		var end: Vector2i = up                         # the dam is gone: the pool falls away toward its mouth
+		while _level.has(end) and end.x < up.x + 3:
+			end.x += 1
+		if not _level.has(end) and not cave.solid(cave.letter(end)) and cave.letter(end) != "*":
+			var low: Vector2i = w
+			while _level.has(low):
+				low.y += 1
+			var pool_top := surface_shown(w)
 			for i in 5:
-				top[i].y += 5.0
-			front.draw_polyline(top, Color("5f7a74", 0.3), 5.0)
-	_spill()
+				var near := clampf(1.0 - (end.x * T - top[i].x) / (3.0 * T), 0.0, 1.0)
+				top[i].y = clampf(maxf(top[i].y, lerpf(pool_top, low.y * T, near * near)), p.y, p.y + T)
+			open = open or top[4].y > p.y + 0.5
+		if top[0].y > p.y + T - 1.0:
+			continue
+		var pts := top.duplicate()
+		pts.append(Vector2(p.x + T, p.y + T))
+		pts.append(Vector2(p.x, p.y + T))
+		var a := Color(SHALLOW.lerp(WATER, clampf(deepness / 4.0, 0.0, 1.0)), alpha + deepness * alpha * 0.10)
+		var b := Color(SHALLOW.lerp(WATER, clampf((deepness + 1.0) / 4.0, 0.0, 1.0)), alpha + (deepness + 1.0) * alpha * 0.10)
+		ci.draw_polygon(pts, PackedColorArray([a, a, a, a, a, b, b]))
+		if not lines:
+			continue
+		for i in 2:                                    # slow threads of light in it
+			var q := p + Vector2(fposmod(w.x * 19.0 + i * 15.0 + sin(clock * 0.011 + w.y + i) * 9.0, T - 10.0), 6.0 + 15.0 * i)
+			if q.y > y + 4.0:
+				ci.draw_line(q, q + Vector2(7.0 + 3.0 * sin(clock * 0.03 + w.x), 0.5), Color(0.55, 0.62, 0.52, 0.10), 1.0)
+		if open:
+			for i in 4:
+				var m := (top[i].y + top[i + 1].y) / 2.0
+				if m > p.y + T - 0.5 or (m < p.y + 0.5 and _level.has(w + Vector2i.UP)):
+					continue                               # the slope is in the square above or below here
+				ci.draw_line(top[i], top[i + 1], Color("8d9a84", 0.7), 2.0)
+				ci.draw_line(top[i] + Vector2(0, 4), top[i + 1] + Vector2(0, 4), Color("6d7a64", 0.22), 5.0)
 
 
 ## While the pool drains and the bed fills, water runs from the dam's mouth over the lip and down.
@@ -581,19 +632,19 @@ func _spill() -> void:
 			while x < lip.x * T + 6.0:
 				pts.append(Vector2(x, y - 2.0 - i * 3.0 * strong + sin(x * 0.09 - clock * 0.35 + i) * 2.0))
 				x += 10.0
-			front.draw_polyline(pts, Color(Color("6f8a84"), 0.4 * strong), 4.0)
+			front.draw_polyline(pts, Color(Color("6f8a84"), 0.22 * strong), 5.0)
 		var fall := 0.0
 		var under := lip
 		while not cave.solid(cave.letter(under)) and not cave.water.has(under):
 			under.y += 1
 		fall = under.y * T - y
-		for i in 9:
-			var x := lip.x * T + 2.0 + i * 3.4
+		for i in 12:
+			var x := lip.x * T + 1.0 + i * 2.4
 			var pts := PackedVector2Array()
 			for k in 9:
 				var t := k / 8.0
 				pts.append(Vector2(x + 14.0 * sqrt(t) + sin(clock * 0.4 + i + t * 7.0) * 1.5, y - 8.0 + t * (fall + 8.0)))
-			front.draw_polyline(pts, Color(Color("8aa49d"), (0.22 + 0.2 * rnd(Vector2i(i, clock / 4))) * strong), 3.0)
+			front.draw_polyline(pts, Color(Color("8aa49d"), (0.07 + 0.10 * rnd(Vector2i(i, clock / 5))) * strong), 5.0 + 4.0 * rnd(Vector2i(i, 8)))
 		for i in 12:                                  # foam where it lands
 			var q := Vector2(lip.x * T + 6.0 + rnd(Vector2i(i, clock / 3)) * 46.0, y + fall - rnd(Vector2i(i, clock / 3), 1) * 12.0)
 			front.draw_circle(q, 1.5 + 2.0 * rnd(Vector2i(i, 4)), Color(0.75, 0.82, 0.78, 0.5 * strong))

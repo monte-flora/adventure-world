@@ -19,14 +19,6 @@
  ],
  "pieces": [
   {
-   "image": "pieces/root_col_1.webp",
-   "at": [
-    1.2,
-    19.4
-   ],
-   "scale": 1.1
-  },
-  {
    "image": "pieces/jar.webp",
    "at": [
     4.3,
@@ -335,14 +327,6 @@
    "sway": 0.05
   },
   {
-   "image": "pieces/root_col_1.webp",
-   "at": [
-    60.4,
-    20.2
-   ],
-   "scale": 0.8
-  },
-  {
    "image": "pieces/litter.webp",
    "at": [
     63.4,
@@ -364,24 +348,6 @@
     20.3
    ],
    "scale": 0.8
-  },
-  {
-   "image": "pieces/loop.webp",
-   "at": [
-    26.6,
-    9.6
-   ],
-   "z": "front",
-   "scale": 1.0
-  },
-  {
-   "image": "pieces/loop.webp",
-   "at": [
-    47.6,
-    17.0
-   ],
-   "z": "front",
-   "flip": true
   }
  ],
  "lights": [
@@ -413,11 +379,11 @@
     13.6
    ],
    "size": [
-    2.4,
-    5.8
+    3.6,
+    6.4
    ],
    "color": "9fb0b8",
-   "alpha": 0.3,
+   "alpha": 0.6,
    "lean": -0.15
   },
   {
@@ -426,11 +392,11 @@
     3.6
    ],
    "size": [
-    2.2,
-    9.6
+    3.6,
+    10.4
    ],
    "color": "9fb0b8",
-   "alpha": 0.34,
+   "alpha": 0.65,
    "lean": 0.1
   }
  ],

@@ -41,36 +41,38 @@
    "seed": 5
   },
   "far": {
-   "kind": "wide",
-   "words": "The underside of an enormous tree's root mass in black earth, huge roots going away into darkness, a few pale stones caught in them, very dim, brown and black.",
-   "seed": 6
+   "kind": "texture",
+   "size": [
+    1024,
+    576
+   ],
+   "seed": 17,
+   "words": "A wall of black-brown wet earth deep underground, filled edge to edge with dim thick and thin tree roots crossing and going away into darkness. Very dark, low contrast, no stones."
   },
   "taproot": {
-   "words": "The huge thick taproot of an ancient tree, hanging straight down from the top edge, wide at the top and narrowing to a ragged end, side roots twisting around it, deep cracks, caked with soil. Much taller than wide.",
+   "words": "One colossal old taproot hanging straight down from the top edge, thick as a barrel at the top, narrowing downward to a long forked pointed end, twisted grooves, smaller roots wrapped around it and peeling away, soil caked in the folds. It is a root, not a tree: no trunk base, no branches, taller than wide.",
    "w": 150,
-   "seed": 6,
+   "seed": 41,
    "size": [
     448,
     1216
    ],
-   "ramp": [
-    "earth",
-    0.55
-   ],
-   "light": 1.1
-  },
-  "root_col_1": {
-   "words": "A thick gnarled tree root running from the top edge down to the bottom edge like a crooked pillar, splitting in two near the bottom, taller than wide.",
-   "w": 150,
-   "seed": 5,
-   "size": [
-    448,
-    1024
+   "crop": [
+    0,
+    0.06,
+    1,
+    1
    ],
    "ramp": [
     "earth",
-    0.6
-   ]
+    0.5
+   ],
+   "light": 0.95,
+   "taper": [
+    0.4,
+    0.3
+   ],
+   "h": 404
   },
   "root_col_2": {
    "words": "Three tangled tree roots of different thickness hanging down from the top edge, crossing each other, taller than wide.",
@@ -83,6 +85,12 @@
    "ramp": [
     "earth",
     0.6
+   ],
+   "crop": [
+    0,
+    0.07,
+    1,
+    1
    ]
   },
   "bank": {
@@ -99,9 +107,9 @@
    ]
   },
   "curtain": {
-   "words": "A curtain of many thin hanging roots of uneven length, hanging down from the top edge, ragged, taller than wide.",
+   "words": "Many wild hanging tree roots of very different thickness and length, tangled, crossing and forking, some thick as an arm and some thin as thread, ragged ends, hanging down from the top edge, clods of soil caught in them, taller than wide.",
    "w": 120,
-   "seed": 5,
+   "seed": 25,
    "size": [
     576,
     896
@@ -161,19 +169,6 @@
    "ramp": [
     "earth",
     0.5
-   ]
-  },
-  "overhang": {
-   "words": "A thick lip of dark earth held together by tangled roots, soil and small stones, rootlets dangling under it, wide and low, wider than tall.",
-   "w": 150,
-   "seed": 5,
-   "size": [
-    1024,
-    448
-   ],
-   "ramp": [
-    "earth",
-    0.55
    ]
   },
   "jar": {
@@ -286,19 +281,24 @@
     0.5
    ]
   },
-  "loop": {
-   "words": "A thick dark tree root looping out of the ground and back into it like a low arch, gnarled, wider than tall.",
-   "w": 130,
-   "seed": 5,
+  "root_col_3": {
+   "words": "Two huge gnarled tree roots, one very thick, twisting around each other, hanging down from the top edge and narrowing to forked ends, taller than wide.",
+   "w": 170,
+   "seed": 31,
    "size": [
-    896,
-    512
+    512,
+    1024
    ],
    "ramp": [
     "earth",
-    0.7
+    0.6
    ],
-   "light": 0.45
+   "crop": [
+    0,
+    0.07,
+    1,
+    1
+   ]
   }
  },
  "terrain": {
@@ -347,8 +347,9 @@
     ],
     "texture": "tex_cobble",
     "ramp": "stone",
-    "grain": 160,
-    "wobble": 0.8
+    "grain": 288,
+    "wobble": 0.8,
+    "rim": 36
    }
   ]
  },
@@ -361,96 +362,122 @@
     "120a08",
     0.25
    ],
-   "light": 0.8
+   "light": 0.65
   },
   {
    "name": "mid",
    "scroll": 0.55,
    "pieces": [
     {
-     "piece": "root_col_1",
+     "piece": "root_col_3",
      "at": [
       7,
-      21
+      5
      ],
+     "hang": true,
      "tint": [
       "0d0706",
       0.7
      ],
-     "scale": 1.5
-    },
-    {
-     "piece": "bank",
-     "at": [
-      20,
-      20.5
-     ],
-     "tint": [
-      "0d0706",
-      0.72
-     ]
+     "scale": 1.5,
+     "flip": false
     },
     {
      "piece": "curtain",
      "at": [
-      28,
-      6
+      13,
+      4
      ],
      "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ]
-    },
-    {
-     "piece": "root_col_2",
-     "at": [
-      33,
-      3
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.3
-    },
-    {
-     "piece": "root_col_1",
-     "at": [
-      43,
-      20
-     ],
      "tint": [
       "0d0706",
       0.7
      ],
      "scale": 1.6,
-     "flip": true
+     "flip": false
     },
     {
-     "piece": "curtain",
+     "piece": "root_col_2",
      "at": [
-      58,
-      2
+      21.5,
+      4
      ],
      "hang": true,
      "tint": [
       "0d0706",
       0.7
      ],
-     "scale": 1.3
+     "scale": 1.5,
+     "flip": true
     },
     {
-     "piece": "bank",
+     "piece": "root_col_2",
      "at": [
-      60,
-      21
+      33,
+      -3
      ],
+     "hang": true,
      "tint": [
       "0d0706",
-      0.72
+      0.7
      ],
+     "scale": 1.6,
+     "flip": false
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      42,
+      -3
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.0,
+     "flip": true
+    },
+    {
+     "piece": "curtain",
+     "at": [
+      49,
+      -4
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.6,
+     "flip": false
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      57,
+      -3
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.1,
+     "flip": false
+    },
+    {
+     "piece": "curtain",
+     "at": [
+      63,
+      -4
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.7,
      "flip": true
     }
    ]

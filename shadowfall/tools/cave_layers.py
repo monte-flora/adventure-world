@@ -138,6 +138,11 @@ def cut_out(img, parts=False):
     corners = np.concatenate([hsv[:12, :12], hsv[:12, -12:], hsv[-12:, :12], hsv[-12:, -12:]]).reshape(-1, 3)
     hue = np.median(corners[:, 0])
     away = np.abs((hsv[..., 0] - hue + 128) % 256 - 128)
+    if not (195 < hue < 252):          # the object covers the corners: the background is still the pink
+        pink = (hsv[..., 0] > 195) & (hsv[..., 0] < 252) & (hsv[..., 1] > 90) & (hsv[..., 2] > 120)
+        if pink.mean() > 0.05:
+            hue = np.median(hsv[..., 0][pink])
+            away = np.abs((hsv[..., 0] - hue + 128) % 256 - 128)
     key = (away < 14) & (hsv[..., 1] > 140) & (hsv[..., 2] > 100)
     solid = np.asarray(Image.fromarray((~key * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3))) > 0
     lab = label(solid)
@@ -186,6 +191,21 @@ def scale_to(img, width, edge_light=0.36):
     return Image.fromarray(np.dstack([out, mask * 255]).astype(np.uint8))
 
 
+def tapered(cut, start, end):
+    """A root that was painted as a post: from `start` of its height it narrows to `end` of its width, bending a little."""
+    a = np.asarray(cut)
+    out = np.zeros_like(a)
+    h, w = a.shape[:2]
+    for y in range(h):
+        k = max(0.0, (y / h - start) / (1.0 - start))
+        s = 1.0 - (1.0 - end) * k ** 1.3
+        mid = w / 2.0 + np.sin(k * 5.0) * w * 0.05 * k
+        x = ((np.arange(w) - mid) / s + w / 2.0).round().astype(int)
+        ok = (x >= 0) & (x < w)
+        out[y, ok] = a[y, x[ok]]
+    return Image.fromarray(out)
+
+
 def graded(img, p, ramps=None):
     """A piece's own grade: ramp [name, share] (its light and dark on the cave's colours), light (x),
     tint [hex, share], silhouette alpha."""
@@ -228,6 +248,12 @@ def cut_pieces(cave, art):
             l, t, r, b = p["crop"]
             cut = cut.crop((int(l * cut.width), int(t * cut.height), int(r * cut.width), int(b * cut.height)))
             cut = cut.crop(cut.getbbox())
+        if p.get("taper"):
+            cut = tapered(cut, *p["taper"])
+        if p.get("rot"):                                   # painted the wrong way up
+            cut = cut.rotate(p["rot"], expand=True)
+        if p.get("h"):                                     # its height in game px, else its own shape is kept
+            cut = cut.resize((cut.width, round(cut.width * p["h"] / p.get("w", 64))), Image.LANCZOS)
         img = graded(scale_to(cut, p.get("w", 64), p.get("edge", 0.36)), p, art.get("ramps"))
         img.save(os.path.join(out, name + ".webp"), lossless=True)
         done[name] = img
@@ -315,7 +341,10 @@ def terrain(cave, art, rows, seed=3):
     m = (soft + wob * amount) > 0.5
     up, down, left, right = depths(m)
     d = np.minimum(np.minimum(up, down), np.minimum(left, right))
-    big_mat = np.kron(grid, np.ones((T, T), dtype=np.int32))
+    big_mat = np.kron(grid, np.ones((T, T), dtype=np.int32))   # one material runs into the next along a ragged line
+    sy = np.clip(np.arange(H)[:, None] + (noise(H, W, 40, seed + 8) - 0.5) * 90 + (noise(H, W, 7, seed + 9) - 0.5) * 26, 0, H - 1).astype(int)
+    sx = np.clip(np.arange(W)[None, :] + (noise(H, W, 40, seed + 10) - 0.5) * 90 + (noise(H, W, 7, seed + 11) - 0.5) * 26, 0, W - 1).astype(int)
+    big_mat = big_mat[sy, sx]
     out = np.zeros((H, W, 4), dtype=np.float32)
     grain = noise(H, W, 3, seed + 2)
     capn = noise(H, W, 9, seed + 3)
