@@ -339,12 +339,12 @@ func _music(name: String) -> void:
 	Audio.play_music(name if Audio.Tunes.TUNES.has(name) else MUSIC_LIKE.get(name, "boss"))
 
 
-## His sheet wears the crown; in the Fall it floats free, so it is cut out of the sprite (a frame is 192 x 256, UV 0..1).
+## His sheet wears the crown; in the Fall it floats free, so it is cut out of the sprite (cells are 192 x 256).
 const BARE_HEAD := "
 shader_type canvas_item;
 void fragment() {
-	vec2 p = UV * vec2(192.0, 256.0);
-	if (p.y < 43.0 && p.x > 66.0 && p.x < 126.0) discard;
+	vec2 p = mod(UV / TEXTURE_PIXEL_SIZE, vec2(192.0, 256.0));
+	if (p.y < 43.0 && p.x > 66.0 && p.x < 126.0) COLOR.a = 0.0;
 }"
 
 
@@ -352,9 +352,10 @@ void fragment() {
 func _king_anim(f: ThroneFight) -> void:
 	var anim := "idle"
 	if f.phase == 3 and king_spr.material == null:
-		king_spr.material = ShaderMaterial.new()
-		king_spr.material.shader = Shader.new()
-		king_spr.material.shader.code = BARE_HEAD
+		var bare := ShaderMaterial.new()         # whole before the sprite gets it, or it draws without it
+		bare.shader = Shader.new()
+		bare.shader.code = BARE_HEAD
+		king_spr.material = bare
 	elif f.phase < 3:
 		king_spr.material = null
 	if f.state == "dead":                        # the armour comes away like ash; the card shows the man
@@ -651,7 +652,7 @@ func _draw_glow() -> void:
 	var h := f.hero
 	ci.draw_circle(h.pos + Vector2(-h.facing * 10, 2), 3, EMBER2)              # your lantern
 	if f.alpha > 0.05 and f.phase < 3 or f.state in ["shatter", "hover", "beam_aim", "beam", "rain", "watch"]:
-		var eye := f.king + Vector2(0, -ThroneFight.KING_SIZE.y / 2.0 + 16)
+		var eye := f.king + Vector2(0, -ThroneFight.KING_SIZE.y / 2.0 + (16 if f.phase < 3 else 24))
 		var ea := maxf(f.alpha, 0.3) if f.phase < 3 else 1.0
 		ci.draw_circle(eye + Vector2(-6, 0), 2.5, Color(SHADOW2, ea))
 		ci.draw_circle(eye + Vector2(6, 0), 2.5, Color(SHADOW2, ea))

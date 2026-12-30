@@ -99,20 +99,20 @@ LAYERS = {
                   "far queen's chair, at the edge of the light, stands one very tall thin figure, only a black "
                   "shape with no face, taller than the chair. The hall is lost in black, and the drawing is dark "
                   "right out to every edge and corner: no bare paper, no pale margin."),
-    "stair_down": (71, [], ", with warm gold only in the lantern's light and one small violet glint on the crown",
+    "stair_down": (72, [], ", with warm gold only in the lantern's light and one small violet glint on the crown",
                    "A narrow steep stone stair goes straight down between two bare black rock walls into total blackness. "
                    "One small hooded traveller in a long dark cloak, seen from behind and above, walks down it in the middle "
                    "of the picture. On top of the hood sits a crown of black iron spikes. The left hand holds a small lit "
                    "lantern at arm's length, the right hand holds a plain drawn sword pointing down and away to the right, low beside the leg. "
                    "Exactly one person, two arms. The lantern lights only a few steps; all below is black. The drawing is "
                    "dark right out to every edge and corner: no bare paper, no pale margin."),
-    "third_morning": (72, [], ", with soft warm gold in the sunrise and on everything it touches",
-                      "Seen from inside a huge dark plain stone gateway, looking out: a pale gold sunrise over low rolling hills and "
-                      "morning mist fills the opening. In the gateway, small, exactly three people stand side by side, seen from behind "
-                      "as dark shapes against the light: in the middle a very old thin stooped man with long white hair and a thin silver "
-                      "circlet, both empty hands held out in front of him to the sun, and on each side of him one grey ragged "
-                      "cloaked figure holding him up by the elbow. Nobody else. Quiet, warm, the end of a long night."),
-    "hands": (73, [], ", with warm gold only in the fire and its light on the skin",
+    "third_morning": (92, [], ", with soft warm gold in the sunrise and on everything it touches",
+                      "Exactly three people stand in a huge plain stone gateway at the edge of a dark hall, small in the picture, seen from the side "
+                      "in profile, all facing right towards a pale gold sunrise over low misty hills. In front an extremely old frail man, thin and bent, "
+                      "with long white hair and a thin silver circlet, in torn grey rags, both thin arms stretched out in front of him, "
+                      "his open empty hands held out to the sunlight. Close behind him two thin people in hooded grey "
+                      "cloaks hold him upright by his back and shoulders. Everyone has two arms and two legs. The left half is dark. Quiet, warm, the end of a long night."),
+    "hands": (72, [], ", with warm gold only in the fire and its light on the skin",
               "A close view of two open human hands, palms turned up, side by side, held out to the warmth of a small campfire "
               "at the bottom of the picture. Exactly two hands, each with four fingers and one thumb, worn and rough. Across the "
               "middle of each palm runs one straight dark worn stripe, an old callus from carrying a heavy iron handle. The "

@@ -48,6 +48,7 @@ const SPOTS := {
 }
 const GOLD := Color(1.0, 0.86, 0.5)
 const VIOLET := Color(0.7, 0.4, 1.0)
+const WARM := "third_morning"           # the one story picture that keeps all its colour
 const ASH := Color(0.62, 0.6, 0.58, 0.5)
 
 ## Charcoal: grey with a little brown, but what is gold or violet keeps its colour. `key_black` cuts a
@@ -248,7 +249,9 @@ func still(pic: String, panned := false) -> void:
 	_fader.hide()
 	_new_scene("Still")
 	if picture(pic) != null:
-		_pic(pic)
+		var s := _pic(pic)
+		if pic == WARM:
+			s.material.set_shader_parameter("colour", 1.0)
 	_push(1.0)
 	_scene.modulate.a = 0.0
 	var t := _tw()
