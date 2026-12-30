@@ -1,7 +1,8 @@
 # Shadowfall redesign: the one standard (2026-12-19)
 
 The ask: "redesign the visuals and solidify that; Emberhold and all its lands; each cave; completely redesign
-the caves; there is so much empty space and playability is not enjoyable." The player is 7-8.
+the caves; there is so much empty space and playability is not enjoyable." The player is a teenager or an
+adult who plays games (user, 2026-12-29: "tough but fair"; [difficulty.md](difficulty.md) has the plan and the playtest table).
 Baseline to beat: [before.md](before.md). Checker: `shadowfall/tools/redesign_check.py` (its `CAVE` and `LAND`
 tables are these numbers; change both together).
 
@@ -14,31 +15,47 @@ A screen = 30 × 17 squares (one 960 × 540 view). The route = the shortest way 
    with rock, or put a ledge path with gems in it.
 2. **Beats: teach → test → reward.** One idea per cave (its `about:` line names it). Teach it over safe floor,
    test it over a hazard, then pay out: a chest `T` or a gem run `$$$`. 3-5 beats per cave, each harder.
-3. **Rest at half way**: a shrine `C` or a spring `u` by the route, 35-65 % along it. Put one before the
-   hardest beat too (kids quit after 3 knockouts: Secret Mine, Fire Mountain).
+3. **Back at the fight in 20-30 s**: a shrine `C` before each hard beat, and never more than 70 route squares
+   without one. A spring `u` after a hard beat, 0-2 a cave.
 4. **Gems lead the way**: the next `$` is always in view, on the line the kid should jump.
-5. **Kind hazards**: 2 safe squares between hazard runs; a hazard is never the first thing after a drop;
-   foes stand on flat floor with room to swing, never on a jump's landing square.
+5. **Fair hazards and foes**: every hit can be seen coming and avoided. No foe or trap on a blind landing (after
+   a drop, a jump or a ladder top), at a door or at a respawn point; zombies and skeletons stand on flat floor
+   3 wide; a spider hangs where its thread shows. Foes are placed to matter: a bridge end, the far side of a
+   gap, covering a ladder top. Jets go with spike traps (timing); wide runs get a crumbly ledge or platform.
+7. **An optional hard room** with a chest, where the layout has a side pocket.
 6. **Fixed spawn and exit**: one `S` and one `E`, both on floor; S stays bottom-left as today (the Mine door and
    the map depend on them); one `*` (shadow caves also one `s`). Keep `theme:`, `land:`, `stone:`, `needs:`.
 
 **Targets** (FAIL if broken)
 
-| Number | Target | Why (playtest report, kid run) |
+| Number | Target | Why |
 |---|---|---|
-| air: `.` in one screen | ≤ 60 % | green lvl 2 82 %, Secret Mine 81 % |
-| empty: air with only air 2 squares round it, one screen | ≤ 10 % | "so much empty space" |
-| quiet: route with nothing to do within 2 squares | ≤ 10 squares | a kid moves ~1 square/s (Vigil 197 s) |
-| gap: route with no pickup `$ T * s` within 2 squares | ≤ 20 squares | gaps of 64-223 s; > 45 s is long |
-| pickups per screen the route crosses | ≥ 3 | 0 rewards in many places |
-| kinds of thing per screen (pickup, foe, hazard, jump, climb, secret, rest) | ≥ 3 | variety |
-| foes per screen / on the first screen | ≤ 3 / ≤ 2 | Secret Mine: Spider 10 of 18 hits |
-| hazard run (side by side, no ledge, platform or vine in the 5 rows above) | ≤ 3 wide | lava 17, spikes 12 of the kid's hits |
-| rest `C` or `u` at 35-65 % of the route | yes | fix 1 of the report |
-| size, mine caves (`caves/ secret/ shadow/`) | 800-2000 squares, 14-30 tall (2-4 screens) | kid gives up at 6 min |
-| size, stone caves (`stone/`) | 1500-3200 squares (3-6 screens) | same |
-| `S`, `E`, `*` | one each, S and E on floor | |
+| air: `.` in one screen | ≤ 60 % | "so much empty space" |
+| empty: air with only air 2 squares round it, one screen | ≤ 10 % | same |
+| quiet: route with nothing to do within 2 squares | ≤ 10 squares | no dead walk |
+| gap: route with no pickup `$ T * s` within 2 squares | ≤ 20 squares | gems lead the way |
+| pickups / kinds of thing per screen the route crosses | ≥ 3 / ≥ 3 | variety |
+| foes on the first screen | ≤ 2 (castle ≤ 3) | the first screen teaches |
+| plain hazard run (no ledge, platform or vine in the 5 rows above) | ≤ 4 wide | the jump is 4 |
+| back: route with no shrine `C` within 3 squares | ≤ 70 squares | a death costs 20-30 s |
+| guard: foes within 4 columns, hazards within 2, of `S C E D` (rows -1..+1) | none | no hit at a door or a respawn |
+| flat: `z` and `k` on floor 3 wide | yes | not on a landing square |
+| size, mine caves / stone caves | 800-2000, 14-30 tall / 1500-3200 | 2-6 screens |
+| `S`, `E`, `*` (castle: `S`, `D`, `K` or `L`) | one each, on floor | |
 | beatable | robot: yes | every cave must still be beatable |
+
+**By how far into the game** (the cave's `land:` line; `TEEN` in the checker)
+
+| Tier | Lands | Foes in the cave | Most foes a screen | Widest hazard run (any) | Average player, tries |
+|---|---|---|---|---|---|
+| first | Emberhold | ≥ 2 | 3 | ≥ 2 | 1-2 |
+| early | Weepingwold, Hollowcrown | ≥ 3 | 3 | ≥ 3 | 1-3 |
+| mid | Drowned Mere, Wintermarch | ≥ 5 | 4 | ≥ 4 | 2-5 |
+| late | Cinder Wastes, Mirefen, the Umbral Reach | ≥ 7 | 5 | ≥ 5 | 3-8 |
+| castle | the Shadow Castle | ≥ 8 | 6 | ≥ 5 | 3-8 |
+
+Tries are measured, not checked: `sh shadowfall/tools/playtest/tries.sh avg "1 2 3" <place>` (the average
+player: reacts in 200-300 ms, small mistakes, learns from each knockout) and `... pro 1 <place>`.
 
 **Tiles: only these** (`levels/README.md`, `shadowfall/caves/README.md`; no new letters, no engine changes)
 

@@ -26,26 +26,26 @@ FULL = ["#" * 60,
         "#" + "..$...$...==..$...$...==..$...$...==..$...$...==..$...$..." + "#",
         "#" + ".===..===....===..===....===..===....===..===....===..===." + "#",
         "#" + "." * 58 + "#",
-        "#" + "S.$..^.$.z..$..H.$..^..$..T.$.u.$..^..$.z..$..^..$.T..*.E." + "#",
+        "#" + "S.$..^.$.z..$..H.$^^...$..T.$.C.$..^..$.z..$..^.z$.T..*.E." + "#",
         "#" * 60]
 
 
 def save(tmp_path, rows, name="cave.txt"):
     path = tmp_path / name
-    path.write_text("theme: stone\nneeds: none\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    path.write_text("theme: stone\nland: emberhold\nneeds: none\n" + "\n".join(rows) + "\n", encoding="utf-8")
     return str(path)
 
 
 def test_a_full_cave_passes(tmp_path):
     m = redesign_check.check_cave(save(tmp_path, FULL), time_limit=60)
     ok(m["fails"] == [], m)
-    ok(m["beat"] == "yes" and m["rest"] and m["screens"] == 2, m)
+    ok(m["beat"] == "yes" and m["back"] <= 70 and m["foes"] == 3 and m["wide"] == 2 and m["screens"] == 2, m)
 
 
 def test_an_empty_cave_fails_on_air_and_pickups(tmp_path):
     rows = ["#" * 60] + ["#" + "." * 58 + "#"] * 13 + ["#S" + "." * 54 + "*E.#", "#" * 60]
     m = redesign_check.check_cave(save(tmp_path, rows), solve=False)
-    for key in ("air", "empty", "quiet", "gap", "pickups", "kinds", "rest"):
+    for key in ("air", "empty", "quiet", "gap", "pickups", "kinds", "foes", "wide"):
         ok(key in m["fails"], "%s should fail: %s" % (key, m))
 
 
