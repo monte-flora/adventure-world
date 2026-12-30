@@ -37,6 +37,7 @@ var people: Array[Person] = []
 var box: CanvasLayer                          # ui/dialogue_box.tscn
 var talking := false
 var screen: CanvasLayer                       # the shop or forge, while open (ui/)
+const ON_TOP := "HL+TVPC"                    # on these squares he stands in front of the picture (a door, a waystone ...)
 const TALK_REACH := 1.4 * TILE                # px from the hero to a person you face
 var heal := LumenHeal.new()                   # Q, standing still: a Lumen charge becomes a heart
 ## Game feel (docs/teen/gameplay §4): hit-stop freezes hero and monsters for a few frames.
@@ -113,20 +114,22 @@ func build(w: WorldMap) -> void:
 	hero.world = w
 	hero.hurt.connect(_on_hurt)
 	hero.swung.connect(_on_swing)
-	var start: Vector2i = w.home
+	respawn = _beside(w.home) if w.at(w.home) == "P" else w.home      # the dark land's home is its Portal
+	var start := respawn
 	if Scenes.args.has("at"):
 		var at = Scenes.args["at"]
 		if at is String:                    # play-testing: -- --scene=overworld --at=col,row
 			var p: PackedStringArray = at.split(",")
 			at = Vector2i(int(p[0]), int(p[1]))
 		start = _beside(at)
-	hero.place(start)
+	_stand(start)
 	last_cell = hero.cell()
-	respawn = w.home
 	_fit_save()
 	entities.add_child(hero)
 	_spawn_monsters()
 	_spawn_people()
+	if not Scenes.args.has("at"):
+		_face_someone()
 	add_child(canopy)
 	cam = Camera2D.new()
 	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -182,7 +185,7 @@ func _physics_process(_dt: float) -> void:
 	if hero == null:
 		return
 	cam.offset = shake.step(_dt)
-	see.step(hero.position, _dt)
+	_see(_dt)
 	MapChest.show_hint(self, chest_hint)
 	if stop > 0:
 		stop -= 1
@@ -256,7 +259,7 @@ func travel_from(c: Vector2i) -> bool:
 		return false
 	lit.sort()
 	var to := lit[(lit.find(c) + 1) % lit.size()]
-	hero.place(to)
+	_stand(to)
 	last_cell = to
 	respawn = to
 	cam.position = hero.position
@@ -394,7 +397,7 @@ func _on_hurt(hearts_left: int) -> void:
 	if hearts_left <= 0:                      # no lives: the gold stays as a Lost Light; wake at the last lantern
 		var c := hero.cell()
 		Vitals.die({"scene": "overworld", "realm": realm, "x": c.x, "y": c.y})
-		hero.place(respawn)
+		_stand(respawn)
 		hero.iframes = HeroTop.HURT_IFRAMES
 		last_cell = respawn
 		Game.changed.emit()
@@ -496,6 +499,32 @@ func _spawn_monsters() -> void:
 			m.died.connect(func(dead): monsters.erase(dead))
 			monsters.append(m)
 			entities.add_child(m)
+
+
+## Puts the hero on square c; on a waystone at its foot, in front of the stone.
+func _stand(c: Vector2i) -> void:
+	hero.place(c)
+	var foot := hero.position + Vector2(0, TILE / 2.0 - 2.0)
+	if world.at(c) == "L" and hero._fits(foot):
+		hero.position = foot
+
+
+## A new game: he looks at the person nearest to him (Maera, in the square).
+func _face_someone() -> void:
+	var best := 6.0 * TILE
+	for p in people:
+		var d := p.position - hero.position
+		if p.visible and d.length() < best:
+			best = d.length()
+			hero.facing = Vector2(signf(d.x), 0) if absf(d.x) >= absf(d.y) else Vector2(0, signf(d.y))
+
+
+## Tall props fade while he is behind them; at a door or on a waystone he is drawn in front of it instead.
+func _see(dt: float) -> void:
+	var c := hero.cell()
+	var top := world.at(c) in ON_TOP
+	hero.z_index = 1 if top else 0
+	see.step(hero.position, dt, c if top else Vector2i(-1, -1))
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).

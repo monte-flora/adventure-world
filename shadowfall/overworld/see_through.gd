@@ -20,13 +20,19 @@ func _init(sprites: Array) -> void:
 			tall.append(s)
 
 
-func step(hero: Vector2, dt: float) -> void:
+## `on`: the square whose own picture he stands in front of (a door, a waystone), or none: that one doesn't fade.
+func step(hero: Vector2, dt: float, on := Vector2i(-1, -1)) -> void:
 	for s in tall:
-		var want := ALPHA if hides(s, hero) else 1.0
+		var want := ALPHA if hides(s, hero) and square(s) != on else 1.0
 		if s.self_modulate.a != want:
 			s.self_modulate.a = move_toward(s.self_modulate.a, want, SPEED * dt)
 			if s.has_meta("front"):
 				(s.get_meta("front") as Sprite2D).self_modulate.a = s.self_modulate.a
+
+
+## The square a prop stands on (its anchor's).
+static func square(s: Sprite2D) -> Vector2i:
+	return Vector2i(((s.position - Vector2(0, 1)) / LevelFile.TILE).floor())
 
 
 ## Is the hero (the middle of his box, realm px) behind this prop's painted pixels?

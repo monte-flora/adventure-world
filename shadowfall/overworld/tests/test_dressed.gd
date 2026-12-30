@@ -136,14 +136,14 @@ func test_tall_props_fade_while_the_hero_is_behind() -> void:
 	for m in ow.monsters:
 		m.set_physics_process(false)
 	ow.hero.set_physics_process(false)
-	for name in ["waystone", "weepingwold_willow", "shadowgate_portal_arch"]:
+	for name in ["cottage_a", "weepingwold_willow", "shadowgate_portal_arch"]:
 		var s: Sprite2D = null
 		for q in ow.prop_sprites + ow.decor.sprites:
-			if q.get_meta("prop") == name or (name == "waystone" and q.get_meta("prop") == "waystone_unlit"):
+			if q.get_meta("prop") == name:
 				s = q
 				break
 		if s == null:
-			check(name == "waystone", "%s is on the map" % name)      # without the painted art a waystone is a low tile
+			check(false, "%s is on the map" % name)
 			continue
 		var behind := Vector2.INF                         # a spot where the picture is over him
 		for y in range(-4, -int(s.texture.get_height()), -4):
@@ -193,4 +193,56 @@ func test_every_land_has_its_monsters() -> void:
 			if MapMonster.OF_LAND.has(WorldMap.realm_id(id)):
 				check(count.get(id, 0) > 0, "%s has monsters" % id)
 		print("  monsters, %s: %s" % [realm, count])
+	Game.reset()
+
+
+## Nothing covers him: no foot in his box, and no tall picture over him (but the one he is drawn in front of).
+func _check_clear(ow: Node, what: String) -> void:
+	ow._see(1.0)
+	check(not ow.world.prop_blocks(Rect2(ow.hero.position - HeroTop.HALF, HeroTop.HALF * 2.0)), "%s: not inside a prop" % what)
+	for s in ow.see.tall:
+		check(s.self_modulate.a == 1.0, "%s: %s covers him" % [what, s.get_meta("prop")])
+
+
+func test_a_new_game_starts_in_the_square_facing_maera() -> void:
+	Game.reset()
+	Scenes.goto("overworld")
+	await physics_frames(2)
+	var ow = Scenes.screen
+	_check_clear(ow, "a new game")
+	var maera: Person = ow.people.filter(func(p): return p.id == "maera")[0]
+	var d: Vector2 = maera.position - ow.hero.position
+	check(d.length() < 5.0 * TILE and d.length() > 1.5 * TILE, "a few steps from Maera (%.1f)" % (d.length() / TILE))
+	check(d.normalized().dot(ow.hero.facing) > 0.8, "looking at her")
+
+
+func test_no_arrival_puts_the_hero_inside_a_prop() -> void:
+	for realm in ["light", "nightfall"]:
+		_all_abilities()
+		Scenes.goto("overworld", {"realm": realm})
+		await physics_frames(1)
+		var ow = Scenes.screen
+		ow.set_physics_process(false)
+		ow.hero.set_physics_process(false)
+		var w: WorldMap = ow.world
+		_check_clear(ow, "%s: the start" % realm)
+		for p in w.waystones:
+			ow._stand(p)
+			check_eq(ow.hero.cell(), p, "still on the waystone")
+			_check_clear(ow, "%s: the waystone at %s" % [realm, p])
+		for p in w.cells:
+			if w.at(p) in "MSP":                          # out of a Mine, through the Portal
+				ow._stand(ow._beside(p))
+				_check_clear(ow, "%s: beside %s at %s" % [realm, w.at(p), p])
+			elif w.at(p) == "H" and w.walkable(p):
+				ow._stand(p)
+				ow._see(1.0)
+				for s in ow.see.tall:
+					check(SeeThrough.square(s) != p or s.self_modulate.a == 1.0, "the house at %s stays solid at its door" % p)
+			elif w.walkable(p):                           # over a land's border: no foot in the way
+				for d in [Vector2i.RIGHT, Vector2i.DOWN]:
+					if w.walkable(p + d) and w.land(p + d) != w.land(p):
+						for q in [p, p + d]:
+							ow.hero.place(q)
+							check(not w.prop_blocks(Rect2(ow.hero.position - HeroTop.HALF, HeroTop.HALF * 2.0)), "the border at %s is clear" % q)
 	Game.reset()
