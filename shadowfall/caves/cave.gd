@@ -152,6 +152,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 		painting.material = light.painted_material     # a smooth gloom grade: the palette swap bands paintings
 	light.follow(hero)
 	add_child(preload("res://ui/hud.tscn").instantiate())
+	CaveLayers.dress(self)                           # levels/polish/<cave>/scene.json: depth, set pieces, light, life
 
 
 ## F3 (dev, not in the pause menu): show the collision a painting hides, to check its alignment.

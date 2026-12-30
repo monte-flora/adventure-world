@@ -6,3 +6,7 @@
 !*/painted.webp
 # what pixi run local-caves paints a cave from (rock, background, words)
 */local/
+# the cave layer system (shadowfall/caves/LAYERS.md): painted on this Mac; scene.json and art.json are kept
+*/raw/
+*/pieces/
+*/layers/

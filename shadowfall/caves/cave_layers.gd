@@ -1,0 +1,268 @@
+class_name CaveLayers
+extends Node
+## The optional layer system of a cave (caves/LAYERS.md): depth, natural outlines, set pieces, light and life.
+##   levels/polish/<cave>/painted.webp    the flat painting, as before (it also hides the # F = tiles)
+##   levels/polish/<cave>/scene.json      what to show instead of the flat painting, back to front
+##   levels/polish/<cave>/layers/, pieces/   the pictures scene.json names (painted on this Mac, not in git)
+## cave.gd calls CaveLayers.dress(self) once, at the end of build(). No scene.json, no painting, a picture
+## of a layer missing or a scene made for another size of cave: nothing happens and the cave looks as before.
+## Positions in scene.json are in squares (col, row; fractions allowed). Nothing here has collision.
+
+const T := float(LevelFile.TILE)
+const VIEW := CaveArt.VIEW
+const FADE_ALPHA := 0.3                    # a front piece the Hero walks behind goes this see-through
+const SHY := 90.0                          # a critter moves off when the Hero is this close (px)
+## Drifting specks: kind -> [lifetime s, speed min, speed max, gravity, spread deg, size max, additive]
+const MOTES := {
+	"dust": [9.0, 2.0, 7.0, Vector2(0, -1), 180.0, 2.0, false],
+	"firefly": [6.0, 5.0, 14.0, Vector2.ZERO, 180.0, 2.0, true],
+	"ember": [3.5, 6.0, 16.0, Vector2(0, -14), 40.0, 2.0, true],
+	"drip": [1.1, 0.0, 2.0, Vector2(0, 420), 5.0, 2.0, false],
+}
+
+var cave: CaveScene
+var back := Node2D.new()                   # behind the blocks
+var front := Node2D.new()                  # in front of the Hero
+var clock := 0.0
+var _scroll: Array = []                    # [node, base position, scroll, is a whole layer]
+var _sway: Array = []                      # [node, amplitude, speed, phase, kick]
+var _glow: Array = []                      # [node, alpha, flicker, phase]
+var _fade: Array = []                      # front sprites that fade when the Hero is behind them
+var _shy: Array = []                       # [node, home, run px, offset]
+var _tex := {}
+var _dir := ""
+var _material: Material
+static var _spot: Texture2D
+static var _beam: Texture2D
+
+
+## Adds the cave's layers if it has a scene. Returns the CaveLayers, or null when the cave has none.
+static func dress(c: CaveScene) -> CaveLayers:
+	if c.painting == null or c.file == "":
+		return null
+	var dir := (CaveArt.polish_root if CaveArt.polish_root != "" else Paths.level("polish")).path_join(c.file.get_file().get_basename())
+	var path := dir.path_join("scene.json")
+	if not FileAccess.file_exists(path):
+		return null
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (data is Dictionary) or data.get("size", []) != [float(c.level.width), float(c.level.height)]:
+		return null
+	for l in data.get("layers", []):
+		if not FileAccess.file_exists(dir.path_join(str(l.get("image", "")))):
+			return null
+	var out := CaveLayers.new()
+	out.cave = c
+	out._dir = dir
+	out._build(data)
+	return out
+
+
+func _build(data: Dictionary) -> void:
+	name = "CaveLayers"
+	back.name = "layers_back"
+	front.name = "layers_front"
+	for n in cave.get_children():
+		if n is GloomLight:
+			_material = n.painted_material
+	cave.painting.visible = false
+	cave.parallax[3].visible = false
+	cave.add_child(back)
+	cave.move_child(back, cave.map.get_index())
+	cave.add_child(front)
+	cave.move_child(front, cave.parallax[3].get_index())
+	for l in data.get("layers", []):
+		var s := _sprite(str(l["image"]), false)
+		s.name = str(l["image"]).get_file().get_basename()
+		_group(l).add_child(s)
+		if float(l.get("scroll", 1.0)) != 1.0:
+			_scroll.append([s, Vector2.ZERO, float(l["scroll"]), true])
+	for p in data.get("pieces", []):
+		_piece(p)
+	for r in data.get("lines", []):                  # a rope, a chain: "from", "to", color, width
+		var line := Line2D.new()
+		line.points = PackedVector2Array([_px(r["from"]), _px(r["to"])])
+		line.width = float(r.get("width", 2.0))
+		line.default_color = Color(str(r.get("color", "8a6a3a")))
+		line.material = _material
+		_group(r).add_child(line)
+	for g in data.get("lights", []):
+		_light(g)
+	for b in data.get("shafts", []):
+		_shaft(b)
+	for m in data.get("motes", []):
+		_motes(m)
+	cave.add_child(self)
+	_process(0.0)
+
+
+func _group(d: Dictionary) -> Node2D:
+	return front if d.get("z", "back") == "front" else back
+
+
+func _px(v) -> Vector2:
+	return Vector2(float(v[0]), float(v[1])) * T
+
+
+func _texture(file: String) -> Texture2D:
+	if not _tex.has(file):
+		var bytes := FileAccess.get_file_as_bytes(_dir.path_join(file))
+		var img := Image.new()
+		var err: Error = ERR_FILE_NOT_FOUND if bytes.is_empty() else \
+			img.load_webp_from_buffer(bytes) if file.ends_with(".webp") else img.load_png_from_buffer(bytes)
+		_tex[file] = ImageTexture.create_from_image(img) if err == OK and not img.is_empty() else null
+	return _tex[file]
+
+
+func _sprite(file: String, centered: bool) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = _texture(file)
+	s.centered = centered
+	s.material = _material
+	return s
+
+
+## A set piece. "at": where its bottom middle stands ("hang": yes = its top middle hangs there).
+## scale, flip, alpha, z: back | front, scroll (not 1: it slides against the cave as you walk),
+## sway (radians; it swings from "at"), brush (a sway that the Hero's passing kicks), fade (front pieces:
+## see-through while the Hero is behind; on by default), shy (px a little creature moves off when you come near).
+func _piece(p: Dictionary) -> void:
+	var tex := _texture(str(p.get("image", "")))
+	if tex == null:
+		return                                        # a picture not painted yet: skip it
+	var s := _sprite(str(p["image"]), false)
+	var size := tex.get_size()
+	var hang: bool = p.get("hang", false)
+	s.offset = Vector2(-size.x / 2.0, 0.0 if hang else -size.y)
+	s.position = _px(p["at"])
+	s.scale = Vector2.ONE * float(p.get("scale", 1.0))
+	s.flip_h = p.get("flip", false)
+	s.modulate.a = float(p.get("alpha", 1.0))
+	_group(p).add_child(s)
+	var scroll := float(p.get("scroll", 1.0))
+	if scroll != 1.0:
+		_scroll.append([s, s.position, scroll, false])
+	if p.has("sway"):
+		_sway.append([s, float(p["sway"]), float(p.get("speed", 1.0)), s.position.x * 0.013, 0.0, p.get("brush", false)])
+	if p.has("shy"):
+		_shy.append([s, s.position, float(p["shy"]), 0.0])
+	elif p.get("z", "back") == "front" and p.get("fade", true):
+		_fade.append(s)
+
+
+## A pool of light: "at", radius (squares), color, alpha, flicker (0..1), z.
+func _light(g: Dictionary) -> void:
+	if _spot == null:
+		_spot = _gradient(GradientTexture2D.FILL_RADIAL, Vector2(0.5, 0.5), Vector2(1.0, 0.5))
+	var s := _add_glow(_spot, g)
+	s.centered = true
+	s.scale = Vector2.ONE * float(g.get("radius", 3.0)) * T * 2.0 / 64.0
+
+
+## A shaft of light falling from "at" (its top middle): size [w, h] in squares, color, alpha, flicker.
+func _shaft(b: Dictionary) -> void:
+	if _beam == null:
+		_beam = _gradient(GradientTexture2D.FILL_LINEAR, Vector2(0.5, 0.0), Vector2(0.5, 1.0))
+	var s := _add_glow(_beam, b)
+	s.centered = false
+	s.offset = Vector2(-32.0, 0.0)
+	s.scale = _px(b.get("size", [2, 6])) / 64.0
+	s.skew = float(b.get("lean", 0.0))
+
+
+func _add_glow(tex: Texture2D, d: Dictionary) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = tex
+	s.position = _px(d["at"])
+	s.modulate = Color(str(d.get("color", "f7c64a")))
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	s.material = mat
+	_group(d).add_child(s)
+	_glow.append([s, float(d.get("alpha", 0.5)), float(d.get("flicker", 0.0)), s.position.x * 0.07])
+	return s
+
+
+static func _gradient(fill: int, from: Vector2, to: Vector2) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, Color.WHITE)
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.45, Color(1, 1, 1, 0.38))
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.width = 64
+	t.height = 64
+	t.fill = fill
+	t.fill_from = from
+	t.fill_to = to
+	return t
+
+
+## Drifting specks in "rect" [col, row, w, h]: kind (MOTES), count, color, alpha, z.
+func _motes(m: Dictionary) -> void:
+	var k: Array = MOTES.get(str(m.get("kind", "dust")), MOTES["dust"])
+	var r: Array = m["rect"]
+	var p := CPUParticles2D.new()
+	p.position = (_px(r) + _px([r[0] + r[2], r[1] + r[3]])) / 2.0
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = _px([r[2], r[3]]) / 2.0
+	p.amount = int(m.get("count", 20))
+	p.lifetime = k[0]
+	p.preprocess = k[0]
+	p.randomness = 1.0
+	p.lifetime_randomness = 0.4
+	p.initial_velocity_min = k[1]
+	p.initial_velocity_max = k[2]
+	p.gravity = k[3]
+	p.direction = Vector2.UP if k[3].y <= 0.0 else Vector2.DOWN
+	p.spread = k[4]
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = k[5]
+	var c := Color(str(m.get("color", "fff2a8")))
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(c, 0.0))
+	ramp.set_color(1, Color(c, 0.0))
+	ramp.add_point(0.25, Color(c, float(m.get("alpha", 0.7))))
+	ramp.add_point(0.75, Color(c, float(m.get("alpha", 0.7))))
+	p.color_ramp = ramp
+	if k[6]:
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		p.material = mat
+	_group(m).add_child(p)
+
+
+func _process(dt: float) -> void:
+	clock += dt
+	var mid := cave.cam.get_screen_center_position() if cave.cam else VIEW / 2.0
+	for s in _scroll:                               # parallax: a whole layer hangs on the view's corner
+		var from: Vector2 = mid - VIEW / 2.0 if s[3] else mid - s[1]
+		s[0].position = (s[1] + from * (1.0 - s[2])).round()
+	var hero: Rect2 = cave.hero.rect() if cave.hero else Rect2()
+	var moving: bool = cave.hero != null and cave.hero.velocity.length() > 30.0
+	for s in _sway:
+		var n: Sprite2D = s[0]
+		if s[5] and moving and _rect(n).intersects(hero):
+			s[4] = clampf(s[4] + signf(cave.hero.velocity.x) * 0.5 * dt * 8.0, -0.5, 0.5)
+		s[4] = lerpf(s[4], 0.0, minf(1.0, dt * 2.5))
+		n.rotation = s[1] * sin(clock * s[2] + s[3]) + s[4] * (1.0 if n.offset.y == 0.0 else -1.0)
+	for g in _glow:
+		var f: float = 1.0 - g[2] * (0.5 + 0.35 * sin(clock * 9.0 + g[3]) + 0.15 * sin(clock * 23.0 + g[3] * 3.0))
+		g[0].modulate.a = g[1] * f
+	for n: Sprite2D in _fade:
+		var want := FADE_ALPHA if _rect(n).grow(-4.0).intersects(hero) else 1.0
+		n.self_modulate.a = move_toward(n.self_modulate.a, want, dt * 4.0)
+	for c in _shy:                                  # a little creature: off it goes, back when you have gone
+		var n: Sprite2D = c[0]
+		var away: float = c[1].x - (hero.get_center().x if cave.hero else -9999.0)
+		var near: bool = absf(away) < SHY and absf(c[1].y - hero.get_center().y) < SHY
+		var want: float = signf(away) * c[2] if near else 0.0
+		if want != 0.0:
+			n.flip_h = want < 0.0
+		c[3] = move_toward(c[3], want, dt * (140.0 if near else 30.0))
+		var hop: float = absf(sin(c[3] * 0.2)) * 5.0 if c[3] != want else 0.0
+		n.position = c[1] + Vector2(c[3], -hop)
+		n.modulate.a = clampf(1.0 - absf(c[3]) / maxf(c[2], 1.0) * 0.8, 0.0, 1.0)
+
+
+func _rect(n: Sprite2D) -> Rect2:
+	return Rect2(n.position + n.offset * n.scale, n.texture.get_size() * n.scale)
