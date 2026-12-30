@@ -1,5 +1,5 @@
 {
- "style": "Place: the old root cellars under a cosy village, warm lantern light, deep green moss, brown earth and oak roots.",
+ "style": "Place: the old root cellars under a village that still keeps its fires lit, long abandoned and silent, warm lantern light, deep green moss, brown earth and oak roots.",
  "sky": "0d1512",
  "paint": {
   "tex_earth": {
@@ -64,11 +64,11 @@
    "w": 50
   },
   "shelf": {
-   "words": "A rustic wooden cellar shelf rack with three boards, full of glass jars, clay pots, bottles and a round cheese.",
+   "words": "A rustic wooden cellar shelf rack with three boards, with a few dusty glass jars, clay pots, bottles and a round cheese.",
    "w": 78
   },
   "lantern": {
-   "words": "A small iron lantern with warm glowing yellow glass, hanging from a short chain, no glow halo around it.",
+   "words": "A small iron lantern with dim amber glowing glass, hanging from a short chain, no glow halo around it.",
    "w": 18,
    "size": [
     384,
@@ -105,7 +105,7 @@
    "w": 34
   },
   "mushrooms": {
-   "words": "A cluster of five small mushrooms with softly glowing pale gold caps and white stems.",
+   "words": "A cluster of five small mushrooms with faintly glowing pale gold caps and white stems.",
    "w": 32
   },
   "bracket_fungus": {
@@ -113,7 +113,7 @@
    "w": 34
   },
   "table": {
-   "words": "A small cosy wooden table with a lit candle, a clay mug and an open book on it, a little three-legged stool beside it.",
+   "words": "A small abandoned wooden table with a lit candle, a clay mug and an open book on it, a little three-legged stool beside it.",
    "w": 58
   },
   "bookshelf": {
@@ -121,11 +121,11 @@
    "w": 46
   },
   "rug_bed": {
-   "words": "A cosy bedroll of blankets and a round red cushion on a small woven rug, seen from the side.",
+   "words": "A old bedroll of blankets and a round red cushion on a small woven rug, seen from the side.",
    "w": 54
   },
   "pots": {
-   "words": "A row of three clay pots and a big round woven basket full of red apples.",
+   "words": "A row of three clay pots and a big round woven basket with a few withered apples.",
    "w": 52
   },
   "stairs": {
@@ -133,12 +133,12 @@
    "w": 70
   },
   "snail": {
-   "words": "A tiny cute snail with a round golden brown shell, seen from the side.",
+   "words": "A tiny snail with a round golden brown shell, seen from the side.",
    "w": 14,
    "alive": true
   },
   "mouse": {
-   "words": "A tiny cute round brown field mouse standing, seen from the side.",
+   "words": "A tiny round brown field mouse standing, seen from the side.",
    "w": 14,
    "alive": true
   },

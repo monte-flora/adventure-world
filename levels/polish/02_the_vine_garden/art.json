@@ -1,9 +1,9 @@
 {
- "style": "Place: an old village buried underground long ago, grey stone and old timber, overgrown with softly glowing green-gold vines.",
+ "style": "Place: an old village buried underground long ago, grey stone and old timber, overgrown with faintly glowing green-gold vines.",
  "sky": "0c1016",
  "paint": {
   "lantern": {
-   "words": "A small iron lantern with warm glowing yellow glass, hanging from a short chain, no glow halo around it.",
+   "words": "A small iron lantern with dim amber glowing glass, hanging from a short chain, no glow halo around it.",
    "w": 18,
    "size": [
     384,
@@ -11,7 +11,7 @@
    ]
   },
   "table": {
-   "words": "A small cosy wooden table with a lit candle, a clay mug and an open book on it, a little three-legged stool beside it.",
+   "words": "A small abandoned wooden table with a lit candle, a clay mug and an open book on it, a little three-legged stool beside it.",
    "w": 58
   },
   "bookshelf": {
@@ -27,11 +27,11 @@
    "w": 34
   },
   "mushrooms": {
-   "words": "A cluster of five small mushrooms with softly glowing pale gold caps and white stems.",
+   "words": "A cluster of five small mushrooms with faintly glowing pale gold caps and white stems.",
    "w": 32
   },
   "snail": {
-   "words": "A tiny cute snail with a round golden brown shell, seen from the side.",
+   "words": "A tiny snail with a round golden brown shell, seen from the side.",
    "w": 14,
    "alive": true
   },
@@ -44,7 +44,7 @@
    ]
   },
   "pots": {
-   "words": "A row of three clay pots and a big round woven basket full of red apples.",
+   "words": "A row of three clay pots and a big round woven basket with a few withered apples.",
    "w": 52
   },
   "tex_rubble": {
@@ -69,10 +69,10 @@
   },
   "far_village": {
    "kind": "wide",
-   "words": "A buried old village inside a huge dark cavern: crooked rooftops, chimneys and a leaning tower far away, half sunk in the earth, giant softly glowing green-gold vines hanging from above and winding around the houses, cool blue-grey haze, a few tiny warm window lights."
+   "words": "A buried old village inside a huge dark cavern: crooked rooftops, chimneys and a leaning tower far away, half sunk in the earth, giant faintly glowing green-gold vines hanging from above and winding around the houses, cool blue-grey haze, a few tiny warm window lights."
   },
   "house_front": {
-   "words": "The front of a small crooked old village house, leaning a little: timber-framed cream plaster wall, a round-topped wooden door, two small warm glowing yellow windows with shutters, ivy on one corner. No roof.",
+   "words": "The front of a small crooked old village house, leaning a little: timber-framed cream plaster wall, a round-topped wooden door, two small dim amber glowing windows with shutters, ivy on one corner. No roof.",
    "w": 230
   },
   "house_small": {
@@ -92,7 +92,7 @@
    ]
   },
   "fireplace": {
-   "words": "A cosy old stone fireplace with a wooden mantel shelf holding a clock and a candle, a small glowing fire inside.",
+   "words": "A old old stone fireplace with a wooden mantel shelf holding a clock and a candle, a small glowing fire inside.",
    "w": 86
   },
   "bed": {
@@ -121,7 +121,7 @@
    "seed": 5
   },
   "glow_vine": {
-   "words": "A long hanging vine with heart-shaped green leaves and small softly glowing pale gold flower buds, hanging straight down from the top edge, taller than wide.",
+   "words": "A long hanging vine with heart-shaped green leaves and small faintly glowing pale gold flower buds, hanging straight down from the top edge, taller than wide.",
    "w": 46,
    "size": [
     384,
@@ -153,7 +153,7 @@
    ]
   },
   "flowers": {
-   "words": "A cluster of garden flowers with softly glowing pale gold and white bell blossoms and green leaves.",
+   "words": "A cluster of garden flowers with faintly glowing pale gold and white bell blossoms and green leaves.",
    "w": 36
   },
   "garden_gate": {
@@ -185,12 +185,12 @@
    "w": 54
   },
   "moth": {
-   "words": "A tiny cute softly glowing pale green moth with round wings, seen from the side.",
+   "words": "A tiny faintly glowing pale green moth with round wings, seen from the side.",
    "w": 14,
    "alive": true
   },
   "frog": {
-   "words": "A tiny cute round green frog sitting, seen from the side.",
+   "words": "A tiny round green frog sitting, seen from the side.",
    "w": 14,
    "alive": true
   },

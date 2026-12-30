@@ -36,7 +36,7 @@ VIEW = (960, 540)
 PIECE = ("Game asset sprite for a 2D side-view platform adventure game, like a richly hand-painted modern "
          "pixel-art adventure game. Seen exactly from the side, flat, no perspective. Detailed hand-painted pixel "
          "art, crisp pixels, a dark outline of even thickness all around, 4 shades per colour, light from the top "
-         "left. Cosy storybook fantasy, a little magical, natural earthy colours, medium brightness, not dark. One "
+         "left. Dark fantasy: weathered, worn and old, melancholy and beautiful, muted earthy colours, strong light and shadow, still clearly readable. One "
          "single object, centred, the whole object inside the frame with a margin. No ground, no floor, no base, "
          "no shadow. The background is one flat solid pure magenta colour (#FF00FF) everywhere. No text, no "
          "people, no animals.")
@@ -44,7 +44,7 @@ TEXTURE = ("Seamless tileable texture for a 2D side-view platform adventure game
            "Hand-painted pixel art, even flat light, clear medium contrast, small detail only, no big shapes, no "
            "objects, no shadows, no border, no text. It fills the whole picture edge to edge.")
 WIDE = ("Far background painting for a 2D side-view platform adventure game. Hand-painted pixel art, soft and "
-        "hazy, everything far away and small, low contrast, gentle light, cosy storybook fantasy. No characters, "
+        "hazy, everything far away and small, low contrast, dim moody light, dark fantasy, melancholy and mysterious, muted colours. No characters, "
         "no animals, no text, no foreground, no floor, nothing close to the viewer.")
 SOLID = "#F"
 SPILL = 16
@@ -92,7 +92,7 @@ def cmd_paint(cave, names, redo):
         size = p.get("size", {"piece": [512, 512], "texture": [512, 512], "wide": [1024, 576]}[kind])
         style = {"piece": PIECE, "texture": TEXTURE, "wide": WIDE}[kind]
         if p.get("alive"):                                    # a little creature
-            style = style.replace(" No text, no people, no animals.", " One small friendly creature, no text.")
+            style = style.replace(" No text, no people, no animals.", " One small wild creature, no text.")
         text = "%s %s %s" % (p["words"], art.get("style", "") if kind != "texture" else "", style)
         if os.path.exists(out):
             os.remove(out)
