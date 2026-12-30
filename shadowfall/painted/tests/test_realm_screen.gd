@@ -124,7 +124,7 @@ func test_layout_is_the_screen_as_a_map() -> void:
 	for name in ["cottage_a", "cottage_b", "campfire", "well", "smithy", "tavern", "lamppost", "mine_mouth"]:
 		check(got.props.has(name), "%s is on the map" % name)
 	check(not got.props.has("waystone"), "B2's waystone is not")
-	check_eq(got.gates, {"O": 5, "K": 5}, "the rubble and the thorns")
+	check_eq(got.gates, {"O": 7, "K": 7}, "the rubble and the thorns (5 squares each before the map grew)")
 	var magenta := 0
 	for y in range(0, img.get_height(), 4):
 		for x in range(0, img.get_width(), 4):
