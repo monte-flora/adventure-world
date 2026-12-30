@@ -54,6 +54,7 @@ var lava_top := INF                              # top of the rising lava, in pi
 var lava_wait := 0
 var lava_stop := 0.0                             # the lava never rises above this
 var springs := {}                                # Vector2i -> frames until a used spring is full again
+var min_tell := 0                                # no foe warns for less than this (frames)
 var leaving := false
 var heal := LumenHeal.new()                      # Q, standing still: a Lumen charge becomes a heart
 var _solid_index := {}

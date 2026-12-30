@@ -193,7 +193,7 @@ func _spider(to: Vector2) -> void:
 			act = 0
 			velocity = Vector2(0, SPIDER_DROP)
 	elif to.y > 0 and absf(to.x) < 1.5 * T and to.y < 10.0 * T and cool == 0:
-		tell = SPIDER_TELL
+		tell = maxi(SPIDER_TELL, cave.min_tell)
 		cool = 150
 
 

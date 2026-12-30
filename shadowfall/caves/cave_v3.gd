@@ -65,6 +65,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	hero.feel = HeroSide.FEEL_3
 	light.dim = DIM
 	light.lantern.radius = LANTERN
+	min_tell = 30
 	juice.stop_hit = 4
 	cam.position_smoothing_speed = 8.0
 	for p in parallax:
