@@ -2,7 +2,7 @@ extends Node
 ## The automated playtester: plays Shadowfall start to end like a player would, and writes what
 ## happened to <out>/run_<skill>.json for tools/playtest/report.py.
 ##   godot --path shadowfall --fixed-fps 60 --audio-driver Dummy res://tools/playtest/playtest.tscn -- \
-##     --skill=avg|pro|kid [--seed=1] [--only=03_blue|throne|castle|castle-route] [--out=/abs/dir] [--no-shots] [--minutes=8]
+##     --skill=avg|pro|kid|route [--seed=1] [--only=03_blue|throne|castle|castle-route] [--out=/abs/dir] [--no-shots] [--minutes=8]
 ## The journey: title, then each land in story order: walk the map to each of its Mines (nearest
 ## first), play the cave with the robot (PlayRobot + KidHands), talk to the land's people; then the
 ## Shadowgate, the Portal, Nightfall's caves, the 5 castle levels and the Shadow King.
@@ -326,6 +326,8 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	var start := frame
 	var keeper := func() -> void:
 		while is_instance_valid(cave) and not bot._done():
+			if skill == "route":
+				Game.hearts = Game.max_hearts
 			hands.deaths = r["knockouts"].size()        # avg learns from each knockout here
 			if r["knockouts"].size() >= hands.give_up_after():
 				bot.gave_up = true
@@ -354,7 +356,9 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	if get_tree().current_scene == self:
 		save()                                     # after every place: a run cut short keeps what it saw
 	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
-		r["hits"].size(), r["knockouts"].size(), r["seconds"], r["why"]])
+		r["hits"].size(), r["knockouts"].size(), r["seconds"], "" if r["completed"] else "[%s] %s" % [r["outcome"], r["why"]]])
+	if OS.has_environment("ROBOT_LOG") and not r["completed"]:
+		print("    log " + " | ".join(bot.log.slice(maxi(0, bot.log.size() - 25))))
 	return r
 
 

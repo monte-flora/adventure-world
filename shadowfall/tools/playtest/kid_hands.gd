@@ -3,6 +3,8 @@ extends RefCounted
 ## How a player's hands turn what they mean to press into what they press (the playtester's skill).
 ## The robot decides what to press; KidHands, seeded, makes it late and wobbly like a 7-8 year old:
 ##   pro  presses exactly what the robot means, at once (frame-perfect).
+##   route  pro with endless hearts: can the robot find its way at all? If not, avg's failures there say
+##        nothing about difficulty ("robot can't").
 ##   kid  the model below. Every number is here so the report can quote it.
 ## Kid model (simple on purpose, all from one seeded RandomNumberGenerator, so a run repeats):
 ##   - thinks before each move: stands still REACT_MS (350-500 ms)
@@ -26,7 +28,7 @@ const OVERHOLD_CHANCE := 0.3
 const OVERHOLD := Vector2i(4, 12)
 const SHORT_HOP_CHANCE := 0.15
 const SHORT_HOP := Vector2i(5, 10)
-const GIVE_UP := {"kid": 3, "avg": 12, "pro": 8}
+const GIVE_UP := {"kid": 3, "avg": 12, "pro": 8, "route": 999}
 const AVG := {"react_ms": Vector2(200.0, 300.0), "jump_late": 2, "late_chance": 0.06, "late_extra": Vector2i(4, 8),
 	"aim_noise": 0.15, "overhold_chance": 0.12, "short_hop_chance": 0.06}
 const LEARN := 0.8                    # avg: mistakes after each knockout in the same place
@@ -61,7 +63,7 @@ func _init(skill_name := "pro", seed_value := 1) -> void:
 
 ## A human's hands (kid or avg), not the frame-perfect pro.
 func is_kid() -> bool:
-	return skill != "pro"
+	return skill not in ["pro", "route"]
 
 
 ## How much of the model's mistakes are left: 1.0, or less once avg has learned from knockouts here.

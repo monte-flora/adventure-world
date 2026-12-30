@@ -2,7 +2,8 @@ class_name CaveRobot
 extends RefCounted
 ## A robot that beats a cave with real physics: it only presses the Hero's buttons (ix, iy, jump,
 ## attack, interact) and never moves the Hero by hand. It plans a route over the cells you can stand
-## in (walk, jump up to 3, drop, climb, ride a geyser or mushroom), does one move, looks where it really
+## in (walk, jump up to 3, drop, climb, ride a geyser, mushroom, platform or swinging vine, scale a
+## climbing wall), does one move, looks where it really
 ## landed, and plans again. Goal: take the diamond (*), then touch E.
 ##   var bot := CaveRobot.new(cave); var ok: bool = await bot.run(test_case, 20000)
 
@@ -15,6 +16,7 @@ var log := PackedStringArray()                   # what it did, for a failing te
 var _tc                                           # the TestCase (for physics_frames)
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
 var _left := false                               # it walked out through E
+var _flow := false                               # the next move is a step the same way: don't stop in between
 var _star_left := true                           # the diamond was still there when it left
 
 
@@ -68,6 +70,8 @@ func _landable(c: Vector2i) -> bool:
 
 ## Where the Hero stands now (its cell), or the cell below if it is still in the air.
 func here() -> Vector2i:
+	if h.state == HeroSide.ROPE and is_instance_valid(h.rope):
+		return _rope_cell(h.rope)
 	return cave.cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4))
 
 
@@ -76,6 +80,9 @@ func here() -> Vector2i:
 ## Moves from a cell: [kind, target]. kind: walk, drop, jump, climb, launch.
 func moves(c: Vector2i) -> Array:
 	var out := []
+	var hung = _rope_at(c)
+	if hung != null:                                 # on a swinging vine: let go to land, or onto the next vine
+		return _rope_moves(hung, c)
 	for d in [-1, 1]:
 		var n := c + Vector2i(d, 0)
 		if _landable(n):
@@ -113,6 +120,8 @@ func moves(c: Vector2i) -> Array:
 			if absi(dx) <= 1 and dy == 0:
 				continue
 			var t := c + Vector2i(dx, -dy)
+			if lift == 2 and dy > 0 and absi(dx) > 2:
+				continue                                    # a ladder jump rises 2.2 at most: no reach left
 			if dy == 0 and _walkable(c, t):
 				continue                                    # flat and solid all the way: just walk
 			if dy >= 3 and lift == 3 and absi(dx) > 1 and not _box_clear(c, t):
@@ -122,6 +131,12 @@ func moves(c: Vector2i) -> Array:
 	for p in _platforms():                           # ride a moving platform (P, U) from one side to another
 		for t in _ride_ends(p, c):
 			out.append(["ride", t])
+	for rope in _ropes():
+		if _rope_reach(rope, c):
+			out.append(["grab", _rope_cell(rope)])
+	for d in [-1, 1]:
+		for t in _scale_ends(c, d):
+			out.append(["scale", t])
 	if _l(c) in CaveTiles.CLIMB or _l(c + Vector2i.DOWN) in CaveTiles.CLIMB:
 		var u := c
 		while _l(u) in CaveTiles.CLIMB or (u == c and _l(u + Vector2i.DOWN) in CaveTiles.CLIMB):
@@ -160,9 +175,11 @@ func _step_off(col: int, row: int) -> Array:
 	return []
 
 
-## Where a ride on platform p that starts beside it at c can end: the cells at its other stops.
+## Where a ride on platform p that starts near it at c can end: the cells at its other stops.
 ## P (side to side): on at one end of the row, off at the other. U (up and down): on at one height, off
-## at any other, on either side.
+## at any other, on either side. You get on level with it, or by a jump up of 1 or 2.
+const RIDE_GAP := 2                              # columns of air you may jump between the ground and its end
+
 func _ride_ends(p, c: Vector2i) -> Array:
 	var out := []
 	var left := int(p.a.x / T)
@@ -170,21 +187,26 @@ func _ride_ends(p, c: Vector2i) -> Array:
 	var top := int(p.a.y / T)
 	if is_equal_approx(p.a.y, p.b.y):                # P: columns left .. right, its top is the top of row `top`
 		var right := int(p.b.x / T) + wide - 1
-		if c.y < top - 1 or c.y > top + 1:             # level with it, or a jump up of 1 or 2
+		if c.y < top - 2 or c.y > top + 1:
 			return out
-		if c.x == left - 1:
-			out.append_array(_step_off(right + 1, top))
-		elif c.x == right + 1:
-			out.append_array(_step_off(left - 1, top))
-		return out
+		var from_left := c.x < left and c.x >= left - 1 - RIDE_GAP
+		var from_right := c.x > right and c.x <= right + 1 + RIDE_GAP
+		var inside := c.x >= left and c.x <= right and c.y >= top - 1   # ground under the track: hop on anywhere
+		for g in RIDE_GAP + 1:
+			if from_left or inside:
+				out.append_array(_step_off(right + 1 + g, top))
+			if from_right or inside:
+				out.append_array(_step_off(left - 1 - g, top))
+		return out.filter(func(t): return t != c)
 	var bottom := int(p.b.y / T)                     # U: its top rides from the top of row `top` to row `bottom`
-	if (c.x != left - 1 and c.x != left + wide) or c.y + 1 < top or c.y + 1 > bottom:
+	if c.x < left - 1 - RIDE_GAP or c.x > left + wide + RIDE_GAP or c.y + 1 < top or c.y + 1 > bottom + 2:
 		return out
-	for row in range(top - 1, bottom):
-		for col: int in [left - 1, left + wide]:
-			var t := Vector2i(col, row)
-			if t != c and absi(row - c.y) > 2 and _landable(t):
-				out.append(t)
+	for row in range(top - 2, bottom + 1):
+		for g in RIDE_GAP + 1:
+			for col: int in [left - 1 - g, left + wide + g]:
+				var t := Vector2i(col, row)
+				if t != c and absi(row - c.y) > 2 and _landable(t):
+					out.append(t)
 	return out
 
 
@@ -202,53 +224,233 @@ func _ride(from: Vector2i, t: Vector2i) -> void:
 	if p == null:
 		return
 	var side_to_side: bool = is_equal_approx(p.a.y, p.b.y)
-	var on_x: float = p.a.x if (side_to_side and from.x < int(p.a.x / T)) else p.b.x
-	var on_y := (from.y + 1) * T
+	var floor_y := (from.y + 1) * T
+	var under: bool = from.x * T >= p.a.x and (from.x + 1) * T <= p.b.x + p.size.x
+	var on_x: float = clampf(_cx(from) - p.size.x / 2.0, p.a.x, p.b.x) if side_to_side else p.a.x
+	var on_y := clampf(floor_y, p.a.y, p.b.y)        # the height you get on at
 	for i in 900:                                    # wait for it to come to your side (or your height)
 		_fight()
-		var near: bool = absf(p.position.x - on_x) < 10.0 if side_to_side else absf(p.position.y - on_y) < 8.0
-		if near:
+		if side_to_side:
+			if absf(p.position.x - on_x) < (40.0 if under else 14.0):
+				break
+		elif absf(p.position.y - on_y) < 10.0 and (p.dir < 0.0 or p.b.y - p.position.y < 14.0 or on_y > p.b.y - 1.0):
 			break
 		await _frames()
 		if _done():
 			return
-	var feet := h.position.y + HeroSide.SIZE.y / 2.0
-	if feet > p.position.y + 6.0:                    # its top is above your feet: jump up onto it
+	var gap: float = maxf(p.position.x - (h.position.x + 10.0), h.position.x - 10.0 - (p.position.x + p.size.x))
+	if floor_y > p.position.y + 6.0 or gap > 14.0:   # its top is above your feet, or a gap: jump onto it
 		h.jump_pressed = true
 		h.jump_held = true
-	for i in 120:                                    # get on: to its middle
+	for i in 150:                                    # get on: over its lip first, then to its middle
 		var dx: float = p.position.x + p.size.x / 2.0 - h.position.x
-		h.ix = clampf(dx / 8.0, -1.0, 1.0)
+		var bottom := h.position.y + HeroSide.SIZE.y / 2.0
+		if bottom > p.position.y + 2.0 and h.jump_held and absf(dx) < p.size.x / 2.0 + 14.0 and h.velocity.y < 0.0:
+			h.ix = 0.0                               # beside its edge and still under its top: rise first
+		else:
+			h.ix = clampf(dx / 8.0, -1.0, 1.0)
 		await _frames()
 		if _done():
 			return
-		if absf(dx) < 6.0 and h.is_on_floor():
+		if h.is_on_floor() and i > 3 and (absf(dx) < 8.0 or bottom > p.position.y + 24.0):
 			break
 	h.jump_held = false
+	if h.position.y + HeroSide.SIZE.y / 2.0 > p.position.y + 24.0:
+		return                                       # missed it: plan again
 	var off_y := (t.y + 1) * T
+	var goal_x: float = clampf(_cx(t) - p.size.x / 2.0, p.a.x, p.b.x)
 	for i in 1200:                                   # ride: stay in the middle until it is at t's side
 		_fight()
 		var dx: float = p.position.x + p.size.x / 2.0 - h.position.x
 		h.ix = clampf(dx / 8.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 		var there: bool
 		if side_to_side:
-			there = absf(p.position.x - (p.b.x if t.x > from.x else p.a.x)) < 6.0
+			there = absf(p.position.x - goal_x) < 8.0
 		else:
-			there = p.position.y <= off_y + 3.0 and p.position.y > off_y - 14.0
+			there = p.position.y <= clampf(off_y, p.a.y, p.b.y) + 3.0 and p.position.y > off_y - 40.0
 		if there and h.is_on_floor():
 			break
-		if not h.is_on_floor() and i > 30 and h.position.y > p.position.y + 40.0:
+		if h.position.y > p.position.y + 40.0 or h.state != HeroSide.NORMAL:
 			return                                   # fell off: plan again
 		await _frames()
 		if _done():
 			return
 	var tx := _cx(t)
+	var lip: float = absf(tx - h.position.x) - p.size.x / 2.0
+	if lip > 24.0 or p.position.y > off_y + 4.0:     # a gap or a step up to t: jump
+		h.jump_pressed = true
+		h.jump_held = true
 	for i in 90:                                     # step off
 		var dx := tx - h.position.x
 		h.ix = clampf(dx / 8.0, -1.0, 1.0)
 		await _frames()
-		if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
+		if _done() or (i > 3 and absf(dx) < 5.0 and h.is_on_floor()):
 			break
+
+
+# ------------------------------------------------------------------ swinging vines (R)
+
+func _ropes() -> Array:
+	return cave.props.get_children().filter(func(p): return p is CaveProps.Rope)
+
+
+## The cell that stands for "hanging on this vine": its lowest one.
+func _rope_cell(r) -> Vector2i:
+	return cave.cell_of(r.position + Vector2(0, r.length - 4.0))
+
+
+func _rope_at(c: Vector2i):
+	if _l(c) != "R":
+		return null
+	for r in _ropes():
+		if _rope_cell(r) == c:
+			return r
+	return null
+
+
+## Can you jump from c into the vine? Its lower part must be within a jump, with air between.
+func _rope_reach(r, c: Vector2i) -> bool:
+	var tip := _rope_cell(r)
+	if absi(tip.x - c.x) > 4 or tip.x == c.x and tip.y >= c.y:
+		return false
+	for y in range(maxi(int(r.position.y / T), c.y - 3), tip.y + 1):
+		if y <= c.y + 1 and (_support(c + Vector2i.DOWN)) and _swing_clear(Vector2i(c.x, mini(y, c.y)), Vector2i(tip.x, y)):
+			return true
+	return false
+
+
+## No rock in the box between a and b (hazards are fine: you fly over them).
+func _swing_clear(a: Vector2i, b: Vector2i) -> bool:
+	for x in range(mini(a.x, b.x), maxi(a.x, b.x) + 1):
+		for y in range(mini(a.y, b.y), maxi(a.y, b.y) + 1):
+			if CaveTiles.is_solid(_l(Vector2i(x, y))):
+				return false
+	return true
+
+
+## From a vine: every landing within its swing and a short flight, and the next vine over.
+func _rope_moves(r, tip: Vector2i) -> Array:
+	var out := []
+	var wide := int(r.length / T * 0.75) + 3
+	for dx in range(-wide, wide + 1):
+		for y in range(tip.y - 2, tip.y + 9):
+			var t := Vector2i(tip.x + dx, y)
+			if absi(dx) >= 1 and _landable(t) and _swing_clear(Vector2i(tip.x, mini(tip.y, y)), Vector2i(t.x, mini(tip.y, y))) and _swing_clear(Vector2i(t.x, mini(tip.y, y)), t):
+				out.append(["let_go", t])
+	for q in _ropes():
+		var qt := _rope_cell(q)
+		if q != r and absi(qt.x - tip.x) <= wide + 1 and absi(qt.y - tip.y) <= 3 and _swing_clear(tip, qt):
+			out.append(["let_go", qt])
+	return out
+
+
+## Jump at the vine; it grabs you when you touch it.
+func _grab(t: Vector2i) -> void:
+	h.jump_pressed = true
+	h.jump_held = true
+	for i in 90:
+		var dx := _cx(t) - h.position.x
+		h.ix = clampf(dx / 6.0, -1.0, 1.0)
+		await _frames()
+		if _done() or h.state == HeroSide.ROPE or (i > 4 and h.is_on_floor()):
+			break
+
+
+## Swing (push the way it moves) until letting go now lands you at t, then let go and steer there.
+func _let_go(t: Vector2i) -> void:
+	var tx := _cx(t)
+	var aim_y := (t.y + 1) * T - HeroSide.SIZE.y / 2.0
+	var next = _rope_at(t)
+	if next != null:
+		aim_y = (t.y + 0.5) * T
+	for i in 900:
+		if _done() or h.state != HeroSide.ROPE or not is_instance_valid(h.rope):
+			return
+		var r = h.rope
+		var way := signf(tx - r.position.x)
+		h.ix = signf(r.spin) if absf(r.spin) > 0.05 else way
+		if absf(r.angle) > 1.15:
+			h.ix = 0.0
+		var v: Vector2 = Vector2(cos(r.angle), -sin(r.angle)) * r.spin * r.grip
+		var up: float = absf(minf(v.y, 0.0)) + HeroSide.JUMP_SPEED * 0.5
+		var apex: float = up * up / (2.0 * HeroSide.GRAVITY)
+		var fall: float = aim_y - (h.position.y - apex)
+		if fall > 4.0:
+			var secs: float = up / HeroSide.GRAVITY + sqrt(2.0 * fall / (HeroSide.GRAVITY * HeroSide.FALL_GRAVITY))
+			var far := (tx - h.position.x) * way
+			if far < 0.85 * HeroSide.RUN_SPEED * secs and v.x * way > -20.0:
+				break
+		await _frames()
+	h.jump_pressed = true
+	h.jump_held = true
+	for i in 150:
+		await _frames()
+		if _done() or (i > 3 and h.is_on_floor()):
+			break
+		if h.state == HeroSide.ROPE and i > 12:       # the next vine has you
+			break
+		var dx := tx - h.position.x
+		h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+
+
+# ------------------------------------------------------------------ climbing walls (%)
+
+## Up the % wall beside c (on side d), then over its top, or a wall jump back to a ledge behind you.
+func _scale_ends(c: Vector2i, d: int) -> Array:
+	var out := []
+	if _l(c + Vector2i(d, 0)) != "%" and _l(c + Vector2i(d, -1)) != "%":
+		return out
+	var y := c.y
+	if _l(c + Vector2i(d, 0)) != "%":
+		if not _free(c + Vector2i.UP):
+			return out
+		y -= 1
+	while _free(Vector2i(c.x, y)) and _l(Vector2i(c.x + d, y)) == "%":
+		for k in range(1, 5):                        # a wall jump: out 1-4, landing level or 1 down or up
+			for j in range(-1, 2):
+				var t := Vector2i(c.x - d * k, y + j)
+				if y < c.y - 2 and _landable(t) and _swing_clear(Vector2i(c.x, mini(y, t.y) - 1), Vector2i(t.x, mini(y, t.y))):
+					out.append(t)
+		y -= 1
+	var over := Vector2i(c.x + d, y)
+	if y < c.y - 1 and _landable(over) and _free(Vector2i(c.x, y)):
+		out.append(over)
+	return out
+
+
+func _scale(from: Vector2i, t: Vector2i) -> void:
+	var d := 1 if t in _scale_ends(from, 1) else -1
+	var over := (t.x - from.x) * d > 0
+	var stop_y := ((t.y + 1) if over else t.y) * T + T / 2.0
+	if _l(from + Vector2i(d, 0)) != "%":
+		h.jump_pressed = true
+		h.jump_held = true
+	h.iy = -1.0
+	for i in 600:                                    # hold on and climb
+		h.ix = float(d)
+		await _frames()
+		if _done() or h.hurt_lock > 0:
+			return
+		if h.position.y < stop_y:
+			break
+	h.jump_held = false
+	h.iy = 0.0
+	for i in 12:                                     # stop climbing: you slide, and can wall jump
+		await _frames()
+		if _done():
+			return
+		if h.wall_dir != 0:
+			break
+	h.jump_pressed = true
+	h.jump_held = true
+	var tx := _cx(t)
+	for i in 120:
+		await _frames()
+		if _done() or (i > 3 and h.is_on_floor()):
+			break
+		var bottom := h.position.y + HeroSide.SIZE.y / 2.0
+		if not over or bottom < (t.y + 1) * T or h.velocity.y > 0.0:
+			h.ix = clampf((tx - h.position.x) / 10.0, -1.0, 1.0)
 
 
 func _walkable(a: Vector2i, b: Vector2i) -> bool:
@@ -375,11 +577,11 @@ func do_move(kind: String, t: Vector2i) -> void:
 		for y in range(mini(from.y, t.y) - 1, maxi(from.y, t.y) + 2):
 			if _l(Vector2i(x, y)) in "AJ":
 				crosses = true
-	if kind in ["jump", "launch", "climb", "sink"] and _l(from + Vector2i.DOWN) != "-":   # no time on a crumbly ledge
+	if kind in ["jump", "launch", "climb", "sink", "grab"] and _l(from + Vector2i.DOWN) != "-":   # no time on a crumbly ledge
 		await _center_on(from)
 		if _done():
 			return
-	if crosses:
+	if crosses and kind != "let_go":
 		await _wait_trap_safe()
 		if _done():
 			return
@@ -395,13 +597,19 @@ func do_move(kind: String, t: Vector2i) -> void:
 	match kind:
 		"ride":
 			await _ride(from, t)
+		"grab":
+			await _grab(t)
+		"let_go":
+			await _let_go(t)
+		"scale":
+			await _scale(from, t)
 		"walk", "drop":
 			for i in 90:
 				_fight()
 				var dx := tx - h.position.x
 				h.ix = clampf(dx / 8.0, -1.0, 1.0)
 				await _frames()
-				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
+				if _done() or (absf(dx) < (15.0 if _flow else 5.0) and h.is_on_floor()):
 					break
 				if kind == "walk" and i > 30 and absf(h.velocity.x) < 1.0:
 					await _clear_ahead(signf(dx))
@@ -454,7 +662,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 	if _done():
 		return
 	h.jump_held = false
-	h.ix = 0.0
+	if not _flow:
+		h.ix = 0.0
 	h.iy = 0.0
 
 
@@ -473,12 +682,18 @@ func _clear_ahead(d: float) -> void:
 
 # ------------------------------------------------------------------ the whole cave
 
+## Two steps in a row the same way: run on.
+static func flows(path: Array, at: Vector2i) -> bool:
+	return path.size() > 1 and path[0][0] == "walk" and path[1][0] == "walk" \
+			and path[1][1].x - path[0][1].x == path[0][1].x - at.x
+
+
 func _goals_next_to(letters: String) -> Array:
 	var out := []
 	for r in cave.grid.size():
 		for c in cave.grid[r].length():
 			if cave.grid[r][c] in letters:
-				for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+				for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
 					if standable(Vector2i(c, r) + d):
 						out.append(Vector2i(c, r) + d)
 	return out
@@ -570,6 +785,7 @@ func run(tc, max_moves := 400) -> bool:
 		log.append("%s %s>%s" % [str(before), m[0], str(m[1])])
 		if log.size() > 60:
 			log = log.slice(log.size() - 60)
+		_flow = flows(path, before)
 		await do_move(m[0], m[1])
 		if _done():
 			break

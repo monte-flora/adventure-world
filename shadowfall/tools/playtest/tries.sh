@@ -1,7 +1,7 @@
 #!/bin/sh
 # Difficulty runs, one place at a time (headless, short jobs, so other heavy jobs get their turn):
 #   sh shadowfall/tools/playtest/tries.sh SKILL "SEEDS" [PLACE...] >> log
-# SKILL avg|pro; PLACE: part of a cave file name, castle1..castle5 or throne (default: every place).
+# SKILL avg|pro|route (route: endless hearts, only "can the robot get through?"); PLACE: part of a cave file name, castle1..castle5 or throne (default: every place).
 # Prints playtest.gd's line per place and seed: "ok/FAIL  hits N  ko N" (tries = ko + 1).
 # MINUTES: the time limit per place (default 4). HEAVY (optional) wraps each job, e.g. HEAVY=~/local-art-test/tools/heavy.sh
 here=$(cd "$(dirname "$0")/../.." && pwd)
@@ -11,6 +11,6 @@ for place in "$@"; do
   for s in $seeds; do
     ${HEAVY:-} "${GODOT:-godot}" --headless --fixed-fps 60 --audio-driver Dummy --path "$here" \
       res://tools/playtest/playtest.tscn -- --skill="$skill" --seed="$s" --only="$place" --minutes="${MINUTES:-4}" --out="${OUT:-/tmp/shadowfall_tries}" 2>&1 \
-      | grep -E "^  (avg|pro|kid) |SCRIPT ERROR" | sed "s/^/seed $s/"
+      | grep -E "^  (avg|pro|kid|route) |^    log|SCRIPT ERROR" | sed "s/^/seed $s/"
   done
 done
