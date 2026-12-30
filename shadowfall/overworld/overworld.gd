@@ -250,13 +250,16 @@ func light_waystone(c: Vector2i) -> void:
 		Story.queue("beacon_blue")
 	Story.on_waystone()
 	if blue:
-		var t: Tween = _waystone_lights[c].create_tween()
-		_waystone_lights[c].color = BEACON_BLUE
-		_waystone_lights[c].texture_scale *= 2.0
+		var glow: PointLight2D = _waystone_lights[c]
+		var halo := RealmProps.halo(BEACON_BLUE, 150.0)
+		glow.color = BEACON_BLUE
+		glow.add_child(halo)
+		var t := glow.create_tween()
 		t.tween_interval(0.4)
 		t.tween_callback(_play_story)
-		t.tween_property(_waystone_lights[c], "color", RealmLight.WARM, 0.4)
-		t.parallel().tween_property(_waystone_lights[c], "texture_scale", _waystone_lights[c].texture_scale / 2.0, 0.4)
+		t.tween_property(glow, "color", RealmLight.WARM, 0.4)
+		t.parallel().tween_property(halo, "modulate:a", 0.0, 0.4)
+		t.tween_callback(halo.queue_free)
 	else:
 		_play_story.call_deferred()
 
