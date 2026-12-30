@@ -83,6 +83,8 @@ func _start_castle() -> void:
 	if level == 1 and Game.stones.size() == Game.STONES.size() and Castle.forge_sunfang():
 		_say("The seven Light Stones burn together into one blade: %s." % Names.SUNFANG)
 		_sfx("forge")
+	if level == 1:
+		Quests.event("castle")
 	Scenes.args["file"] = Castle.file(level)      # the cave scene reads its file from here
 	cave = load("res://caves/cave.tscn").instantiate()
 	cave.drawn_elsewhere = "KD"                    # the key goes when it's taken, the door swings open: drawn here
@@ -467,6 +469,7 @@ func _event(e: Dictionary) -> void:
 		"won":
 			end_t = 0.0
 			Audio.stop_music(1.5)
+			Quests.king_fell()
 
 
 func _retry() -> void:

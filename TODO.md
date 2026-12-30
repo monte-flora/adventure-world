@@ -38,7 +38,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] 1. Story cards and the seven Stone memories; Memories in the pause screen; the blade is Emberwake.
   - [~] 2. The throne, the choice, three endings, Emberhold after.
   - [~] 3. The voice, the lantern's weight, Aldric, the night at the Gate.
-  - [ ] 4. Everyone's lines, the map's order, a main quest that moves on.
+  - [~] 4. Everyone's lines, the map's order, a main quest that moves on.
   - [ ] 5. Shadowfall: visions, the brother, the Last Forge.
   - [ ] 6. The seven guardians (after the new caves' slice).
 

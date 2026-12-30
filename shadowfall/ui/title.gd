@@ -99,6 +99,7 @@ func choose(item: String) -> void:
 		"Continue":
 			if not Game.load_save():
 				Game.reset()
+			Quests.catch_up()
 			if Story.ending_due() != "":    # he was beaten, but the choice or its ending is still to come
 				Scenes.goto("boss", {"choice": true})
 			else:

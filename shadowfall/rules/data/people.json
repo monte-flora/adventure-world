@@ -102,6 +102,15 @@
       "next": "menu"
      },
      {
+      "if": [
+       "stones:3"
+      ],
+      "say": [
+       "You carry it lower than you did. Good. It means it is real."
+      ],
+      "next": "menu"
+     },
+     {
       "say": [
        "Keep your lantern lit, {hero}."
       ],
@@ -228,6 +237,15 @@
       "next": "menu"
      },
      {
+      "if": [
+       "stones:5"
+      ],
+      "say": [
+       "That handle's marked you. I could wrap it. It wouldn't help."
+      ],
+      "next": "menu"
+     },
+     {
       "say": [
        "The fire's hot. What do you want, {hero}?"
       ],
@@ -326,6 +344,25 @@
       ]
      },
      {
+      "if": [
+       "stones:4"
+      ],
+      "say": [
+       "Trade's up. People buy candles when they think someone's winning."
+      ],
+      "choices": [
+       {
+        "text": "Show me your wares.",
+        "do": [
+         "open:shop"
+        ]
+       },
+       {
+        "text": "Farewell."
+       }
+      ]
+     },
+     {
       "say": [
        "Gold for goods, goods for gold. The dark is bad for trade, so I don't haggle."
       ],
@@ -396,11 +433,49 @@
      },
      {
       "if": [
+       "quest_done:lost_hound",
+       "stones:6"
+      ],
+      "say": [
+       "Ring the bells to drown the knock. ...Why would you drown a knock?",
+       "Ash won't leave my side now. Neither of us goes near the trees."
+      ]
+     },
+     {
+      "if": [
+       "quest_done:lost_hound",
+       "stones:2"
+      ],
+      "say": [
+       "Sing it with me. Seven stones for seven thrones, one door left in darkness.",
+       "Ash won't leave my side now. Neither of us goes near the trees."
+      ]
+     },
+     {
+      "if": [
        "quest_done:lost_hound"
       ],
       "say": [
        "Ash won't leave my side now. Neither of us goes near the trees."
       ]
+     },
+     {
+      "if": [
+       "stones:6"
+      ],
+      "say": [
+       "Ring the bells to drown the knock. ...Why would you drown a knock?"
+      ],
+      "next": "hound"
+     },
+     {
+      "if": [
+       "stones:2"
+      ],
+      "say": [
+       "Sing it with me. Seven stones for seven thrones, one door left in darkness."
+      ],
+      "next": "hound"
      },
      {
       "say": [
@@ -486,7 +561,7 @@
       ],
       "say": [
        "The thorns have stopped whispering your name. That means they accept you.",
-       "Take the Thornheart. Walls will not hold you now. South lies the Drowned Mere; Corran the Ferryman knows its depths."
+       "Take the Thornheart. Walls will not hold you now. East, up the ivy, lies Hollowcrown. One knight is left there."
       ],
       "do": [
        "finish_quest:main_woods"
@@ -499,7 +574,7 @@
       "say": [
        "The Warden sent you. I heard your boots a mile off.",
        "The Thornheart sleeps in roots older than Emberhold, and the wood will not give it to a stranger.",
-       "Cut down what hunts here. Climb the watchtower and look on the wold. Then come back and we will see."
+       "Cut down what hunts here. Stand at the waystone and look on the wold. Then come back and we will see."
       ],
       "do": [
        "advance_quest:main_woods"
@@ -526,7 +601,7 @@
        "quest_done:main_woods"
       ],
       "say": [
-       "Go on. The trees remember you kindly."
+       "Go on. The trees remember you kindly. So do I, now."
       ]
      },
      {
@@ -559,7 +634,7 @@
       ],
       "say": [
        "You came up. And you are holding it.",
-       "Keep the Pearl and the water will carry you. North, in Hollowcrown, the last knight still keeps his watch."
+       "Keep the Pearl and the water will carry you. Across the bay the Wintermarch begins. Find Hrefna, if she lets you."
       ],
       "do": [
        "finish_quest:main_lake"
@@ -598,7 +673,7 @@
        "quest_done:main_lake"
       ],
       "say": [
-       "The Mere is calmer since you came. I sleep, sometimes."
+       "No bells. Forty years I've slept through them. Now the quiet wakes me."
       ]
      },
      {
@@ -615,6 +690,7 @@
    "name": "Ser Aldric",
    "look": "knight",
    "gear": [
+    "spear",
     "shield",
     "sword_back"
    ],
@@ -632,7 +708,7 @@
       "say": [
        "It is done. They are quiet.",
        "Wear the Crown's strength, not the Crown. Break what bars your way.",
-       "In the Wintermarch, find Hrefna. Give me that."
+       "South, where the causeway meets the water, Corran keeps the ferry. Give me that."
       ],
       "do": [
        "set_flag:aldric_carried",
@@ -670,6 +746,14 @@
      },
      {
       "if": [
+       "flag:aldric_carried"
+      ],
+      "say": [
+       "I keep my watch. I keep the spear. I have not decided which is the worse habit."
+      ]
+     },
+     {
+      "if": [
        "quest_done:main_ruins"
       ],
       "say": [
@@ -690,7 +774,11 @@
      "land": "shadowgate",
      "row": 7,
      "col": 5
-    }
+    },
+    "gear": [
+     "shield",
+     "sword_back"
+    ]
    }
   },
   {
@@ -725,7 +813,7 @@
       ],
       "say": [
        "You're the one with the stones. Good. The wolves have grown bold since the light failed.",
-       "Bring down three. Then climb a watchtower and see what they have been circling."
+       "Bring down three. Then stand at the waystone and see what they have been circling."
       ],
       "do": [
        "advance_quest:main_frost"
@@ -744,7 +832,7 @@
        "quest_active:main_frost"
       ],
       "say": [
-       "The wolves, {hero}. And the tower. The cold won't wait for you."
+       "The wolves, {hero}. And the waystone. The cold won't wait for you."
       ]
      },
      {
@@ -752,7 +840,7 @@
        "quest_done:main_frost"
       ],
       "say": [
-       "Hunting's better now. Thanks to you."
+       "The pack's gone north. They looked at me as they went. I didn't care for it."
       ]
      },
      {
@@ -824,7 +912,7 @@
        "quest_done:main_desert"
       ],
       "say": [
-       "The well is full again. First time in nine years."
+       "Water in the well. I keep counting the three who went before you. Still three."
       ]
      },
      {
@@ -856,7 +944,8 @@
       ],
       "say": [
        "The Ravenmoon. Look through it and the hidden ways will show themselves.",
-       "Seven stones. Go to the Shadowgate. What waits beyond it has waited a hundred years for you."
+       "Seven stones. Go to the Shadowgate. What waits beyond it has waited a hundred years for you.",
+       "His name was {prince}. He climbed the long stair every morning of his life to watch the sun rise."
       ],
       "do": [
        "finish_quest:main_swamp"
@@ -911,7 +1000,9 @@
        "quest_done:main_swamp"
       ],
       "say": [
-       "Go. I will not dream of you again until it is over."
+       "Something older than the kingdoms met him at the bottom. First it was sorry for him. Then angry for him.",
+       "Then it had a crown, and a suggestion: stop asking, and take. He was proud, and in the dark. He is answerable all the same.",
+       "The seven cannot pay. They spent it. He cannot. He has only what he stole. ...You knew, I think, a little."
       ]
      },
      {
@@ -945,6 +1036,14 @@
       ],
       "say": [
        "Evenings come early. I light the fires anyway. Force of habit, and they like to see it."
+      ]
+     },
+     {
+      "if": [
+       "stones:5"
+      ],
+      "say": [
+       "That spire's a castle now. I've stopped pretending it's weather."
       ]
      },
      {
@@ -997,6 +1096,14 @@
       ]
      },
      {
+      "if": [
+       "stones:7"
+      ],
+      "say": [
+       "If you go where he went, look for a man who sings to things."
+      ]
+     },
+     {
       "say": [
        "My brother went into the Mine with a torch and a song.",
        "They found the torch."
@@ -1032,6 +1139,14 @@
       ],
       "say": [
        "First winter took eleven. Old Grub was one. The barley came up all the same."
+      ]
+     },
+     {
+      "if": [
+       "stones:6"
+      ],
+      "say": [
+       "Barley's in. Thin, but in. I've a cellar again."
       ]
      },
      {
@@ -1084,6 +1199,14 @@
       ]
      },
      {
+      "if": [
+       "stones:2"
+      ],
+      "say": [
+       "Quieter since you went down. The trees still weep. They've stopped asking."
+      ]
+     },
+     {
       "say": [
        "The trees moan louder when the gloom thickens. Don't answer them."
       ],
@@ -1121,6 +1244,14 @@
       ],
       "say": [
        "I am writing it down. All eight crowns, this time."
+      ]
+     },
+     {
+      "if": [
+       "stones:3"
+      ],
+      "say": [
+       "A captain, with steady hands. Yes. We left that out of the songs."
       ]
      },
      {
@@ -1162,6 +1293,14 @@
       ],
       "say": [
        "I climbed up. It took an afternoon. It's lit."
+      ]
+     },
+     {
+      "if": [
+       "stones:4"
+      ],
+      "say": [
+       "Someone ought to climb up and light it. I say that every night."
       ]
      },
      {
@@ -1207,6 +1346,14 @@
       ]
      },
      {
+      "if": [
+       "stones:5"
+      ],
+      "say": [
+       "Still holding. Still nothing else wants it."
+      ]
+     },
+     {
       "say": [
        "Skaldra's frost creeps further south each night. My beard froze to my helm this morning."
       ],
@@ -1248,6 +1395,14 @@
       ]
      },
      {
+      "if": [
+       "stones:6"
+      ],
+      "say": [
+       "The ash remembers fire. I'm told you remember more than that, now."
+      ]
+     },
+     {
       "say": [
        "The ash falls black now. Even the wyrms have gone quiet."
       ],
@@ -1280,6 +1435,14 @@
    "move": "idle",
    "talk": {
     "start": [
+     {
+      "if": [
+       "stones:6"
+      ],
+      "say": [
+       "Fog's been talking. Don't you start answering."
+      ]
+     },
      {
       "say": [
        "Lanterns out on the water again. Don't follow them. Never follow them."
