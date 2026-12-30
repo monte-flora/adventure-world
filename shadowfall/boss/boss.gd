@@ -351,6 +351,42 @@ void fragment() {
 }"
 
 
+## His two eyes on his sheet, in each frame's own pixels (near x, y, far x, y; he faces right): on the sheet in
+## the repo, and on the painted one that takes its place on this Mac. A row or frame not listed is as in idle.
+const EYES_DRAWN := {
+	"idle": [[90, 62, 101, 62], [90, 62, 101, 62], [90, 62, 101, 62], [90, 62, 101, 62]],
+	"float": [[90, 58, 101, 58], [90, 54, 101, 54], [90, 58, 101, 58], [90, 62, 101, 62]],
+	"hurt": [[90, 62, 101, 62], [90, 64, 101, 64]],
+}
+const EYES_PAINTED := {
+	"idle": [[87, 62, 98, 62], [87, 60, 98, 60], [87, 59, 98, 59], [87, 61, 98, 61]],
+	"float": [[87, 60, 98, 60], [87, 57, 98, 57], [87, 55, 98, 55], [87, 58, 98, 58]],
+	"cast": [[87, 62, 98, 62], [84, 73, 94, 74], [84, 73, 94, 74], [84, 73, 94, 74], [84, 73, 94, 74], [84, 73, 94, 74]],
+	"summon": [[87, 62, 98, 62], [84, 71, 94, 72], [84, 69, 94, 70], [84, 67, 94, 68], [84, 69, 94, 70], [84, 73, 94, 74]],
+	"blade": [[87, 62, 98, 62], [93, 83, 102, 82], [106, 78, 116, 78], [94, 87, 104, 86]],
+	"hurt": [[87, 62, 98, 62], [80, 57, 90, 56]],
+}
+var eyes := {}                             # the one that fits the sheet in use
+
+
+## The drawn face looks straight out and is wide: the painted one, turned to the side, leaves this pixel empty.
+static func eyes_of(sheet: Image) -> Dictionary:
+	return EYES_DRAWN if sheet.get_pixel(104, 61).a > 0.5 else EYES_PAINTED
+
+
+## Where his eyes are now, near and far, on the face whatever his pose and side.
+func king_eyes() -> PackedVector2Array:
+	if eyes.is_empty():
+		eyes = eyes_of(ArtSheet.texture("shadow_king").get_image())
+	var row: Array = eyes.get(king_spr.animation, eyes["idle"])
+	var e: Array = row[king_spr.frame] if king_spr.frame < row.size() else eyes["idle"][0]
+	var out := PackedVector2Array()
+	for i in [0, 2]:
+		var p := Vector2(e[i] + 0.5, e[i + 1] + 0.5) - Vector2(ArtSheet.cell("shadow_king")) / 2.0 + king_spr.offset
+		out.append(king_spr.transform * Vector2(-p.x if king_spr.flip_h else p.x, p.y))      # his sheet is drawn smaller
+	return out
+
+
 ## Which row of his sheet fits what he is doing.
 func _king_anim(f: ThroneFight) -> void:
 	var anim := "idle"
@@ -656,10 +692,10 @@ func _draw_glow() -> void:
 	var h := f.hero
 	ci.draw_circle(h.pos + Vector2(-h.facing * 10, 2), 3, EMBER2)              # your lantern
 	if f.alpha > 0.05 and f.phase < 3 or f.state in ["shatter", "hover", "beam_aim", "beam", "rain", "watch"]:
-		var eye := f.king + Vector2(0, -ThroneFight.KING_SIZE.y / 2.0 + (16 if f.phase < 3 else 24))
 		var ea := maxf(f.alpha, 0.3) if f.phase < 3 else 1.0
-		ci.draw_circle(eye + Vector2(-6, 0), 2.5, Color(SHADOW2, ea))
-		ci.draw_circle(eye + Vector2(6, 0), 2.5, Color(SHADOW2, ea))
+		for eye in king_eyes():
+			ci.draw_circle(eye, 2.5, Color(SHADOW2, 0.3 * ea))
+			ci.draw_circle(eye, 1.2, Color(SHADOW2, ea))
 	match f.state:
 		"glow":
 			var tip := f.king + Vector2(f.facing * 40, -90)
