@@ -1,6 +1,26 @@
 {
-  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in.",
+  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
+  "relic_lines": {
+    "1": "The lantern, with a Stone hung beside it, is a little heavier than it was.",
+    "5": "The handle has left a mark across your palm that no longer fades overnight."
+  },
   "scenes": {
+    "beacon_blue": {"title": "The Beacon burns blue", "over": 0.7, "do": ["set_flag:beacon_blue"], "lines": [
+      {"say": "For a heartbeat the Beacon burns blue-white, a colour no fire in the seven lands has."},
+      {"say": "Maera looks away, and goes on looking away."}
+    ]},
+    "morning": {"title": "Morning", "listed": false, "lines": [
+      {"pic": "hero_lantern"},
+      {"if": "not:stones:1", "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern, as one takes up a hat.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:1", "not:stones:3"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:3", "not:stones:5"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. The strap had found its place on the shoulder.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:5", "not:stones:7"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. It weighed what a child weighs.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": "stones:7", "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. Nobody was making them.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
+    "morning_aldric": {"title": "Morning", "listed": false, "lines": [
+      {"pic": "hero_lantern"},
+      {"hold": "interact", "seconds": 0.3, "words": "In the morning the lantern was where he had set it down. The Lanternbearer took it up.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
     "memory_dawn": {"title": "The Dawnstone", "sfx": "stone", "music": "cave", "lines": [
       {"pic": "mem_eight"},
       {"say": "It is warm. It remembers."},
@@ -15,6 +35,15 @@
       {"say": "A black shroud, big enough for a doorway."},
       {"say": "They sing, loudly, so that nobody has to ask what it is for."}
     ]},
+    "voice_1": {"title": "By the fire", "over": 0.7, "lines": [
+      {"say": "Somebody is sharing your fire, sitting just where the light gives out."},
+      {"voice": "You look done in. Put it down a while. You've done more than most."},
+      {"voice": "Nobody would blame you."},
+      {"choice": ["Take up the lantern.", "Rest a while."],
+        "do": [[], ["give:hearts:99", "give:lumen:99", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "In the morning there is one set of boot-prints by the ashes."}],
+          [{"say": "You sleep well. In the morning there is one set of boot-prints by the ashes."}]]}
+    ]},
     "memory_crown": {"title": "The Crown of Ash", "sfx": "stone", "music": "cave", "lines": [
       {"pic": "cast_out"},
       {"say": "A hedge of spears before a great gate."},
@@ -23,12 +52,27 @@
       {"say": "A captain lowers his spear to the young man's chest."},
       {"say": "The captain's hands are steady. The Stone is particular about that."}
     ]},
+    "aldric_carries": {"title": "Ser Aldric", "quiet": true, "lines": [
+      {"say": "He looks at what the strap has done to your shoulder, and takes the thing himself."},
+      {"say": "He carries it down the causeway as far as the water."},
+      {"say": "It is heavier than it looks. He does not remark on it."},
+      {"say": "He keeps the spear. Nobody else offers."}
+    ]},
     "memory_tide": {"title": "The Drowned Pearl", "sfx": "stone", "music": "cave", "lines": [
       {"pic": "mem_bells"},
       {"say": "A feast day. Bells for joy."},
       {"say": "Louder. Then louder than joy requires."},
       {"say": "Under them, for anyone inclined to listen, a fist on a great shut door."},
       {"say": "Nobody is inclined."}
+    ]},
+    "voice_2": {"title": "In the reeds", "over": 0.7, "lines": [
+      {"say": "Somebody speaks from the reeds, quite gently."},
+      {"voice": "They lied to you. Every one of them, since you could walk. You owe them nothing."},
+      {"voice": "Nobody would blame you."},
+      {"choice": ["Say nothing.", "\"What do they owe me?\""],
+        "do": [[], ["give:gold:40", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "It is true, as far as it goes. There is nobody in the reeds."}],
+          [{"voice": "This, to begin with."}, {"say": "There is nobody in the reeds."}]]}
     ]},
     "memory_frost": {"title": "The Wintermark", "sfx": "stone", "music": "cave", "lines": [
       {"say": "The winter kings pour frost into the Gate's last crack."},
@@ -47,12 +91,33 @@
       {"say": "Eight."},
       {"say": "In your fist the lantern gutters, like a dog that hears its name."}
     ]},
+    "voice_3": {"title": "In the fog", "over": 0.7, "lines": [
+      {"say": "The fog has a voice. You very nearly know it."},
+      {"voice": "Take the light. All of it. You'd use it well. Better than they did."},
+      {"say": "Which is also true, as far as it goes."},
+      {"choice": ["Walk on.", "Hold the lantern high."],
+        "do": [[], ["set_flag:lantern_wide", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "The fog closes behind you."}],
+          [{"say": "The lantern burns wider. Somewhere behind you a window goes dark."}]]}
+    ]},
     "memory_moon": {"title": "The Ravenmoon", "sfx": "stone", "music": "cave", "lines": [
       {"pic": "mem_lamplighter"},
       {"say": "A lamplighter lifts a single ember into an iron lantern."},
       {"say": "The eighth share. Cut on the eighth stroke, and kept."},
       {"say": "\"Hidden till the night is paid for,\" he swears."},
       {"say": "He walks into the fog, carrying the lantern you are holding now."}
+    ]},
+    "night_at_gate": {"title": "The night at the Gate", "music": "", "lines": [
+      {"say": "The Deserter offers to keep watch. He is asleep within the hour."},
+      {"say": "You set the lantern down among the stones."},
+      {"choice": ["Ask that it be given to someone else."]},
+      {"say": "It is a reasonable request, reasonably put."},
+      {"wait": 5},
+      {"say": "Nothing answers."},
+      {"say": "Even the voice from the reeds has nothing to add. It could not have put the case better."},
+      {"say": "The Deserter sleeps on."},
+      {"pic": "hero_lantern"},
+      {"hold": "interact", "seconds": 2.4, "words": "In the morning the Lanternbearer took up the lantern. Nobody was making them.", "say": "Hold [INTERACT]", "done": "checkpoint"}
     ]},
     "throne_choice": {"title": "The throne", "music": "", "lines": [
       {"pic": "kneel_old"},

@@ -7,11 +7,22 @@ func test_every_stone_has_a_memory_and_every_line_fits() -> void:
 		check(not Story.scene("memory_" + s).is_empty(), s + " has a memory")
 	for id in RulesData.get_file("story")["scenes"]:
 		check(str(Story.scene(id).get("title", "")) != "", id + " has a title")
-		for l in Story.lines(id):
+		var all := Story.lines(id)
+		for l in all.duplicate():
+			for after in l.get("then", []):
+				all.append_array(after)
+		for l in all:
 			check(["say", "voice", "pic", "wait", "choice", "hold"].any(func(k): return l.has(k)), "%s: a known kind of line %s" % [id, l])
-			var text: String = l.get("say", l.get("voice", ""))
+			var text: String = l.get("words", l.get("say", l.get("voice", "")))
 			check(text.length() <= 110, "%s: at most 110 characters: %s" % [id, text])
 			check(not "{" in text + str(l.get("who", "")), "%s: every name filled in: %s" % [id, text])
+
+
+func test_the_first_and_the_fifth_stone_say_what_it_weighs() -> void:
+	for i in Game.STONES.size():
+		Game.take_stone(Game.STONES[i])
+		var second: String = Story.lines("memory_" + Game.STONES[i])[1].get("say", "")
+		check_eq("lantern, with a Stone hung" in second or "mark across your palm" in second, i in [0, 4], "Stone %d" % (i + 1))
 
 
 func test_names_fill_in_everywhere() -> void:
@@ -39,7 +50,7 @@ func test_each_stone_queues_its_memory_once() -> void:
 func test_old_save_gets_unread_memories_and_plays_nothing() -> void:
 	Game.from_dict({"version": 1, "stones": ["dawn", "leaf", "crown"], "flags": {}})
 	check_eq(Story.next_due(), "", "nothing plays")
-	check_eq(Story.entries().map(func(e): return e.unread), [true, true, true], "3 unread")
+	check_eq(Story.entries().map(func(e): return e.unread), [true, true, true, true], "3 Stones and a voice unread")
 	Scenes.goto("overworld")
 	await frames(3)
 	check(not get_tree().paused, "the map is free")

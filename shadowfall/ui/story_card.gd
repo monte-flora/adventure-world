@@ -11,11 +11,14 @@ extends CanvasLayer
 ##                                                     "pan": true: a hold moves it from its top to its foot
 ##   {"wait": 5}                                       seconds of nothing
 ##   {"choice": ["..."], "do": [["set_flag:x"], ..]}   UP/DOWN picks; effects as in people.json
+##     with "then": [[lines], ..] the lines that follow each pick
 ##   {"hold": "interact", "seconds": 1.4}              hold the key; letting go keeps what is done
-##     with "say": "Hold [INTERACT] ..." the prompt, "voices": [[2, "..."], ..] the voice after so many seconds
+##     with "say": "Hold [INTERACT] ..." the prompt, "voices": [[2, "..."], ..] the voice after so many seconds,
+##     "words": "..." a line over it, "done": a sound when it is held long enough; with no "seconds" it is
+##     the lantern's weight (Story.HOLD)
 ## A line of words can also have "sfx": a sound, "least": seconds before it can be passed, "key": the only
 ## action that passes it (its key shows as a prompt), "logo": true for the game's logo above it,
-## "if": left out unless this is true (as in people.json).
+## "if": left out unless this is true, or a list of these are (as in people.json).
 
 signal finished
 
@@ -24,10 +27,12 @@ const NEXT := ["jump", "interact", "attack"]
 const FADE := 0.6                             # s a line takes to fade in
 const WORDS := Rect2(60, 396, 840, 108)       # 3 lines of the big font, set from the bottom up
 const BAR := Rect2(380, 508, 200, 4)          # a hold's progress
-const PROMPT_Y := 516                         # under it: the key to hold or press
+const PROMPT_Y := 514                         # under it: the key to hold or press
 
 var lines: Array = []
 var replay := false                           # from Memories: choices change nothing
+var over := 1.0                               # how black it is over the map (a picture hides it all)
+var quiet := false                            # the music is low all through, not only for the voice
 var index := -1
 var cursor := 0
 var film: Intro                               # draws the picture, dark edges, grain and words
@@ -47,6 +52,7 @@ func _ready() -> void:
 	film = Intro.new()
 	add_child(film)
 	film.still("")
+	film.get_node("Black").color.a = over
 	words = film.get_node("Words")
 	words.position = WORDS.position
 	words.size = WORDS.size
@@ -62,7 +68,7 @@ func _ready() -> void:
 	bar.position = BAR.position
 	bar.z_index = 11
 	film.add_child(bar)
-	prompt = UiStyle.label("", "body", UiStyle.LIGHT0)
+	prompt = UiStyle.label("", "small", UiStyle.LIGHT0, UiStyle.SMALL * 2)
 	prompt.name = "Prompt"
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	prompt.position.y = PROMPT_Y
@@ -101,14 +107,14 @@ func next() -> void:
 	clock = 0.0
 	cursor = 0
 	bar.size = Vector2(0, BAR.size.y)
-	Audio.duck(l.has("voice"))
+	Audio.duck(quiet or l.has("voice"))
 	who.text = l.get("who", "")
-	words.text = l.get("voice", "" if l.has("hold") else l.get("say", ""))
+	words.text = l.get("voice", l.get("words", "") if l.has("hold") else l.get("say", ""))
 	prompt.text = _keys(l.get("say", "") if l.has("hold") else ("[%s]" % l["key"].to_upper() if l.has("key") else ""))
 	logo.visible = l.has("logo")
 	if l.has("sfx"):
 		Audio.play_sfx(l["sfx"])
-	film.get_node("Hint").visible = words.text != "" and not l.has("key") and not l.has("least")   # "SPACE next, ESC skip"
+	film.get_node("Hint").visible = words.text != "" and not l.has("hold") and not l.has("key") and not l.has("least")   # "SPACE next, ESC skip"
 	if l.has("choice"):
 		_show_choices()
 	_fade_in()
@@ -151,6 +157,8 @@ func press(action: String) -> void:
 			if not replay and cursor < effects.size():
 				for e in effects[cursor]:
 					Conversation.apply(e)
+			if l.has("then"):
+				lines = lines.slice(0, index + 1) + l["then"][cursor] + lines.slice(index + 1)
 			next()
 	elif action in NEXT and action == l.get("key", action) and not l.has("hold") and not l.has("wait") \
 			and clock >= float(l.get("least", 0.0)):
@@ -191,6 +199,8 @@ func _process(delta: float) -> void:
 			_hold(l, delta)
 		bar.size.x = BAR.size.x * minf(1.0, clock / float(l["seconds"]))
 		if clock >= float(l["seconds"]):
+			if l.has("done"):
+				Audio.play_sfx(l["done"])
 			next()
 	elif l.has("least"):
 		clock += delta

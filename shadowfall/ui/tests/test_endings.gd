@@ -93,6 +93,7 @@ func test_strike_and_seal() -> void:
 		check_eq(Story.ending_due(), "", id + ": told")
 		Game.reset()
 		Scenes.screen.choose("Continue")
+		_card().clock = 9.0                   # the morning's hold
 		await frames(2)
 		check_eq(Scenes.current, "overworld", id + ": Continue is the realm")
 		check_eq(Story.ending(), id, id + ": saved")
@@ -213,8 +214,8 @@ func test_return_to_the_throne() -> void:
 	Game.flags.merge({"shadow_king_beaten": true, "ending:mercy": true, "seen:throne_choice": true, "seen:ending_mercy": true,
 		"seen:ending_mercy_days": true, "seen:ending_mercy_morning": true, "seen:ending_mercy_final": true,
 		"epilogue_maera": true, "the_end": true})
-	for s in Game.STONES:
-		Game.flags["seen:memory_" + s] = true
+	for id in RulesData.get_file("story")["scenes"]:
+		Game.flags["seen:" + id] = not id in ["ending_kill", "ending_seal"]
 	Quests.start("epilogue")
 	Scenes.goto("overworld")
 	await frames(2)
@@ -223,7 +224,11 @@ func test_return_to_the_throne() -> void:
 	var p = Scenes._pause
 	p.show_memories(true)
 	await frames(2)
-	check(p._content.get_global_rect().end.y <= p.BOX.end.y, "every memory fits the page")
+	for i in p.rows.size():
+		p.cursor = i
+		p._draw_rows()
+		await frames(1)
+		check(p.rows[i].label.is_visible_in_tree() and p.rows[i].label.get_global_rect().end.y <= p._hint.position.y, "every memory can be seen: " + p.rows[i].text)
 	var row: Array = p.rows.filter(func(r): return r.text == "Return to the throne")
 	check_eq(row.size(), 1, "in Memories")
 	row[0].ok.call()

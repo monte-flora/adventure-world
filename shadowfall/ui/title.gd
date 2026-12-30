@@ -1,6 +1,7 @@
 extends Control
 ## The title screen: the Shadowfall logo, a line of lore, and the menu
 ## (Continue when there is a save, New journey, Quit on desktop). UP/DOWN choose, SPACE/G confirm.
+## Continue first asks you to take up the lantern again: a key to hold (Story.morning).
 ## Applies the player's settings (volume, remapped keys) once per run.
 ## New journey first plays the opening movie (ui/intro.gd): five short shots with one line each
 ## (rules/data/main_quest.json "story.opening", Quests.story). SPACE/G the next shot, ESC skips them all.
@@ -101,6 +102,7 @@ func choose(item: String) -> void:
 			if Story.ending_due() != "":    # he was beaten, but the choice or its ending is still to come
 				Scenes.goto("boss", {"choice": true})
 			else:
+				await Story.morning(self)
 				Scenes.goto("overworld")
 		"New journey":
 			Game.reset()

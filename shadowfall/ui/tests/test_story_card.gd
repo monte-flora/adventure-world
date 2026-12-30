@@ -42,7 +42,7 @@ func test_a_new_stone_plays_its_memory_on_the_map_once() -> void:
 		said.append(c.words.text)
 		_key("jump")                          # the whole line at once
 		_key("jump")                          # the next line
-	check_eq(said.size(), 6, "the relic card and 5 lines, one at a time")
+	check_eq(said.size(), 7, "the relic card, the lantern's weight and 5 lines, one at a time")
 	check_eq(said[-1], "No one answers her. That is the answer.", "to the end")
 	check(_card() == null and not get_tree().paused, "then the game goes on")
 	check_eq(Audio.track, "overworld", "with the map's tune")
@@ -83,6 +83,12 @@ func test_every_line_fits_the_card() -> void:
 			check(c.words.get_line_count() <= maxi(2, c.line().get("choice", []).size()), "%s: two caption lines at most: %s" % [id, c.words.text])
 			check(Rect2(Vector2.ZERO, UiStyle.VIEW).encloses(c.words.get_global_rect()), id + ": inside the view")
 			c.next()
+		for l in Story.lines(id):
+			for after in l.get("then", []):
+				c = _open(after)
+				while c.is_inside_tree() and c.index < c.lines.size():
+					check(c.words.get_line_count() <= 2, "%s: two caption lines at most: %s" % [id, c.words.text])
+					c.next()
 
 
 func test_voice_ducks_the_music_and_has_no_name() -> void:
@@ -139,6 +145,20 @@ func test_choices_holds_and_waits() -> void:
 	await frames(2)
 
 
+func test_a_choice_has_its_own_lines_after_it() -> void:
+	var lines := [{"choice": ["one", "two"], "then": [[{"say": "a"}], [{"say": "b"}, {"say": "c"}]]}, {"say": "d"}]
+	for pick in 2:
+		var c := _open(lines, true)
+		for i in pick:
+			c.press("move_down")
+		c.press("jump")
+		var said := []
+		while c.is_inside_tree():
+			said.append(c.words.text)
+			c.next()
+		check_eq(said, [["a", "d"], ["b", "c", "d"]][pick], "the pick's lines, then the rest")
+
+
 func test_memories_page_replays_a_missed_scene() -> void:
 	Game.from_dict({"stones": ["dawn", "leaf", "crown"], "flags": {}})
 	Scenes.goto("overworld")
@@ -147,10 +167,10 @@ func test_memories_page_replays_a_missed_scene() -> void:
 	await frames(1)
 	var p = Scenes._pause
 	check_eq(p.rows[2].text, "Memories", "a row on the JOURNEY tab")
-	check_eq(p.rows[2].value, "3 unread", "3 unread")
+	check_eq(p.rows[2].value, "4 unread", "3 Stones and a voice")
 	p.cursor = 2
 	_key("jump")
-	check_eq(p.rows.map(func(r): return r.text), ["The Dawnstone", "Thornheart", "The Crown of Ash", "Back"], "by title")
+	check_eq(p.rows.map(func(r): return r.text), ["The Dawnstone", "Thornheart", "By the fire", "The Crown of Ash", "Back"], "by title")
 	_key("move_down")
 	_key("jump")
 	var c := _card(p)

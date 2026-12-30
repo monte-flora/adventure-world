@@ -12,6 +12,7 @@ extends Node2D
 
 const TILE := LevelFile.TILE
 const MONSTERS_PER_LAND := 3
+const BEACON_BLUE := Color("6fb0ff")         # the Ember Beacon, once
 var world: WorldMap
 var realm := "light"
 var map: TileMapLayer                         # the ground: grass, path, water
@@ -214,7 +215,14 @@ func _arrive(c: Vector2i, starting := false) -> void:
 			if realm == "nightfall":
 				Scenes.goto("overworld", {"realm": "light", "at": _portal_in_light()})
 			elif Game.stones.size() >= Game.STONES.size():
-				Scenes.goto("overworld", {"realm": "nightfall"})
+				_cross()
+
+
+## Through the Shadowgate. The first time, a night in front of it comes first.
+func _cross() -> void:
+	if Story.on_map and not Story.seen("night_at_gate") and not Game.flags.has("shadow_king_beaten"):
+		await Story.play("night_at_gate", self)
+	Scenes.goto("overworld", {"realm": "nightfall"})
 
 
 ## A land's name across the top the first time you enter it: fades in, holds, fades out.
@@ -237,6 +245,20 @@ func light_waystone(c: Vector2i) -> void:
 	if realm == "light" and world.land(c) == "emberhold" and Story.ending() == "mercy" \
 			and Game.flags.has("epilogue_maera") and not Game.flags.has("the_end"):
 		_the_end.call_deferred()
+	var blue := realm == "light" and world.land(c) == "emberhold" and Story.ending() == "" and not Story.seen("beacon_blue")
+	if blue:
+		Story.queue("beacon_blue")
+	Story.on_waystone()
+	if blue:
+		var t: Tween = _waystone_lights[c].create_tween()
+		_waystone_lights[c].color = BEACON_BLUE
+		_waystone_lights[c].texture_scale *= 2.0
+		t.tween_interval(0.4)
+		t.tween_callback(_play_story)
+		t.tween_property(_waystone_lights[c], "color", RealmLight.WARM, 0.4)
+		t.parallel().tween_property(_waystone_lights[c], "texture_scale", _waystone_lights[c].texture_scale / 2.0, 0.4)
+	else:
+		_play_story.call_deferred()
 
 
 ## The last scene, at the Ember Beacon. Then the realm is yours to walk.

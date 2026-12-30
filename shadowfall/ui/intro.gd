@@ -124,6 +124,7 @@ func _ready() -> void:
 	size = VIEW
 	clip_contents = true
 	var bg := ColorRect.new()
+	bg.name = "Black"
 	bg.color = Color.BLACK
 	bg.size = VIEW
 	add_child(bg)

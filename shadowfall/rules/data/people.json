@@ -1,5 +1,5 @@
 {
- "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked). 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'moved' puts them elsewhere once its 'if' is true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next', 'pic' (a story picture under the box, on the talk's first node), 'who' (another speaker; \"\" is narration). Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, open:shop|forge, event:GOAL.",
+ "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked). 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'moved' puts them elsewhere once its 'if' is true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next', 'pic' (a story picture under the box, on the talk's first node), 'who' (another speaker; \"\" is narration). Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, count_flag:NAME, gloom:N, play:STORY_SCENE (after the talk), open:shop|forge, event:GOAL.",
  "people": [
   {
    "id": "maera",
@@ -85,6 +85,15 @@
      },
      {
       "if": [
+       "stones:7"
+      ],
+      "say": [
+       "Seven. I kept one of them twenty years and never once felt I owned it. Go, before I say something."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
        "quest_active:main_home"
       ],
       "say": [
@@ -114,6 +123,14 @@
         "go": "fall"
        },
        {
+        "if": [
+         "flag:beacon_blue",
+         "not:flag:maera_asked"
+        ],
+        "text": "The Beacon burned blue.",
+        "go": "blue"
+       },
+       {
         "text": "Farewell."
        }
       ]
@@ -133,6 +150,17 @@
       "say": [
        "You will wake at the last lantern you touched. Your gold stays where you fell, glowing: a Lost Light.",
        "Reach it and the gold is yours again. Fall a second time first, and the dark keeps it."
+      ],
+      "next": "menu"
+     }
+    ],
+    "blue": [
+     {
+      "say": [
+       "Old oil. Keep your lantern lit, {hero}."
+      ],
+      "do": [
+       "set_flag:maera_asked"
       ],
       "next": "menu"
      }
@@ -603,9 +631,12 @@
       ],
       "say": [
        "It is done. They are quiet.",
-       "Wear the Crown's strength, not the Crown. Break what bars your way. In the Wintermarch, find Hrefna."
+       "Wear the Crown's strength, not the Crown. Break what bars your way.",
+       "In the Wintermarch, find Hrefna. Give me that."
       ],
       "do": [
+       "set_flag:aldric_carried",
+       "play:aldric_carries",
        "finish_quest:main_ruins"
       ]
      },
@@ -1298,6 +1329,15 @@
       ],
       "say": [
        "I saw someone come up. Walking easy. Carrying nothing. Ask anyone. No, don't."
+      ]
+     },
+     {
+      "if": [
+       "stones:7",
+       "not:flag:ending:kill"
+      ],
+      "say": [
+       "Seven. Then it closes. Go on. I'll keep watch. I can do that much."
       ]
      },
      {

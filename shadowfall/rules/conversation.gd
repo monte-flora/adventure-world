@@ -6,7 +6,8 @@ extends RefCounted
 ##   var c := Conversation.new("maera")
 ## Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N,
 ## stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:<condition>. Effects: start_quest|advance_quest|finish_quest:ID,
-## give|take:ITEM:N, set_flag:NAME, open:shop|forge, event:<quest event>.
+## give|take:ITEM:N, set_flag:NAME, count_flag:NAME (one more), gloom:N (that much darker, up to the cap),
+## play:<story scene> (once the talk is over), open:shop|forge, event:<quest event>.
 
 var person: Dictionary
 var nodes: Dictionary
@@ -161,5 +162,10 @@ static func apply(effect: String) -> void:
 		"give": Quests.give_reward({a[1]: a[2] if a[1] == "sigil" else int(a[2])})
 		"take": Vitals.take(a[1], int(a[2]))
 		"set_flag": Game.flags[effect.substr(9)] = true
+		"count_flag": Game.flags[a[1]] = int(Game.flags.get(a[1], 0)) + 1
+		"gloom":
+			Game.gloom = minf(Game.gloom_cap(), Game.gloom + float(a[1]))
+			Game.changed.emit()
+		"play": Story.queue(a[1])
 		"event": Quests.event(effect.substr(6))
 		_: push_warning("unknown effect: " + effect)

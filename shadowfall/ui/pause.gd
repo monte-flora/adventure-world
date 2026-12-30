@@ -9,6 +9,7 @@ const TABS := ["JOURNEY", "MAP", "SIGILS", "SOUND", "CONTROLS"]
 const BOX := Rect2(80, 40, 800, 460)
 const GRID := Vector2i(6, 5)          # the realm's screen grid (B1)
 const CELL := Vector2(56, 40)
+const MEMORIES_FIT := 16              # rows of the Memories page shown at once
 const COLUMN := 200                   # width of the name column in menu rows
 const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer, on the JOURNEY tab
 
@@ -100,6 +101,11 @@ func _note(text: String, color := UiStyle.INK5, which := "body") -> Label:
 
 
 func _draw_rows() -> void:
+	if memories:                          # a long list: the part round the cursor
+		var top := clampi(cursor - MEMORIES_FIT / 2, 0, maxi(0, rows.size() - MEMORIES_FIT))
+		for i in rows.size():
+			rows[i].label.get_parent().visible = i >= top and i < top + MEMORIES_FIT
+		_content.get_child(0).text = "MEMORIES  %d of %d" % [cursor + 1, rows.size()]
 	for i in rows.size():
 		var r: Dictionary = rows[i]
 		var on: bool = i == cursor

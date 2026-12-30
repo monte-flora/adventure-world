@@ -12,6 +12,15 @@ class_name Story
 const ENDINGS := {"kill": ["ending_kill"], "seal": ["ending_seal"],
 	"mercy": ["ending_mercy", "ending_mercy_days", "ending_mercy_morning"]}
 
+## The voice speaks at the first waystone you touch while you hold exactly this many Stones.
+const VOICE := {2: "voice_1", 4: "voice_2", 6: "voice_3"}
+## The lantern's weight: seconds to take it up in the morning, and how much wider it burns for each Stone.
+## It is never felt in walking, jumping or fighting.
+const HOLD := 0.4
+const HOLD_PER_STONE := 0.25
+const GROWS := 0.05
+const WIDE := 1.1                       # for good, once you held it high for the voice (voice_3)
+
 ## The playtest robot turns this off: scenes stay queued and nothing covers the map.
 static var on_map := true
 
@@ -34,6 +43,24 @@ static func queue(id: String) -> void:
 		q.append(id)
 
 
+static func on_waystone() -> void:
+	queue(VOICE.get(Game.stones.size(), ""))
+
+
+## How many times wider than its own radius the hero's lantern burns (light/light.gd, HeroTop).
+static func lantern_gain() -> float:
+	return (1.0 + GROWS * Game.stones.size()) * (WIDE if Game.flags.has("lantern_wide") else 1.0)
+
+
+## On Continue: the lantern is taken up again. The morning after Ser Aldric carried it is the lightest.
+## After Mercy it hangs at the Beacon, and there is nothing to take up.
+static func morning(host: Node) -> void:
+	if ending() == "mercy":
+		return
+	var his: bool = Game.flags.has("aldric_carried") and not seen("morning_aldric") and not seen("night_at_gate")
+	await play("morning_aldric" if his else "morning", host)
+
+
 ## The scene that should play now, or "".
 static func next_due() -> String:
 	var q: Array = Game.flags.get("story_queue", [])
@@ -42,6 +69,8 @@ static func next_due() -> String:
 
 ## Plays every queued scene, one after another, over `host`.
 static func play_due(host: Node) -> void:
+	if host.get_children().any(func(c): return c is StoryCard):
+		return                                  # one is open: it plays the rest after it
 	while on_map and is_instance_valid(host) and host.is_inside_tree() and next_due() != "":
 		await play(next_due(), host)
 
@@ -60,6 +89,8 @@ static func play(id: String, host: Node, replay := false) -> void:
 	var card := StoryCard.new()
 	card.lines = lines(id)
 	card.replay = replay
+	card.over = s.get("over", 1.0)
+	card.quiet = s.get("quiet", false)
 	host.add_child(card)
 	await card.finished
 	if s.has("music"):
@@ -121,11 +152,24 @@ static func lines(id: String) -> Array:
 		var words := {"relic": Names.the_stone(stone), "count": maxi(1, Game.stones.find(stone) + 1)}
 		for card in Quests.story("relic", words):
 			out.append({"who": card[0].left(1).to_upper() + card[0].substr(1), "say": card[1]})
-	for l: Dictionary in scene(id).get("lines", []):
-		if l.has("if") and not Conversation.check_condition(l["if"], false):
+		var more: Dictionary = RulesData.get_file("story").get("relic_lines", {})
+		if more.has(str(words["count"])):
+			out.append({"say": more[str(words["count"])]})
+	return out + _filled(scene(id).get("lines", []))
+
+
+static func _filled(raw: Array) -> Array:
+	var out := []
+	for l: Dictionary in raw:
+		var conds = l.get("if", [])
+		if not (conds if conds is Array else [conds]).all(func(c): return Conversation.check_condition(c, false)):
 			continue
 		l = l.duplicate()
-		for k in ["say", "who", "voice"]:
+		if l.has("hold") and not l.has("seconds"):
+			l["seconds"] = HOLD + HOLD_PER_STONE * Game.stones.size()
+		if l.has("then"):
+			l["then"] = l["then"].map(_filled)
+		for k in ["say", "who", "voice", "words"]:
 			if l.has(k):
 				l[k] = fill(l[k])
 		if l.has("choice"):
@@ -142,10 +186,16 @@ static func fill(text: String) -> String:
 static func entries() -> Array:
 	var out := []
 	for id: String in RulesData.get_file("story").get("scenes", {}):
-		var missed: bool = str(Game.flags.get("memory:" + id.trim_prefix("memory_"), "")) == "missed"
-		if seen(id) or missed:
+		if scene(id).get("listed", true) and (seen(id) or missed(id)):
 			out.append({"id": id, "title": scene(id).get("title", id), "unread": not seen(id)})
 	return out
+
+
+## A memory from before there were memories, or a time the voice would have spoken that has gone by.
+static func missed(id: String) -> bool:
+	if id in VOICE.values():
+		return Game.stones.size() > VOICE.find_key(id) and id not in Game.flags.get("story_queue", [])
+	return str(Game.flags.get("memory:" + id.trim_prefix("memory_"), "")) == "missed"
 
 
 ## After loading: Stones from before there were memories are "missed" (unread), not all played at once.
