@@ -1,8 +1,7 @@
 theme: moss
 name: The Vine Garden
 land: emberhold
-needs: none
-about: The first Emberhold, buried. Its garden outlived it: the vines hold the roofs up now, and the first beacon still burns for no one. Cross by the vines; the thorns below do not forgive. The cellar gate in the sunken house answers to a lever kept where the bell fell.
+about: The first Emberhold, buried. Its garden outlived it: the vines hold the roofs up now, and the first beacon still burns for no one. Cross by the vines; the thorns below do not forgive. One wall of the sunken house is not a wall.
 ##########################################################################
 ##########################################################################
 ##########################################################################
@@ -10,7 +9,7 @@ about: The first Emberhold, buried. Its garden outlived it: the vines hold the r
 ###################################################V.......###############
 #############...........#............###....###....V.....#################
 ########..V.............>..........................V$......###############
-########..V...........$.>..$..L..$k.$..$..k..$..$C.V.......###############
+########..V...........$.>..$..$..$k.$..$..k..$..$C.V.......###############
 ########.$V.......$$..#############################V.......###############
 ########..V...$$................V...V...V..........V.$.*$..###############
 ########..V$.....#VV#...........V...V...V..........V.####..###############
@@ -23,6 +22,6 @@ about: The first Emberhold, buried. Its garden outlived it: the vines hold the r
 ..######..V..#........########..V...V...V..######$.V.####...............##
 ..........V..#.$.....$########..V...V...V..######..V.####$..............##
 ....$$....V..#........##.....#..V...V...V..######....####.....$$...$$...##
-.............#........G......#.............######....####...............##
-..S.$.$z.....#$.z..$.$G.$.$.T#$..^^^^^^^^^.######$.$$####.C.$.A.k.A.$.E.##
+.............#........FF.....#.............######....####...............##
+..S.$.$z.....#$.z.....FF$.$.T#$..^^^^^^^^^.######$.$$####.C.$.A.k.A.$.E.##
 ##########################################################################

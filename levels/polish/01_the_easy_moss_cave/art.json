@@ -138,8 +138,8 @@
    "alive": true
   },
   "mouse": {
-   "words": "A tiny round brown field mouse standing, seen from the side.",
-   "w": 14,
+   "words": "A small brown rat standing on four legs with a long tail, seen from the side.",
+   "w": 18,
    "alive": true
   },
   "fg_root": {
@@ -157,10 +157,6 @@
     "0a0f0c",
     0.86
    ]
-  },
-  "tex_bark": {
-   "kind": "texture",
-   "words": "Rough brown oak tree bark with deep vertical furrows."
   }
  },
  "ramps": {
@@ -224,25 +220,7 @@
    "strands": 0.07,
    "hang": 14
   },
-  "regions": [
-   {
-    "rect": [
-     41,
-     20,
-     47,
-     21
-    ],
-    "texture": "tex_bark",
-    "ramp": "root",
-    "cap": {
-     "ramp": "moss",
-     "depth": 5,
-     "blades": 0.2
-    },
-    "rim": 60,
-    "deep": 0.35
-   }
-  ]
+  "regions": []
  },
  "walls": [
   {

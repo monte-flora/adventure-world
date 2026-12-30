@@ -32,6 +32,7 @@ var _shy: Array = []                       # [node, home, run px, offset]
 var _tex := {}
 var _dir := ""
 var _material: Material
+var _rock: Sprite2D
 static var _spot: Texture2D
 static var _beam: Texture2D
 
@@ -74,6 +75,8 @@ func _build(data: Dictionary) -> void:
 		var s := _sprite(str(l["image"]), false)
 		s.name = str(l["image"]).get_file().get_basename()
 		_group(l).add_child(s)
+		if float(l.get("scroll", 1.0)) == 1.0 and _group(l) == back:
+			_rock = s                                     # the last one: the rock. Set pieces go under its edge
 		if float(l.get("scroll", 1.0)) != 1.0:
 			_scroll.append([s, Vector2.ZERO, float(l["scroll"]), true])
 	for p in data.get("pieces", []):
@@ -121,7 +124,8 @@ func _sprite(file: String, centered: bool) -> Sprite2D:
 	return s
 
 
-## A set piece. "at": where its bottom middle stands ("hang": yes = its top middle hangs there).
+## A set piece. "at": where its bottom middle stands ("hang": yes = its top middle hangs there). It is drawn
+## behind the rock ("over": yes = on top of it).
 ## scale, flip, alpha, z: back | front, scroll (not 1: it slides against the cave as you walk),
 ## sway (radians; it swings from "at"), brush (a sway that the Hero's passing kicks), fade (front pieces:
 ## see-through while the Hero is behind; on by default), shy (px a little creature moves off when you come near).
@@ -138,6 +142,8 @@ func _piece(p: Dictionary) -> void:
 	s.flip_h = p.get("flip", false)
 	s.modulate.a = float(p.get("alpha", 1.0))
 	_group(p).add_child(s)
+	if _rock and _group(p) == back and not p.get("over", false):
+		back.move_child(s, _rock.get_index())         # behind the rock: a root hangs out of it, a barrel stands in the moss
 	var scroll := float(p.get("scroll", 1.0))
 	if scroll != 1.0:
 		_scroll.append([s, s.position, scroll, false])

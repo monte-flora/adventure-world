@@ -285,21 +285,6 @@
   "regions": [
    {
     "rect": [
-     0,
-     0,
-     7,
-     16
-    ],
-    "texture": "tex_plaster",
-    "ramp": "plaster",
-    "wobble": 0.25,
-    "rim": 70,
-    "deep": 0.45,
-    "cap": null,
-    "strands": 0.03
-   },
-   {
-    "rect": [
      13,
      12,
      23,
@@ -309,7 +294,7 @@
     "ramp": "rooftile",
     "wobble": 0.2,
     "rim": 90,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": {
      "ramp": "vine",
      "depth": 3,
@@ -328,7 +313,7 @@
     "ramp": "plaster",
     "wobble": 0.15,
     "rim": 90,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": null
    },
    {
@@ -342,7 +327,7 @@
     "ramp": "plaster",
     "wobble": 0.15,
     "rim": 90,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": null
    },
    {
@@ -356,7 +341,7 @@
     "ramp": "stone",
     "wobble": 0.2,
     "rim": 90,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": null,
     "grain": 128
    },
@@ -371,7 +356,7 @@
     "ramp": "blueroof",
     "wobble": 0.2,
     "rim": 90,
-    "deep": 0.55,
+    "deep": 0.42,
     "cap": {
      "ramp": "vine",
      "depth": 3,
@@ -390,7 +375,7 @@
     "ramp": "stone",
     "wobble": 0.3,
     "rim": 80,
-    "deep": 0.5,
+    "deep": 0.42,
     "cap": null
    },
    {
@@ -404,7 +389,7 @@
     "ramp": "stone",
     "wobble": 0.3,
     "rim": 80,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": null,
     "strands": 0.12
    },
@@ -419,7 +404,7 @@
     "ramp": "stone",
     "wobble": 0.3,
     "rim": 80,
-    "deep": 0.6,
+    "deep": 0.42,
     "cap": null
    },
    {
@@ -451,7 +436,7 @@
     "ramp": "stone",
     "wobble": 0.25,
     "rim": 90,
-    "deep": 0.65,
+    "deep": 0.42,
     "cap": null,
     "grain": 160
    }

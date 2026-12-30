@@ -438,7 +438,7 @@ def over(dst, src, x, y):
 def place(dst, img, at, hang=False, scale=1.0, flip=False, unit=T):
     """A piece with its bottom middle (or, hanging, its top middle) at `at`."""
     if scale != 1.0:
-        img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.NEAREST)
+        img = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.NEAREST if unit == T else Image.BILINEAR)
     if flip:
         img = img.transpose(Image.FLIP_LEFT_RIGHT)
     x, y = at[0] * unit, at[1] * unit
@@ -497,7 +497,7 @@ def cmd_build(cave):
         img.save(os.path.join(layers, name + ".webp"), quality=92, method=6, exact=False)
         if name == "terrain":                                 # the set pieces behind the Hero go under the rock's edge?
             for p in scene.get("pieces", []):                 # no: over the wall, under nothing (as in the game)
-                if p.get("z", "back") == "back" and p.get("scroll", 1.0) == 1.0 and p.get("under", True):
+                if p.get("z", "back") == "back" and p.get("scroll", 1.0) == 1.0 and not p.get("over"):
                     piece = pieces.get(os.path.basename(p["image"])[:-5])
                     if piece is not None:
                         place(flat, graded(piece, p), p["at"], p.get("hang", False), p.get("scale", 1.0), p.get("flip", False))
