@@ -89,6 +89,6 @@ func test_story_names_the_dark_land_shadowfall() -> void:
 
 
 func test_stand_in_pictures_are_in_the_build() -> void:
-	for pic in ["prince_sun", "cast_out", "prince_fall", "kneel_1", "kneel_2", "kneel_3", "lands", "hero_lantern"]:
+	for pic in ["prince_sun", "prince_reach", "cast_out", "prince_fall", "kneel_1", "kneel_2", "kneel_3", "lands", "hero_lantern"]:
 		check(ResourceLoader.exists(Intro.DIR + pic + ".png"), pic + ": the stand-in picture")
 	check("painted/" in FileAccess.get_file_as_string(Intro.DIR + ".gitignore"), "the real paintings (ui/intro/painted/) are ignored by git")

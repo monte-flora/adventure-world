@@ -55,10 +55,11 @@ LAYERS = {
                 "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, broken, hands "
                 "on the ground, one thin grey beam of light on him. Ash drifts down."),
     "kneel_2": (25, ["kneel_1", "king"], VIOLET,
-                "The first picture, the same kneeling man in the same place and pose, but years have passed: "
-                "black iron armour like the armour in the second picture now covers his arms, shoulders and legs "
-                "over the torn white robes, his hair has gone dark, the gem on his chest glows violet, his head "
-                "begins to lift. The beam of light is gone."),
+                "The first picture, the same kneeling man in the same place, but years have passed: black iron "
+                "armour like the armour in the second picture now covers his arms, shoulders and legs over the "
+                "torn white robes, and the gem on his chest glows violet. Behind him in the darkness stands "
+                "something tall, only a dim shape that is hard to see, holding out a crown of black spikes above "
+                "him in one long hand. He has lifted his head and one hand to take it. The beam of light is gone."),
     "kneel_3": (26, ["kneel_1", "king"], VIOLET,
                 "The same dark cavern and place as the first picture, but now the armoured king from the second "
                 "picture stands up there, seen whole from the front in the middle: the same black spiked armour, "
@@ -70,9 +71,14 @@ LAYERS = {
               "sun. Empty and quiet."),
     "hero_lantern": (28, ["hero"], ", with warm gold only in the lantern's light",
                      "A new scene with the same hooded traveller as in the picture: the same dark hood and cloak, "
-                     "the same leather coat, the same lantern. Seen from the side from the knees up on the left, "
-                     "standing on a dark hill at night, lifting the glowing lantern high in one hand. Behind and "
-                     "below on the right, far away, one small village with a single fire. A huge dark sky."),
+                     "the same leather coat, the same lantern, but the lantern is large and heavy. Seen from the "
+                     "side from the knees up on the left, on a bare dark hill at night, bent a little under its "
+                     "weight, heaving the lantern up onto one shoulder with both hands. It is the only light: "
+                     "everything else is darkness, empty black hills and a huge black sky."),
+    "prince_reach": (29, ["prince_sun"], GOLD,
+                     "The same picture, the same prince, terrace, city and sun, but now his eyes are open and "
+                     "proud and he has raised one arm, his open hand reaching up to close around the sun as if "
+                     "it were his."),
 }
 REFS = {"king": os.path.join(UI_ART, "shadow_king_portrait.png"), "hero": os.path.join(UI_ART, "hero_portrait.png")}
 
@@ -148,6 +154,8 @@ def placeholders():
     s = back((26, 26, 34), (12, 12, 14)); figure(s, 380, 800, 620, dark)
     pygame.draw.circle(s, (240, 190, 90), (520, 250), 22); pygame.draw.circle(s, (200, 140, 60), (1040, 600), 8)
     pics["hero_lantern"] = s
+    pics["prince_reach"] = pics["prince_sun"].copy()
+    pygame.draw.line(pics["prince_reach"], pale, (400, 330), (640, 250), 40)
     for name, pic in pics.items():
         pygame.image.save(pygame.transform.smoothscale(pic, (w // 2, h // 2)), os.path.join(HERE, name + ".png"))
         print(name)

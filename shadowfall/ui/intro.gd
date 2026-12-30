@@ -227,10 +227,15 @@ func _place() -> void:
 
 # ---- the five shots ----
 
-## Once, there was a prince who loved the sun: his face in the light, at the edge of a bright city. The one warm shot.
+## Once, there was a prince who loved the sun: his face in the light, at the edge of a bright city; then
+## his hand closing on it. The one warm shot.
 func _shot_sun() -> void:
-	var p := _pic("prince_sun")
-	(p.material as ShaderMaterial).set_shader_parameter("colour", 0.3)
+	_pic("prince_sun")
+	var reach := _pic("prince_reach")       # he opens his eyes and reaches for it, as if it were his
+	reach.modulate.a = 0.0
+	for p: Sprite2D in [world.get_child(0), reach]:
+		(p.material as ShaderMaterial).set_shader_parameter("colour", 0.3)
+	_tw().tween_property(reach, "modulate:a", 1.0, 1.8).set_delay(3.0)
 	_pulse(_light(world, SPOTS["sun"], Color(GOLD, 0.5), 7.0), 0.5, 0.32)
 	_camera(lerp(MID, SPOTS["face"] as Vector2, 0.5), 1.22, 7.0)
 	_dust(Color(GOLD, 0.6), 22, Vector2(6, -5))
@@ -302,7 +307,8 @@ func _shot_fall() -> void:
 
 
 ## In the dark, his heart turned to iron: the same man on his knees; years pass; the armour closes over
-## him, the gem turns violet, the eyes light. It ends on the Shadow King as he looks in the game.
+## him; something behind him, never clearly seen, holds out the crown, and he takes it: the gem turns
+## violet, the eyes light. It ends on the Shadow King as he looks in the game.
 func _shot_iron() -> void:
 	_pic("kneel_1")
 	var half := _pic("kneel_2")
@@ -329,7 +335,8 @@ func _shot_iron() -> void:
 
 
 ## Now he is coming for the sun: his shadow rolls over the lands and their lights go out, one after
-## another, until one small fire is left: Emberhold. The hero lifts the lantern. Then the title.
+## another, until one small fire is left: Emberhold. The hero heaves the heavy lantern onto a shoulder,
+## the only light left. Then the title.
 func _shot_coming() -> void:
 	_pic("lands")
 	var fire: Vector2 = SPOTS["fire"]
