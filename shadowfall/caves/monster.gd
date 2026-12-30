@@ -193,7 +193,7 @@ func _spider(to: Vector2) -> void:
 			act = 0
 			velocity = Vector2(0, SPIDER_DROP)
 	elif to.y > 0 and absf(to.x) < 1.5 * T and to.y < 10.0 * T and cool == 0:
-		tell = SPIDER_TELL
+		tell = maxi(SPIDER_TELL, cave.min_tell)
 		cool = 150
 
 
@@ -230,7 +230,7 @@ class Arrow extends Node2D:
 	func _physics_process(dt: float) -> void:
 		position += velocity * dt
 		life -= 1
-		if life <= 0 or CaveTiles.is_solid(cave.letter_at(position)):
+		if life <= 0 or cave.solid(cave.letter_at(position)):
 			queue_free()
 			return
 		cave.arrow_moved(self)

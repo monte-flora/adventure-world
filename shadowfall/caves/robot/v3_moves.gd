@@ -1,0 +1,329 @@
+class_name V3Moves
+extends RefCounted
+## What the cave robot (cave_robot.gd) knows about `format: 3` caves: the heavier Hero's jumps, the mantle,
+## roots of any shape, logs and water, and how to open the way (docs/teen/redesign/caves_v3.md 8.3):
+## light a niche, break a dam, hold the lantern up to pale roots, bait a loose stalactite for its stub.
+## Like the rest of the robot it only presses buttons.
+
+const T := 32.0
+
+var bot: CaveRobot
+var cave: CaveV3
+var h: HeroSide
+var _lands := {}
+var _ways := 0
+
+
+func _init(b: CaveRobot) -> void:
+	bot = b
+	cave = b.cave
+	h = b.h
+
+
+# ---------------------------------------------------------------- the map
+
+func air(c: Vector2i) -> bool:
+	var ch := cave.letter(c)
+	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H")
+
+
+func support(c: Vector2i) -> bool:
+	var ch := cave.letter(c)
+	return cave.solid(ch) or ch == "-" or cave.ladder_top(c) or _log_top(c)
+
+
+## A log's top holds you: the square under your feet when you stand on it.
+func _log_top(c: Vector2i) -> bool:
+	for l in cave.logs:
+		if floori((l.position.y - 4.0) / T) == c.y - 1 and c.x * T >= l.position.x - 1.0 and (c.x + 1) * T <= l.position.x + l.width + 1.0:
+			return true
+	return false
+
+
+func _root(c: Vector2i) -> bool:
+	return cave.letter(c) == "H"
+
+
+## Can you land here? Remembered while one route is planned (the planner asks many times).
+func lands(c: Vector2i) -> bool:
+	if not _lands.has(c):
+		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN)
+	return _lands[c]
+
+
+## On the roots: the square of them that holds you (your middle, or your hands).
+func hanging() -> Vector2i:
+	for dy in [0.0, -HeroSide.SIZE.y / 2.0 + 3.0, HeroSide.SIZE.y / 2.0 - 2.0]:
+		var c := cave.cell_of(h.position + Vector2(0, dy))
+		if _root(c):
+			return c
+	return cave.cell_of(h.position)
+
+
+func moves(c: Vector2i) -> Array:
+	var out := []
+	var stands := support(c + Vector2i.DOWN)
+	for d in [-1, 1]:
+		var n := c + Vector2i(d, 0)
+		if lands(n) and (stands or not _root(c)):
+			out.append(["walk", n])
+		elif air(n) and not _root(n):
+			var f := n
+			for k in 16:
+				f += Vector2i.DOWN
+				if not air(f):
+					break
+				if lands(f):
+					out.append(["drop", f])
+					break
+		if _root(c) and _root(n):
+			out.append(["roots", n])
+	for d in [Vector2i.UP, Vector2i.DOWN]:
+		var n: Vector2i = c + d
+		if _root(n) and (_root(c) or (d == Vector2i.DOWN and stands)):
+			out.append(["roots", n])
+		elif d == Vector2i.UP and _root(c) and lands(n):
+			out.append(["roots", n])
+	var lift := 2 if stands else 1
+	for dy in range(-4, lift + 1):                  # up 2, or 3 across on the level, 4 down
+		var far := 4 if dy == 0 else (3 if dy > 0 else (4 if dy == -1 else 5))
+		if not stands:
+			far = mini(far, 2)
+		for dx in range(-far, far + 1):
+			var t := c + Vector2i(dx, -dy)
+			if dx == 0 or (absi(dx) == 1 and dy == 0) or (dy == 0 and bot._walkable(c, t)):
+				continue
+			if lands(t) and _clear(c, t, maxi(dy, 0)):
+				out.append(["jump", t])
+	if stands and h.feel.mantle > 0:                # a lip 3 up, right beside you
+		for d in [-1, 1]:
+			var t := c + Vector2i(d, -3)
+			if cave.lip_at(t + Vector2i.DOWN) and lands(t) and air(c + Vector2i(0, -1)) and air(c + Vector2i(0, -2)) and air(c + Vector2i(0, -3)):
+				out.append(["mantle", t])
+	if stands:                                      # jump, and catch the roots with your hands
+		for dy in range(0, 4):
+			for dx in range(-2, 3):
+				var t := c + Vector2i(dx, -dy)
+				if _root(t) and not _root(c) and _clear(c, t, dy):
+					out.append(["catch", t])
+	return out
+
+
+func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
+	for k in range(1, maxi(up, 1) + 1):
+		if not air(a + Vector2i(0, -k)):
+			return false
+	var hi := mini(a.y, b.y)
+	var step := signi(b.x - a.x)
+	var x := a.x
+	while x != b.x:
+		x += step
+		for y in range(hi - (1 if absi(b.x - a.x) >= 2 and up < 3 else 0), (b.y if x == b.x else hi) + 1):
+			if not air(Vector2i(x, y)):
+				return false
+	return true
+
+
+# ---------------------------------------------------------------- moves with the buttons
+
+## True when it was one of these moves (the others are the old robot's).
+func did(kind: String, t: Vector2i) -> bool:
+	if kind not in ["mantle", "catch", "roots"]:
+		return false
+	var tx := bot._cx(t)
+	match kind:
+		"mantle":
+			await bot._center_on(bot.here())
+			h.ix = signf(tx - h.position.x)
+			for i in 12:                              # against the rock
+				await bot._frames()
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 90:
+				await bot._frames()
+				if bot._done() or (i > 4 and h.is_on_floor() and h.state == HeroSide.NORMAL):
+					break
+		"catch":
+			await bot._center_on(bot.here())
+			h.ix = signf(tx - h.position.x)
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 90:
+				await bot._frames()
+				if bot._done() or (i > 3 and (h.state == HeroSide.CLIMB or h.is_on_floor())):
+					break
+				var dx := tx - h.position.x
+				h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+				h.iy = -1.0 if i > 6 else 0.0
+		"roots":
+			for i in 90:
+				var to := Vector2(tx, t.y * T + T / 2.0) - h.position
+				var top := not _root(t)
+				h.iy = -1.0 if h.state != HeroSide.CLIMB and not (top and i > 0) else (signf(to.y) if absf(to.y) > 5.0 else 0.0)
+				if t.y > bot.here().y and h.state != HeroSide.CLIMB:
+					h.iy = 1.0
+				if top:
+					h.iy = -1.0 if h.state == HeroSide.CLIMB or i == 0 else 0.0
+				h.ix = clampf(to.x / 8.0, -1.0, 1.0) if absf(to.x) > 4.0 and not top else 0.0
+				await bot._frames()
+				if bot._done():
+					break
+				if top and i > 2 and h.is_on_floor() and h.state == HeroSide.NORMAL:
+					break
+				if not top and h.state == HeroSide.CLIMB and bot.here() == t:
+					break
+	if bot._done():
+		return true
+	h.jump_held = false
+	h.ix = 0.0
+	h.iy = 0.0
+	return true
+
+
+func _go(goals: Array) -> bool:
+	for n in 60:
+		if bot._done():
+			return false
+		if bot.here() in goals:
+			return true
+		var path := bot.route(goals)
+		if path.is_empty():
+			return false
+		bot.log.append("%s %s>%s" % [str(bot.here()), path[0][0], str(path[0][1])])
+		await bot.do_move(path[0][0], path[0][1])
+	return false
+
+
+## Every square there is a way to now.
+func _reachable() -> Dictionary:
+	_lands.clear()
+	var seen := {bot.here(): true}
+	var q := [bot.here()]
+	while not q.is_empty():
+		for m in moves(q.pop_back()):
+			if not seen.has(m[1]):
+				seen[m[1]] = true
+				q.append(m[1])
+	return seen
+
+
+## No way to the goal: change the cave. True when something was done (plan again).
+func open_way() -> bool:
+	_ways += 1
+	if _ways > 25:                                  # it isn't working
+		return false
+	var ways := _reachable()
+	var near := func(goals: Array) -> bool: return goals.any(func(g): return ways.has(g))
+	for n in cave.niches:
+		if not cave.niches[n] and near.call([n]):
+			bot.log.append("niche %s" % str(n))
+			if await _go([n]):
+				await bot._frames(60)                  # its light opens what it reaches
+			return true
+	for d in cave.dams:
+		var beside := []
+		for c in d.cells:
+			for x in [-1, 1]:
+				if lands(c + Vector2i(x, 0)):
+					beside.append(c + Vector2i(x, 0))
+		if d.t == 0 and near.call(beside):
+			bot.log.append("strike the dam")
+			await _go(beside)
+			await bot._center_on(bot.here())
+			for i in 6:
+				if bot._done() or d.t > 0:
+					break
+				h.facing = 1 if d.cells[0].x > bot.here().x else -1
+				h.attack_pressed = true
+				await bot._frames(20)
+			await _still()
+			return true
+	for r in cave.roots:
+		if r.open <= 0.0:
+			var spots := _spots(r.cells)
+			if near.call(spots):
+				bot.log.append("light the roots %s" % str(r.cells[0]))
+				if await _go(spots):
+					await _light_through(r)
+				return true
+	for s in cave.stones.duplicate():
+		if not is_instance_valid(s) or s.falling:
+			continue
+		var under := []
+		for y in range(s.cell.y + 1, cave.level.height):
+			var c := Vector2i(s.cell.x, y)
+			if not air(c):
+				break
+			if lands(c):
+				under.append(c)
+		if near.call(under):
+			bot.log.append("bait the stone %s" % str(s.cell))
+			if await _go(under):
+				await _bait(s)
+			return true
+	return false
+
+
+func _still() -> void:
+	for i in 600:
+		await bot._frames()
+		if bot._done():
+			return
+		if cave.dams.all(func(d): return d.t == 0 or d.t > CaveV3.RUMBLE) and cave.draining.is_empty() and cave.filling.is_empty():
+			await bot._frames(30)
+			return
+
+
+func _bait(s: V3Props.Stone) -> void:
+	var from := bot.here()
+	for i in 20:
+		if not is_instance_valid(s) or s.warn > 0:
+			break
+		await bot._frames()
+	for d in [-1, 1]:
+		var t := from + Vector2i(2 * d, 0)
+		if lands(t) and bot._walkable(from, t):
+			await _go([t])
+			break
+	for i in 240:
+		if bot._done() or not is_instance_valid(s):
+			return
+		await bot._frames()
+
+
+## Where a raised lantern reaches these roots.
+func _spots(cells: Array) -> Array:
+	var out := []
+	for r in range(-2, 3):
+		for x in range(-4, 5):
+			var c: Vector2i = cells[0] + Vector2i(x, r)
+			for low in cells:
+				c = Vector2i(low.x + x, low.y + r)
+				var eye := cave._cell_spot(c)
+				if c not in out and lands(c) and eye.distance_to(cave.cell_rect(low).get_center()) < CaveV3.REACH_UP * T - 8.0 \
+						and cave.clear_line(eye, cave.cell_rect(low).get_center()):
+					out.append(c)
+	return out
+
+
+## Hold the lantern up until they draw back, and keep it up until you are past them.
+func _light_through(r: Dictionary) -> void:
+	await bot._center_on(bot.here())
+	var side := 1 if r.cells[0].x > bot.here().x else -1
+	var past: float = r.cells.map(func(c): return float(c.x)).max() if side > 0 else r.cells.map(func(c): return float(c.x)).min()
+	h.tool_held = true
+	for i in 120:
+		await bot._frames()
+		if bot._done() or r.open >= 1.0:
+			break
+	for i in 240:
+		if bot._done():
+			return
+		var dx := (past + side) * T + T / 2.0 - h.position.x
+		if absf(dx) < 5.0 or r.open <= 0.0:
+			break
+		h.ix = clampf(dx / 8.0, -1.0, 1.0)
+		await bot._frames()
+	h.ix = 0.0
+	h.tool_held = false
+	await bot._frames(8)

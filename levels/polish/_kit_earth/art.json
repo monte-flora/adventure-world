@@ -1,0 +1,262 @@
+{
+ "_": "The earth kit of format 3 caves (docs/teen/redesign/caves_v3.md 6.3): cave_layers.py paint / cut _kit_earth. v3_look.gd draws these.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted earth colours: umber, clay, slate, bone, rust, dull moss. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "ramps": {
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ]
+ },
+ "paint": {
+  "shard_1": {
+   "words": "A cluster of broken tree-root stumps with sharp splintered pale tips sticking up out of a low mound of dark earth, uneven heights.",
+   "w": 34,
+   "seed": 11,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_2": {
+   "words": "A few jagged grey flint flakes and one splintered root stump sticking up out of a low heap of dark dirt, uneven heights, sharp pale edges.",
+   "w": 32,
+   "seed": 12,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_3": {
+   "words": "One tall broken root stake with a splintered pointed pale tip and two short ones beside it, leaning, dirt heaped at the base.",
+   "w": 26,
+   "seed": 13,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_4": {
+   "words": "Sharp shards of dark flint and old bone sticking up from dark soil, leaning different ways, pale chipped edges.",
+   "w": 36,
+   "seed": 14,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "stalactite_1": {
+   "words": "A single long wet stone stalactite, broad at the top and hanging straight down to a thin point, a dark crack across it near the top, taller than wide.",
+   "w": 22,
+   "seed": 3,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15,
+   "h": 54
+  },
+  "stalactite_2": {
+   "words": "A single rough crooked stalactite of brown stone, wide at the top, tapering down to a broken point, a crack near the top, taller than wide.",
+   "w": 22,
+   "seed": 8,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15,
+   "rot": 180,
+   "h": 50
+  },
+  "dam": {
+   "words": "A tall narrow bank of dried silt, clay and wedged sticks and small stones, packed like a beaver dam seen from the side, damp and dark at the bottom, taller than wide.",
+   "w": 46,
+   "seed": 6,
+   "size": [
+    384,
+    960
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ]
+  },
+  "log": {
+   "words": "A fallen tree trunk lying level, bark half gone, soaked dark, one short broken branch stub, flat along the top, wide and low.",
+   "w": 72,
+   "seed": 2,
+   "size": [
+    1024,
+    384
+   ],
+   "ramp": [
+    "earth",
+    0.45
+   ],
+   "light": 1.35
+  },
+  "seep": {
+   "words": "A mossy wet dark stone with a thin trickle of clear water running down it into a small hollow of water at its foot.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "pack": {
+   "words": "A dead miner's old canvas pack slumped on the ground, buckled leather straps, a broken pick handle and a dented tin cup beside it, long abandoned, dusty.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "ore_1": {
+   "words": "A rough lump of dark brown rock with a thick bright vein of raw yellow gold running through a crack in it.",
+   "w": 24,
+   "seed": 31
+  },
+  "ore_2": {
+   "words": "A jagged dark stone broken open, raw bright gold nuggets shining inside the break.",
+   "w": 22,
+   "seed": 32
+  },
+  "ore_3": {
+   "words": "A small heap of dark broken rock with raw bright yellow gold flakes and nuggets stuck in it.",
+   "w": 28,
+   "seed": 33
+  },
+  "lode": {
+   "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
+   "w": 46,
+   "seed": 7
+  },
+  "bark": {
+   "kind": "strip",
+   "words": "Twisted wet brown tree root bark seen close, long grooves and ridges running straight up and down the picture, knots, soil caught in the grooves.",
+   "w": 32,
+   "seed": 4,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "pale": {
+   "kind": "strip",
+   "words": "Smooth pale bloodless root skin seen close, off-white and grey, fine wrinkles and long faint grooves running straight up and down the picture, small dark specks.",
+   "w": 24,
+   "seed": 4
+  },
+  "bracket_1": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 21,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_2": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 22,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_3": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 23,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "stub_1": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 46,
+   "seed": 4,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.27,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "stub_2": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 48,
+   "seed": 9,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.3,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "niche": {
+   "words": "A crooked upright outcrop of wet brown rock and packed earth, wide at its foot, with a deep dark hollow worn into its middle; old wax has run down out of the hollow in thick drips, a short melted candle stub in it, unlit, black soot above. Natural rock, not built, no ring of stones.",
+   "w": 50,
+   "seed": 51,
+   "size": [
+    512,
+    640
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ]
+  }
+ }
+}

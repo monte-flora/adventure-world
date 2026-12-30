@@ -34,6 +34,7 @@ const INK := Color("0b0a12")
 const FLASH := Color("fff2a8")       # light1
 
 var dark := false                    # a `dark: yes` cave (or any pitch-dark place)
+var dim := 0.0                       # a cave that is always a little dark (format 3): ink0 alpha
 var stage := 0                       # the gloom stage now showing
 var tinted := false                  # a RealmLight tints this screen: no stage-3 overlay
 var world_material := ShaderMaterial.new()
@@ -114,7 +115,7 @@ static func is_dark(level: LevelFile) -> bool:
 func darkness() -> float:
 	if dark:
 		return DARK_PLACE
-	return DARK_STAGE_3 if stage >= 3 and not tinted else 0.0
+	return maxf(dim, DARK_STAGE_3 if stage >= 3 and not tinted else 0.0)
 
 
 ## The share of the dark (0 lit .. 1 dark) left at a screen point: each pool is clear to SOFT_FROM

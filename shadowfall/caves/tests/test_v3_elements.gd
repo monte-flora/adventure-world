@@ -1,0 +1,288 @@
+extends TestCase
+## The natural elements of `format: 3` caves, one test a rule (docs/teen/redesign/caves_v3.md section 3).
+
+const T := 32.0
+const HEAD := "format: 3\nkit: earth\n"
+
+
+func _open(rows: String) -> HeroSide:
+	Game.hearts = Game.max_hearts
+	Scenes.goto("cave", {"text": HEAD + rows})
+	await physics_frames(20)
+	var h: HeroSide = Scenes.screen.hero
+	h.set_meta("test", true)
+	return h
+
+
+func _cave() -> CaveV3:
+	return Scenes.screen
+
+
+func _put(h: HeroSide, c: float, r: float) -> void:
+	h.position = Vector2(c * T + 16, (r + 1) * T - 14.2)
+	h.velocity = Vector2.ZERO
+	h.fall_top = h.position.y
+
+
+func _l(c: int, r: int) -> String:
+	return _cave().letter(Vector2i(c, r))
+
+
+func test_lantern_raised_after_20_frames_opens_pale_roots_in_30() -> void:
+	var h := await _open("###########\n#....r....#\n#.S..r....#\n###########")
+	_put(h, 3, 2)
+	await physics_frames(100)
+	check_eq(_l(5, 2), "r", "carried, the lantern opens nothing")
+	h.tool_held = true
+	await physics_frames(18)
+	check(h.raised < 1.0, "not up yet")
+	await physics_frames(36)
+	check_eq(_l(5, 2) + _l(5, 1), "..", "held up, the whole curtain draws back")
+	h.ix = 1.0
+	await physics_frames(20)
+	check(absf(h.velocity.x / T - 3.25) < 0.1, "half speed (%.2f)" % (h.velocity.x / T))
+	h.jump_pressed = true
+	h.attack_pressed = true
+	await physics_frames(3)
+	check(h.is_on_floor() and h.attack_t < 0, "no jump, no sword")
+	h.ix = 0.0
+	_put(h, 1, 2)
+	h.tool_held = false
+	await physics_frames(110)
+	check_eq(_l(5, 2), ".", "dark for less than 120 frames: still open")
+	await physics_frames(50)
+	check_eq(_l(5, 2), "r", "then they are back")
+
+
+func test_pale_roots_wait_while_you_stand_in_them() -> void:
+	var h := await _open("###########\n#....r....#\n#.S..r....#\n###########")
+	_put(h, 3, 2)
+	h.tool_held = true
+	await physics_frames(60)
+	h.tool_held = false
+	_put(h, 5, 2)
+	await physics_frames(260)
+	check_eq(_l(5, 2), ".", "never closed on you")
+
+
+func test_rock_stops_the_light() -> void:
+	var h := await _open("###########\n#...#r....#\n#.S.#r....#\n###########")
+	_put(h, 3, 2)
+	h.tool_held = true
+	await physics_frames(90)
+	check_eq(_l(5, 2), "r", "no clear line")
+
+
+func test_niche_lights_saves_heals_and_opens_roots_for_good() -> void:
+	var h := await _open("############\n#......r...#\n#.S.N..r...#\n############")
+	Game.hearts = 1
+	_put(h, 4, 2)
+	await physics_frames(40)
+	check_eq(Game.hearts, Game.max_hearts, "hearts full")
+	check(_cave().checkpoint == _cave()._cell_spot(Vector2i(4, 2)), "you wake here")
+	check_eq(_l(7, 2), ".", "3 squares away: open")
+	_put(h, 1, 2)
+	await physics_frames(240)
+	check_eq(_l(7, 2), ".", "and it stays open")
+
+
+func test_bracket_sags_54_frames_then_tips_and_comes_back() -> void:
+	var h := await _open("##########\n#........#\n#S.......#\n##.--....#\n#........#\n#........#\n##########")
+	_put(h, 3.5, 2)
+	await physics_frames(40)
+	check(h.is_on_floor() and _cave().cell_of(h.position).y == 2, "it holds a while")
+	check(h.position.y > 3 * T - 14.0 + 2.0, "and sags under you")
+	await physics_frames(30)
+	check(_cave().cell_of(h.position).y > 2, "then tips you off (%s, load %.0f, gone %d, floor %s)" % [h.position / T, _cave().brackets[0].load_t, _cave().brackets[0].gone_t, h.is_on_floor()])
+	check_eq(_l(3, 3), ".", "gone")
+	await physics_frames(200)
+	check_eq(_l(3, 3), "-", "back after 180 frames")
+
+
+func test_shards_cost_a_heart_and_put_you_back() -> void:
+	var h := await _open("########\n#......#\n#.S..^.#\n########")
+	await physics_frames(5)
+	h.ix = 1.0
+	await physics_frames(45)
+	h.ix = 0.0
+	await physics_frames(12)
+	check_eq(Game.hearts, Game.max_hearts - 1, "one heart")
+	check(h.position.x < 5 * T, "back on safe ground")
+
+
+func test_loose_stalactite_warns_falls_and_leaves_a_step() -> void:
+	var h := await _open("##########\n#.....!..#\n#........#\n#........#\n#........#\n#.S......#\n##########")
+	await physics_frames(60)
+	check_eq(_cave().stones.size(), 1, "it hangs while you are not under it")
+	_put(h, 6, 5)
+	await physics_frames(38)
+	check(not _cave().stones[0].falling, "40 frames of warning")
+	_put(h, 3, 5)
+	await physics_frames(60)
+	check_eq(_l(6, 5), "q", "its stub stays")
+	check_eq(Game.hearts, Game.max_hearts, "you walked away: no heart")
+	_put(h, 6, 4)
+	await physics_frames(10)
+	check(h.is_on_floor() and _cave().cell_of(h.position).y == 4, "you can stand on it")
+
+
+func test_loose_stalactite_hits_whoever_stays() -> void:
+	var h := await _open("##########\n#.....!..#\n#........#\n#........#\n#........#\n#.S......#\n##########")
+	_put(h, 6, 5)
+	await physics_frames(110)
+	check_eq(Game.hearts, Game.max_hearts - 1, "one heart")
+	check(not _cave().cell_rect(Vector2i(6, 5)).grow(-2).intersects(h.rect()), "beside the stub, not in it")
+
+
+func test_a_falling_stone_kills_a_zombie_and_wakes_its_neighbour() -> void:
+	var h := await _open("############\n#...!..!...#\n#..........#\n#..........#\n#.S.z......#\n############")
+	_cave().monsters.get_child(0).set_physics_process(false)
+	_cave().stones[0].loose()
+	_put(h, 1, 4)
+	await physics_frames(90)
+	check_eq(_cave().monsters.get_child_count(), 0, "3 damage: dead")
+	await physics_frames(100)
+	check_eq(_l(7, 4), "q", "the crash (5 squares) shook the next one loose")
+
+
+func test_root_tangle_climbs_any_shape_at_3_and_a_half() -> void:
+	var h := await _open("##########\n#........#\n#..HHH...#\n#..HHH...#\n#....H...#\n#....H...#\n#.S..H...#\n##########")
+	_put(h, 5, 6)
+	h.iy = -1.0
+	await physics_frames(20)
+	var y := h.position.y
+	await physics_frames(30)
+	check(absf((y - h.position.y) / T - 1.75) < 0.1, "3.5 squares a second (%.2f)" % ((y - h.position.y) / T))
+	h.iy = 0.0
+	h.ix = -1.0
+	await physics_frames(60)
+	check(h.state == HeroSide.CLIMB and _cave().cell_of(h.position).x == 3, "sideways to the end of the roots and no further")
+	h.ix = 0.0
+	h.iy = -1.0
+	await physics_frames(60)
+	h.iy = 0.0
+	await physics_frames(30)
+	check(h.is_on_floor() and _cave().cell_of(h.position).y == 1, "stands on the top")
+
+
+func test_hanging_root_swings_gives_and_can_be_climbed() -> void:
+	var h := await _open("##########\n#...R....#\n#...R....#\n#...R....#\n#........#\n#........#\n#.S......#\n##########")
+	h.position = Vector2(4 * T + 16, 2.5 * T)
+	await physics_frames(12)
+	check(h.state == HeroSide.ROPE, "you catch it")
+	var rope = h.rope
+	check(absf(rope.give - 8.0) < 0.1, "it gives 8 px")
+	var g: float = rope.grip
+	h.iy = -1.0
+	await physics_frames(20)
+	check(rope.grip < g - 20.0, "UP moves your grip")
+	h.iy = 0.0
+	h.ix = 1.0
+	await physics_frames(30)
+	check(rope.angle > 0.05, "LEFT and RIGHT swing it")
+
+
+
+
+func test_dam_two_blows_drains_the_pool_and_fills_the_bed() -> void:
+	var h := await _open("################\n#.....dwww######\n#.S...dww*######\n######.#########\n######,#########\n######.#########\n######.#########\n######.#########\n################")
+	await _strike(h)
+	check_eq(_l(6, 2), "d", "one blow cracks it")
+	await _strike(h)
+	check_eq(_l(6, 2), "d", "30 frames of rumble")
+	check(_cave().water.has(Vector2i(7, 1)), "the pool is still there")
+	await physics_frames(32)
+	check_eq(_l(6, 2) + _l(6, 1), "..", "it goes")
+	await physics_frames(50)
+	check(not _cave().water.has(Vector2i(7, 1)) and not _cave().water.has(Vector2i(7, 2)), "two rows drained")
+	await physics_frames(60)
+	check(_cave().water.has(Vector2i(6, 4)) and not _cave().water.has(Vector2i(6, 3)), "the bed filled to the mark")
+
+
+func _strike(h: HeroSide) -> void:
+	_put(h, 5, 2)
+	h.facing = 1
+	h.attack_pressed = true
+	await physics_frames(20)
+
+
+func test_log_floats_up_and_carries_you() -> void:
+	var h := await _open("############\n#.S........#\n#####,,,####\n#####...####\n#####...####\n#####LL.####\n############")
+	var l = _cave().logs[0]
+	check(absf(l.position.y - (6 * T - 20.0)) < 1.0, "it lies on the dry bed")
+	_put(h, 5.5, 4)
+	await physics_frames(20)
+	check(h.is_on_floor(), "you can stand on it")
+	for r in [5, 4, 3, 2]:
+		for c in [5, 6, 7]:
+			_cave().water[Vector2i(c, r)] = true
+		await physics_frames(20)
+	await physics_frames(30)
+	check(absf(l.position.y - (2 * T - 8.0 + 6.0)) < 1.0, "its top 8 px over the water, 6 lower under you (%.1f)" % (l.position.y - 2 * T))
+	check(h.is_on_floor() and h.position.y < 2 * T, "you rose with it")
+
+
+func test_wading_is_slow_and_jumps_low() -> void:
+	var h := await _open("####################\n#..................#\n#..................#\n#.S.wwwwwwwwwwwwwww#\n####################")
+	_put(h, 5, 3)
+	h.ix = 1.0
+	await physics_frames(20)
+	check(absf(h.velocity.x / T - 3.9) < 0.1, "0.6 of your run (%.2f)" % (h.velocity.x / T))
+	h.ix = 0.0
+	var y := h.position.y
+	h.jump_pressed = true
+	h.jump_held = true
+	var top := y
+	for i in 30:
+		await physics_frames(1)
+		top = minf(top, h.position.y)
+	check(absf((y - top) / T - 2.02) < 0.12, "0.75 of your jump (%.2f)" % ((y - top) / T))
+
+
+func test_deep_water_150_frames_then_a_heart() -> void:
+	var h := await _open("############\n#.S........#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n############")
+	await physics_frames(10)
+	var safe := h.position
+	_put(h, 6, 2)
+	h.jump_held = true
+	await physics_frames(100)
+	check(absf(h.position.y - (2 * T + 6)) < 14.0, "hold jump: you tread at the top (%.1f)" % (h.position.y - 2 * T))
+	check_eq(Game.hearts, Game.max_hearts, "nothing lost yet")
+	await physics_frames(70)
+	check_eq(Game.hearts, Game.max_hearts - 1, "one heart")
+	await physics_frames(20)
+	check(h.position.distance_to(safe) < 40.0, "and you are back on the bank")
+
+
+func test_the_dim_and_the_lantern() -> void:
+	var h := await _open("########\n#.S....#\n########")
+	check_eq(_cave().light.darkness(), 0.30, "every new cave is dim")
+	check_eq(_cave().light.lantern.radius, 150.0, "the lantern at your side")
+	h.tool_held = true
+	await physics_frames(24)
+	check(absf(_cave().light.lantern.radius - 240.0) < 1.0, "held up")
+
+
+func test_pack_ore_and_lode_and_the_way_out() -> void:
+	var h := await _open("replaces: caves/01_the_easy_moss_cave.txt\n############\n#.S.$T.*..E#\n############")
+	Game.gold = 0
+	Game.flags.erase("cave_done:caves/01_the_easy_moss_cave.txt")
+	h.ix = 1.0
+	await physics_frames(60)
+	check_eq(Game.gold, 1 + 10 + 25, "ore 1, pack 10, lode 25")
+	check(Game.flags.get("cave_done:caves/01_the_easy_moss_cave.txt", false), "the old cave counts as done")
+	Game.flags.erase("cave_done:caves/01_the_easy_moss_cave.txt")
+	var left := [false]
+	_cave().left_cave.connect(func(_f): left[0] = true)
+	await physics_frames(60)
+	check(left[0], "E is the way out")
+
+
+func test_the_new_cave_waits_for_its_flag() -> void:
+	var a := {"file": "caves/01_the_easy_moss_cave.txt", "mine": Vector2i(3, 4)}
+	Game.flags.erase("caves_v3")
+	check_eq(CaveV3.swap(a), a, "off: the old cave")
+	Game.flags["caves_v3"] = true
+	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
+	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
+	Game.flags.erase("caves_v3")

@@ -12,6 +12,7 @@ const MOTE := Color("f7c64a")
 const DUST := Color("8a7a6a")
 
 var cave                                          # CaveScene
+var stop_hit := STOP_HIT
 var shake := Juice.Shake.new()
 var stop := 0                                     # frames of hit-stop left
 var edge: TextureRect
@@ -71,7 +72,7 @@ func _freeze(on: bool) -> void:
 ## shakes harder, plays the monster's poof and lets its light out as motes.
 func hit(m: CaveMonster, killed: bool) -> void:
 	if not killed:
-		hit_stop(STOP_HIT)
+		hit_stop(stop_hit)
 		shake.add(1, 4)
 		Juice.burst(cave, m.position, SPARK, 6, 90.0, 0.2)
 		return
