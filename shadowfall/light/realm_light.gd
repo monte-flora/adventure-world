@@ -10,7 +10,7 @@ extends Node2D
 ## paths, foes and hero stay readable at stage 3 (until 2026-12-30 it was #2e2c4d: 90% near-black).
 const TINT := [Color("8a86b8"), Color("7974a4"), Color("6c67a2"), Color("67629b")]
 ## Lands whose own ground is dark get this much more light, eased in as you cross over (`land`).
-const LIFT := {"shadowgate": 1.24, "drowned_mere": 1.13, "umbral_reach": 1.27}
+const LIFT := {"shadowgate": 1.24, "drowned_mere": 1.22, "umbral_reach": 1.27}
 const LIFT_SPEED := 0.2                # of the lift a second
 const WARM := Color("ffc56a")         # lantern gold (outside Shadowfall 32: light, not a pixel)
 const LANTERN := 170.0                # px radius, like LightPool.LANTERN (was 130; playtest 2026-12-18)
