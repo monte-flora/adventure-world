@@ -91,6 +91,7 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	var out: Array[Sprite2D] = []
 	var gates := {}
 	var stones := {}
+	var chests := {}
 	for d in decor_spots(world):
 		var s := Sprite2D.new()
 		s.name = "decor_" + d.name
@@ -106,10 +107,13 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 				gates[c] = s
 		elif d.name == LANDMARKS["L"]:
 			stones[d.cell] = s
+		elif d.name == LANDMARKS["T"]:
+			chests[d.cell] = s
 		elif d.name == LANDMARKS["P"]:
 			for l in WorldMap.prop_meta(d.art).get("lights", []):
 				light(s, d.name, Vector2(l[0], l[1]) - d.anchor, float(l[2]))
 	world.set_meta("waystones", stones)
+	world.set_meta("chests", chests)
 	refresh_gates(world, gates)
 	return {"sprites": out, "gates": gates}
 

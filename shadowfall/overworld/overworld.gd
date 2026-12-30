@@ -102,6 +102,7 @@ func build(w: WorldMap) -> void:
 	add_child(entities)
 	prop_sprites = RealmProps.build(w, entities, canopy)
 	decor = RealmProps.scatter(w, entities)
+	MapChest.refresh(self)
 	painted.apply(prop_sprites + decor.sprites, decor.gates, objects)
 	Game.changed.connect(_on_game_changed)
 	tiles.refresh(objects, waystone_lit)
@@ -263,6 +264,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if p != null:
 		get_viewport().set_input_as_handled()
 		talk(p)
+	elif MapChest.open_near(self):
+		get_viewport().set_input_as_handled()
 	elif world.at(hero.cell()) == "L":
 		travel_from(hero.cell())
 
@@ -540,6 +543,7 @@ func _waystone_glows() -> void:
 func _on_game_changed() -> void:
 	_waystone_glows()
 	tiles.refresh(objects, waystone_lit)
+	MapChest.refresh(self)
 	RealmProps.refresh_gates(world, decor.get("gates", {}))
 	_show_people()
 	gates_layer.queue_redraw()
