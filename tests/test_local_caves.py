@@ -72,6 +72,7 @@ def test_mask_size_and_place(tmp_path):
     ok(m[0] == [True] * 6 and m[1] == [True, False, False, False, False, True] and m[2] == [True, False, True, True, False, True],
        "# is rock, the rest (S, E, air) is not: %s" % m)
     ok(lc.mask(["##", "#"]) == [[True, True], [True, False]], "a short row is padded with air")
+    ok(lc.mask(["#F.B"]) == [[True, True, False, False]], "a secret wall (F) is painted as rock, not as a doorway")
     ok(not lc.is_dark(settings) and lc.is_dark(lc.load_rows(os.path.join(lv, "shadow", "1_dark.txt"))[1]), "dark: yes")
     ok(lc.air_size(72, 20) == (1792, 496), "about 0.9 MP in the cave's shape, multiples of 16: %s" % (lc.air_size(72, 20),))
     ok(lc.air_size(1000, 1) == (2048, 256) and lc.air_size(20, 20) == (944, 944), "kept within 256..2048")

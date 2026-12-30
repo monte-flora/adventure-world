@@ -102,8 +102,8 @@ func build(lf: LevelFile, from_file := "") -> void:
 	if paint:
 		painting = CaveArt.backdrop(paint, lf.width, lf.height)
 		add_child(painting)
-		for i in 3:
-			parallax[i].visible = false           # the painting covers the whole cave
+		for p in parallax:
+			p.visible = false                     # the painting covers the whole cave; the front rocks would sit on it as dark blobs
 	map = TileMapLayer.new()
 	map.tile_set = _tileset()
 	add_child(map)

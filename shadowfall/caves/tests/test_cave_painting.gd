@@ -38,6 +38,7 @@ func test_a_painting_fills_the_cave_behind_the_blocks() -> void:
 		check(mat != null and mat.shader.resource_path == "res://light/painted_gloom.gdshader",
 			"the painted gloom grade applies to it (not the banding palette swap)")
 	check(not cave.parallax[0].visible, "the parallax behind it is hidden")
+	check(not cave.parallax[3].visible, "and the front rocks: no dark half circles and triangles over the painting")
 	check(cave.map.get_used_cells().size() > 50, "the blocks are all there")
 	CaveArt.polish_root = ""
 
