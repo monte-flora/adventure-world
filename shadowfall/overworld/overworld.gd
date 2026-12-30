@@ -511,31 +511,42 @@ func _on_monster_died(m: MapMonster) -> void:
 
 const PREY_NEAR := 20.0                       # squares from the hero a hunted foe comes at, or more ...
 const PREY_FAR := 34.0                        # ... and less, if there is room
-const PREY_TRIES := 12
 
 
 ## A quest that asks for foes never runs out of them: with none left that you can walk to, one more
 ## comes, out of sight but near if you are in that land.
 func _send_prey() -> void:
-	if realm != "light":
+	var hunts := Quests.hunts()
+	if realm != "light" or hunts.is_empty():
 		return
 	var here := hero.cell()
-	for hunt: Array in Quests.hunts():
+	var reach := _reach(here)
+	for hunt: Array in hunts:
 		var id := WorldMap.realm_id(hunt[0])
 		if monsters.any(func(m): return is_instance_valid(m) and hunt[1] in ["any", m.kind] \
-				and world.land(m.born) == id and not world.path(here, m.born).is_empty()):
+				and world.land(m.born) == id and reach.has(m.born)):
 			continue
-		var pool := world.cells.keys().filter(func(p): return world.land(p) == id and world.cells[p] in "GF" \
+		var pool := reach.keys().filter(func(p): return world.land(p) == id and world.cells[p] in "GFB" \
 				and (p - here).length() > PREY_NEAR)
-		pool.shuffle()
 		var near := pool.filter(func(p): return (p - here).length() < PREY_FAR)
-		for at: Vector2i in (near + pool).slice(0, PREY_TRIES):
-			if world.path(here, at).is_empty():
-				continue
+		if not pool.is_empty():
 			var m := MapMonster.new()
-			m.setup(world, hero, MapMonster.kind_for(id, 0) if hunt[1] == "any" else hunt[1], at, randi())
+			var kind: String = MapMonster.kind_for(id, 0) if hunt[1] == "any" else hunt[1]
+			m.setup(world, hero, kind, (pool if near.is_empty() else near).pick_random(), randi())
 			_add_monster(m)
-			break
+
+
+## Every square you can walk to from `from` with the Stones you hold.
+func _reach(from: Vector2i) -> Dictionary:
+	var seen := {from: true}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_back()
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			if not seen.has(p + d) and world.walkable(p + d):
+				seen[p + d] = true
+				queue.append(p + d)
+	return seen
 
 
 func _spawn_monsters() -> void:
