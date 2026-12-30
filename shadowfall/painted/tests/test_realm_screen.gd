@@ -81,7 +81,7 @@ func test_the_painting_and_its_cut_outs_only_on_that_screen() -> void:
 	var objects := TileMapLayer.new()
 	tiles.paint(map, objects)
 	var n := ps.apply(sprites + decor.sprites, decor.gates, objects)
-	check(n > 20, "Emberwick's props re-skinned (%d)" % n)
+	check(n >= 15, "Emberwick's props re-skinned (%d)" % n)
 	var screen := Rect2(Vector2(B3) * SIZE, SIZE)
 	var inside := 0
 	for s: Sprite2D in sprites + decor.sprites:

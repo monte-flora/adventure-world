@@ -5,7 +5,7 @@ landmark: The Ember Beacon
 says: The last hearth fire of the realm still burns here. Warden Maera keeps it. Speak with her at the fire.
 about: Home. Open from the start: the Weepingwold. Ivy cliffs (Y) to Hollowcrown, rubble (O) to the Mere, thorns (K) to the Mirefen: you see all three from here.
 home: 29 57
-village: Emberwick 32.5 61
+village: Emberwick 32 61
 mine: stone/1_the_crumbling_vigil.txt 28 10
 mine: caves/01_the_easy_moss_cave.txt 37 69
 mine: caves/02_the_vine_garden.txt 3 43
