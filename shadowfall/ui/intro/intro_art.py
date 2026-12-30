@@ -84,7 +84,8 @@ LAYERS = {
                 "stretched out straight in front of him, the palm open and empty, the fingers spread, reaching out over "
                 "the city. He holds nothing. The sun stays far away in the sky above his hand."),
     # not in the movie: a story card's picture (rules/data/story.json). No stand-in: without it the card is black
-    "mem_eight": (41, [], ", with warm gold only in the small flame",
+    # (the model paints nine rulers; the one in use has the ninth painted out by hand)
+    "mem_eight": (43, [], ", with warm gold only in the small flame",
                   "Exactly eight people in crowns, no more, sit on eight tall stone chairs in a wide ring round one small "
                   "guttering flame on the floor of a vast black hall, seen from high above and behind: two at the far side, two on the left, "
                   "two on the right, two near us with their backs to us. All are small in a huge dark space. Close behind the "
