@@ -119,6 +119,9 @@ func moves(c: Vector2i) -> Array:
 				continue                                    # you rise 3 before you can steer: no time left to go over
 			if _landable(t) and _arc_clear(c, t, maxi(dy, 0)):
 				out.append(["launch" if lift > 3 else "jump", t])
+	for p in _platforms():                           # ride a moving platform (P, U) from one side to another
+		for t in _ride_ends(p, c):
+			out.append(["ride", t])
 	if _l(c) in CaveTiles.CLIMB or _l(c + Vector2i.DOWN) in CaveTiles.CLIMB:
 		var u := c
 		while _l(u) in CaveTiles.CLIMB or (u == c and _l(u + Vector2i.DOWN) in CaveTiles.CLIMB):
@@ -135,6 +138,117 @@ func moves(c: Vector2i) -> Array:
 				out.append(["climb", dn])
 				break
 	return out
+
+
+## The cave's moving platforms (a P row or a U block whose track has two different ends).
+func _platforms() -> Array:
+	var out := []
+	for p in cave.props.get_children():
+		if p is CaveProps.Platform and p.a.distance_to(p.b) >= 1.0:
+			out.append(p)
+	return out
+
+
+## The first cell you can land on beside a platform's end, from one row above its top down 3.
+func _step_off(col: int, row: int) -> Array:
+	for dy in 4:
+		var t := Vector2i(col, row - 1 + dy)
+		if _landable(t):
+			return [t]
+		if not _free(t):
+			break
+	return []
+
+
+## Where a ride on platform p that starts beside it at c can end: the cells at its other stops.
+## P (side to side): on at one end of the row, off at the other. U (up and down): on at one height, off
+## at any other, on either side.
+func _ride_ends(p, c: Vector2i) -> Array:
+	var out := []
+	var left := int(p.a.x / T)
+	var wide := int(p.size.x / T)
+	var top := int(p.a.y / T)
+	if is_equal_approx(p.a.y, p.b.y):                # P: columns left .. right, its top is the top of row `top`
+		var right := int(p.b.x / T) + wide - 1
+		if c.y < top - 1 or c.y > top + 1:             # level with it, or a jump up of 1 or 2
+			return out
+		if c.x == left - 1:
+			out.append_array(_step_off(right + 1, top))
+		elif c.x == right + 1:
+			out.append_array(_step_off(left - 1, top))
+		return out
+	var bottom := int(p.b.y / T)                     # U: its top rides from the top of row `top` to row `bottom`
+	if (c.x != left - 1 and c.x != left + wide) or c.y + 1 < top or c.y + 1 > bottom:
+		return out
+	for row in range(top - 1, bottom):
+		for col: int in [left - 1, left + wide]:
+			var t := Vector2i(col, row)
+			if t != c and absi(row - c.y) > 2 and _landable(t):
+				out.append(t)
+	return out
+
+
+## The platform whose ride from `from` can end at t.
+func _platform_for(from: Vector2i, t: Vector2i):
+	for p in _platforms():
+		if t in _ride_ends(p, from):
+			return p
+	return null
+
+
+## Ride: wait for the platform at your side, get on, stay in its middle, get off at t.
+func _ride(from: Vector2i, t: Vector2i) -> void:
+	var p = _platform_for(from, t)
+	if p == null:
+		return
+	var side_to_side: bool = is_equal_approx(p.a.y, p.b.y)
+	var on_x: float = p.a.x if (side_to_side and from.x < int(p.a.x / T)) else p.b.x
+	var on_y := (from.y + 1) * T
+	for i in 900:                                    # wait for it to come to your side (or your height)
+		_fight()
+		var near: bool = absf(p.position.x - on_x) < 10.0 if side_to_side else absf(p.position.y - on_y) < 8.0
+		if near:
+			break
+		await _frames()
+		if _done():
+			return
+	var feet := h.position.y + HeroSide.SIZE.y / 2.0
+	if feet > p.position.y + 6.0:                    # its top is above your feet: jump up onto it
+		h.jump_pressed = true
+		h.jump_held = true
+	for i in 120:                                    # get on: to its middle
+		var dx: float = p.position.x + p.size.x / 2.0 - h.position.x
+		h.ix = clampf(dx / 8.0, -1.0, 1.0)
+		await _frames()
+		if _done():
+			return
+		if absf(dx) < 6.0 and h.is_on_floor():
+			break
+	h.jump_held = false
+	var off_y := (t.y + 1) * T
+	for i in 1200:                                   # ride: stay in the middle until it is at t's side
+		_fight()
+		var dx: float = p.position.x + p.size.x / 2.0 - h.position.x
+		h.ix = clampf(dx / 8.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+		var there: bool
+		if side_to_side:
+			there = absf(p.position.x - (p.b.x if t.x > from.x else p.a.x)) < 6.0
+		else:
+			there = p.position.y <= off_y + 3.0 and p.position.y > off_y - 14.0
+		if there and h.is_on_floor():
+			break
+		if not h.is_on_floor() and i > 30 and h.position.y > p.position.y + 40.0:
+			return                                   # fell off: plan again
+		await _frames()
+		if _done():
+			return
+	var tx := _cx(t)
+	for i in 90:                                     # step off
+		var dx := tx - h.position.x
+		h.ix = clampf(dx / 8.0, -1.0, 1.0)
+		await _frames()
+		if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
+			break
 
 
 func _walkable(a: Vector2i, b: Vector2i) -> bool:
@@ -279,6 +393,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 	var tx := _cx(t)
 	var floor_y := (t.y + 1) * T
 	match kind:
+		"ride":
+			await _ride(from, t)
 		"walk", "drop":
 			for i in 90:
 				_fight()
