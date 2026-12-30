@@ -40,6 +40,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] 3. The voice, the lantern's weight, Aldric, the night at the Gate.
   - [~] 4. Everyone's lines, the map's order, a main quest that moves on.
   - [~] 5. Shadowfall: visions, the brother, the Last Forge.
+  - [~] Hrefna offers the side quest "Wolves of the Pass" once her chapter is done (asked 2026-12-30).
   - [ ] 6. The seven guardians (after the new caves' slice).
 
 ## Now: being built in parallel sessions (asked 2026-11-08)

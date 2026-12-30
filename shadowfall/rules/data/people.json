@@ -797,6 +797,18 @@
     "start": [
      {
       "if": [
+       "quest_step:wolves_of_the_pass:1"
+      ],
+      "say": [
+       "Five. The pass is quiet. I'd forgotten what that sounds like.",
+       "Take this. It keeps the hand still when something is looking back at you."
+      ],
+      "do": [
+       "finish_quest:wolves_of_the_pass"
+      ]
+     },
+     {
+      "if": [
        "quest_step:main_frost:3"
       ],
       "say": [
@@ -821,6 +833,16 @@
      },
      {
       "if": [
+       "flag:ending:mercy",
+       "quest_new:wolves_of_the_pass"
+      ],
+      "say": [
+       "Days are an hour short. One sun for eight lands. I can count."
+      ],
+      "next": "wolves"
+     },
+     {
+      "if": [
        "flag:ending:mercy"
       ],
       "say": [
@@ -837,6 +859,24 @@
      },
      {
       "if": [
+       "quest_active:wolves_of_the_pass"
+      ],
+      "say": [
+       "Five, {hero}. Stand still in the snow long enough and they'll come to you."
+      ]
+     },
+     {
+      "if": [
+       "quest_done:main_frost",
+       "quest_new:wolves_of_the_pass"
+      ],
+      "say": [
+       "The pack's gone north. They looked at me as they went. I didn't care for it."
+      ],
+      "next": "wolves"
+     },
+     {
+      "if": [
        "quest_done:main_frost"
       ],
       "say": [
@@ -846,6 +886,24 @@
      {
       "say": [
        "Not now. I'm tracking."
+      ]
+     }
+    ],
+    "wolves": [
+     {
+      "say": [
+       "Five wolves stayed behind, in the pass. A pack doesn't split for nothing. Thin them for me?"
+      ],
+      "choices": [
+       {
+        "text": "I'll see to it.",
+        "do": [
+         "start_quest:wolves_of_the_pass"
+        ]
+       },
+       {
+        "text": "Not now."
+       }
       ]
      }
     ]

@@ -218,6 +218,25 @@ func test_wrens_hound_can_still_be_asked_for() -> void:
 		check_eq(Quests.status("lost_hound"), "active", "with %d Stones" % n)
 
 
+func test_hrefna_offers_the_wolves_of_the_pass() -> void:
+	for ending in ["", "kill", "seal", "mercy"]:
+		check(_line("hrefna", 4) != "" and Conversation.new("hrefna").node.get("next", "") == "", "not before her chapter is done")
+		_line("hrefna", 5, ending)
+		_talk("hrefna", [1])
+		check_eq(Quests.status("wolves_of_the_pass"), "new", "'Not now' leaves it open")
+		_talk("hrefna", [0])
+		check_eq(Quests.step("wolves_of_the_pass"), 0, "taken on %s" % ending)
+		if ending == "":
+			check(Conversation.new("hrefna").page().begins_with("Five, "), "a reminder")
+		for i in 5:
+			Quests.event("defeat:frost:frost_wolf")
+		check_eq(Quests.step("wolves_of_the_pass"), 1, "five wolves")
+		_talk("hrefna")
+		check_eq(Quests.status("wolves_of_the_pass"), "done", "back to her")
+		check(Game.gold == 40 and Sigils.owned().has("steady"), "her thanks")
+		check(Conversation.new("hrefna").node.get("next", "") == "", "and she asks no more")
+
+
 func test_every_page_fits_the_box() -> void:
 	Game.flags["hero_name"] = "Wanderer"
 	for p in RulesData.get_file("people")["people"]:
