@@ -29,7 +29,7 @@ const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "sm
 	"mirefen_hag_hut": MARSH, "mirefen_wisp_lantern": MARSH, "mirefen_wisp_lantern_2": MARSH,
 	"umbral_reach_ruined_shrine": WISP, "umbral_reach_wisp_fire": WISP, "umbral_reach_wisp_fire_2": WISP,
 	"umbral_reach_weeping_throne": WISP, "umbral_reach_candle_ring": GLINT,
-	"umbral_reach_ruined_arch": GLINT, "umbral_reach_ruined_arch_2": GLINT}
+	"umbral_reach_ruined_arch": GLINT, "umbral_reach_ruined_arch_2": GLINT, "portal": WISP}
 
 
 ## Adds one Sprite2D per prop to `sorted` (a y-sorted node); front rows to `over` if given.
@@ -79,6 +79,9 @@ const REEDS := {"mirefen": ["mirefen_reeds", "mirefen_reeds_3", "mirefen_sedge",
 const REED_BED := 5
 const GATE_HEAPS := {"O": "rubble_heap"}      # a straight run of these is ONE picture: <name>_wide or _tall (+ _5 for a run of 4 or 5)
 const GATE_ROCK := "riven_boulder"            # a `gate:` rock (the Riven Gap)
+## The letters that are one thing to find, each with its painted picture (a missing one keeps the old tile).
+const LANDMARKS := {"P": "portal", "+": "signpost", "T": "chest", "V": "vent", "L": "waystone_unlit"}
+const LIT_STONE := "waystone"                 # a waystone once you lit it
 const FOREST := ["oak", "pine", "dead_tree"]
 
 
@@ -87,6 +90,7 @@ const FOREST := ["oak", "pine", "dead_tree"]
 static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	var out: Array[Sprite2D] = []
 	var gates := {}
+	var stones := {}
 	for d in decor_spots(world):
 		var s := Sprite2D.new()
 		s.name = "decor_" + d.name
@@ -100,6 +104,12 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 		if d.gate:
 			for c in d.cells:
 				gates[c] = s
+		elif d.name == LANDMARKS["L"]:
+			stones[d.cell] = s
+		elif d.name == LANDMARKS["P"]:
+			for l in WorldMap.prop_meta(d.art).get("lights", []):
+				light(s, d.name, Vector2(l[0], l[1]) - d.anchor, float(l[2]))
+	world.set_meta("waystones", stones)
 	refresh_gates(world, gates)
 	return {"sprites": out, "gates": gates}
 
@@ -131,6 +141,8 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 			name = GATE_ROCK
 		elif GATE_PROPS.has(ch):
 			name = GATE_PROPS[ch]
+		elif landmark(ch) != "":
+			name = landmark(ch)
 		elif ch in "FX" and (p.x + p.y) % 2 == 0 and not world.prop_cover.has(p):
 			var kinds: Array = land.get("forest" if ch == "F" else "crags", [])
 			if kinds.is_empty() and ch == "X":
@@ -146,7 +158,7 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 		if name == "":
 			continue
 		var art := name
-		if GATE_PROPS.has(ch) and not world.gates.has(p):
+		if (GATE_PROPS.has(ch) or LANDMARKS.has(ch)) and not world.gates.has(p):
 			var k := RealmTiles.variant(p, GATE_VARIANTS)
 			if k > 0 and texture("%s_%d" % [name, k + 1]) != null and not WorldMap.prop_meta("%s_%d" % [name, k + 1]).is_empty():
 				art = "%s_%d" % [name, k + 1]
@@ -184,6 +196,20 @@ static func _heap(world: WorldMap, p: Vector2i, ch: String) -> Dictionary:
 			cells.append(Vector2i(x, y))
 	return {"name": name, "art": art, "at": Vector2((a.x + b.x + 1) / 2.0, b.y + 0.95) * float(LevelFile.TILE),
 		"anchor": Vector2(m.anchor[0], m.anchor[1]), "cell": p, "cells": cells, "gate": true}
+
+
+## The painted picture of a landmark letter, or "" when the letter is none or its picture is missing.
+static func landmark(ch: String) -> String:
+	var name: String = LANDMARKS.get(ch, "")
+	return name if name != "" and texture(name) != null and not WorldMap.prop_meta(name).is_empty() else ""
+
+
+## Each waystone's picture: cold, or glowing once lit.
+static func refresh_waystones(world: WorldMap, lit: Callable) -> void:
+	var stones: Dictionary = world.get_meta("waystones", {})
+	for p in stones:
+		if is_instance_valid(stones[p]):
+			(stones[p] as Sprite2D).texture = texture(LIT_STONE if lit.call(p) else LANDMARKS["L"])
 
 
 ## Shows each gate's sprite only while the gate is shut.

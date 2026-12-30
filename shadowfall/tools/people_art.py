@@ -7,6 +7,7 @@ as the old sheets (people_<who>.json is copied, never changed).
 
   python3 shadowfall/tools/people_art.py paint [WHO ...] [--redo] [--seed N]   (heavy: through ~/local-art-test/tools/heavy.sh)
   python3 shadowfall/tools/people_art.py build [WHO ...]                       -> $REALM_ART_OUT/set/sheets/people_<who>.png + .json
+  python3 shadowfall/tools/people_art.py monsters [WHO ...]                    paints (heavy) and builds the MONSTERS
   python3 shadowfall/tools/people_art.py sheet [OUT.png]                       everyone, 4x
 """
 import argparse
@@ -63,6 +64,18 @@ PEOPLE = {
     "wayfarer": ("wanderer with brown skin, a wide faded red hat and a long worn dark red cloak over brown clothes", 44),
     "woodsman": ("broad red-bearded woodsman with a flat green cap, a dark green wool shirt with rolled sleeves and brown trousers", 43),
 }
+# the map monsters repainted for this set (the others keep their old sheets). One side view each; the frames are made by code.
+BEAST = ("One single %s, seen exactly from the side, walking to the right, the whole body in view, detailed hand-painted pixel art game "
+         "sprite, crisp pixels, a dark outline, light from the top left, muted colours, melancholy dark fantasy, not cute, not cartoon. "
+         "No text, no ground, no shadow. The background is one flat solid pure %s everywhere.")
+# who: (what it looks like, cell px, width px, a lighter upper edge so a dark beast reads on dark ground,
+#       a tint, where its ember eye is: x, y in the cell)
+MONSTERS = {
+    "thornling": ("small hunched creature like a walking dead thorn bush, its round back a tangle of dry brown twigs, long pale thorns and a few withered "
+                  "tan leaves sticking out raggedly, low on four short root legs, a small dark hollow face with one glowing orange eye", 32, 30, None, None, (23, 18)),
+    "umbral_hound": ("gaunt shadow hound like a starved wolf, charcoal-grey ragged fur with pale ash-grey fur along its back, visible ribs, "
+                     "long legs, a glowing ember-orange eye", 64, 58, (150, 144, 172), (0.70, 0.64, 0.84), (51, 27)),
+}
 SEEDS = {"smith": 11}
 LEFT = ("bogger", "child", "ferryman", "fisher", "hunter", "knight", "mourner", "northman", "peasant", "smith", "trader", "warden",
         "watchman", "wayfarer", "woodsman")       # painted looking left: the side view is mirrored (the game's side rows face right)
@@ -80,6 +93,54 @@ def cmd_paint(names, seed, redo):
             print("%-10s %.0f s" % (who, s), flush=True)
 
 
+def cmd_monsters(names, seed, redo):
+    """Paints what is missing (heavy) and builds monster_<who>.png: the old sheet's cells, rows and .json."""
+    os.makedirs(RAW, exist_ok=True)
+    os.makedirs(SHEETS, exist_ok=True)
+    for who in names or list(MONSTERS):
+        what, cell, width, rim, tint, eye = MONSTERS[who]
+        raw = os.path.join(RAW, "monster_%s.png" % who)
+        if redo or not os.path.exists(raw):
+            ra.paint(BEAST % (what, GREEN), raw, seed, (768, 640))
+        cut = ra.cut_out(Image.open(raw).convert("RGB"))
+        height = min(cell - 6, round(width * cut.height / cut.width))
+        rgb, solid = small(cut, height, width)
+        if tint:
+            rgb = (rgb * np.array(tint)).astype(np.uint8)
+        if rim:                                      # a pale edge just inside the outline, along the back and head
+            pad = np.pad(solid, 1)
+            ink = solid & pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:]
+            edge = ink & ~np.roll(ink, 1, axis=0)
+            rgb = np.where(edge[..., None], (rgb * 0.35 + np.array(rim) * 0.65).astype(np.uint8), rgb)
+        h, w = solid.shape
+        fig = np.zeros((cell, cell, 4), dtype=np.uint8)
+        y, x = cell - h - 1, (cell - w) // 2
+        fig[y:y + h, x:x + w] = np.dstack([rgb, solid * 255])
+        fig[fig[..., 3] == 0] = 0
+        fig[eye[1], eye[0]:eye[0] + 2] = [(255, 176, 74, 255), (240, 96, 40, 255)]
+        meta = json.load(open(os.path.join(OLD, "monster_%s.json" % who)))
+        sheet = np.asarray(Image.open(os.path.join(OLD, "monster_%s.png" % who)).convert("RGBA")).copy()
+        assert meta["cell"] == [cell, cell] and meta["anims"]["poof"]["row"] == 3, who
+        flash = fig.copy()
+        flash[fig[..., 3] > 0] = (240, 236, 228, 255)
+        lunge = max(1, cell // 24)
+        rows = [[frame(fig, "dog", "side", k, True) for k in range(4)],
+                [shifted(fig, 0, -lunge), shifted(frame(fig, "dog", "side", 0, True), 0, lunge), fig], [flash, fig]]
+        for r, cells in enumerate(rows):             # the last row, the puff of smoke, stays
+            sheet[r * cell:(r + 1) * cell] = 0
+            for k, c in enumerate(cells):
+                full = c[..., 3] > 0                 # only what hangs together: a crumb the parted legs left behind goes
+                body = np.zeros_like(full)
+                body[cell - h // 2 - 1] = full[cell - h // 2 - 1]
+                for _ in range(3 * cell):
+                    body |= full & sum(np.roll(body, s, axis=a) for s in (1, -1) for a in (0, 1)).astype(bool)
+                c = np.where(body[..., None], c, 0)
+                sheet[r * cell:(r + 1) * cell, k * cell:(k + 1) * cell] = c
+        Image.fromarray(sheet).save(os.path.join(SHEETS, "monster_%s.png" % who))
+        shutil.copy(os.path.join(OLD, "monster_%s.json" % who), SHEETS)
+        print("%-10s %dx%d" % (who, w, h))
+
+
 def views(who):
     """The three cut-out figures of the picture, left to right (None when there are not three)."""
     img = Image.open(os.path.join(RAW, who + ".png")).convert("RGB")
@@ -90,9 +151,9 @@ def views(who):
     return out if all(out) else None
 
 
-def small(cut, height):
+def small(cut, height, widest=CELL[0] - 4):
     """A figure at game size: crisper, a step brighter and richer than a prop (no master palette), outlined. (rgb, solid)"""
-    height = min(height, round((CELL[0] - 4) * cut.height / cut.width) + 2)        # a dog from the side is as long as the cell
+    height = min(height, round(widest * cut.height / cut.width) + 2)        # a dog from the side is as long as the cell
     width = max(6, round(cut.width * (height - 2) / cut.height))
     rgb, solid = ra.scale_to(cut, width, height - 2)
     img = Image.fromarray(rgb).filter(ImageFilter.UnsharpMask(1.2, 90, 2))      # small faces and folds stay crisp
@@ -212,13 +273,15 @@ def cmd_sheet(dst):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["paint", "build", "sheet"])
+    ap.add_argument("cmd", choices=["paint", "build", "sheet", "monsters"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "sheet":
         return cmd_sheet(a.names[0] if a.names else os.path.join(ra.OUT, "people.png"))
+    if a.cmd == "monsters":
+        return cmd_monsters(a.names, a.seed, a.redo)
     names = a.names or list(PEOPLE)
     (cmd_paint(names, a.seed, a.redo) if a.cmd == "paint" else cmd_build(names))
 
