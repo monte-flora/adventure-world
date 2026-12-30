@@ -44,6 +44,22 @@ func test_shots_in_card_order_with_one_short_line_each() -> void:
 	_after()
 
 
+## The real key, not press(): the last one takes the title away while it is still handling it.
+func test_space_on_the_last_shot_is_no_error() -> void:
+	for action in ["jump", "pause"]:
+		var m := await _movie()
+		var title = Scenes.screen
+		while action == "jump" and m.index < 4:
+			title.press("jump")
+		var ev := InputEventAction.new()
+		ev.action = action
+		ev.pressed = true
+		title._unhandled_input(ev)                       # a script error here fails the test
+		await frames(2)
+		check_eq(Scenes.current, "overworld", action + ": on to the realm")
+		_after()
+
+
 func test_esc_skips_the_rest() -> void:
 	var m := await _movie()
 	Scenes.screen.press("interact")                      # G works like SPACE

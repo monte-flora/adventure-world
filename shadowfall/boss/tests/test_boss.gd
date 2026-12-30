@@ -110,6 +110,33 @@ func test_eclipse_phase() -> void:
 	check(f.echoes.size() == 2 and f.echoes[0] != f.echoes[1], "he calls 2 lieutenants")
 
 
+## His glowing eyes sit on the eyes of his sheet (the drawn one, or the painted one if it is installed).
+func test_eyes_on_the_face_in_every_pose() -> void:
+	Scenes.goto("boss")
+	await physics_frames(2)
+	var s = Scenes.screen
+	s.set_physics_process(false)
+	var img: Image = ArtSheet.texture("shadow_king").get_image()
+	for anim in ["idle", "float", "cast", "summon", "blade", "hurt"]:
+		s.king_spr.play(anim)
+		s.king_spr.pause()
+		for i in s.king_spr.sprite_frames.get_frame_count(anim):
+			if anim == "hurt" and i == 0:                # all white: no eyes to compare with
+				continue
+			s.king_spr.frame = i
+			s.king_spr.flip_h = false
+			var right: PackedVector2Array = s.king_eyes()
+			s.king_spr.flip_h = true
+			var left: PackedVector2Array = s.king_eyes()
+			var cell := Vector2(ArtSheet.region("shadow_king", anim, i).position)
+			for k in 2:
+				var at: Vector2 = s.king_spr.transform.affine_inverse() * right[k] - s.king_spr.offset + Vector2(ArtSheet.cell("shadow_king")) / 2.0
+				var c := img.get_pixelv(Vector2i((cell + at).floor()))
+				check(c.a > 0.5 and c.b > 0.25 and c.b > c.g * 1.5, "%s %d: eye %d is on violet (%s)" % [anim, i, k, c.to_html()])
+				check(is_equal_approx(left[k].x - s.king_spr.position.x, s.king_spr.position.x - right[k].x), "%s %d: mirrored when he turns" % [anim, i])
+				check_eq(left[k].y, right[k].y, "%s %d: as high" % [anim, i])
+
+
 func test_fall_phase() -> void:
 	var f := ThroneFight.new(3)
 	f.phase = 2

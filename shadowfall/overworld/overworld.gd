@@ -41,6 +41,8 @@ var talking := false
 var screen: CanvasLayer                       # the shop or forge, while open (ui/)
 const ON_TOP := "HL+TVPC"                    # on these squares he stands in front of the picture (a door, a waystone ...)
 const TALK_REACH := 1.4 * TILE                # px from the hero to a person you face
+const TALK_ROOM := 48.0                       # px below a person where the hero no longer covers them
+const TALK_Z := 5                             # the two who talk: over the roofs and trees around them
 var heal := LumenHeal.new()                   # Q, standing still: a Lumen charge becomes a heart
 ## Game feel (docs/teen/gameplay §4): hit-stop freezes hero and monsters for a few frames.
 const STOP_HIT := 3
@@ -214,7 +216,7 @@ func _physics_process(_dt: float) -> void:
 	cam.position = hero.position + (hero.velocity * LOOK_AHEAD).limit_length(LOOK_MAX)
 	heal.step(Input.is_action_pressed("heal"), hero.velocity.length() < 1.0)
 	var c := hero.cell()
-	if c != last_cell:
+	if c != last_cell and not talking:        # a step back to talk is no step on the map
 		last_cell = c
 		_arrive(c)
 
@@ -358,6 +360,10 @@ func talk(p: Person) -> String:
 	hero.velocity = Vector2.ZERO
 	_freeze(true)
 	p.face(hero.position)
+	var stood := hero.position
+	var back := _step_back(p)
+	for who: Node2D in [hero, p]:
+		who.z_index = TALK_Z
 	Audio.duck(true)
 	var c := Conversation.new(p.id)
 	var picture := _talk_picture(c.node.get("pic", ""))
@@ -372,12 +378,28 @@ func talk(p: Person) -> String:
 		await screen.closed
 		screen = null
 	Audio.duck(false)
+	if back:
+		back.kill()
+	hero.position = stood
+	hero.z_index = 0
+	p.z_index = 0
 	_freeze(false)
 	talking = false
 	_show_people()
 	_send_prey()                              # the talk may have asked for a hunt
 	Story.play_due(self)                      # the talk may have given a Stone
 	return then
+
+
+## The hero, talking to someone from below, is drawn over them: for the talk he stands a little further down,
+## so both are seen, whatever is on that square (talk() puts him back). null when he covers nobody.
+func _step_back(p: Person) -> Tween:
+	var d := hero.position - p.position
+	if d.y <= absf(d.x) or d.y >= TALK_ROOM:
+		return null
+	var t := create_tween()
+	t.tween_property(hero, "position:y", p.position.y + TALK_ROOM, 0.15)
+	return t
 
 
 ## A talk's picture (people.json "pic"), under the text box while they speak; null if it isn't there.

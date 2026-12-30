@@ -17,8 +17,8 @@
     "main_home": {
       "title": "The Dawnstone", "main": true, "giver": "maera", "relic": "dawn", "next": "main_woods",
       "steps": [
-        {"text": "Warden Maera waits at the lantern. Go down into the Mine beneath Emberhold and walk out again", "goal": "cave:home", "to": "mine:home"},
-        {"text": "Return to Warden Maera at the lantern", "to": "person:maera"}
+        {"text": "Warden Maera waits at the watch-fire. Go down into the Mine beneath Emberhold and walk out again", "goal": "cave:home", "to": "mine:home"},
+        {"text": "Return to Warden Maera at the watch-fire", "to": "person:maera"}
       ],
       "reward": {"gold": 20}
     },
