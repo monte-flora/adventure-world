@@ -1045,6 +1045,14 @@
    "talk": {
     "start": [
      {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "The Grieving Oak has a leaf on it. One. I've not told anyone. They'd come and look."
+      ]
+     },
+     {
       "say": [
        "The trees moan louder when the gloom thickens. Don't answer them."
       ],
@@ -1200,6 +1208,14 @@
    "move": "pace",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "The ash was cold three days. It's warm underfoot again. I have bought no shoes."
+      ]
+     },
      {
       "say": [
        "The ash falls black now. Even the wyrms have gone quiet."

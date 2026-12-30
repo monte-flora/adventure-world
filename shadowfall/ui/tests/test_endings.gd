@@ -72,7 +72,7 @@ func test_the_robot_wins_and_lands_on_the_choice() -> void:
 		return
 	check(get_tree().paused, "over a still hall")
 	check_eq(Audio.track, "", "in silence")
-	check(c.film.world.get_child_count() == 1, "with the kneeling man")
+	check_eq(c.lines[0], {"pic": "kneel_old"}, "with the kneeling old man")
 	c.press("pause")
 	check_eq(c.line().get("choice"), ["Strike.", "Seal the Gate.", "Take up the crown."], "ESC goes to the choice")
 	c.press("pause")
@@ -236,7 +236,7 @@ func test_return_to_the_throne() -> void:
 func test_everyone_has_a_line_after_mercy() -> void:
 	Game.flags["ending:mercy"] = true
 	for p in RulesData.get_file("people")["people"]:
-		if not Conversation.visible(p["id"]) or p["id"] in ["oswin", "vesh"]:      # they go on as they were
+		if not Conversation.visible(p["id"]):
 			continue
 		var c := Conversation.new(p["id"])
 		check("flag:ending:mercy" in c.node.get("if", []), p["id"] + " speaks of it")

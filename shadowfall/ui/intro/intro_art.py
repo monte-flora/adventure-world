@@ -99,6 +99,14 @@ LAYERS = {
                   "far queen's chair, at the edge of the light, stands one very tall thin figure, only a black "
                   "shape with no face, taller than the chair. The hall is lost in black, and the drawing is dark "
                   "right out to every edge and corner: no bare paper, no pale margin."),
+    # (the one in use: his right hand mirrored from the left, which has all its fingers; the gem made plain)
+    "kneel_old": (102, ["kneel_1", "third_morning"], "",
+                  "The first picture again, the same dark cavern, the same thin grey beam of light, the same kneeling pose seen whole "
+                  "from the front, both hands on the ground, but the man is now the extremely old man of the second picture: the same "
+                  "gaunt deeply wrinkled face, sunken cheeks, long thin white hair and white beard, thin bony arms, the same thin plain silver "
+                  "circlet, torn grey rags. Head bowed, broken. Around him on the rock lie broken pieces of black armour crumbling into "
+                  "heaps of grey ash. One man alone, exactly two arms and two hands with five fingers each."),
+    # (the crown of the one in use is the intro's own crown, set on the hood by hand)
     "stair_down": (72, [], ", with warm gold only in the lantern's light and one small violet glint on the crown",
                    "A narrow steep stone stair goes straight down between two bare black rock walls into total blackness. "
                    "One small hooded traveller in a long dark cloak, seen from behind and above, walks down it in the middle "
@@ -106,6 +114,18 @@ LAYERS = {
                    "lantern at arm's length, the right hand holds a plain drawn sword pointing down and away to the right, low beside the leg. "
                    "Exactly one person, two arms. The lantern lights only a few steps; all below is black. The drawing is "
                    "dark right out to every edge and corner: no bare paper, no pale margin."),
+    # (the one in use is moved up 170 pixels, dark below, so the words do not cover the sword)
+    "blade_breaks": (112, [], ", with bright warm gold only in the fire",
+                     "At the foot of a narrow stone stair in total darkness, close to the ground: a small old iron lantern stands on the stone "
+                     "floor, its glass burst, and a sword has been broken over it: the blade is snapped in two, the hilt half lies on the floor "
+                     "on the left, the point half lies on the floor on the right, apart from each other. Out of the broken lantern a great "
+                     "stream of golden fire and sparks rushes up and spreads out to both sides through the dark, lighting the lowest steps. "
+                     "No people, no hands. The drawing is dark right out to every edge and corner: no bare paper, no pale margin."),
+    "beacon_lantern": (121, [], ", with warm gold only in the lantern's flame and a little in the dawn sky",
+                       "A small old iron lantern with a handle hangs, lit, from one curved iron hook set in the rough stone wall of an old "
+                       "watch tower on the right. It is dawn: behind it a wide pale sky over low misty hills and a few small village roofs far "
+                       "below. The small flame is steady and gold. Nobody is there: no people, no birds. No posts, no beams, no "
+                       "signs. Quiet and empty."),
     "third_morning": (92, [], ", with soft warm gold in the sunrise and on everything it touches",
                       "Exactly three people stand in a huge plain stone gateway at the edge of a dark hall, small in the picture, seen from the side "
                       "in profile, all facing right towards a pale gold sunrise over low misty hills. In front an extremely old frail man, thin and bent, "
@@ -120,8 +140,8 @@ LAYERS = {
 }
 REFS = {"king": os.path.join(UI_ART, "shadow_king_portrait.png"), "hero": os.path.join(UI_ART, "hero_portrait.png")}
 
-# the painter tore the paper's edge round this one: cut to x, y, w, h (then made full size again)
-CROP = {"lands": (98, 45, 1164, 665)}
+# the painter tore the paper's edge round these: cut to x, y, w, h (then made full size again)
+CROP = {"lands": (98, 45, 1164, 665), "beacon_lantern": (24, 8, 1230, 703)}
 
 
 def paint(names, seed=None):
