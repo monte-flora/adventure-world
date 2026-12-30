@@ -232,3 +232,25 @@ func test_a_land_paints_a_role_with_its_own_texture() -> void:
 	check_eq(g.material_at(Vector2i(1, 0)), "mud", "paint: grass mud")
 	check_eq(g.material_at(Vector2i(0, 0)), "cliff", "a missing texture falls back to the shared one")
 	g.free()
+
+
+func test_a_run_of_rubble_is_one_heap() -> void:
+	if RealmProps.texture("rubble_heap_wide_5") == null:
+		return                                   # the painted heaps are local art: without them each square has its own
+	var w := WorldMap.new()
+	w.stitch({"realm/1_t.txt": "at: 0 0\nhome: 0 0\nground: painted\nHGGGGGG\nGOOOOOG\nGGGGGGG\nGOOGGGG"})
+	var root := Node2D.new()
+	var d := RealmProps.scatter(w, root)
+	var heap = d.gates[Vector2i(1, 1)]
+	for x in range(2, 6):
+		check(d.gates[Vector2i(x, 1)] == heap, "square %d of the run shows the same heap" % x)
+	check(d.gates[Vector2i(1, 3)] != d.gates[Vector2i(2, 3)], "a short run keeps one per square")
+	root.free()
+
+
+func test_painted_reeds_are_props_not_tiles() -> void:
+	for ground in ["ground: painted\n", ""]:
+		var w := WorldMap.new()
+		w.stitch({"realm/1_t.txt": "at: 0 0\nhome: 0 0\n%sHGGG\nGBBG" % ground})
+		var o := RealmTiles.new(w).object(Vector2i(1, 1))
+		check(o == ("" if ground else "reeds"), "a reed square with '%s' draws the tile '%s'" % [ground.strip_edges(), o])

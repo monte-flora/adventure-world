@@ -98,13 +98,13 @@ func ground(p: Vector2i) -> String:
 ## What stands on square p now (empty = nothing).
 func object(p: Vector2i) -> String:
 	var ch := world.at(p)
-	if ch in "XYOK" and painted(p):           # painted lands: crags and gates are props (RealmProps.scatter)
+	if ch in "BXYOK" and painted(p):          # painted lands: reeds, crags and gates are props (RealmProps.scatter)
 		return ""
 	if world.gates.has(p):
 		return "" if world.gate_open(p) else "rock"
 	if GATE.has(ch):
 		return "" if world.walkable(p) else GATE[ch]
-	if world.prop_cover.has(p) and ch in "FHMS":  # a prop stands here or hides it (G1): it is the art
+	if world.prop_cover.has(p) and ch in "FHMSC":  # a prop stands here or hides it (G1): it is the art
 		return ""
 	if ch == "F" and painted(p):              # painted lands get their trees from props
 		return ""
