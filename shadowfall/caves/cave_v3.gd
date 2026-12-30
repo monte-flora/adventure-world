@@ -190,6 +190,12 @@ func _tileset() -> TileSet:
 	return ts
 
 
+## "foes": false in the scene's arguments leaves them out (the robot proves the ground, the playtester the fights).
+func _spawn_monsters() -> void:
+	if Scenes.args.get("foes", true):
+		super()
+
+
 func _add_platforms(_col: Color) -> void:
 	pass
 

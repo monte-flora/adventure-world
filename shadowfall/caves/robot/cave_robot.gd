@@ -13,8 +13,10 @@ var cave: CaveScene
 var h: HeroSide
 var log := PackedStringArray()                   # what it did, for a failing test's message
 var _tc                                           # the TestCase (for physics_frames)
+var beaten := false                              # the last run got the lode and out (tests keep it here)
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
 var _left := false                               # it walked out through E
+var v3: V3Moves                                  # what it knows about `format: 3` caves, or null
 var _star_left := true                           # the diamond was still there when it left
 
 
@@ -22,6 +24,8 @@ func _init(c: CaveScene) -> void:
 	cave = c
 	h = c.hero
 	h.set_meta("test", true)
+	if c is CaveV3:
+		v3 = V3Moves.new(self)
 	c.left_cave.connect(func(_f): _left = true; _star_left = _has("*"))
 
 
@@ -39,6 +43,8 @@ func _l(c: Vector2i) -> String:
 
 
 func _free(c: Vector2i) -> bool:
+	if v3:
+		return v3.air(c)
 	var ch := _l(c)
 	if ch == "B" and _dig_ok:
 		return true
@@ -53,6 +59,8 @@ func _jet_fire(c: Vector2i) -> bool:
 
 
 func _support(c: Vector2i) -> bool:
+	if v3:
+		return v3.support(c)
 	var ch := _l(c)
 	return CaveTiles.is_solid(ch) or ch in "=-" or cave.ladder_top(c)
 
@@ -63,11 +71,15 @@ func standable(c: Vector2i) -> bool:
 
 ## Walk, drop or jump here and you stand on something (a ladder's middle you only reach by climbing).
 func _landable(c: Vector2i) -> bool:
+	if v3:
+		return v3.lands(c)
 	return standable(c) and _support(c + Vector2i.DOWN)
 
 
 ## Where the Hero stands now (its cell), or the cell below if it is still in the air.
 func here() -> Vector2i:
+	if v3 and h.state == HeroSide.CLIMB:
+		return v3.hanging()
 	return cave.cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4))
 
 
@@ -75,6 +87,8 @@ func here() -> Vector2i:
 
 ## Moves from a cell: [kind, target]. kind: walk, drop, jump, climb, launch, grab, ride.
 func moves(c: Vector2i) -> Array:
+	if v3:
+		return v3.moves(c)
 	var out := []
 	for d in [-1, 1]:
 		var n := c + Vector2i(d, 0)
@@ -242,6 +256,8 @@ func _pass(c: Vector2i) -> bool:
 
 ## Breadth-first route to any goal cell: a list of [kind, cell].
 func route(goals: Array) -> Array:
+	if v3:
+		v3._lands.clear()
 	var start := here()
 	var prev := {start: null}
 	var q := [start]
@@ -303,6 +319,8 @@ func _fight() -> void:
 
 
 func do_move(kind: String, t: Vector2i) -> void:
+	if v3 and await v3.did(kind, t):
+		return
 	var from := here()
 	var crosses := false
 	for x in range(mini(from.x, t.x), maxi(from.x, t.x) + 1):
@@ -517,6 +535,8 @@ func run(tc, max_moves := 400) -> bool:
 			stuck += 1
 			if _has("*") and stuck > 4:
 				return false
+			continue
+		if path.is_empty() and v3 and here() not in goals and await v3.open_way():
 			continue
 		if path.is_empty():
 			var lever := route(_goals_next_to("L"))

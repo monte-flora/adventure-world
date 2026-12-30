@@ -274,10 +274,10 @@ func _normal_step(steer: float, dt: float) -> void:
 			or (iy > 0.5 and ((on_floor and cave.ladder_below(self)) or (not on_floor and cave.ladder_at(self))))):
 		_grab_ladder()
 		return
+	if feel.mantle > 0 and not on_floor and _try_mantle(steer):
+		return
 	if feel.mantle > 0 and cave and cave.deep(self):
 		_tread_step(steer)
-		return
-	if feel.mantle > 0 and not on_floor and _try_mantle(steer):
 		return
 	# dash (Wraithstep), and the heavy slam (Kingsfall) as DOWN+dash in the air
 	if dash_pressed and hurt_lock == 0:
