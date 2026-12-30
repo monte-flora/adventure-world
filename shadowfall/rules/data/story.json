@@ -1,0 +1,58 @@
+{
+  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in.",
+  "scenes": {
+    "memory_dawn": {"title": "The Dawnstone", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_eight"},
+      {"say": "It is warm. It remembers."},
+      {"say": "Eight crowns round one guttering flame."},
+      {"say": "A queen says it carefully, like a sum someone else has worked: \"There is not enough for eight.\""},
+      {"say": "Behind her chair, where the firelight gives out, somebody is standing."},
+      {"say": "No one answers her. That is the answer."}
+    ]},
+    "memory_leaf": {"title": "Thornheart", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_shroud"},
+      {"say": "Weavers at work by firelight."},
+      {"say": "A black shroud, big enough for a doorway."},
+      {"say": "They sing, loudly, so that nobody has to ask what it is for."}
+    ]},
+    "memory_crown": {"title": "The Crown of Ash", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "cast_out"},
+      {"say": "A hedge of spears before a great gate."},
+      {"say": "A young man in a silver circlet walks out of the dusk into full sun. He laughs at the plain fact of it."},
+      {"say": "He holds out his empty hands. \"Only a little. Please. Only a little.\""},
+      {"say": "A captain lowers his spear to the young man's chest."},
+      {"say": "The captain's hands are steady. The Stone is particular about that."}
+    ]},
+    "memory_tide": {"title": "The Drowned Pearl", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_bells"},
+      {"say": "A feast day. Bells for joy."},
+      {"say": "Louder. Then louder than joy requires."},
+      {"say": "Under them, for anyone inclined to listen, a fist on a great shut door."},
+      {"say": "Nobody is inclined."}
+    ]},
+    "memory_frost": {"title": "The Wintermark", "sfx": "stone", "music": "cave", "lines": [
+      {"say": "The winter kings pour frost into the Gate's last crack."},
+      {"say": "It seals with a sound like a heart breaking."},
+      {"pic": "prince_fall"},
+      {"say": "On the far side a man is shoved backwards off the head of a stair that has no bottom."},
+      {"say": "The bright doorway above him shrinks to a coin. To a star. To the memory of a star."},
+      {"voice": "Poor prince. Look what they have done to you."}
+    ]},
+    "memory_sun": {"title": "The Sunforge Ember", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_hammer"},
+      {"say": "An anvil, and on it the First Light, the one fire that lit every kingdom."},
+      {"say": "The hammer falls. You count, from habit."},
+      {"say": "Seven."},
+      {"say": "A pause, in which someone might have spoken."},
+      {"say": "Eight."},
+      {"say": "In your fist the lantern gutters, like a dog that hears its name."}
+    ]},
+    "memory_moon": {"title": "The Ravenmoon", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_lamplighter"},
+      {"say": "A lamplighter lifts a single ember into an iron lantern."},
+      {"say": "The eighth share. Cut on the eighth stroke, and kept."},
+      {"say": "\"Hidden till the night is paid for,\" he swears."},
+      {"say": "He walks into the fog, carrying the lantern you are holding now."}
+    ]}
+  }
+}

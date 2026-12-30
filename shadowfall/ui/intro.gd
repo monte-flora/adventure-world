@@ -209,11 +209,24 @@ func next() -> void:
 	var card: Array = cards[index]
 	key = card[2] if SHOTS.has(card[2]) else SHOTS.keys()[index % SHOTS.size()]
 	_words.text = card[1]
+	_new_scene("Shot_" + key)
+	Audio.intensity = SHOTS[key]["dark"]
+	call("_shot_" + key)
+	_place()
+	_fader.color.a = 1.0                # each shot fades up from black
+	_words.modulate.a = 0.0
+	var t := _tw()
+	t.tween_property(_fader, "color:a", 0.0, 1.0)
+	t.tween_property(_words, "modulate:a", 1.0, 1.0).set_delay(1.2)
+
+
+## An empty shot in place of the last one.
+func _new_scene(scene_name: String) -> void:
 	if _scene:
 		remove_child(_scene)
 		_scene.queue_free()
 	_scene = Control.new()
-	_scene.name = "Shot_" + key
+	_scene.name = scene_name
 	_scene.size = VIEW
 	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR     # soft lights (the game itself is NEAREST)
@@ -226,14 +239,25 @@ func next() -> void:
 	zoom = 1.0
 	shake = 0.0
 	clock = 0.0
-	Audio.intensity = SHOTS[key]["dark"]
-	call("_shot_" + key)
-	_place()
-	_fader.color.a = 1.0                # each shot fades up from black
-	_words.modulate.a = 0.0
+
+
+## A story card's picture (ui/story_card.gd): one still with a slow push-in, or black when it isn't there.
+func still(pic: String) -> void:
+	set_process(false)                  # a card waits for the player: no shot clock
+	_fader.hide()
+	_new_scene("Still")
+	if picture(pic) != null:
+		_pic(pic)
+	_push(1.0)
+	_scene.modulate.a = 0.0
 	var t := _tw()
-	t.tween_property(_fader, "color:a", 0.0, 1.0)
-	t.tween_property(_words, "modulate:a", 1.0, 1.0).set_delay(1.2)
+	t.tween_property(_scene, "modulate:a", 1.0, 1.2)
+	t.tween_method(_push, 1.0, 1.03, 25.0)
+
+
+func _push(to: float) -> void:
+	zoom = to
+	_place()
 
 
 ## ESC: straight to the end.

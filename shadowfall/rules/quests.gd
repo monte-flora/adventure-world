@@ -48,7 +48,7 @@ static func _step_dict(id: String, n: int) -> Dictionary:
 
 
 static func step_text(id: String) -> String:
-	return _step_dict(id, step(id)).get("text", "") if status(id) == "active" else ""
+	return str(_step_dict(id, step(id)).get("text", "")).format(Names.WORDS) if status(id) == "active" else ""
 
 
 ## Where the quest log's arrow points for the step you're on ("person:maera", "land:woods"...).
@@ -169,6 +169,7 @@ static func check_goals() -> bool:
 ## Story cards: [[title, words, picture], ...] with {hero}, {relic} and {count} filled in.
 static func story(which: String, words := {}) -> Array:
 	var w := {"hero": Game.flags.get("hero_name", "Wanderer"), "count": Game.stones.size()}
+	w.merge(Names.WORDS)
 	w.merge(words, true)
 	var out := []
 	for card in RulesData.get_file("main_quest").get("story", {}).get(which, []):

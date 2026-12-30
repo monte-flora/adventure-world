@@ -31,7 +31,12 @@ const NIGHTFALL_PLACE := "Shadowfall"
 const NIGHTFALL_EVENT := "Nightfall"
 const BOSS := "the Shadow King"
 ## The blade the 7 Light Stones forge at the castle gate.
-const SUNFANG := "Sunfang"
+const SUNFANG := "Emberwake"
+## The Shadow King's own name, and what his dark land was called when it was a kingdom.
+const PRINCE := "Hesperon"
+const EVENING := "Vesperane"
+## Placeholders every written line can use: "{blade}" (Conversation.fill, Quests, Story).
+const WORDS := {"blade": SUNFANG, "prince": PRINCE, "evening": EVENING}
 ## The Shadow King's 7 lieutenants (one guards each Stone); he calls their echoes in the Eclipse.
 const LIEUTENANT := {
 	"thornwarden": "Vargoth the Thornwarden", "loom_widow": "Ysmera, the Loom Widow",
@@ -44,6 +49,11 @@ const GAME_TITLE := "Shadowfall"
 
 static func stone(id: String) -> String:
 	return STONE.get(id, id)
+
+
+## A stone inside a sentence: "the Dawnstone", but "Thornheart".
+static func the_stone(id: String) -> String:
+	return stone(id) if id == "leaf" else "the " + stone(id)
 
 
 static func ability(id: String) -> String:

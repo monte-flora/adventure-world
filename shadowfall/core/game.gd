@@ -43,6 +43,10 @@ var gloom_running := false              # true while the clock should darken the
 var save_path := SAVE_PATH              # the test runner points this at TEST_SAVE_PATH
 
 
+func _ready() -> void:
+	stone_taken.connect(Story.on_stone)     # its memory plays the next time you stand on the map
+
+
 func reset() -> void:
 	stones.clear()
 	gloom = 0.0
@@ -117,6 +121,7 @@ func from_dict(d: Dictionary) -> void:
 	gold = maxi(0, int(d.get("gold", 0)))
 	flags = d.get("flags", {})
 	play_seconds = float(d.get("play_seconds", 0.0))
+	Story.mark_missed()
 	changed.emit()
 
 

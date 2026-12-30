@@ -1,5 +1,5 @@
 {
-  "about": "The main quest (rules/quests.gd reads it). Chapters in order: one Light Stone per land, then the Shadowgate. Like quests.json, plus 'relic' (the stone id you are given when the chapter ends) and 'next'. Goals: cave:LAND, defeat:LAND:KIND:N (KIND any = any foe), lookout:LAND, stones:N, found:ID, has:ITEM:N, portal, castle, king. LAND is a land id (rules/names.gd). 'story' holds the story cards: [title, words, picture]. {hero} is the player's name, {relic} the stone, {count} how many are held.",
+  "about": "The main quest (rules/quests.gd reads it). Chapters in order: one Light Stone per land, then the Shadowgate. Like quests.json, plus 'relic' (the stone id you are given when the chapter ends) and 'next'. Goals: cave:LAND, defeat:LAND:KIND:N (KIND any = any foe), lookout:LAND, stones:N, found:ID, has:ITEM:N, portal, castle, king. LAND is a land id (rules/names.gd). 'story' holds the story cards: [title, words, picture]. {hero} is the player's name, {relic} the stone, {count} how many are held. {blade}, {prince} and {evening} are names from rules/names.gd.",
   "first": "main_home",
   "story": {
     "opening": [
@@ -10,7 +10,7 @@
       ["", "Now he is coming for the sun.", "coming"]
     ],
     "relic": [
-      ["{relic}", "{hero} raises {relic}, and for a heartbeat the whole land remembers the sun. The gloom draws back. {count} of 7.", "light"]
+      ["{relic}", "{hero} raises {relic}. For a heartbeat the land remembers the sun. {count} of 7.", "light"]
     ]
   },
   "quests": {
@@ -83,7 +83,7 @@
       "title": "The Shadow King", "main": true, "giver": "morwen",
       "steps": [
         {"text": "Bear all seven Stones to the Shadowgate and step through", "goal": "portal", "to": "portal"},
-        {"text": "Kindle the three dead shrines of Shadowfall, forge Sunfang and breach the castle", "goal": "castle"},
+        {"text": "Kindle the three dead shrines of Shadowfall, forge {blade} and breach the castle", "goal": "castle"},
         {"text": "End the Shadow King", "goal": "king"}
       ],
       "reward": {"gold": 100}

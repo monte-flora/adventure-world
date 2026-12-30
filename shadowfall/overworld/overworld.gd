@@ -56,6 +56,12 @@ func _ready() -> void:
 		if opts.has("gloom"):
 			Game.gloom = float(opts["gloom"]) / 3.0
 		_shot(opts["shot"], opts.get("cell", ""))
+	else:
+		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
+
+
+func _play_story() -> void:
+	Story.play_due(self)
 
 
 ## Saves a screenshot (a silent window, not headless) and quits: for checking the art.
@@ -294,6 +300,7 @@ func talk(p: Person) -> String:
 	_freeze(false)
 	talking = false
 	_show_people()
+	Story.play_due(self)                      # the talk may have given a Stone
 	return then
 
 

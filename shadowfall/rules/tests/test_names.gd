@@ -19,4 +19,5 @@ func test_realms_boss_and_lieutenants_have_names() -> void:
 		check_eq(Names.land(WorldMap.REALM_ID[id]), Names.land(id), "realm id " + WorldMap.REALM_ID[id])
 	for id in ThroneFight.LIEUTENANTS:
 		check(Names.LIEUTENANT.has(id), "lieutenant " + id)
+	check_eq(Names.SUNFANG, "Emberwake", "the blade")
 	check(Names.SUNFANG != "" and Names.BOSS != "", "boss and blade")

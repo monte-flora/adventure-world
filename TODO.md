@@ -31,6 +31,17 @@ Classic stays playable: the title screen offers Classic or Phase 2.
 - [ ] **T4 Smooth overworld movement.** The Hero moves smoothly on the Phase 2 map instead of one square per step, and map monsters roam freely (not square by square).
 - [ ] **T5 No random effects.** Remove `random_event` (thistle hurts, random heals, random armor) in Phase 2.
 
+## Shadowfall: the redesign and the story (asked 2026-12-29, for teens and adults, on `phase-2`)
+
+- [~] **Redesign:** caves and their mechanics redone, natural and gritty (one slice cave first); a bigger overworld with new art; difficulty for teens; the charcoal opening movie.
+- [~] **Story in the game**, one PR each:
+  - [~] 1. Story cards and the seven Stone memories; Memories in the pause screen; the blade is Emberwake.
+  - [ ] 2. The throne, the choice, three endings, Emberhold after.
+  - [ ] 3. The voice, the lantern's weight, Aldric, the night at the Gate.
+  - [ ] 4. Everyone's lines, the map's order, a main quest that moves on.
+  - [ ] 5. Shadowfall: visions, the brother, the Last Forge.
+  - [ ] 6. The seven guardians (after the new caves' slice).
+
 ## Now: being built in parallel sessions (asked 2026-11-08)
 
 - [~] Go public: new repo monte-flora/adventure-world, name removed

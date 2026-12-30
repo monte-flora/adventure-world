@@ -122,7 +122,7 @@ func end() -> void:
 
 
 func fill(text: String) -> String:
-	return text.format({"hero": Game.flags.get("hero_name", "Wanderer"), "gold": Game.gold,
+	return text.format(Names.WORDS).format({"hero": Game.flags.get("hero_name", "Wanderer"), "gold": Game.gold,
 		"stones": Game.stones.size(), "person": name()})
 
 
@@ -145,6 +145,14 @@ static func check_condition(cond: String, first: bool) -> bool:
 
 
 func run(effect: String) -> void:
+	if effect.begins_with("open:"):
+		then = effect.substr(5)
+	else:
+		apply(effect)
+
+
+## An effect that needs no talk (a story card's choice uses these too).
+static func apply(effect: String) -> void:
 	var a := effect.split(":")
 	match a[0]:
 		"start_quest": Quests.start(a[1])
@@ -153,6 +161,5 @@ func run(effect: String) -> void:
 		"give": Quests.give_reward({a[1]: a[2] if a[1] == "sigil" else int(a[2])})
 		"take": Vitals.take(a[1], int(a[2]))
 		"set_flag": Game.flags[effect.substr(9)] = true
-		"open": then = a[1]
 		"event": Quests.event(effect.substr(6))
 		_: push_warning("unknown effect: " + effect)
