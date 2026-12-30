@@ -32,16 +32,21 @@ const SHOTS := {
 ## Spots on the paintings: every number that depends on a picture is here (a new painting that moves
 ## one needs its number checked in game: ui/intro/shots.gd).
 const SPOTS := {
-	"sun": Vector2(1080, 330),          # prince_sun: the sun
-	"face": Vector2(420, 250),          # prince_sun: his face
-	"prince_back": Vector2(360, 470),   # cast_out: the prince
-	"gate": Vector2(1010, 400),         # cast_out: the middle of the lit gate
-	"gate_size": Vector2(420, 620),     # cast_out: how wide and tall the light is
-	"gem": Vector2(672, 430),           # kneel_2: the gem on his chest
-	"eyes": Vector2(672, 240),          # kneel_3: the King's eyes
-	"king_gem": Vector2(672, 390),      # kneel_3: the King's gem
-	"fire": Vector2(1010, 520),         # lands: where the last fire, Emberhold, burns
-	"lantern": Vector2(540, 200),       # hero_lantern: the lifted lantern
+	"sun": Vector2(1125, 145),          # prince_sun: the sun
+	"face": Vector2(430, 140),          # prince_sun: his face
+	"prince_back": Vector2(450, 390),   # cast_out: the prince
+	"gate": Vector2(1035, 330),         # cast_out: the middle of the lit gate
+	"gate_size": Vector2(390, 600),     # cast_out: how wide and tall the light is
+	"gem": Vector2(672, 384),           # kneel_2: the gem on his chest
+	"crown": Vector2(672, 90),          # kneel_2: the crown held over him
+	"eyes": Vector2(681, 186),          # kneel_3: the King's eyes
+	"king_gem": Vector2(681, 267),      # kneel_3: the King's gem
+	"fire": Vector2(1050, 486),         # lands: where the last fire, Emberhold, burns
+	"lantern": Vector2(567, 225),       # hero_lantern: the lantern on the shoulder
+	# lands: its villages and farms, west to east (each has a light)
+	"lights": [Vector2(150, 520), Vector2(296, 480), Vector2(420, 560), Vector2(560, 470), Vector2(640, 610),
+		Vector2(736, 580), Vector2(840, 450), Vector2(930, 540), Vector2(1016, 486), Vector2(1086, 480),
+		Vector2(1180, 560), Vector2(1260, 470)],
 }
 const GOLD := Color(1.0, 0.86, 0.5)
 const VIOLET := Color(0.7, 0.4, 1.0)
@@ -315,6 +320,13 @@ func _shot_iron() -> void:
 	var king := _pic("kneel_3")
 	half.modulate.a = 0.0
 	king.modulate.a = 0.0
+	var giver := Sprite2D.new()             # what holds out the crown: only a taller dark behind him
+	giver.texture = _glow_texture()
+	giver.modulate = Color(0.0, 0.0, 0.02, 0.0)
+	giver.position = SPOTS["crown"] + Vector2(70, 150)
+	giver.scale = Vector2(3.4, 8.0)
+	world.add_child(giver)
+	world.move_child(giver, 1)              # behind the later pictures, over the first
 	var gem := _light(world, SPOTS["gem"], Color(VIOLET, 0.0), 1.4)
 	var king_gem := _light(world, SPOTS["king_gem"], Color(VIOLET, 0.0), 1.6)
 	var eyes := _light(world, SPOTS["eyes"], Color(VIOLET, 0.0), 1.5)
@@ -325,6 +337,7 @@ func _shot_iron() -> void:
 		t.tween_property(world, "modulate", Color(0.45, 0.45, 0.5), 0.9).set_delay(step[1])
 		t.tween_property(step[0], "modulate:a", 1.0, 1.8).set_delay(step[1] + 0.3)
 		t.tween_property(world, "modulate", Color.WHITE, 1.2).set_delay(step[1] + 1.2)
+	t.tween_property(giver, "modulate:a", 0.8, 2.0).set_delay(1.0)
 	t.tween_property(gem, "modulate:a", 0.5, 1.5).set_delay(3.4)
 	t.tween_property(gem, "modulate:a", 0.0, 1.0).set_delay(6.2)
 	t.tween_property(king_gem, "modulate:a", 0.45, 1.2).set_delay(7.6)
@@ -341,11 +354,10 @@ func _shot_coming() -> void:
 	_pic("lands")
 	var fire: Vector2 = SPOTS["fire"]
 	var t := _tw()
-	for i in 13:                                                    # the lands' lights, west to east
-		var at := Vector2(90 + i * 96 + (i * 53) % 40, 400 + (i * 137) % 230)
-		if at.distance_to(fire) < 90:
+	for at: Vector2 in SPOTS["lights"]:                             # the lands' lights
+		if at.distance_to(fire) < 50:
 			continue
-		var l := _light(world, at, Color(GOLD, 0.75), 0.42)
+		var l := _light(world, at, Color(GOLD, 0.75), 0.36)
 		t.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.9 + at.x / BACK.x * 4.6)   # as the shadow reaches it
 	var last := _light(world, fire, Color(GOLD, 0.85), 0.6)
 	_pulse(last, 0.85, 0.6)
