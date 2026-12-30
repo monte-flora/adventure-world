@@ -35,13 +35,13 @@ prop: weepingwold_standing_stone 9 10
 prop: weepingwold_toadstools 6 9
 prop: weepingwold_hollow_stump 4.5 13
 prop: weepingwold_willow 6 13
-prop: weepingwold_woodcutter_hut 33.5 3
+prop: weepingwold_woodcutter_hut 33 3
 prop: weepingwold_woodcutter_hut 38 3.5
 prop: campfire 37 8.5
 prop: fallen_log 38.5 10
-prop: cart 36.5 1.5
-prop: lamppost 36 5.5
-prop: fence 35.5 1.5
+prop: cart 39.5 1.5
+prop: lamppost 36 6.5
+prop: fence 39.5 3.5
 prop: bush 33.5 9.5
 prop: well 38 11.5
 prop: weepingwold_woodcutter_hut 11 46.5

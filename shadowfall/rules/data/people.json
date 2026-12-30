@@ -11,8 +11,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 33,
-    "col": 63
+    "row": 34,
+    "col": 62
    },
    "talk": {
     "start": [
@@ -109,8 +109,8 @@
    "role": "smith",
    "place": {
     "land": "emberhold",
-    "row": 35,
-    "col": 67
+    "row": 24,
+    "col": 47
    },
    "talk": {
     "start": [
@@ -203,8 +203,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 35,
-    "col": 62
+    "row": 33,
+    "col": 70
    },
    "talk": {
     "start": [
@@ -234,8 +234,8 @@
    "look": "child",
    "place": {
     "land": "emberhold",
-    "row": 39,
-    "col": 56
+    "row": 31,
+    "col": 60
    },
    "talk": {
     "start": [
@@ -296,7 +296,7 @@
    ],
    "place": {
     "land": "weepingwold",
-    "row": 33,
+    "row": 32,
     "col": 21
    },
    "talk": {
@@ -322,7 +322,7 @@
    ],
    "place": {
     "land": "weepingwold",
-    "row": 29,
+    "row": 28,
     "col": 17
    },
    "talk": {
@@ -388,7 +388,7 @@
    "place": {
     "land": "drowned_mere",
     "row": 3,
-    "col": 61
+    "col": 62
    },
    "talk": {
     "start": [
@@ -705,8 +705,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 28,
-    "col": 60
+    "row": 31,
+    "col": 72
    },
    "move": "pace",
    "talk": {
@@ -746,7 +746,7 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 37,
+    "row": 24,
     "col": 63
    },
    "move": "idle",
@@ -776,8 +776,8 @@
    "look": "peasant",
    "place": {
     "land": "emberhold",
-    "row": 29,
-    "col": 70
+    "row": 20,
+    "col": 54
    },
    "move": "pace",
    "talk": {
@@ -850,7 +850,7 @@
    "place": {
     "land": "hollowcrown",
     "row": 33,
-    "col": 11
+    "col": 12
    },
    "move": "pace",
    "talk": {
@@ -1015,7 +1015,7 @@
    "place": {
     "land": "shadowgate",
     "row": 1,
-    "col": 4
+    "col": 3
    },
    "move": "idle",
    "talk": {

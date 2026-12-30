@@ -20,7 +20,7 @@ prop: mine_mouth 36 10
 prop: mirefen_hag_hut 11 53
 prop: mirefen_stilt_hut 18 31
 prop: mirefen_stilt_hut 27 85
-prop: mirefen_stilt_hut 26 98
+prop: mirefen_stilt_hut 26.5 98
 prop: mirefen_stilt_hut 13 63
 prop: mirefen_stilt_hut 35 63
 prop: mirefen_stilt_hut 17 13
@@ -31,7 +31,7 @@ prop: mirefen_hag_tree 38 69
 prop: mirefen_hag_tree 33 76
 prop: mirefen_hag_tree 24 16
 prop: mirefen_hag_tree 27 56
-prop: mirefen_hag_tree 10 61
+prop: mirefen_hag_tree 10 60
 prop: mirefen_hag_tree 35 37
 prop: mirefen_hag_tree 33 111
 prop: mirefen_hag_tree 5 70
@@ -42,7 +42,7 @@ prop: mirefen_hag_tree 9 39
 prop: mirefen_wisp_lantern 29 46
 prop: mirefen_wisp_lantern 25 112
 prop: mirefen_wisp_lantern 4 43
-prop: mirefen_wisp_lantern 10 62
+prop: mirefen_wisp_lantern 8 62
 prop: mirefen_wisp_lantern 13 70
 prop: mirefen_wisp_lantern 27 93
 prop: mirefen_wisp_lantern 2 10
@@ -57,9 +57,9 @@ prop: mirefen_sunken_idol 35 13
 prop: mirefen_sunken_idol 9 56
 prop: mirefen_sunken_idol 25 3
 prop: mirefen_sunken_idol 29 31
-prop: mirefen_sunken_idol 26 96
+prop: mirefen_sunken_idol 27 95
 prop: mirefen_sunken_idol 8 46
-prop: mirefen_sunken_idol 33 85
+prop: mirefen_sunken_idol 32 85
 prop: mirefen_sunken_idol 26 107
 prop: mirefen_sunken_idol 8 28
 prop: mirefen_boardwalk 2 17
@@ -71,7 +71,7 @@ prop: mirefen_boardwalk 32 52
 prop: mirefen_boardwalk 33 69
 prop: mirefen_boardwalk 35 87
 prop: mirefen_boardwalk 8 64
-prop: mirefen_boardwalk 25 96
+prop: mirefen_boardwalk 25 95
 XXXXXXXXXXXXXKKKKKKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXKKKKKKKXXXXXXXXXXXXXXXXXXX......................................
 XBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
 XBBBBBBBBGGBBBBBBBBBBWWWWWBBBBBBBBBBBBBFBFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................

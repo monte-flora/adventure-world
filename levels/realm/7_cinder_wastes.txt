@@ -27,7 +27,7 @@ prop: cinder_wastes_forge_temple 34 63
 prop: cinder_wastes_forge_temple 52 25
 prop: cinder_wastes_forge_temple 41 89
 prop: cinder_wastes_forge_temple 54 109
-prop: cinder_wastes_forge_temple 26 46
+prop: cinder_wastes_forge_temple 27 46
 prop: cinder_wastes_ash_shrine 7 83
 prop: cinder_wastes_ash_shrine 30 91
 prop: cinder_wastes_ash_shrine 35 48
@@ -45,7 +45,7 @@ prop: cinder_wastes_lava_crack 25 108
 prop: cinder_wastes_lava_crack 46 57
 prop: cinder_wastes_lava_crack 60 103
 prop: cinder_wastes_lava_crack 10 99
-prop: cinder_wastes_lava_crack 15 90
+prop: cinder_wastes_lava_crack 17 91
 prop: cinder_wastes_lava_crack 54 38
 prop: cinder_wastes_lava_crack 19 100
 prop: cinder_wastes_lava_crack 45 9
@@ -60,7 +60,7 @@ prop: cinder_wastes_charred_tree 34 67
 prop: cinder_wastes_charred_tree 19 82
 prop: cinder_wastes_charred_tree 56 10
 prop: cinder_wastes_charred_tree 47 108
-prop: cinder_wastes_charred_tree 13 89
+prop: cinder_wastes_charred_tree 10 89
 prop: cinder_wastes_charred_tree 56 86
 prop: cinder_wastes_charred_tree 32 51
 prop: cinder_wastes_charred_tree 57 37
@@ -81,7 +81,7 @@ prop: cinder_wastes_obsidian_crag 20 82
 prop: cinder_wastes_obsidian_crag 54 104
 prop: cinder_wastes_obsidian_crag 13 109
 prop: cinder_wastes_obsidian_crag 56 80
-prop: cinder_wastes_obsidian_crag 13 91
+prop: cinder_wastes_obsidian_crag 13 93
 ............................................................................XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
 ............................................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
 ............................................................................XGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGXX

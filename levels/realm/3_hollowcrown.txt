@@ -20,7 +20,7 @@ prop: hollowcrown_banner 6 53.5
 prop: hollowcrown_banner 6 60.5
 prop: hollowcrown_statue 6 49
 prop: hollowcrown_statue 6 65
-prop: hollowcrown_statue 13.5 49
+prop: hollowcrown_statue 13.5 50
 prop: hollowcrown_statue 13.5 65
 prop: hollowcrown_pillar 9 52
 prop: hollowcrown_pillar 11.5 52
@@ -29,7 +29,7 @@ prop: hollowcrown_pillar 11.5 62
 prop: hollowcrown_heather 12.5 55
 prop: hollowcrown_heather 8.5 55.5
 prop: hollowcrown_heather 13 60
-prop: hollowcrown_heather 12 68
+prop: hollowcrown_heather 11 68
 prop: hollowcrown_broken_tower 4 47
 prop: hollowcrown_broken_tower 4 68
 prop: hollowcrown_broken_tower 16 47
@@ -93,7 +93,7 @@ prop: hollowcrown_heather 10 2.5
 prop: hollowcrown_heather 17 13
 prop: hollowcrown_heather 17.5 38
 prop: hollowcrown_heather 19 63
-prop: hollowcrown_heather 24 10
+prop: hollowcrown_heather 24 8
 prop: hollowcrown_heather 27 28
 prop: hollowcrown_heather 22 33
 prop: hollowcrown_heather 13 73
