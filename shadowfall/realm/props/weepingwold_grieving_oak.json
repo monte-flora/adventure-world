@@ -1,22 +1,22 @@
 {
  "name": "weepingwold_grieving_oak",
  "size": [
-  192,
-  192
+  196,
+  214
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  73,
-  173,
-  46,
-  19
+  76,
+  193,
+  43,
+  12
  ],
  "anchor": [
-  96,
-  192
+  98,
+  205
  ],
- "base": 192
+ "base": 205
 }

@@ -1,17 +1,17 @@
 {
  "name": "drowned_mere_sea_crag",
  "size": [
-  72,
-  80
+  84,
+  76
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  36,
-  80
+  42,
+  76
  ],
- "base": 80
+ "base": 76
 }

@@ -1,0 +1,17 @@
+{
+ "name": "umbral_reach_dead_grass_2",
+ "size": [
+  28,
+  29
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  14,
+  29
+ ],
+ "base": 29
+}

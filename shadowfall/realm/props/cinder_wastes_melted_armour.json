@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_melted_armour",
+ "size": [
+  34,
+  31
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  31
+ ],
+ "base": 31
+}

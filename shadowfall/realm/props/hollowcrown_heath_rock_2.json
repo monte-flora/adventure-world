@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_heath_rock_2",
+ "size": [
+  48,
+  50
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  21,
+  40,
+  22
+ ],
+ "anchor": [
+  24,
+  43
+ ],
+ "base": 43
+}

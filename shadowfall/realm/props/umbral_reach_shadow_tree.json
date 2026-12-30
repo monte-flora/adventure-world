@@ -1,22 +1,22 @@
 {
  "name": "umbral_reach_shadow_tree",
  "size": [
-  57,
-  120
+  84,
+  113
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  22,
-  108,
-  14,
+  33,
+  94,
+  18,
   12
  ],
  "anchor": [
-  29,
-  120
+  42,
+  106
  ],
- "base": 120
+ "base": 106
 }

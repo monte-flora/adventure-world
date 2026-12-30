@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_fern_bush",
+ "size": [
+  52,
+  49
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  21,
+  44,
+  20
+ ],
+ "anchor": [
+  26,
+  41
+ ],
+ "base": 41
+}

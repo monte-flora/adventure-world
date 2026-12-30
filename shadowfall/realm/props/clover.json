@@ -1,0 +1,17 @@
+{
+ "name": "clover",
+ "size": [
+  26,
+  24
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  13,
+  24
+ ],
+ "base": 24
+}

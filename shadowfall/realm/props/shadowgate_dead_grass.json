@@ -1,0 +1,17 @@
+{
+ "name": "shadowgate_dead_grass",
+ "size": [
+  28,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  14,
+  32
+ ],
+ "base": 32
+}

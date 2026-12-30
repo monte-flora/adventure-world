@@ -14,6 +14,9 @@ the point that sits on the map spot (bottom middle of the foot); `base` the y it
 [[x, y, radius]]; `front` rows from the top always drawn over the hero; `placeholder`; `keep` (true = the
 next import keeps your hand edits). All in the PNG's pixels (1 = one game pixel, 32 = a square).
 
+The `.json` files in git have the sizes of the painted art (2026-12-30), so the tests check doors, lanes and reach against the
+real thing. The painted pictures are local; without them a name has its old striped stand-in, or draws nothing.
+
 Placing props (`prop:` lines): "Props on the realm" in `levels/README.md`.
 
 In the game (`overworld/realm_props.gd`): every prop sprite uses `GloomLight.painted_material` (a smooth

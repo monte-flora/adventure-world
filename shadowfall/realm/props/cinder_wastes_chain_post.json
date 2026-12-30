@@ -1,0 +1,22 @@
+{
+ "name": "cinder_wastes_chain_post",
+ "size": [
+  24,
+  76
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  0,
+  61,
+  24,
+  10
+ ],
+ "anchor": [
+  12,
+  71
+ ],
+ "base": 71
+}

@@ -1,0 +1,28 @@
+{
+ "name": "portal",
+ "size": [
+  44,
+  69
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   21,
+   31,
+   90
+  ]
+ ],
+ "foot": [
+  4,
+  31,
+  36,
+  32
+ ],
+ "anchor": [
+  22,
+  63
+ ],
+ "base": 63
+}

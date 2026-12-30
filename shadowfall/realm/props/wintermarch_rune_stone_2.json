@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_rune_stone_2",
+ "size": [
+  36,
+  62
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  29,
+  30,
+  28
+ ],
+ "anchor": [
+  18,
+  57
+ ],
+ "base": 57
+}

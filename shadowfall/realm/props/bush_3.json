@@ -1,0 +1,22 @@
+{
+ "name": "bush_3",
+ "size": [
+  38,
+  48
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  21,
+  32,
+  21
+ ],
+ "anchor": [
+  19,
+  42
+ ],
+ "base": 42
+}

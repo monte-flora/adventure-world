@@ -2,32 +2,37 @@
  "name": "mirefen_hag_hut",
  "size": [
   128,
-  126
+  151
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   38,
-   88,
-   50
+   36,
+   102,
+   44
   ],
   [
-   90,
-   88,
-   50
+   63,
+   108,
+   44
+  ],
+  [
+   28,
+   104,
+   44
   ]
  ],
  "foot": [
-  8,
-  76,
-  113,
-  50
+  6,
+  82,
+  116,
+  60
  ],
  "anchor": [
   64,
-  126
+  142
  ],
- "base": 126
+ "base": 142
 }

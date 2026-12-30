@@ -1,0 +1,28 @@
+{
+ "name": "drowned_mere_lantern_post",
+ "size": [
+  24,
+  75
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   12,
+   28,
+   60
+  ]
+ ],
+ "foot": [
+  0,
+  61,
+  23,
+  10
+ ],
+ "anchor": [
+  12,
+  71
+ ],
+ "base": 71
+}

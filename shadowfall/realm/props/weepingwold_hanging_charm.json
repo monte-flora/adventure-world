@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_hanging_charm",
+ "size": [
+  28,
+  118
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  104,
+  22,
+  10
+ ],
+ "anchor": [
+  14,
+  114
+ ],
+ "base": 114
+}

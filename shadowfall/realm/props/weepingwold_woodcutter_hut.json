@@ -1,28 +1,38 @@
 {
  "name": "weepingwold_woodcutter_hut",
  "size": [
-  96,
-  94
+  132,
+  140
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   29,
-   68,
-   40
+   33,
+   83,
+   44
+  ],
+  [
+   96,
+   84,
+   44
+  ],
+  [
+   35,
+   102,
+   44
   ]
  ],
  "foot": [
-  4,
-  52,
-  88,
-  42
+  7,
+  76,
+  118,
+  55
  ],
  "anchor": [
-  48,
-  94
+  66,
+  131
  ],
- "base": 94
+ "base": 131
 }

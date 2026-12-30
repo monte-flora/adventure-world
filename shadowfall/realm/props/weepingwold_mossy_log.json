@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_mossy_log",
+ "size": [
+  64,
+  48
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  5,
+  19,
+  54,
+  20
+ ],
+ "anchor": [
+  32,
+  39
+ ],
+ "base": 39
+}

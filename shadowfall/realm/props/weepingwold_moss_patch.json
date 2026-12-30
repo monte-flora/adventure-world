@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_moss_patch",
+ "size": [
+  34,
+  21
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  21
+ ],
+ "base": 21
+}

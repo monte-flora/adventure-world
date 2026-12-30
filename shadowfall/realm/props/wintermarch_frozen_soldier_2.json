@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_frozen_soldier_2",
+ "size": [
+  30,
+  77
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  2,
+  36,
+  26,
+  36
+ ],
+ "anchor": [
+  15,
+  72
+ ],
+ "base": 72
+}

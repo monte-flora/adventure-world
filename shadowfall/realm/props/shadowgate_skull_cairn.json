@@ -1,0 +1,22 @@
+{
+ "name": "shadowgate_skull_cairn",
+ "size": [
+  32,
+  40
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  17,
+  26,
+  18
+ ],
+ "anchor": [
+  16,
+  35
+ ],
+ "base": 35
+}

@@ -1,0 +1,22 @@
+{
+ "name": "rubble_heap_tall",
+ "size": [
+  56,
+  260
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  126,
+  48,
+  126
+ ],
+ "anchor": [
+  28,
+  252
+ ],
+ "base": 252
+}

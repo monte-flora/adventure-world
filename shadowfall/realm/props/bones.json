@@ -1,0 +1,17 @@
+{
+ "name": "bones",
+ "size": [
+  30,
+  31
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  31
+ ],
+ "base": 31
+}

@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_snow_rock",
+ "size": [
+  44,
+  55
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  25,
+  36,
+  24
+ ],
+ "anchor": [
+  22,
+  49
+ ],
+ "base": 49
+}

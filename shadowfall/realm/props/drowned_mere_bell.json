@@ -1,0 +1,22 @@
+{
+ "name": "drowned_mere_bell",
+ "size": [
+  42,
+  55
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  25,
+  36,
+  24
+ ],
+ "anchor": [
+  21,
+  49
+ ],
+ "base": 49
+}
