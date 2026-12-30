@@ -1,39 +1,52 @@
 land: shadowgate
-at: 48 125
+at: 46 122
 screens: D3
 says: The Gate the Shadow King came through. Seven stones wake it.
 about: The island in the middle of the Mere (D3). The Portal (P) sits in a ring of standing stones: truesight shows the way in.
-gate: Portal Stair 8 10 truesight
 ground: painted
+paint: shallow_water drowned_mere_ground_shallows
+paint: deep_water drowned_mere_ground_black_water
+gate: Portal Stair 12 12 truesight
+gate: Portal Stair 12 13 truesight
+gate: Portal Stair 12 14 truesight
 paint: grass shadowgate_ground_black_turf
 paint: cliff shadowgate_ground_black_stone
 paint: rocky_ground shadowgate_ground_black_stone
-crags: shadowgate_watcher_statue shadowgate_black_crag shadowgate_black_crag
-prop: shadowgate_portal_arch 4.5 10
-prop: shadowgate_rune_brazier 2 7
-prop: shadowgate_rune_brazier 2 12
-prop: shadowgate_rune_brazier 8 7
-prop: shadowgate_rune_brazier 8 12
-prop: shadowgate_broken_pillar 1 4
-prop: shadowgate_broken_pillar 1 14
-prop: shadowgate_broken_pillar 6 3
-prop: shadowgate_broken_pillar 6 16
-prop: shadowgate_broken_pillar 9 3
-prop: shadowgate_broken_pillar 9 16
-prop: shadowgate_broken_pillar 1 10
-prop: shadowgate_watcher_statue 1 7
-prop: shadowgate_watcher_statue 1 12
-prop: shadowgate_watcher_statue 9 4
-prop: shadowgate_watcher_statue 9 14
-GGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGG
-GGGGGGGXXXXXXGGGGGGG
-GGGGGGGXXXXXXGGGGGGG
-GGGGGGGXGGGGXGGGGGGG
-GGGGGGGXGGGGXGGGGGGG
-GGGGGGGXGGPGXGGGGGGG
-GGGGGGGXGGGGXGGGGGGG
-GGGGGGGXXXXXXGGGGGGG
-GGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGG
-GGGGGGGGGGGGGGGGGGGG
+forest: none
+prop: shadowgate_dead_thorn_2 3.8 6.8
+prop: shadowgate_dead_grass 4 24.1
+prop: shadowgate_broken_pillar 4.8 22.6
+prop: shadowgate_dead_grass 5.4 23.9
+prop: shadowgate_dead_thorn_2 5.6 21.4
+prop: shadowgate_dead_thorn 5.8 4.8
+prop: shadowgate_dead_grass 6.3 6.2
+prop: shadowgate_dead_grass 6.4 17.7
+prop: shadowgate_skull_cairn 6.6 23.8
+prop: shadowgate_dead_grass 6.8 5
+prop: shadowgate_rune_brazier 7.4 9.2
+prop: shadowgate_rune_brazier 7.4 16.8
+prop: shadowgate_portal_arch 8.35 13
+prop: shadowgate_dead_grass 8.7 9.5
+prop: shadowgate_chain 9 3.4
+prop: shadowgate_rune_slab 10.2 9.2
+prop: shadowgate_rune_slab_2 10.2 16.6
+prop: shadowgate_dead_grass 10.6 23.2
+prop: shadowgate_watcher_statue_2 11.6 21.4
+prop: shadowgate_skull_cairn 12.4 3.2
+prop: shadowgate_watcher_statue 14 9.2
+prop: shadowgate_watcher_statue 14 16.8
+WWWWWWWWGGGGGGGWWWGGWWWWWW
+WWWWWWGGGGGGGGGGGGGGGWWWWW
+WWWWGGGGGGGGGGGGGGGGGGGGWW
+WWGGGGGGXXXXXXXXXXXGGGGGGW
+WWGGGGGGXXXXXXXXXXXGGGGGGW
+WWGGGGGGGGGGGGGGGGGGGGGGGW
+WGGGGGGXGGGGGGGGGGGXGGGGGW
+WGGGGGXXGGGGGGGGGGGXXGGGGG
+GGGGGGXGGGGGGPGGGGGGXGGGGG
+WGGGGGXXGGGGGGGGGGGXXGGGGG
+WWGGGGGXGGGGGGGGGGGXGGGGWW
+WWGGGGGGXXXXGGGXXXXGGGGGWW
+WWGGGGGGXXXXXXXXXXXGGGGWWW
+WWWGGWGGGGGGGGGGGGGGGGWWWW
+WWWWWWGGGGGGGGGGGGGGGWWWWW

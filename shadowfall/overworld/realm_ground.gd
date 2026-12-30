@@ -15,7 +15,7 @@ const FALLBACK := {"cliff": "rocky_ground", "deep_water": "shallow_water", "fore
 	"ice": "rocky_ground"}
 const WATER := ["shallow_water", "deep_water"]   # these ripple (the shader moves them with TIME)
 const DIR := "res://realm/ground/"
-const VILLAGE_COBBLES := 3.5          # squares from a village's middle where the road is cobbled
+const VILLAGE_COBBLES := 5.0          # squares from a village's middle where the road is cobbled
 const VARIANTS := 3                   # atlas columns: each texture's variants (<name>.png, <name>_2.png, <name>_3.png)
 ## How high each role lies: where two grounds meet, the lower one gets the dark rim (the same height: none).
 const RANK := {"deep_water": 0, "shallow_water": 1, "mud": 2, "ice": 2, "dirt_road": 3, "cobblestone": 4,

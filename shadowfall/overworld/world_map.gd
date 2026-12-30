@@ -46,7 +46,7 @@ var prop_rects: Array[Rect2] = []       # footprints in realm px
 var prop_solid: Array[Rect2] = []       # footprint parts inside blocked squares: the hero bumps into these
 var prop_cells := {}                    # squares whose middle is under a footprint: nobody walks there
 var prop_cover := {}                    # squares a prop stands on or hides: no tree, house or Mine tile there
-const OPEN := "MSPLHT+"                 # squares a prop never blocks (Mines, waystones, houses, chests ...)
+const OPEN := "MSPLHT+C"                # squares a prop never blocks (Mines, waystones, houses, chests ...)
 const PROP_DIR := "res://realm/props/"
 var errors: PackedStringArray = []
 
@@ -171,13 +171,19 @@ func dress(lf: LevelFile, file := "") -> void:
 	land["paint"] = lf.all("paint")
 	land["forest"] = lf.setting("forest").split(" ", false)
 	land["crags"] = lf.setting("crags").split(" ", false)
-	for line in lf.all("prop"):
-		add_prop(line, Vector2i.ZERO, file)
+	for line in lf.all("open"):                      # "open: 47 74 49 78": rock that has fallen in the dark (row, column to row, column)
+		var o := line.split_floats(" ", false)
+		for r in range(int(o[0]), int(o[2]) + 1):
+			for q in range(int(o[1]), int(o[3]) + 1):
+				if at(Vector2i(q, r)) == "X":
+					cells[Vector2i(q, r)] = "G"
 	var c := lf.setting("castle").split(" ", false)  # "castle/1_the_gate_and_the_lava_moat.txt 22 45": file, row, column
 	if c.size() == 3:
 		castle = Vector2i(int(c[2]), int(c[1]))
 		castle_file = c[0]
 		cells[castle] = "C"                         # the mirror copies the light realm's squares: put the castle back
+	for line in lf.all("prop"):
+		add_prop(line, Vector2i.ZERO, file)
 
 
 ## The Umbral Reach: the centre screens, same footprint, dark terrain. Its home is the Portal.
@@ -200,6 +206,8 @@ func mirror() -> WorldMap:
 				wm.mines.append(p)
 			elif ch == "L":
 				wm.waystones[p] = "nightfall"
+			if gates.has(from + p):                 # the Portal's ring opens in the dark too, or you'd arrive walled in
+				wm.gates[p] = gates[from + p]
 	wm.size = span
 	wm.home = wm._first("P")
 	if wm.home.x < 0:

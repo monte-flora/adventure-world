@@ -41,6 +41,8 @@ var heal := LumenHeal.new()                   # Q, standing still: a Lumen charg
 const STOP_HIT := 3
 const STOP_KILL := 6
 const STOP_HURT := 10
+const ROOM_PER_MONSTER := 70.0                # open squares each one needs: a small island gets fewer
+const APART := 8.0                            # squares between a monster's home and the next one's, a person or the Portal
 const LOOK_AHEAD := 0.12                      # s of the hero's speed the camera leads by
 const LOOK_MAX := 40.0                        # px
 var stop := 0                                 # hit-stop frames left
@@ -191,6 +193,7 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	if c == lost_light_cell():
 		Vitals.recover_lost_light()
 	var id := world.land(c)
+	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
 		show_banner(world.land_name(id))
@@ -463,14 +466,23 @@ func _spawn_monsters() -> void:
 		var ch: String = world.cells[p]
 		if ch in "GF" and (p - world.home).length() > 8.0:
 			by_land.get_or_add(world.land(p), []).append(p)
+	var born: Array[Vector2i] = [world._first("P")]
+	for d in RulesData.get_file("people").get("people", []) if realm == "light" else []:
+		born.append(person_cell(d))
 	var lands := by_land.keys()
 	lands.sort()
 	for id in lands:
 		var pool: Array = by_land[id]
-		for i in mini(MONSTERS_PER_LAND, pool.size()):
+		for i in mini(MONSTERS_PER_LAND, ceili(pool.size() / ROOM_PER_MONSTER)):
 			var kind := MapMonster.kind_for("umbral_reach" if realm == "nightfall" else id, i)
 			var m := MapMonster.new()
-			m.setup(world, hero, kind, pool[rng.randi_range(0, pool.size() - 1)], rng.randi())
+			var at: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
+			for tries in 40:                  # apart from each other, and not on top of the Portal or a person
+				if born.all(func(q): return (at - q).length() >= APART):
+					break
+				at = pool[rng.randi_range(0, pool.size() - 1)]
+			born.append(at)
+			m.setup(world, hero, kind, at, rng.randi())
 			m.died.connect(func(dead): monsters.erase(dead))
 			monsters.append(m)
 			entities.add_child(m)

@@ -320,7 +320,8 @@ func test_realm_art_per_land() -> void:
 		for s: Sprite2D in ow.decor.sprites:
 			if s.position.distance_to(at) < 20.0:
 				decor = true
-		check(decor, "and the overworld draws a decor tree there")
+		var none: bool = "none" in w.lands[w.land(tree)].forest       # a dressed land places each tree itself (`prop:` lines)
+		check(decor != none, "and the overworld draws a decor tree there, unless the land says `forest: none`")
 	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_top"), "the hero uses the top-down sheet")
 	for m in ow.monsters:
 		check(MapMonster.KINDS.has(m.kind) and m.sprite.sprite_frames == ArtSheet.frames("monster_" + m.kind),

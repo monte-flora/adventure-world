@@ -6,8 +6,12 @@ extends Node2D
 ## The tint follows the gloom stage: dusk at stage 0, deeper violet as the Shadow King drains the light.
 ## CanvasModulate only touches canvas layer 0, so the HUD (layer >= GloomLight.HUD_LAYER) stays bright.
 
-## Gloom stage -> tint. Stage 3 is the brief's #2e2c4d; stage 0 is a readable dusk.
-const TINT := [Color("8a86b8"), Color("7974a4"), Color("4b4775"), Color("2e2c4d")]
+## Gloom stage -> tint. Each stage is darker and greyer (the painted grade darkens it further), but the
+## paths, foes and hero stay readable at stage 3 (until 2026-12-30 it was #2e2c4d: 90% near-black).
+const TINT := [Color("8a86b8"), Color("7974a4"), Color("6c67a2"), Color("67629b")]
+## Lands whose own ground is dark get this much more light, eased in as you cross over (`land`).
+const LIFT := {"shadowgate": 1.24, "drowned_mere": 1.13, "umbral_reach": 1.27}
+const LIFT_SPEED := 0.2                # of the lift a second
 const WARM := Color("ffc56a")         # lantern gold (outside Shadowfall 32: light, not a pixel)
 const LANTERN := 170.0                # px radius, like LightPool.LANTERN (was 130; playtest 2026-12-18)
 const PERSON := 72.0
@@ -16,6 +20,8 @@ const GROUP := "realm_lights"
 
 var modulate_node := CanvasModulate.new()
 var stage := -1
+var land := ""                         # the levels/realm/ id of the land the hero is in
+var lift := 1.0
 static var _tex: GradientTexture2D
 
 
@@ -29,14 +35,24 @@ func _ready() -> void:
 	refresh()
 
 
-func _process(_dt: float) -> void:
-	if Game.gloom_stage() != stage:
+func _process(dt: float) -> void:
+	var want: float = LIFT.get(land, 1.0)
+	if Game.gloom_stage() != stage or lift != want:
+		lift = move_toward(lift, want, LIFT_SPEED * dt)
+		refresh()
+
+
+## The hero is in this land now (its LIFT eases in; `at_once` when a screen opens).
+func enter(id: String, at_once := false) -> void:
+	land = id
+	if at_once:
+		lift = LIFT.get(id, 1.0)
 		refresh()
 
 
 func refresh() -> void:
 	stage = clampi(Game.gloom_stage(), 0, TINT.size() - 1)
-	modulate_node.color = TINT[stage]
+	modulate_node.color = Color(TINT[stage].r * lift, TINT[stage].g * lift, TINT[stage].b * lift)
 
 
 ## A soft radial falloff (white centre to clear edge), shared by every light.

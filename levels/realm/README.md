@@ -50,10 +50,12 @@ All 3 kinds of gate letter (`Y` `O` `K`) border Emberhold, so you see them from 
     gate: Riven Gap 10 50 dash       a rock (X) that opens with that ability
     ground: painted                  draw this land with the painted ground textures (shadowfall/realm/ground/)
     painted_screen: B3               that screen is one Gemini painting (pixi run gemini-realm B3; shadowfall/painted/realm_screen.gd)
+    forest: none                     the forest squares (F) draw no trees by themselves: every tree is a `prop:` line
     prop: oak 12 30                  a prop (a tree, house, lamppost ...): its name, then row and column
 
 Numbers are the land's own rows and columns (row 0, column 0 = its top-left letter). `mine:` and `gate:` can repeat.
-The Umbral Reach also has `world: umbral_reach`, `mirror:` (the screens it mirrors) and `castle:` (the castle's first level).
+The dark land also has `world: umbral_reach`, `mirror:` (the screens it mirrors), `castle:` (the castle's first level) and
+`open:` (row column to row column: rock of the light land that has fallen in the dark).
 
 ## The letters
 

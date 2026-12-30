@@ -72,7 +72,7 @@ NO_ROBOT = {"dash", "swim", "double_jump"}
 LAND_BLOCK = "X#W~."      # a land's walls and water: lanes run between these and the props' feet
 LAND_TODO = "MSLHT+PCV"   # things to do on the map: Mine, Secret Mine, waystone, house, chest, sign, Portal, castle, vent
 LAND_GATES = "YOK"        # ... and the ability gates
-LAND_OPEN = "MSPLHT+"     # squares a prop never blocks (overworld/world_map.gd OPEN)
+LAND_OPEN = "MSPLHT+C"     # squares a prop never blocks (overworld/world_map.gd OPEN)
 
 
 # ---------------------------------------------------------------- caves

@@ -36,7 +36,7 @@ var f := Flicker.new(); my_point_light.add_child(f)       # firelight on any Poi
 ```
 | What | How |
 |---|---|
-| Tint | `CanvasModulate` on layer 0: stage 0 `#8a86b8` (dusk) → 1 `#6c6899` → 2 `#4b4775` → 3 `#2e2c4d`. The HUD (layer ≥ 100) is never tinted |
+| Tint | `CanvasModulate` on layer 0: stage 0 `#8a86b8` (dusk) → 1 `#7974a4` → 2 `#6c67a2` → 3 `#67629b`; the Shadowgate, the Mere and the dark land get more (`LIFT`). The HUD (layer ≥ 100) is never tinted |
 | Lights | `PointLight2D`, add blend, one shared 128-px radial `GradientTexture2D`, gold `#ffc56a`. Work in the Compatibility renderer and the web export |
 | Flicker | `FastNoiseLite` 1-D noise on `energy` (±22 %) and `texture_scale` (±4 %), its own seed per light |
 | Stage 3 | the overworld sets `GloomLight.tinted = true`: no ink overlay there, the tint does it; the palette swap still runs |
