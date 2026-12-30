@@ -468,22 +468,29 @@ func _hanging(r: V3Props.Root) -> void:
 		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
 
 
+## An ore glint grows out of the rock it touches: a floor, a wall or a roof.
+func _glint_at(cell: Vector2i) -> Array:
+	for d in [[Vector2i.DOWN, 0.0], [Vector2i.LEFT, PI / 2.0], [Vector2i.RIGHT, -PI / 2.0], [Vector2i.UP, PI]]:
+		if cave.letter(cell + d[0]) == "#":
+			return [cave.cell_rect(cell).get_center() + Vector2(d[0]) * (T / 2.0 + 5.0), d[1]]
+	return [_floor(cell), 0.0]
+
+
 func _glints(ci: CanvasItem, alpha: float) -> void:
 	for r in runs("$"):
 		for i in r[1]:
 			var cell: Vector2i = r[0] + Vector2i(i, 0)
-			var at := _floor(cell) + Vector2(0, -12)
-			if cave.solid(cave.letter(cell + Vector2i.DOWN)):
-				at.y += 14.0
-			if not stamp(ci, "ore", at + Vector2(0, 0), cell, {"tint": Color(1, 1, 1, alpha)}):
-				_blob(ci, at + Vector2(0, -8), Vector2(9, 7), Color(ramp[3], alpha))
-				ci.draw_line(at + Vector2(-5, -6), at + Vector2(4, -11), Color("d8a840", alpha), 2.0)
-			var k := (clock + cell.x * 23) % 90
-			if k < 14:                                # only things to take glint
+			var g := _glint_at(cell)
+			var out := Vector2.UP.rotated(g[1])
+			if not stamp(ci, "ore", g[0], cell, {"turn": g[1], "tint": Color(1, 1, 1, alpha)}):
+				_blob(ci, g[0] + out * 8.0, Vector2(11, 10), Color(ramp[3], alpha))
+				ci.draw_line(g[0] + out * 9.0 - out.orthogonal() * 5.0, g[0] + out * 14.0 + out.orthogonal() * 4.0, Color("d8a840", alpha), 2.0)
+			var k: int = (cave.clock + cell.x * 23) % 90
+			if k < 14 and ci == over:                 # only things to take glint
 				var s := 5.0 * sin(k / 14.0 * PI)
-				var p := at + Vector2(3, -10)
-				ci.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 0.93, 0.7, alpha), 1.0)
-				ci.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 0.93, 0.7, alpha), 1.0)
+				var p: Vector2 = g[0] + out * 13.0
+				ci.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 0.93, 0.7), 1.0)
+				ci.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 0.93, 0.7), 1.0)
 
 
 func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
@@ -623,7 +630,5 @@ func _draw_rim() -> void:
 func _rim_piece(n: String, cell: Vector2i, pools: Array, xf: Transform2D) -> void:
 	var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
 	if a > 0.02 and n == "ore":
-		var at := _floor(cell) + Vector2(0, -12)
-		if cave.solid(cave.letter(cell + Vector2i.DOWN)):
-			at.y += 14.0
-		stamp(rim, "ore", at, cell, {"tint": Color(1, 1, 1, a)})
+		var g := _glint_at(cell)
+		stamp(rim, "ore", g[0], cell, {"turn": g[1], "tint": Color(1, 1, 1, a * 0.7)})
