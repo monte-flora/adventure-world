@@ -109,7 +109,7 @@ PUDDLE = "drawn by code"      # kind "water": the model paints a round pool with
 SEEDS = {"weepingwold_ferns": 35, "weepingwold_ferns_2": 49}                    # name: its own seed. Else --seed, + 14 for a <name>_2, + 28 for a <name>_3 (seed_of)
 
 # name: (what, width px, kind[, {"foot": [x, y, w, h] as shares of the picture, "front": share of the height,
-# "cut": the share cut off at the bottom, "turn": degrees, "raw": another row's picture,
+# "cut": the share cut off at the bottom, "turn": degrees, "raw": another row's picture, "unlit": its glow gone cold,
 # "height": px (else in proportion), "paint": the raw picture's [w, h]}]).
 # 32 px = one square; the map hero is 27 x 51 px.
 # kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it), water (flat,
@@ -850,6 +850,30 @@ SPEC = {
         "unequal broken square towers with narrow arrow slits, a heavy closed iron portcullis in a deep "
         "pointed gateway between them, one slit glowing faint violet, crumbled battlements, weathered "
         "realistic masonry, grim and very old, no flags.", 186, "house"),
+    "portal": (
+        "One tall upright oval portal of violet light standing in the air, seen exactly from the front, "
+        "perfectly upright and symmetrical, a ragged torn bright violet rim of flickering light, inside it "
+        "slow dark violet rings of mist, the middle a soft round pale violet glow, no symbol, no frame, no "
+        "stone, no wood, no smoke outside the rim.", 44, "block"),
+    "signpost": (
+        "An old weathered wooden road sign: one leaning post, and one long plank with its right end cut to a "
+        "point like an arrow, fixed to the post by its left end only so the whole plank sticks out to the "
+        "right side, like a flag, faint scratched marks, rusted nails, moss.", 40, "post"),
+    "chest": (
+        "A closed old treasure chest seen straight from the front, warm reddish-brown wood planks, dark iron "
+        "bands, a large shining yellow brass lock plate in the middle and yellow brass corners, worn and "
+        "scratched.", 34, "block"),
+    "chest_open": (
+        "An open empty old treasure chest seen straight from the front, the lid tipped back behind it, dark "
+        "inside, warm reddish-brown wood planks, dark iron bands, yellow brass corners and a broken yellow "
+        "brass lock plate, worn and scratched.", 34, "block"),
+    "vent": (
+        "A steam vent: a jagged black gash in cracked rock with sharp broken stone splinters tilted up around "
+        "it, and a tall thick curling plume of pale grey-white steam rising out of it, seen from the front.", 36, "flat"),
+    "vent_2": (
+        "A steam vent: a small heap of sharp broken dark stones with a black gap in the middle, and a short "
+        "thick curling cloud of pale grey-white steam puffing out of it, seen from the front.", 34, "flat"),
+    "waystone_unlit": ("The waystone with its rune gone dark.", 32, "block", {'raw': 'waystone', 'unlit': True}),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
@@ -942,7 +966,7 @@ GLOWS = {"violet": (0.77, [[232, 214, 255], [196, 160, 255], [156, 112, 232], [1
 GLOW = {"drowned_mere_lighthouse": "pale", "drowned_mere_lantern_post": "pale", "shadowgate_rune_brazier": "pale",
         "shadowgate_rune_brazier_2": "pale", "shadowgate_portal_arch": "violet", "shadowgate_rune_slab": "violet",
         "shadowgate_rune_slab_2": "violet", "mirefen_hag_hut": "wisp", "mirefen_wisp_lantern": "wisp",
-        "mirefen_wisp_lantern_2": "wisp", "umbral_reach_weeping_throne": "violet", "umbral_reach_castle": "violet", "umbral_reach_ruined_shrine": "violet",
+        "mirefen_wisp_lantern_2": "wisp", "umbral_reach_weeping_throne": "violet", "umbral_reach_castle": "violet", "portal": "violet", "umbral_reach_ruined_shrine": "violet",
         "umbral_reach_ruined_arch": "violet", "umbral_reach_ruined_arch_2": "violet", "umbral_reach_wisp_fire": "violet",
         "umbral_reach_wisp_fire_2": "violet", "umbral_reach_candle_ring": "violet"}      # name: a GLOWS key
 GREEN_KEY = ("drowned_mere_wreck_mast", "hollowcrown_banner", "hollowcrown_banner_2") + tuple(n for n, g in GLOW.items() if g == "violet")                # props painted on flat green, not magenta (violet, wine red: too near the magenta key)
@@ -950,7 +974,7 @@ LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86),
 LIFT_TO = 0.42                # a prop darker than this (mean value 0..1, fire left out) is lifted to it: worn, never black
 WATER = ((92, 106, 138), (62, 74, 108), (168, 184, 210))    # a puddle: shallow edge, deep middle, reflection (before the dusk tint)
 GROUND_SAT = 0.85             # a ground's target colour keeps this much colour (its brightness stays)
-LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36,
+LIGHT_RADIUS = {"portal": 90, "lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36,
                 "drowned_mere_lighthouse": 110, "drowned_mere_lantern_post": 60, "shadowgate_portal_arch": 100,
                 "shadowgate_rune_brazier": 72, "shadowgate_rune_brazier_2": 72, "shadowgate_rune_slab": 30, "shadowgate_rune_slab_2": 30,
                 "wintermarch_brazier": 64, "cinder_wastes_forge_temple": 90, "cinder_wastes_ash_shrine": 56,
@@ -1344,6 +1368,11 @@ def build_prop(name):
         rgb, alpha = rgb if what in (SNOW, LAVA) else to_palette(rgb), solid * 255
     else:
         rgb, solid = outline(to_palette(rgb, solid, GLOW.get(name), LAND_TINT.get(land_of(name), (1, 1, 1))), solid)
+        if more.get("unlit"):                              # the same stone with its rune cold: warm light becomes grey stone
+            a = rgb.astype(np.float32)
+            glow = np.clip((a[..., 0] - a[..., 2] - 26) / 50, 0, 1)[..., None]
+            grey = a.mean(axis=2, keepdims=True) * np.array([1.0, 0.97, 1.02])
+            rgb = np.clip(a * (1 - glow) + np.minimum(grey, 128) * (1 - 0.45 * glow) * glow, 0, 255).astype(np.uint8)
         alpha = solid * 255
         if kind == "wading":
             alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])

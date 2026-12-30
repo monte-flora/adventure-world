@@ -254,3 +254,22 @@ func test_painted_reeds_are_props_not_tiles() -> void:
 		w.stitch({"realm/1_t.txt": "at: 0 0\nhome: 0 0\n%sHGGG\nGBBG" % ground})
 		var o := RealmTiles.new(w).object(Vector2i(1, 1))
 		check(o == ("" if ground else "reeds"), "a reed square with '%s' draws the tile '%s'" % [ground.strip_edges(), o])
+
+
+func test_painted_landmarks_replace_the_old_tiles() -> void:
+	if RealmProps.landmark("L") == "":
+		return                                   # the painted pictures are local art: without them the tiles stay
+	var w := WorldMap.new()
+	w.stitch({"realm/1_t.txt": "at: 0 0\nhome: 0 0\nground: painted\nHGGGGG\nGL+TVP\nGGGGGG"})
+	var root := Node2D.new()
+	RealmProps.scatter(w, root)
+	var tiles := RealmTiles.new(w)
+	for x in range(1, 6):
+		check(tiles.object(Vector2i(x, 1)) == "", "square %d has no old tile" % x)
+	check(root.get_child_count() >= 5, "each landmark has its sprite (%d)" % root.get_child_count())
+	var stone: Sprite2D = w.get_meta("waystones")[Vector2i(1, 1)]
+	RealmProps.refresh_waystones(w, func(_p): return false)
+	check(stone.texture == RealmProps.texture("waystone_unlit"), "a waystone starts cold")
+	RealmProps.refresh_waystones(w, func(_p): return true)
+	check(stone.texture == RealmProps.texture("waystone"), "and glows once lit")
+	root.free()
