@@ -280,7 +280,10 @@ func _shot_sun() -> void:
 	var glow := _light(world, SPOTS["sun"], Color(GOLD, 0.6), 4.5)
 	glow.material = null                     # laid over, not added: the pale sky would bleach it white
 	_pulse(glow, 0.6, 0.4)
-	_light(world, SPOTS["sun"], Color(1.0, 0.97, 0.84, 0.95), 2.3).material = null     # the sun itself, bright in it
+	var disc := _light(world, SPOTS["sun"], Color(1.0, 0.98, 0.88, 0.95), 2.4)     # the sun itself
+	disc.material = null
+	for l: Sprite2D in [glow, disc]:
+		l.z_index = 10                       # over the dark corners, which would put the sun out
 	_camera(Vector2(700, 340), 1.1, 7.0)     # close, but his face, his hand and the sun all stay in view
 	_dust(Color(GOLD, 0.6), 22, Vector2(6, -5))
 
@@ -418,7 +421,7 @@ func _shot_coming() -> void:
 	t.tween_callback(Audio.play_sfx.bind("checkpoint")).set_delay(7.4)
 	t.tween_property(lamp, "modulate:a", 0.6, 1.0).set_delay(7.4)
 	t.tween_property(lamp, "scale", Vector2(4.2, 4.2), 2.4).set_delay(7.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_property(_words, "modulate:a", 0.0, 0.7).set_delay(7.4)
+	t.tween_property(_words, "modulate:a", 0.0, 0.6).set_delay(6.0)
 	var logo := TextureRect.new()                                   # then the title
 	logo.name = "Logo"
 	logo.texture = load(LOGO)
