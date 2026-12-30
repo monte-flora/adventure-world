@@ -81,6 +81,7 @@ func _start_castle() -> void:
 		_sfx("forge")
 	Scenes.args["file"] = Castle.file(level)      # the cave scene reads its file from here
 	cave = load("res://caves/cave.tscn").instantiate()
+	cave.drawn_elsewhere = "KD"                    # the key goes when it's taken, the door swings open: drawn here
 	add_child(cave)
 	var lf: LevelFile = cave.get("level")
 	if lf and lf.find("D").size() > 0:

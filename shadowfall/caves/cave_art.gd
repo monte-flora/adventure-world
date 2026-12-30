@@ -13,7 +13,8 @@ const MAP_TILE := {"B": "cracked", "M": "geyser", "G": "gate", "%": "climb_wall"
 	"<": "solid_15", ">": "solid_15", "n": "thorns"}
 ## Letters drawn over the TileMap -> tile (animated ones play at the sheet's fps).
 const SPRITE := {"^": "spikes", "!": "fire", "~": "lava", "J": "flame_jet", "$": "gem", "T": "chest",
-	"E": "door", "H": "ladder", "V": "vine", "i": "torch", "w": "window", "f": "banner", "L": "lever"}
+	"E": "door", "H": "ladder", "V": "vine", "i": "torch", "w": "window", "f": "banner", "L": "lever",
+	"K": "key", "D": "door", "+": "light_shard"}      # castle levels (boss.gd draws its own key and door)
 ## Parallax: layer, scroll speed (0 = fixed to the screen; front passes in front of the Hero and
 ## only scrolls sideways, so its rocks frame the top and bottom of the screen).
 const FRONT_ALPHA := 0.6                          # see the floor, gems and spikes through the front rocks
@@ -65,9 +66,26 @@ static func layer(theme: String, which: String, speed: float) -> Parallax2D:
 ## levels/polish/<cave file name>/painted.* fills the cave's bounds behind the blocks.
 static var polish_root := ""                      # tests point this somewhere else; "" = levels/polish
 const PAINTED := ["painted.webp", "painted.png", "painted.jpg", "painted.jpeg"]
-## Letters not drawn when the cave has a painting (the painting shows them; collision stays):
-## rock, secret wall and one-way ledges. Everything that moves, changes or hurts still draws.
-const HIDE_PAINTED := "#F="
+## Letters not drawn when the cave has a painting (the painting shows them; collision stays): rock and
+## secret wall. Everything you stand on, hold, take or are hurt by still draws, ledges (=) too: a
+## painting made from the rock alone doesn't show them.
+const HIDE_PAINTED := "#F"
+
+
+## HIDE_PAINTED for this cave; a cave whose layers are all painted (scene.json, for this size) has
+## its ledges in them as beams, so = is hidden there too.
+static func hidden(cave_file: String, w: int, h: int) -> String:
+	var dir := (polish_root if polish_root != "" else Paths.level("polish")).path_join(cave_file.get_file().get_basename())
+	var path := dir.path_join("scene.json")
+	if not FileAccess.file_exists(path):
+		return HIDE_PAINTED
+	var scene = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not (scene is Dictionary) or scene.get("size", []) != [float(w), float(h)] or scene.get("layers", []).is_empty():
+		return HIDE_PAINTED
+	for l in scene["layers"]:
+		if not FileAccess.file_exists(dir.path_join(str(l.get("image", "")))):
+			return HIDE_PAINTED
+	return HIDE_PAINTED + "="
 
 
 ## The cave's painting, or null when it has none (then the parallax layers show as before).
