@@ -877,16 +877,14 @@ func _draw_overlay() -> void:
 			y += TILE
 
 
-## A square of lava. Under another one it has no surface: the lower half of the tile, twice.
+## A square of lava. Under another one it has no surface: the tile's plain bottom quarter fills it.
 func _lava(p: Vector2, deep: bool) -> void:
 	if not deep:
 		_spr("lava", p)
 		return
-	var src := Rect2(ArtSheet.region(art_sheet, "lava", CaveArt.frame_at(art_sheet, "lava", clock)))
-	var half := src.size.y / 2.0
-	src = Rect2(src.position + Vector2(0, half), Vector2(src.size.x, half))
-	for i in 2:
-		overlay.draw_texture_rect_region(art_tex, Rect2(p + Vector2(0, i * TILE / 2.0), Vector2(TILE, TILE / 2.0)), src)
+	var src := Rect2(ArtSheet.region(art_sheet, "lava"))
+	src = Rect2(src.position + Vector2(0, src.size.y * 0.75), Vector2(src.size.x, src.size.y * 0.25))
+	overlay.draw_texture_rect_region(art_tex, Rect2(p, Vector2(TILE, TILE)), src)
 
 
 ## How strongly a DARK_SHOW thing at world point p is drawn again over the dark: nothing in the
