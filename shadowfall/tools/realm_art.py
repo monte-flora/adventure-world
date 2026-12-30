@@ -67,7 +67,7 @@ SPEC = {
                "dark slate-blue shingle roof with a chimney.", 176, "house"),
     "smithy": ("A village blacksmith's forge: a stone building with an open front showing a glowing orange "
                "forge fire and an anvil, a wooden lean-to roof with dark shingles, a stone chimney with a "
-               "little smoke.", 144, "house"),
+               "little smoke.", 128, "house"),
     "oak": ("A big round oak tree: a wide leafy green crown in three shades, a short thick brown trunk.", 100, "tree"),
     "oak_2": ("A big broad oak tree with a lumpy wide green crown and a few yellow-green leaves, a short thick "
               "trunk with roots.", 104, "tree"),
@@ -81,7 +81,7 @@ SPEC = {
     "rocks": ("A grey boulder with a smaller rock beside it, a little moss on top.", 44, "block"),
     "rocks_2": ("One big rounded grey-brown boulder.", 36, "block"),
     "rocks_3": ("Three small grey stones in a little pile.", 34, "block"),
-    "fence": ("A short section of rustic wooden fence: three posts and two horizontal rails.", 64, "fence"),
+    "fence": ("A short section of rustic wooden fence: three posts and two horizontal rails.", 50, "fence"),
     "well": ("A round stone village well with a small wooden roof on two posts, a bucket on a rope.", 52, "block"),
     "cart": ("A wooden farm hand cart with two big spoked wheels, seen from the side, loaded with hay.", 76, "block"),
     "lamppost": ("A tall dark iron street lamp post with one lit warm yellow lantern on top, no glow halo around it.", 18, "post"),
@@ -89,25 +89,29 @@ SPEC = {
     "fallen_log": ("A fallen tree log lying on its side, with moss and a few mushrooms.", 62, "block"),
     "mine_mouth": ("The entrance to a mine in a rocky mound: a dark tunnel opening framed by three thick wooden "
                    "beams, grey boulders around it, moss on top, a small lantern on the beam.", 116, "block"),
-    "waystone": ("A tall standing stone carved with a glowing warm golden spiral rune.", 38, "block"),
-    "crag": ("A tall jagged grey rock outcrop with flat lit tops and shaded faces.", 68, "block"),
+    "waystone": ("A tall standing stone carved with a glowing warm golden spiral rune.", 30, "block"),
+    "crag": ("A low wide jagged grey rock outcrop, much wider than tall, with flat lit tops and shaded faces.", 72, "block"),
     "crag_2": ("A wide lumpy grey rock outcrop with a little moss.", 76, "block"),
     "shadow_thorns": ("A dense tangle of dark purple thorny bramble vines with sharp thorns and a faint violet "
                       "glow.", 44, "block"),
     "shadow_thorns_2": ("A tall dense thicket of twisting dark violet thorn vines.", 44, "block"),
+    # the gates (one on every gate square, so each is a square wide and joins its neighbours)
+    "rubble_heap": ("A heap of broken grey stone blocks and rubble blocking the way.", 40, "block"),
+    "ivy_cliff": ("A steep grey rock face covered in hanging green ivy vines.", 38, "block"),
+    "riven_boulder": ("A huge round grey boulder split by a deep crack down the middle.", 44, "block"),
     # small things you walk over
-    "tuft": ("A small tuft of green grass blades.", 16, "flat"),
-    "tuft_2": ("A small clump of tall light green grass.", 20, "flat"),
-    "flowers": ("A small patch of yellow and white wild flowers with green leaves.", 28, "flat"),
-    "flowers_2": ("A small patch of red poppy flowers with green leaves.", 24, "flat"),
-    "flowers_3": ("A few small blue bell flowers with green leaves.", 20, "flat"),
-    "pebbles": ("A few small grey pebbles scattered.", 22, "flat"),
-    "leaves": ("A few fallen orange and brown autumn leaves scattered.", 24, "flat"),
-    "mushrooms": ("Three small red mushrooms with white spots.", 18, "flat"),
-    "puddle": ("A small flat puddle of clear blue water, seen from above.", 34, "flat"),
-    "twigs": ("Two small broken brown twigs lying flat.", 22, "flat"),
-    "clover": ("A small flat patch of green clover leaves, seen from above.", 22, "flat"),
-    "stone_flat": ("One flat grey stepping stone seen from above.", 20, "flat"),
+    "tuft": ("A small tuft of green grass blades.", 13, "flat"),
+    "tuft_2": ("A small clump of tall light green grass.", 15, "flat"),
+    "flowers": ("A small patch of yellow and white wild flowers with green leaves.", 20, "flat"),
+    "flowers_2": ("A small patch of red poppy flowers with green leaves.", 16, "flat"),
+    "flowers_3": ("A few small blue bell flowers with green leaves.", 15, "flat"),
+    "pebbles": ("A few small grey pebbles scattered.", 12, "flat"),
+    "leaves": ("A few fallen orange and brown autumn leaves scattered.", 14, "flat"),
+    "mushrooms": ("Three small red mushrooms with white spots.", 14, "flat"),
+    "puddle": ("A small flat rain puddle of soft grey-blue water with a muddy brown rim, seen from above.", 34, "flat"),
+    "twigs": ("Two small broken brown twigs lying flat.", 16, "flat"),
+    "clover": ("A small flat patch of green clover leaves, seen from above.", 16, "flat"),
+    "stone_flat": ("One flat grey stepping stone seen from above.", 18, "flat"),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants)
@@ -116,14 +120,15 @@ GROUNDS = {
     "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (84, 118, 78), 0.42, 3),
     "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (168, 134, 96), 0.40, 3),
     "cobblestone": ("Village cobblestones: small rounded warm grey paving stones, tightly packed.", (150, 144, 138), 0.55, 2),
-    "cliff": ("The flat top of a rock plateau: grey-violet stone with soft cracks.", (112, 108, 128), 0.45, 2),
+    "cliff": ("The flat top of a rock plateau: grey-violet stone with soft cracks.", (150, 147, 152), 0.45, 2),
     "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (128, 120, 116), 0.45, 2),
 }
 
 FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
 OUTLINE = 0.38                # the outline is the neighbouring colour times this
 SHADOW = (24, 22, 46, 70)     # the contact shadow (r, g, b, alpha at its middle)
-LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40}
+LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36}
+LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern") + tuple(LIGHT_RADIUS)      # only these glow
 
 
 def master_palette():
@@ -270,6 +275,8 @@ def outline(rgb, solid):
 
 def lights_of(rgb, solid, name):
     """Where the prop glows: the middles of its bright warm patches (windows, a lantern, a fire)."""
+    if name not in LIT:
+        return []
     r, g, b = [rgb[..., k].astype(int) for k in range(3)]
     warm = solid & (r > 205) & (g > 140) & (r - b > 80)
     lab = label(np.asarray(Image.fromarray(warm).filter(ImageFilter.MaxFilter(5))))     # a window's panes are one light
@@ -372,7 +379,7 @@ def cmd_sheet(dst):
     """Every prop of the set on the grass, with its foot box, at 2x."""
     grass = Image.open(os.path.join(SET, "ground", "grass.png")).convert("RGBA")
     names = [n for n in SPEC if os.path.exists(os.path.join(SET, "props", n + ".png"))]
-    cols, cell_w, cell_h = 8, 190, 170
+    cols, cell_w, cell_h = 8, 190, 210
     rows = (len(names) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h))
     for y in range(0, sheet.height, 256):

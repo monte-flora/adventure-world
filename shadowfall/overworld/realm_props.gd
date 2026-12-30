@@ -105,8 +105,10 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 			name = GATE_PROPS[ch]
 		elif ch in "FX" and (p.x + p.y) % 2 == 0 and not world.prop_cover.has(p):
 			var kinds: Array = land.get("forest" if ch == "F" else "crags", [])
+			if kinds.is_empty() and ch == "X":
+				continue                 # no `crags:` line: the painted ground draws the wall as one cliff (its face joins up)
 			if kinds.is_empty():
-				kinds = FOREST if ch == "F" else CRAGS
+				kinds = FOREST
 			name = kinds[RealmTiles.variant(p, kinds.size())]
 			nudge = Vector2(RealmTiles.variant(p + Vector2i(7, 3), 13) - 6, RealmTiles.variant(p + Vector2i(2, 9), 9) - 4)
 		if name == "":

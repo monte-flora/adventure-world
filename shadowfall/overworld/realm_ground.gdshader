@@ -78,8 +78,19 @@ void fragment() {
 		ivec2 top = here ? oc : oc - ivec2(0, 1);
 		int m = int(round(texelFetch(TEXTURE, clamp(top, ivec2(0), cells - 1), 0).r * 255.0));
 		vec3 rock = tex_at(m, vec2(px.x, px.y * 2.5), 0.0).rgb;               // the same rock, stretched into strata
-		float streak = hash(vec2(floor(px.x / 3.0), float(top.y))) * 0.14;
-		col = vec4(depth < 0.1 ? rock * 1.22 : rock * (0.66 - 0.2 * depth - streak), 1.0);
+		float crack = step(0.86, hash(vec2(floor(px.x / 2.0) * 2.0 + floor(depth * 3.0) * 31.0, float(top.y))));    // a few upright cracks
+		col = vec4(depth < 0.09 ? rock * 1.25 : rock * (0.7 - 0.22 * depth - 0.12 * crack), 1.0);
+	}
+	else if (here) {                                     // the top's other edges: a dark line, then a lit rim
+		float fx = fract(qc.x);
+		float d = 1.0;
+		if (!cliff_at(TEXTURE, oc - ivec2(0, 1), cells)) d = min(d, fy);
+		if (!cliff_at(TEXTURE, oc - ivec2(1, 0), cells)) d = min(d, fx);
+		if (!cliff_at(TEXTURE, oc + ivec2(1, 0), cells)) d = min(d, 1.0 - fx);
+		if (d < 0.26) {
+			int m = int(round(texelFetch(TEXTURE, oc, 0).r * 255.0));
+			col = vec4(tex_at(m, px, 0.0).rgb * (d < 0.08 ? 0.55 : 1.16), 1.0);
+		}
 	}
 	col.rgb = gloom_grade(col.rgb, stage);
 	COLOR = col;
