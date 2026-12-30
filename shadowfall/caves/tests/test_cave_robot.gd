@@ -32,3 +32,11 @@ func test_robot_beats_classic_07() -> void:
 
 func test_robot_beats_classic_12() -> void:
 	await _beat("caves/12_the_crystal_cave.txt")
+
+
+func test_robot_beats_classic_01_the_lift_and_the_lever() -> void:
+	await _beat("caves/01_the_easy_moss_cave.txt")
+
+
+func test_robot_beats_classic_02_vine_to_vine() -> void:
+	await _beat("caves/02_the_vine_garden.txt")
