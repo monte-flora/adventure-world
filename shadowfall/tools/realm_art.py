@@ -8,10 +8,13 @@ Every picture goes through the same steps, so the set matches:
   grounds: a flat texture -> 256 px, made seamless -> pulled to its target colour, low contrast.
            Variants are <name>_2.png, <name>_3.png: realm_ground.gdshader mixes them, so no repeat shows.
 
-  python3 shadowfall/tools/realm_art.py paint [NAME ...] [--seed N] [--redo]   paint the raw pictures (slow)
-  python3 shadowfall/tools/realm_art.py build [NAME ...]                       raw -> the finished set
-  python3 shadowfall/tools/realm_art.py sheet                                  the set on its ground, one picture
-  python3 shadowfall/tools/realm_art.py install DIR                            copy the set into DIR/realm/{props,ground}
+  python3 shadowfall/tools/realm_art.py paint [NAME|LAND ...] [--seed N] [--redo]   paint the raw pictures (slow)
+  python3 shadowfall/tools/realm_art.py build [NAME|LAND ...]                       raw -> the finished set
+  python3 shadowfall/tools/realm_art.py sheet [LAND] [OUT.png]                      a land's set on its ground, one picture
+  python3 shadowfall/tools/realm_art.py install DIR                                 copy the set into DIR/realm/{props,ground}
+
+A land (LANDS) is every SPEC and GROUNDS row named <land>_...; the rows without a land's name are Emberhold's and
+the shared ones ("emberhold"). A new land = a LANDS row (its mood) + its rows in SPEC and GROUNDS.
 
 Needs Pillow and numpy (python3 -m pip install pillow numpy) and mflux (see gemini_next.py). Nothing is
 written into the game: the set lands in $REALM_ART_OUT (default ~/local-art-test/ow_v2): raw/ and set/.
@@ -50,13 +53,31 @@ GROUND_STYLE = ("Seamless tileable ground texture for a top-down adventure RPG, 
                 "small scattered detail only, no big shapes, no objects, no shadows, no border, no text. "
                 "It fills the whole picture edge to edge.")
 
+# land: its mood, added to every prop prompt of the land. Its rows in SPEC and GROUNDS are named <land>_...
+LANDS = {
+    "weepingwold": "Mood: an old wet mossy forest just after rain, soft greens and warm browns, gentle and a little "
+                   "mysterious, friendly, not dark, not scary.",
+}
+HOME = "emberhold"            # the rows with no land's name: Emberhold and what every land shares
+
+
+def land_of(name):
+    return next((l for l in LANDS if name.startswith(l + "_")), HOME)
+
+
 # The gates' words: a gate's variants are the SAME words painted with other seeds (SEEDS), so a run is one mass.
 THORNS = "A tall dense thicket of twisting dark violet thorn vines."
 RUBBLE = ("A tall pile of big cracked grey boulders and broken stone slabs, a wide blocky heap with a flat bottom, "
           "as tall as it is wide.")
 IVY = ("A steep grey rock face covered in hanging green ivy vines, a blocky upright slab a little taller than wide "
        "with a flat top and a flat bottom.")
-SEEDS = {"shadow_thorns": 21, "shadow_thorns_3": 33, "rubble_heap": 21, "rubble_heap_3": 33, "ivy_cliff_3": 33}   # else --seed
+FERN = ("A big bushy fern plant seen from the side: many long arching feathery green fronds with rows of tiny "
+        "leaflets, drooping outwards.")
+RING = "A ring of seven small tan and orange toadstools, a fairy ring seen from above."
+PUDDLE = ("A small flat rain puddle: one smooth irregular blob of soft powder-blue water, wider than tall, soft and "
+          "pale, low contrast, no rim, no mud, no stones, seen exactly from above.")
+SEEDS = {"weepingwold_fern_bush_2": 21, "weepingwold_toadstool_ring_2": 21, "weepingwold_puddle": 21, "weepingwold_puddle_2": 33,
+         "shadow_thorns": 21, "shadow_thorns_3": 33, "rubble_heap": 21, "rubble_heap_3": 33, "ivy_cliff_3": 33}   # else --seed
 
 # name: (what, width px, kind[, lights]).  32 px = one square; the map hero is 27 x 51 px.
 # kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it).
@@ -139,6 +160,59 @@ SPEC = {
     "twigs": ("Two small broken brown twigs lying flat.", 16, "flat"),
     "clover": ("A flat patch of green clover leaves, a loose group seen from above.", 28, "flat"),
     "stone_flat": ("One flat grey stepping stone seen from above.", 18, "flat"),
+
+    # ---- the Weepingwold: a wet, grieving forest (accent soft green 8bbd5a)
+    "weepingwold_willow": ("A big weeping willow tree: a wide dome of long hanging leaf curtains in fresh bright "
+                           "leaf-green, drooping almost to the ground, a thick dark brown trunk showing in the "
+                           "middle.", 104, "tree"),
+    "weepingwold_willow_2": ("A tall slim weeping willow tree: a narrow crown of long drooping yellow-green leaf "
+                             "strands, a bent brown trunk with roots.", 82, "tree"),
+    "weepingwold_willow_3": ("A small young weeping willow tree with a round drooping crown of fresh light green "
+                             "leaves and a thin brown trunk.", 66, "tree"),
+    "weepingwold_mossy_tree": ("An old gnarled forest tree: a wide deep forest-green leafy crown in three shades of "
+                               "green, a thick twisted brown trunk covered in green moss, big roots.", 98, "tree"),
+    "weepingwold_mossy_tree_2": ("A tall old beech tree with a lumpy deep green crown with a few yellow leaves, a "
+                                 "smooth grey trunk with moss at the foot.", 80, "tree"),
+    "weepingwold_grieving_oak": ("A giant ancient oak tree, the oldest tree of the forest: a huge wide crown of rich "
+                                 "mid-green leaves in three shades with sunlit light green tops, an enormous gnarled "
+                                 "warm brown trunk whose bark forms a gentle sad sleeping face with closed eyes, thick "
+                                 "spreading roots, a little hanging moss.", 196, "tree"),
+    "weepingwold_hollow_stump": ("A wide old hollow tree stump with a dark round hole in its front, green moss on "
+                                 "top, a few small tan mushrooms on its side.", 60, "block"),
+    "weepingwold_standing_stone": ("A tall narrow old standing stone, grey and weathered, half covered in green "
+                                   "moss, with one simple carved spiral.", 34, "block"),
+    "weepingwold_woodcutter_hut": ("A small woodcutter's log cabin: a front wall of round dark brown logs with a "
+                                   "plank door in the middle and one small warm glowing yellow window, a steep roof "
+                                   "of mossy green wooden shingles, a stone chimney, a stack of firewood beside "
+                                   "it.", 132, "house"),
+    "weepingwold_mossy_rock": ("A big rounded grey boulder with a thick cap of bright green moss.", 44, "block"),
+    "weepingwold_mossy_rock_2": ("Two low grey rocks side by side, covered in green moss, a tiny fern between "
+                                 "them.", 50, "block"),
+    "weepingwold_fern_bush": (FERN, 46, "block"),
+    "weepingwold_fern_bush_2": (FERN, 52, "block"),
+    "weepingwold_mossy_log": ("A fallen tree log lying on its side, covered in thick green moss, with small ferns "
+                              "growing on it.", 64, "block"),
+    # small things you walk over
+    "weepingwold_toadstools": ("A small group of five toadstools of different sizes with pale cream stems and "
+                               "soft green spotted caps.", 40, "flat"),
+    "weepingwold_toadstool_ring": (RING, 38, "flat"),
+    "weepingwold_toadstool_ring_2": (RING, 34, "flat"),
+    "weepingwold_ferns": ("Three small bracken ferns close together, feathery green fronds with tiny leaflets, "
+                          "seen from the side.", 34, "flat"),
+    "weepingwold_ferns_2": ("Two small light yellow-green ferns with feathery fronds and curled tips, seen from "
+                            "the side.", 30, "flat"),
+    "weepingwold_ferns_3": ("One small feathery green fern frond plant, seen from the side.", 18, "flat"),
+    "weepingwold_moss_patch": ("A flat soft cushion of bright green moss, an irregular round patch seen exactly "
+                               "from above.", 32, "flat"),
+    "weepingwold_moss_patch_2": ("A flat irregular splat of soft light green moss with three tiny cream flowers "
+                                 "on it, seen exactly from above.", 36, "flat"),
+    "weepingwold_fallen_leaves": ("Seven separate fallen willow leaves, long and narrow, yellow and light green, "
+                                  "lying flat and scattered apart with gaps between them, seen from above.", 36, "flat"),
+    "weepingwold_fallen_leaves_2": ("Six separate fallen oak leaves, golden yellow and warm orange, lying flat "
+                                    "and scattered far apart, seen from above.", 36, "flat"),
+    "weepingwold_fallen_leaves_3": ("Three small fallen yellow leaves lying flat and apart, seen from above.", 22, "flat"),
+    "weepingwold_puddle": (PUDDLE, 30, "flat"),
+    "weepingwold_puddle_2": (PUDDLE, 38, "flat"),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
@@ -151,6 +225,12 @@ GROUNDS = {
     "cliff": ("The flat top of a rock plateau: warm grey stone slabs with soft cracks, patches of green moss and "
               "a few small loose stones.", (180, 168, 138), 0.5, 3),
     "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (164, 152, 136), 0.45, 2),
+    # the Weepingwold (its `paint:` lines: grass -> moss, forest_floor -> leaf litter)
+    "weepingwold_ground_moss": ("A plain even carpet of short soft moss, cool green, with tiny darker and lighter "
+                                "specks only, completely flat and uniform, no bushes, no plants, no clumps.",
+                                (108, 184, 114), 0.60, 3),
+    "weepingwold_ground_leaf_litter": ("Forest floor of wet fallen leaves: warm brown earth covered with small "
+                                       "flat brown and dull yellow leaves.", (184, 142, 92), 0.42, 3),
 }
 
 FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5), "gate": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
@@ -160,7 +240,7 @@ VARIANT_LIGHT = (1.0, 1.05, 0.93)      # a ground's 2nd variant is a bit lighter
 OUTLINE = 0.38                # the outline is the neighbouring colour times this
 SHADOW = (24, 22, 46, 70)     # the contact shadow (r, g, b, alpha at its middle)
 LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36}
-LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern") + tuple(LIGHT_RADIUS)      # only these glow
+LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern", "weepingwold_woodcutter_hut") + tuple(LIGHT_RADIUS)      # only these glow
 
 
 def master_palette():
@@ -212,7 +292,7 @@ def cmd_paint(names, seed, redo):
     took = []
     for name in names:
         if name in SPEC:
-            jobs = [(name, SPEC[name][0] + " " + STYLE, SEEDS.get(name, seed))]
+            jobs = [(name, " ".join([SPEC[name][0], LANDS.get(land_of(name), ""), STYLE]), SEEDS.get(name, seed))]
         else:
             jobs = [(f, GROUNDS[name][0] + " " + GROUND_STYLE, seed + k) for k, f in enumerate(ground_files(name))]
         for f, text, sd in jobs:
@@ -436,11 +516,12 @@ def cmd_build(names):
 # ---------------------------------------------------------------- look at it
 
 
-def cmd_sheet(dst):
-    """Every prop of the set on the grass, at 2x. The grass is shown at 3/4 brightness: about how it reads in the
-    game next to the props (the ground textures are lifted for the dusk tint, see GROUNDS)."""
-    grass = Image.open(os.path.join(SET, "ground", "grass.png")).convert("RGB").point(lambda v: v * 3 // 4).convert("RGBA")
-    names = [n for n in SPEC if os.path.exists(os.path.join(SET, "props", n + ".png"))]
+def cmd_sheet(land, dst):
+    """Every prop of one land on that land's first ground, at 2x. The ground is shown at 3/4 brightness: about how
+    it reads in the game next to the props (the ground textures are lifted for the dusk tint, see GROUNDS)."""
+    ground = next(g for g in GROUNDS if land_of(g) == land)
+    grass = Image.open(os.path.join(SET, "ground", ground + ".png")).convert("RGB").point(lambda v: v * 3 // 4).convert("RGBA")
+    names = [n for n in SPEC if land_of(n) == land and os.path.exists(os.path.join(SET, "props", n + ".png"))]
     cols, cell_w, cell_h = 8, 210, 230
     rows = (len(names) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h))
@@ -477,9 +558,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "install":
         return cmd_install(a.names[0])
+    lands = [HOME] + list(LANDS)
     if a.cmd == "sheet":
-        return cmd_sheet(a.names[0] if a.names else os.path.join(OUT, "pilot_props.png"))
-    names = a.names or list(GROUNDS) + list(SPEC)
+        land = next((n for n in a.names if n in lands), HOME)
+        return cmd_sheet(land, next((n for n in a.names if n not in lands), os.path.join(OUT, land + "_props.png")))
+    names = []
+    for n in a.names or lands:                            # a land's name = all its rows
+        names += [k for k in list(GROUNDS) + list(SPEC) if land_of(k) == n] if n in lands else [n]
     unknown = [n for n in names if n not in SPEC and n not in GROUNDS]
     if unknown:
         sys.exit("not in the size table: " + " ".join(unknown))
