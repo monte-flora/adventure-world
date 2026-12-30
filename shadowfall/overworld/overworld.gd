@@ -24,6 +24,8 @@ var prop_sprites: Array[Sprite2D] = []        # realm/props/ art from `prop:` li
 var decor := {}                               # painted lands' trees, crags and gates (RealmProps.scatter)
 var entities: Node2D                          # y-sorted: objects, hero, people, monsters
 var dusk: RealmLight                          # CanvasModulate tint + warm PointLight2Ds
+var see: SeeThrough                            # tall props fade while the hero is behind them
+var chest_hint: PanelContainer                # "[G] Open" beside a shut chest (MapChest)
 var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
@@ -104,6 +106,7 @@ func build(w: WorldMap) -> void:
 	decor = RealmProps.scatter(w, entities)
 	MapChest.refresh(self)
 	painted.apply(prop_sprites + decor.sprites, decor.gates, objects)
+	see = SeeThrough.new(prop_sprites + decor.sprites)
 	Game.changed.connect(_on_game_changed)
 	tiles.refresh(objects, waystone_lit)
 	hero = HeroTop.new()
@@ -167,6 +170,8 @@ func build(w: WorldMap) -> void:
 	ui.add_child(banner)
 	hurt_edge = _hurt_edge()
 	ui.add_child(hurt_edge)
+	chest_hint = MapChest.make_hint()
+	ui.add_child(chest_hint)
 	add_child(ui)
 	box = preload("res://ui/dialogue_box.tscn").instantiate()
 	add_child(box)
@@ -177,6 +182,8 @@ func _physics_process(_dt: float) -> void:
 	if hero == null:
 		return
 	cam.offset = shake.step(_dt)
+	see.step(hero.position, _dt)
+	MapChest.show_hint(self, chest_hint)
 	if stop > 0:
 		stop -= 1
 		if stop == 0 and not talking:
@@ -467,7 +474,7 @@ func _spawn_monsters() -> void:
 	spots.sort()
 	for p in spots:
 		var ch: String = world.cells[p]
-		if ch in "GF" and (p - world.home).length() > 8.0:
+		if ch in "GFB" and world.walkable(p) and (p - world.home).length() > 8.0:    # B: the Mirefen is all bog
 			by_land.get_or_add(world.land(p), []).append(p)
 	var born: Array[Vector2i] = [world._first("P")]
 	for d in RulesData.get_file("people").get("people", []) if realm == "light" else []:

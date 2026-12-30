@@ -89,3 +89,108 @@ func test_no_picture_covers_a_thing_to_find() -> void:
 			var art := Rect2(q.at - Vector2(q.meta.anchor[0], q.meta.anchor[1]), Vector2(q.meta.size[0], q.meta.size[1]))
 			for p in things:
 				check(not art.intersects(Rect2(Vector2(p) * TILE, Vector2.ONE * TILE).grow(-4)), "%s covers %s at %s" % [q.name, things[p], p])
+
+
+## A picture with something painted in it (a banner on a thin pole is about a fifteenth of its box).
+func _painted(t: Texture2D) -> bool:
+	if t == null:
+		return false
+	var b := SeeThrough._bits(t)
+	return b.get_true_bit_count() * 25 >= b.get_size().x * b.get_size().y
+
+
+func test_nothing_that_blocks_is_ever_undrawn() -> void:
+	for w: WorldMap in [WorldMap.load_realm(), WorldMap.load_nightfall()]:
+		var holder := Node2D.new()
+		var sprites := RealmProps.build(w, holder)
+		check_eq(sprites.size(), w.props.size(), "every prop has a sprite, with its picture or without")
+		for i in sprites.size():
+			var foot: Array = w.props[i].meta.get("foot", [])
+			if foot.size() == 4:
+				check(sprites[i].visible and _painted(sprites[i].texture), "%s stops the hero, so it shows" % w.props[i].name)
+		var drawn := {}                               # and so does every other shut square: rock, a gate, or under a prop
+		var tiles := RealmTiles.new(w)
+		for d in RealmProps.decor_spots(w):
+			for c in d.cells:
+				drawn[c] = true
+		for p in w.cells:
+			if WorldMap.GATE_LETTERS.has(w.at(p)) or w.gates.has(p):
+				check(drawn.has(p) or tiles.object(p) != "", "the gate at %s shows" % p)
+		holder.free()
+
+
+func test_a_stand_in_for_every_prop() -> void:            # as in the web build, which has no painted pictures
+	for f in DirAccess.get_files_at(WorldMap.PROP_DIR):
+		if f.ends_with(".json"):
+			var m := WorldMap.prop_meta(f.get_basename())
+			var img := StandIn.draw(f.get_basename(), Vector2i(int(m.size[0]), int(m.size[1])))
+			check_eq(img.get_size(), Vector2i(int(m.size[0]), int(m.size[1])), "%s: its real size" % f)
+			check(_painted(ImageTexture.create_from_image(img)), "%s: something to see" % f)
+
+
+func test_tall_props_fade_while_the_hero_is_behind() -> void:
+	Game.reset()
+	Scenes.goto("overworld")
+	await physics_frames(2)
+	var ow = Scenes.screen
+	for m in ow.monsters:
+		m.set_physics_process(false)
+	ow.hero.set_physics_process(false)
+	for name in ["waystone", "weepingwold_willow", "shadowgate_portal_arch"]:
+		var s: Sprite2D = null
+		for q in ow.prop_sprites + ow.decor.sprites:
+			if q.get_meta("prop") == name or (name == "waystone" and q.get_meta("prop") == "waystone_unlit"):
+				s = q
+				break
+		if s == null:
+			check(name == "waystone", "%s is on the map" % name)      # without the painted art a waystone is a low tile
+			continue
+		var behind := Vector2.INF                         # a spot where the picture is over him
+		for y in range(-4, -int(s.texture.get_height()), -4):
+			for x in range(-60, 61, 6):
+				if behind == Vector2.INF and SeeThrough.hides(s, s.position + Vector2(x, y)):
+					behind = s.position + Vector2(x, y)
+		check(behind != Vector2.INF, "%s can hide him" % name)
+		ow.hero.position = behind
+		await physics_frames(20)
+		check(absf(s.self_modulate.a - 0.45) < 0.01, "%s fades (%.2f)" % [name, s.self_modulate.a])
+		ow.hero.position = s.position + Vector2(0, 14)
+		await physics_frames(20)
+		check_eq(s.self_modulate.a, 1.0, "%s is solid again when he is in front" % name)
+
+
+func test_every_boardwalk_goes_from_bank_to_bank() -> void:
+	Game.reset()                                          # no swimming
+	var w := WorldMap.load_realm()
+	var seen := {}
+	var n := 0
+	for q in w.props:
+		if "boardwalk" in q.name:
+			n += 1
+			var row := floori((q.at.y - 1.0) / TILE)
+			for x in [q.at.x - 24.0, q.at.x, q.at.x + 24.0]:
+				seen[Vector2i(floori(x / TILE), row)] = true
+	check(n > 0, "the Mirefen has boardwalks")
+	for p: Vector2i in seen:
+		check(w.walkable(p), "you can walk the boards at %s" % p)
+		for d in [Vector2i.LEFT, Vector2i.RIGHT]:
+			check(seen.has(p + d) or w.walkable(p + d), "the boards at %s lead on to ground" % p)
+
+
+func test_every_land_has_its_monsters() -> void:
+	for realm in ["light", "nightfall"]:
+		Game.reset()
+		Scenes.goto("overworld", {"realm": realm})
+		await physics_frames(1)
+		var ow = Scenes.screen
+		var count := {}
+		for m in ow.monsters:
+			var id: String = ow.world.land(m.born)
+			count[id] = int(count.get(id, 0)) + 1
+			check(ow.world.walkable(m.born), "%s in %s is born on open ground" % [m.kind, id])
+			check(m.kind in MapMonster.OF_LAND[WorldMap.realm_id(id)], "%s belongs in %s" % [m.kind, id])
+		for id in ow.world.lands:
+			if MapMonster.OF_LAND.has(WorldMap.realm_id(id)):
+				check(count.get(id, 0) > 0, "%s has monsters" % id)
+		print("  monsters, %s: %s" % [realm, count])
+	Game.reset()

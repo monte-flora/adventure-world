@@ -16,6 +16,10 @@ const FALLBACK := {"cliff": "rocky_ground", "deep_water": "shallow_water", "fore
 const WATER := ["shallow_water", "deep_water"]   # these ripple (the shader moves them with TIME)
 const DIR := "res://realm/ground/"
 const VILLAGE_COBBLES := 5.0          # squares from a village's middle where the road is cobbled
+## Red-brown earth turns pink under the dusk's violet (RealmLight.TINT), so these textures are drawn browner: less blue.
+const EARTH := {"dirt_road": Color(1.0, 0.95, 0.8), "weepingwold_ground_leaf_litter": Color(0.94, 0.98, 0.76),
+	"cinder_wastes_ground_trail": Color(0.98, 0.95, 0.8)}
+const MAX_TEXTURES := 48              # the size of the shader's `earth` list
 const VARIANTS := 3                   # atlas columns: each texture's variants (<name>.png, <name>_2.png, <name>_3.png)
 ## How high each role lies: where two grounds meet, the lower one gets the dark rim (the same height: none).
 const RANK := {"deep_water": 0, "shallow_water": 1, "mud": 2, "ice": 2, "dirt_road": 3, "cobblestone": 4,
@@ -96,6 +100,11 @@ func build() -> bool:
 	mat.shader = preload("res://overworld/realm_ground.gdshader")
 	mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas_image))
 	mat.set_shader_parameter("count", order.size())
+	var earth := PackedVector3Array()
+	for i in MAX_TEXTURES:
+		var e: Color = EARTH.get(order[i], Color.WHITE) if i < order.size() else Color.WHITE
+		earth.append(Vector3(e.r, e.g, e.b))
+	mat.set_shader_parameter("earth", earth)
 	mat.set_shader_parameter("vary", VARY)
 	mat.set_shader_parameter("chunk", CHUNK)
 	mat.set_shader_parameter("rim", RIM)
@@ -207,7 +216,7 @@ func _variants_at(m: int, px: Vector2) -> Color:
 	var nb := _noise(pb / VARY + Vector2(m * 3.7 + 40.0, m * 3.7 + 40.0)) + rag
 	var v := 2 if nb > 0.62 else (1 if na > 0.5 else 0)
 	var t := Vector2i(int(fposmod(px.x + v * 97.0, 256.0)), int(fposmod(px.y + v * 53.0, 256.0))) + Vector2i(v, m - 1) * 256
-	return atlas_image.get_pixelv(t)
+	return atlas_image.get_pixelv(t) * EARTH.get(have.find_key(m), Color.WHITE)
 
 
 static func _hash(p: Vector2) -> float:

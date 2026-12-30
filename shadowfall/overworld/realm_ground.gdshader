@@ -15,6 +15,7 @@ shader_type canvas_item;
 uniform int stage = 0;           // the gloom stage (GloomLight.track keeps it up to date)
 uniform sampler2D atlas : filter_nearest, repeat_disable;
 uniform int count = 1;            // textures in the atlas
+uniform vec3 earth[48];           // each texture's colour shift (RealmGround.EARTH), white = as painted
 uniform float chunk = 2.0;        // px: an edge is made of blocks this size
 uniform float vary = 150.0;       // px across a patch of one variant
 uniform float face = 0.8;         // how tall a cliff's south face is, in squares
@@ -46,7 +47,8 @@ vec4 tex_at(int m, vec2 px, float time) {
 	float nb = noise(pb / vary + float(m) * 3.7 + 40.0) + rag;
 	int v = nb > 0.62 ? 2 : (na > 0.5 ? 1 : 0);
 	ivec2 t = ivec2(mod(px + vec2(float(v) * 97.0, float(v) * 53.0), tex_size));
-	return texelFetch(atlas, t + ivec2(v, m - 1) * int(tex_size), 0);
+	vec4 col = texelFetch(atlas, t + ivec2(v, m - 1) * int(tex_size), 0);
+	return vec4(col.rgb * earth[m - 1], col.a);
 }
 
 // How far (in squares) the noise pushes pixel block pb.

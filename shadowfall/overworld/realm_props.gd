@@ -17,6 +17,8 @@ const GLINT := {"energy": 0.5, "color": Color("a070f0"), "amount": 0.15, "speed"
 const MARSH := {"energy": 0.8, "color": Color("d8e27c"), "amount": 0.2, "speed": 5.0}     # the Mirefen: sickly yellow-green
 const EMBER := {"energy": 0.6, "color": Color("f0784a"), "amount": 0.15, "speed": 3.0}    # a glowing crack
 const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 10.0}
+## Props that lie flat on the ground: the hero walks over them, so they sort by their TOP edge.
+const FLAT := ["mirefen_boardwalk", "mirefen_boardwalk_2"]
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
 	"lamppost": LAMP, "campfire": FIRE,
@@ -32,14 +34,15 @@ const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "sm
 	"umbral_reach_ruined_arch": GLINT, "umbral_reach_ruined_arch_2": GLINT, "portal": WISP}
 
 
-## Adds one Sprite2D per prop to `sorted` (a y-sorted node); front rows to `over` if given.
+## Adds one Sprite2D per prop to `sorted` (a y-sorted node); front rows to `over` if given. A prop whose picture is
+## missing gets a striped stand-in (StandIn): it may stop the hero, so it is never left undrawn.
 static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array[Sprite2D]:
 	var out: Array[Sprite2D] = []
 	for p in world.props:
 		var tex := texture(p.name)
-		if tex == null:
-			continue
 		var m: Dictionary = p.meta
+		if tex == null:
+			tex = StandIn.picture(p.name, m)
 		var anchor := Vector2(m.anchor[0], m.anchor[1])
 		var s := Sprite2D.new()
 		s.name = "prop_" + p.name
@@ -47,6 +50,9 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 		s.centered = false
 		s.offset = -anchor
 		s.position = p.at
+		if p.name in FLAT:
+			s.position.y -= anchor.y
+			s.offset.y = 0.0
 		s.set_meta("prop", p.name)
 		sorted.add_child(s)
 		out.append(s)

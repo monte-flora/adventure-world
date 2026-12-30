@@ -65,3 +65,23 @@ func test_every_chest_opens_and_later_lands_pay_more() -> void:
 			check_eq(Game.gold - before, want, "the chest at %s (%s)" % [c, ow.world.land(c)])
 			check(want >= 10, "at least 10")
 	Game.reset()
+
+
+func test_a_hint_says_which_key_opens_it() -> void:
+	Game.reset()
+	var ow = await _open()
+	for m in ow.monsters:
+		m.set_physics_process(false)
+	var c: Vector2i = _chests(ow.world, "emberhold")[0]
+	ow.hero.place(c + Vector2i(3, 0))
+	await physics_frames(2)
+	check(not ow.chest_hint.visible, "too far away: no hint")
+	ow.hero.place(ow._beside(c))
+	await physics_frames(2)
+	check(ow.chest_hint.visible, "next to it: the hint")
+	var words: Array = ow.chest_hint.get_child(0).get_children().map(func(l): return l.text)
+	check_eq(words, ["[%s]" % UiSettings.key_name("interact"), "Open"], "the key and what it does")
+	await _press(ow)
+	await physics_frames(2)
+	check(not ow.chest_hint.visible, "open: no hint any more")
+	Game.reset()

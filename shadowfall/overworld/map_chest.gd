@@ -13,20 +13,50 @@ static func is_open(ow: Node, c: Vector2i) -> bool:
 	return Game.flags.get(_flag(ow, c), false)
 
 
-## Opens the shut chest the hero stands on or beside. False when there is none.
-static func open_near(ow: Node) -> bool:
+## The shut chest the hero stands on or beside, or (-1, -1).
+static func near(ow: Node) -> Vector2i:
 	for d in [Vector2i.ZERO, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN,
 			Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 		var c: Vector2i = ow.hero.cell() + d
 		if ow.world.at(c) == "T" and not is_open(ow, c):
-			Game.flags[_flag(ow, c)] = true
-			var got := Vitals.pick_up_gold(GOLD.get(WorldMap.realm_id(ow.world.land(c)), 10))
-			Audio.play_sfx("coin")
-			ow.show_banner("%d gold" % got)
-			Game.save()
-			Game.changed.emit()                # redraws it open (refresh)
-			return true
-	return false
+			return c
+	return Vector2i(-1, -1)
+
+
+## Opens the chest `near` the hero. False when there is none.
+static func open_near(ow: Node) -> bool:
+	var c := near(ow)
+	if c.x < 0:
+		return false
+	Game.flags[_flag(ow, c)] = true
+	var got := Vitals.pick_up_gold(GOLD.get(WorldMap.realm_id(ow.world.land(c)), 10))
+	Audio.play_sfx("coin")
+	ow.show_banner("%d gold" % got)
+	Game.save()
+	Game.changed.emit()                        # redraws it open (refresh)
+	return true
+
+
+## The "[G] Open" hint: the text box's frame and font, small, over the chest G would open now.
+static func make_hint() -> PanelContainer:
+	var p := PanelContainer.new()
+	p.name = "ChestHint"
+	p.add_theme_stylebox_override("panel", UiStyle.frame(4))
+	var row := HBoxContainer.new()
+	row.add_child(UiStyle.label("", "body", UiStyle.LIGHT0))
+	row.add_child(UiStyle.label("Open"))
+	p.add_child(row)
+	p.visible = false
+	return p
+
+
+static func show_hint(ow: Node, p: PanelContainer) -> void:
+	var c := Vector2i(-1, -1) if ow.talking or ow.person_in_front() != null else near(ow)
+	p.visible = c.x >= 0
+	if p.visible:
+		(p.get_child(0).get_child(0) as Label).text = "[%s]" % UiSettings.key_name("interact")
+		var top: Vector2 = ow.get_canvas_transform() * ((Vector2(c) + Vector2(0.5, -0.35)) * LevelFile.TILE)
+		p.position = (top - Vector2(p.size.x / 2.0, p.size.y)).round()
 
 
 ## Every opened chest shows its open picture (without the painted art its old tile goes).

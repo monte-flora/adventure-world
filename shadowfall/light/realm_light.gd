@@ -6,11 +6,12 @@ extends Node2D
 ## The tint follows the gloom stage: dusk at stage 0, deeper violet as the Shadow King drains the light.
 ## CanvasModulate only touches canvas layer 0, so the HUD (layer >= GloomLight.HUD_LAYER) stays bright.
 
-## Gloom stage -> tint. Each stage is darker and greyer (the painted grade darkens it further), but the
+## Gloom stage -> tint. The painted grade (PaintedGloom.VALUE) darkens each stage too: tint × grade is what falls
+## stage by stage (stage 3's own tint is lighter than stage 2's: its grade is far darker). The
 ## paths, foes and hero stay readable at stage 3 (until 2026-12-30 it was #2e2c4d: 90% near-black).
-const TINT := [Color("8a86b8"), Color("7974a4"), Color("6c67a2"), Color("67629b")]
+const TINT := [Color("8a86b8"), Color("7974a4"), Color("7772b3"), Color("827cc4")]
 ## Lands whose own ground is dark get this much more light, eased in as you cross over (`land`).
-const LIFT := {"shadowgate": 1.24, "drowned_mere": 1.22, "umbral_reach": 1.27}
+const LIFT := {"shadowgate": 1.24, "drowned_mere": 1.22, "umbral_reach": 1.37, "mirefen": 1.07}
 const LIFT_SPEED := 0.2                # of the lift a second
 const WARM := Color("ffc56a")         # lantern gold (outside Shadowfall 32: light, not a pixel)
 const LANTERN := 170.0                # px radius, like LightPool.LANTERN (was 130; playtest 2026-12-18)

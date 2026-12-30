@@ -9,8 +9,8 @@ func test_tint_darkens_with_the_gloom() -> void:
 	var last := 99.0
 	for s in RealmLight.TINT.size():
 		rl.modulate_node.color = RealmLight.TINT[s]
-		var v: float = RealmLight.TINT[s].v
-		check(v < last, "stage %d is darker than stage %d" % [s, s - 1])
+		var v: float = RealmLight.TINT[s].v * PaintedGloom.VALUE[s]        # what the eye gets on painted ground
+		check(v < last * 0.9, "stage %d is clearly darker than stage %d" % [s, s - 1])
 		last = v
 	check(RealmLight.TINT[3].v >= 0.5, "even the darkest stage leaves the paths and foes readable")
 	rl.enter("shadowgate", true)

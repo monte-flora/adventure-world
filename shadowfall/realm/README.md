@@ -15,7 +15,8 @@ the point that sits on the map spot (bottom middle of the foot); `base` the y it
 next import keeps your hand edits). All in the PNG's pixels (1 = one game pixel, 32 = a square).
 
 The `.json` files in git have the sizes of the painted art (2026-12-30), so the tests check doors, lanes and reach against the
-real thing. The painted pictures are local; without them a name has its old striped stand-in, or draws nothing.
+real thing. The painted pictures are local; without them a name has its old striped stand-in, or one drawn by code
+(`overworld/stand_in.gd`), so nothing that blocks is ever invisible.
 
 Placing props (`prop:` lines): "Props on the realm" in `levels/README.md`.
 
