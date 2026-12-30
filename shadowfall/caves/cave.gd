@@ -61,6 +61,8 @@ var art_sheet := "tiles_stone"                   # the theme's tile sheet (CaveA
 var art_tex: Texture2D
 var parallax: Array[Parallax2D] = []             # far, back, mid, front
 var painting: Sprite2D                           # levels/polish/<cave>/painted.*, in place of far/back/mid
+var painted_over := ""                           # the letters the painting shows, so no tile is drawn (CaveArt.hidden)
+var drawn_elsewhere := ""                        # letters another scene draws (the castle's key and door: boss.gd)
 var show_collision := false                      # F3 (dev): faint outlines of the blocks a painting hides
 var cam: Camera2D
 var juice: CaveJuice                             # hit-stop, shake, sparks, dust, hurt edge
@@ -107,6 +109,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	if paint:
 		painting = CaveArt.backdrop(paint, lf.width, lf.height)
 		add_child(painting)
+		painted_over = CaveArt.hidden(from_file, lf.width, lf.height)
 		for p in parallax:
 			p.visible = false                     # the painting covers the whole cave; the front rocks would sit on it as dark blobs
 	map = TileMapLayer.new()
@@ -754,7 +757,7 @@ func _tileset() -> TileSet:
 	for i in letters.length():                      # row 0: one tile per letter
 		var ch := letters[i]
 		var at := Vector2i(i * TILE, 0)
-		if ch == LADDER_TOP or (painting and ch in CaveArt.HIDE_PAINTED):
+		if ch == LADDER_TOP or ch in painted_over:
 			continue                                  # invisible: the ladder (or the painting) is drawn there
 		img.blit_rect(CaveArt.tile_image(art_sheet, CaveArt.MAP_TILE.get(ch, "solid_15")), Rect2i(0, 0, TILE, TILE), at)
 		if ch in "<>":                                # a one-way wall: the marker shows the side it opens from
@@ -808,13 +811,12 @@ func _draw_overlay() -> void:
 	var view := Rect2(hero.position - Vector2(700, 420), Vector2(1400, 840))
 	for cell in cells_in(view.intersection(Rect2(Vector2.ZERO, Vector2(level.width, level.height) * TILE))):
 		var ch := letter(cell)
-		if show_collision and painting and ch in CaveArt.HIDE_PAINTED and ch != "F":
+		if show_collision and ch in painted_over and ch != "F":
 			var h: float = TILE if ch == "#" else 8.0     # a ledge only stops you at its top
 			overlay.draw_rect(Rect2(Vector2(cell) * TILE, Vector2(TILE, h)), Color(0.4, 1.0, 0.9, 0.35), false, 1.0)
-		if ch == "." or ch == "#":
+		if ch == "." or ch == "#" or ch in drawn_elsewhere:
 			continue
 		var p := Vector2(cell) * TILE
-		var mid := p + Vector2(TILE, TILE) / 2.0
 		match ch:
 			"A":
 				_spr("spike_trap", p, 3 if trap_up() else 0)
@@ -849,12 +851,8 @@ func _draw_overlay() -> void:
 			"F":
 				if Game.has_ability("truesight"):
 					overlay.draw_rect(Rect2(p, Vector2(TILE, TILE)), Color(0.6, 0.5, 1.0, 0.35))
-			"i":
-				overlay.draw_circle(mid, 4.0 + (clock / 8) % 2, Color("ffb040"))
-			"w":
-				overlay.draw_rect(Rect2(p + Vector2(8, 4), Vector2(16, 22)), Color("8aa0d0"))
-			"f":
-				overlay.draw_rect(Rect2(p + Vector2(8, 0), Vector2(16, 24)), Color("7a2a3a"))
+			"~":
+				_lava(p, letter(cell + Vector2i.UP) == "~")
 			"-":
 				if crumbling.has(cell):
 					overlay.draw_rect(Rect2(p + Vector2(randf_range(-1, 1), 0), Vector2(TILE, 8)), Color(1, 1, 1, 0.25))
@@ -870,7 +868,25 @@ func _draw_overlay() -> void:
 		overlay.draw_circle(ll, 10.0 + (clock / 10) % 2 * 2, Color(1.0, 0.85, 0.4, 0.35))
 		overlay.draw_circle(ll, 5.0, Color("ffe08a"))
 	if lava_top < INF:
-		overlay.draw_rect(Rect2(Vector2(0, lava_top), Vector2(level.width * TILE, level.height * TILE - lava_top + 64)), Color(0.88, 0.27, 0.2, 0.9))
+		var x0 := maxi(0, int(view.position.x / TILE))
+		var x1 := mini(level.width, int(view.end.x / TILE) + 1)
+		var y := lava_top
+		while y < minf(view.end.y, level.height * TILE + 64.0):
+			for x in range(x0, x1):
+				_lava(Vector2(x * TILE, y), y > lava_top)
+			y += TILE
+
+
+## A square of lava. Under another one it has no surface: the lower half of the tile, twice.
+func _lava(p: Vector2, deep: bool) -> void:
+	if not deep:
+		_spr("lava", p)
+		return
+	var src := Rect2(ArtSheet.region(art_sheet, "lava", CaveArt.frame_at(art_sheet, "lava", clock)))
+	var half := src.size.y / 2.0
+	src = Rect2(src.position + Vector2(0, half), Vector2(src.size.x, half))
+	for i in 2:
+		overlay.draw_texture_rect_region(art_tex, Rect2(p + Vector2(0, i * TILE / 2.0), Vector2(TILE, TILE / 2.0)), src)
 
 
 ## How strongly a DARK_SHOW thing at world point p is drawn again over the dark: nothing in the

@@ -206,3 +206,20 @@ func test_things_to_take_and_climb_show_in_the_dark() -> void:
 	h = await _open("theme: stone\n" + rows)
 	check(Scenes.screen.dark_show == null, "a cave that isn't dark draws nothing extra")
 	check_eq(Scenes.screen.dark_show_alpha(far), 0.0, "and shows nothing through")
+
+
+## Every letter drawn over the tiles has its picture in every sheet (never the magenta square of an
+## unknown letter), the castle's key, door and light shard too.
+func test_every_overlay_letter_has_its_picture() -> void:
+	for ch in "iwfKD+" + CaveTiles.CLIMB + "E$T~^!JL":
+		check(CaveArt.SPRITE.has(ch), "'%s' has a picture" % ch)
+	for theme in CaveTiles.THEMES:
+		var anims: Dictionary = ArtSheet.meta(CaveArt.sheet(theme))["anims"]
+		for ch in CaveArt.SPRITE:
+			check(anims.has(CaveArt.SPRITE[ch]), "%s in the %s sheet" % [CaveArt.SPRITE[ch], theme])
+
+
+func test_the_castle_scene_draws_its_own_key_and_door() -> void:
+	Scenes.goto("boss", {"castle": 1})
+	await physics_frames(2)
+	check_eq(Scenes.screen.cave.drawn_elsewhere, "KD", "a taken key and an open door don't stay in the cave's own drawing")
