@@ -77,7 +77,7 @@ func test_walk_home_to_a_mine_opens_its_cave() -> void:
 	await _walk(ow, route)
 	check(opened.size() == 1 and opened[0][0] == "cave", "walking onto the Mine opens the cave: %s" % [opened])
 	if opened.size() == 1:
-		check_eq(opened[0][1].get("file"), w.cave_of[mine], "it plays that Mine's cave")
+		check_eq(opened[0][1].get("file"), CaveV3.swap({"file": w.cave_of[mine]}).file, "it plays that Mine's cave")
 
 
 func test_back_from_a_cave_stands_beside_the_mine() -> void:

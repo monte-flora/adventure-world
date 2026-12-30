@@ -26,7 +26,9 @@ func test_touching_E_returns_to_the_overworld() -> void:
 
 
 func test_E_in_a_real_cave() -> void:
+	Game.flags["caves_v3"] = false                 # the old cave 01
 	Scenes.goto("cave", {"file": "caves/01_the_easy_moss_cave.txt"})
+	Game.flags.erase("caves_v3")
 	await physics_frames(5)
 	var cave = Scenes.screen
 	var e: Vector2i = cave.level.find("E")[0]

@@ -772,8 +772,8 @@
     "if": "flag:ending:mercy",
     "place": {
      "land": "shadowgate",
-     "row": 7,
-     "col": 5
+     "row": 14,
+     "col": 11
     },
     "gear": [
      "shield",
