@@ -246,3 +246,11 @@ func test_a_run_of_rubble_is_one_heap() -> void:
 		check(d.gates[Vector2i(x, 1)] == heap, "square %d of the run shows the same heap" % x)
 	check(d.gates[Vector2i(1, 3)] != d.gates[Vector2i(2, 3)], "a short run keeps one per square")
 	root.free()
+
+
+func test_painted_reeds_are_props_not_tiles() -> void:
+	for ground in ["ground: painted\n", ""]:
+		var w := WorldMap.new()
+		w.stitch({"realm/1_t.txt": "at: 0 0\nhome: 0 0\n%sHGGG\nGBBG" % ground})
+		var o := RealmTiles.new(w).object(Vector2i(1, 1))
+		check(o == ("" if ground else "reeds"), "a reed square with '%s' draws the tile '%s'" % [ground.strip_edges(), o])

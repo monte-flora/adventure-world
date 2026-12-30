@@ -148,10 +148,10 @@ func role_at(p: Vector2i, villages: Array = []) -> String:
 		return "deep_water"
 	if ch == "I":
 		return "ice"
-	if ch == "F":
-		return "forest_floor"
 	if ch == "B" or WorldMap.realm_id(world.land(p)) == "mirefen":
 		return "mud"
+	if ch == "F":
+		return "forest_floor"
 	return "grass"
 
 

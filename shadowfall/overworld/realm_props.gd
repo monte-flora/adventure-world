@@ -72,6 +72,11 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 ## of the prop's variants (<name>, <name>_2 .. <name>_<GATE_VARIANTS>, the ones that exist), so no stamp repeats.
 const GATE_PROPS := {"Y": "ivy_cliff", "O": "rubble_heap", "K": "shadow_thorns"}
 const GATE_VARIANTS := 3
+## What grows on the reed squares (`B`) of a painted land. It stands in beds (one block of REED_BED squares in four,
+## one square in three of it), so the bog between them stays open: you walk through both.
+const REEDS := {"mirefen": ["mirefen_reeds", "mirefen_reeds_3", "mirefen_sedge", "mirefen_reeds_2", "mirefen_reeds_3"],
+	"drowned_mere": ["drowned_mere_reeds", "drowned_mere_reeds_2", "drowned_mere_reeds_3"]}
+const REED_BED := 5
 const GATE_HEAPS := {"O": "rubble_heap"}      # a straight run of these is ONE picture: <name>_wide or _tall (+ _5 for a run of 4 or 5)
 const GATE_ROCK := "riven_boulder"            # a `gate:` rock (the Riven Gap)
 const FOREST := ["oak", "pine", "dead_tree"]
@@ -133,6 +138,10 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 			if kinds.is_empty():
 				kinds = FOREST
 			name = kinds[RealmTiles.variant(p, kinds.size())]
+			nudge = Vector2(RealmTiles.variant(p + Vector2i(7, 3), 13) - 6, RealmTiles.variant(p + Vector2i(2, 9), 9) - 4)
+		elif ch == "B" and RealmTiles.variant(p / REED_BED, 4) == 0 and RealmTiles.variant(p + Vector2i(5, 1), 3) == 0 and not world.prop_cover.has(p):
+			var reeds: Array = REEDS.get(WorldMap.realm_id(world.land(p)), ["tuft"])
+			name = reeds[RealmTiles.variant(p, reeds.size())]
 			nudge = Vector2(RealmTiles.variant(p + Vector2i(7, 3), 13) - 6, RealmTiles.variant(p + Vector2i(2, 9), 9) - 4)
 		if name == "":
 			continue

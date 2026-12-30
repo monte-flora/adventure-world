@@ -391,8 +391,9 @@ SPEC = {
         "A ruined bone-grey stone archway seen from the front: the left side still standing with the start of "
         "the arch, the right side collapsed into a heap of blocks.", 96, "block"),
     "hollowcrown_banner": (
-        "A tall crooked weathered wooden pole with a crossbar and a long tattered faded dark red cloth banner "
-        "hanging from it, torn in strips at the bottom, a worn dull gold crown painted on the cloth.", 40, "post"),
+        "A tall thin weathered wooden spear-like pole leaning over to one side, a torn tattered faded dark red "
+        "flag flying from its upper part to the right side only, ripped into long strips, a worn dull gold "
+        "crown painted on the cloth, a single slanted pole, no crossbar.", 52, "post"),
     "hollowcrown_banner_2": (
         "A broken old wooden banner pole leaning far over to one side, snapped at the top, one long torn faded "
         "dark red cloth hanging down from its tip, a single slanted pole.", 40, "post"),
@@ -425,7 +426,8 @@ SPEC = {
         "on it, seen from above.", 40, "flat"),
     "hollowcrown_rusted_helm": ("An old rusted dented knight's helmet lying on its side.", 22, "flat"),
     "hollowcrown_broken_sword": (
-        "A rusted broken old sword stuck upright in the earth, notched blade, worn hilt.", 14, "post"),
+        "An old rusted sword lying flat on the ground at a slant, its blade snapped in two pieces, notched, "
+        "seen from above.", 30, "flat", {"turn": 68}),
     "hollowcrown_wind_pine": (
         "A wind-swept dying old pine tree on a moor, the bare crooked trunk leaning hard to the right, all "
         "branches blown to the right side, ragged thin dark olive needles, many bare broken twigs, "
@@ -502,8 +504,9 @@ SPEC = {
         "A half-sunk rotting old wooden rowing boat seen from the side, tilted with the bow up, broken planks, "
         "weed.", 64, "wading"),
     "drowned_mere_wreck_mast": (
-        "One broken ship's mast rising at a slant, a crossed yard with torn grey sailcloth and ropes hanging, "
-        "weathered brown wood, no boat.", 48, "wading"),
+        "One thick broken wooden ship's mast leaning to the right, a jagged splintered top, old rope wrapped "
+        "around it in coils with a loose end hanging down, a small scrap of grey sailcloth caught in the rope, "
+        "a single thick slanted post and nothing else.", 36, "wading"),
     "drowned_mere_bell": (
         "One single great old bronze bell lying tilted on its side, dull green with age, a long crack.", 42, "block"),
     "drowned_mere_net_rack": (
@@ -678,7 +681,9 @@ SPEC = {
     "cinder_wastes_slag_heap_2": (
         "A heap of dark grey-brown slag and cinders with a few rusty lumps, uneven.", 42, "block"),
     "cinder_wastes_chain_post": ("A tall rusted iron post with a heavy broken chain hanging from its ring.", 20, "post"),
-    "cinder_wastes_melted_armour": ("A half-melted rusted helmet and breastplate lying together.", 32, "flat"),
+    "cinder_wastes_melted_armour": (
+        "A crushed rusted old iron breastplate lying on the ground with one dented round open helmet beside "
+        "it, half melted, no visor.", 34, "flat"),
     "cinder_wastes_bones": (
         "A few old animal bones lying flat on the ground: a small horned animal skull and three scattered rib "
         "bones, dull ivory grey, seen from above.", 32, "flat"),
@@ -696,11 +701,13 @@ SPEC = {
 
     # ---- the Mirefen: a drowned fen (accent sickly yellow-green light)
     "mirefen_hag_hut": (
-        "A crooked witch's hut grown into a huge dead tree stump, a sagging mossy roof like a hat, small bones "
-        "and charms hanging from the eaves, a round door, one small window glowing sickly yellow-green.", 128, "house"),
+        "A crooked ancient hut grown into a huge hollow dead tree stump, a heavy sagging roof of rotten thatch "
+        "and moss hanging low over the front, broken bare branches rising behind it, small bones and charms "
+        "hanging from the eaves, a low dark plank door, one small window glowing sickly yellow-green, "
+        "menacing.", 128, "house"),
     "mirefen_stilt_hut": (
-        "A fen-dweller's hut of rotten brown planks on crooked wooden stilts, a ragged reed roof, a rope "
-        "ladder, one window glowing warm amber.", 104, "house"),
+        "A fen-dweller's hut of rotten brown planks on crooked wooden stilts, a ragged reed roof, a closed "
+        "plank door, a ladder, one small window glowing warm amber.", 104, "house"),
     "mirefen_stilt_hut_2": (
         "A collapsed fen-dweller's hut of rotten brown planks, leaning on broken wooden stilts, the reed roof "
         "slipping off, dark empty window.", 100, "house"),
@@ -722,14 +729,19 @@ SPEC = {
         "A broken end of a rotten plank boardwalk seen from directly above, slimy grey-brown planks, half of "
         "them snapped or missing.", 56, "flat"),
     "mirefen_wisp_lantern": (
-        "A crooked wooden pole with a rusted cage lantern hanging from it, a pale yellow-green flame inside.", 26, "post"),
+        "A tall bent wooden pole curved over at the top like a shepherd's hook, a rusted cage lantern hanging "
+        "from its tip, a pale yellow-green flame inside.", 30, "post"),
     "mirefen_wisp_lantern_2": (
         "A short leaning wooden stake with a rusted cage lantern on top, a pale yellow-green flame inside.", 22, "post"),
     "mirefen_sunken_idol": (
         "A mossy old stone idol of a squat toad-headed figure, only its head and shoulders, cracked, green "
         "slime at the bottom edge.", 54, "wading"),
-    "mirefen_mire_crag": ("A hummock of dark brown peat and tangled roots with pale dead grass on top.", 60, "block"),
-    "mirefen_mire_crag_2": ("A hummock of dark brown peat and tangled roots with pale dead grass on top.", 52, "block"),
+    "mirefen_mire_crag": (
+        "A low solid mound of dark brown peat, rounded top covered with drooping pale dead grass, a few roots "
+        "hanging out of its steep front, seen from the front.", 60, "block"),
+    "mirefen_mire_crag_2": (
+        "A low solid mound of dark brown peat, rounded top covered with drooping pale dead grass, a few roots "
+        "hanging out of its steep front, seen from the front.", 52, "block"),
     "mirefen_mire_crag_3": ("A low mossy grey-brown fen boulder with roots growing over it.", 48, "block"),
     "mirefen_reeds": (
         "A clump of tall pale olive and brown fen reeds, separate thin bent stems with gaps, only the plants, "
@@ -741,7 +753,8 @@ SPEC = {
         "A clump of tall pale olive and brown fen reeds, separate thin bent stems with gaps, only the plants, "
         "seen from the side.", 30, "flat"),
     "mirefen_bog_log": (
-        "A half-sunken rotten log covered in slime and pale shelf fungi, dark olive and brown.", 62, "block"),
+        "A long rotten fallen log lying on its side, covered in slime and moss, a few pale shelf fungi, dark "
+        "olive and brown.", 64, "block"),
     "mirefen_bog_log_2": (
         "A half-sunken rotten log with one bare branch sticking up, covered in slime, dark olive and brown.", 56, "block"),
     "mirefen_skull_pole": (
@@ -760,15 +773,18 @@ SPEC = {
     "mirefen_fungus_shelf": ("A small cluster of pale bone-coloured shelf fungi on a piece of rotten wood.", 28, "flat"),
     "mirefen_fungus_shelf_2": (
         "A small group of thin pale grey fungi with drooping caps, seen from the side.", 24, "flat"),
-    "mirefen_sedge": ("A loose tussock of long drooping olive sedge grass blades, seen from the side.", 34, "flat"),
+    "mirefen_sedge": (
+        "A tussock of long olive sedge grass, many separate thin blades growing from one point and drooping to "
+        "both sides, only the plant, seen from the side.", 36, "flat"),
 
     # ---- the dark land, shown to players as Shadowfall (its files stay umbral_reach): Nightfall's mirror (accent cold violet)
     "umbral_reach_weeping_throne": (
         "A vast cracked slate-dark stone throne on a stepped dais, a high back with a broken carved crown, "
         "heavy chains, violet light glowing from its cracks and running down like tears.", 150, "block"),
     "umbral_reach_ruined_shrine": (
-        "A roofless ruined small hall of dark violet-grey stone seen from the front, broken walls, a wide open "
-        "doorway with a pale violet flame burning in a stone bowl inside.", 128, "house"),
+        "The front wall of a ruined roofless stone hall, dark violet-grey blocks, one tall broken pointed "
+        "doorway in the middle, dark inside, a small pale violet flame in a stone bowl standing on the "
+        "threshold, the wall tops jagged and crumbling, dead ivy.", 128, "house"),
     "umbral_reach_ruined_arch": (
         "A broken pointed stone archway of dark violet-grey stone seen from the front, one side crumbling, its "
         "keystone glowing faint violet.", 104, "block"),
@@ -787,11 +803,13 @@ SPEC = {
     "umbral_reach_shadow_crag_3": (
         "A low broken dark violet-grey boulder with pale veins and sharp edges.", 48, "block"),
     "umbral_reach_king_banner": (
-        "A tall dark iron pole with a long tattered charcoal-grey banner hanging straight down from it, a pale "
-        "broken crown painted on the cloth.", 40, "post"),
+        "A tall thin dark iron spear-like pole leaning over to one side, a torn tattered charcoal-grey flag "
+        "flying from its upper part to the right side only, ripped into long strips, a pale broken crown "
+        "painted on the cloth, a single slanted pole, no crossbar.", 48, "post"),
     "umbral_reach_king_banner_2": (
-        "A tall leaning dark iron pole with a torn charcoal-grey banner in shreds, a pale broken crown painted "
-        "on the cloth.", 40, "post"),
+        "A tall thin dark iron spear-like pole leaning over to one side, a torn tattered charcoal-grey flag "
+        "flying from its upper part to the right side only, ripped into long strips, worn full of holes, a "
+        "single slanted pole, no crossbar.", 44, "post"),
     "umbral_reach_wisp_fire": ("A low stone bowl on a stem holding a cold pale violet flame.", 28, "post"),
     "umbral_reach_wisp_fire_2": (
         "A tall thin iron stand with a small dish holding a cold pale violet flame.", 20, "post"),
@@ -802,26 +820,36 @@ SPEC = {
     "umbral_reach_statue": (
         "A weeping hooded grey stone statue, both hands covering its face, on a low plinth.", 42, "block"),
     "umbral_reach_statue_2": (
-        "A kneeling hooded grey stone statue bent forward in grief, on a low plinth, cracked.", 46, "block"),
+        "A broken grey stone statue of a hooded figure, only the lower half of the long robe still stands on "
+        "its low plinth, the upper half lies in pieces beside it, cracked, mossy.", 50, "block"),
     "umbral_reach_dead_grass": (
-        "A sparse clump of bone-white dead grass blades, only the plants, seen from the side.", 30, "flat"),
+        "A sparse tuft of long bone-white dead grass, many separate thin blades growing from one point and "
+        "drooping to both sides, only the plant, seen from the side.", 36, "flat"),
     "umbral_reach_dead_grass_2": (
-        "A sparse clump of bone-white dead grass blades, only the plants, seen from the side.", 24, "flat"),
+        "A sparse tuft of long bone-white dead grass, many separate thin blades growing from one point and "
+        "drooping to both sides, only the plant, seen from the side.", 28, "flat"),
     "umbral_reach_shadow_bramble": (THORNS, 50, "gate"),
     "umbral_reach_shadow_bramble_2": (THORNS, 48, "gate"),
     "umbral_reach_shadow_bramble_3": (THORNS, 50, "gate"),
     "umbral_reach_bone_field": (
-        "A few scattered old bone-white bones and a broken human skull lying flat, seen from above.", 38, "flat"),
+        "A small heap of old bone-white bones with one cracked human skull, a few ribs, seen from the front.", 34, "flat"),
     "umbral_reach_bone_field_2": ("Three old bone-white ribs sticking up and a few bones lying around.", 34, "flat"),
     "umbral_reach_cracked_bell": (
         "A large old dark iron bell standing on the ground, split by a wide crack.", 42, "block"),
-    "umbral_reach_cage": ("An empty rusted iron hanging cage on a tall crooked iron post, its door open.", 32, "post"),
+    "umbral_reach_cage": (
+        "An empty rusted round iron cage with an open door hanging by a chain from the tip of a tall iron post "
+        "that is bent over at the top like a shepherd's hook.", 44, "post"),
     "umbral_reach_candle_ring": (
         "A loose group of seven melted grey candle stubs of different heights with tiny pale violet flames.", 34, "flat"),
     "umbral_reach_ash_bush": (
         "A small leafless pale grey shrub, many thin twigs fanning out from one point, seen from the side.", 40, "flat"),
     "umbral_reach_fallen_blocks": (
         "A few fallen carved blocks of dark violet-grey stone lying together, cracked.", 48, "block"),
+    "umbral_reach_castle": (
+        "The looming front gate of a dead king's black stone keep seen straight from the front, two tall "
+        "unequal broken square towers with narrow arrow slits, a heavy closed iron portcullis in a deep "
+        "pointed gateway between them, one slit glowing faint violet, crumbled battlements, weathered "
+        "realistic masonry, grim and very old, no flags.", 186, "house"),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
@@ -882,7 +910,8 @@ GROUNDS = {
 
     # ---- the Mirefen: a drowned fen (accent sickly yellow-green light)
     "mirefen_ground_bog": (
-        "Sodden bog: olive-khaki sphagnum and sedge, small dark wet hollows, flat and even.", (148, 148, 88), 0.5, 3),
+        "A plain even carpet of short sodden moss, olive-khaki, with tiny darker and lighter specks only, "
+        "completely flat and uniform, no plants, no holes, no rings, no clumps.", (148, 148, 88), 0.6, 3),
     "mirefen_ground_murky_shallows": (
         "Murky green-brown shallow water with duckweed specks, flat.", (118, 136, 98), 0.45, 3),
     "mirefen_ground_black_pool": ("Still dark peat water, faint oily sheen, a few bubbles.", (84, 104, 92), 0.4, 3),
@@ -913,11 +942,11 @@ GLOWS = {"violet": (0.77, [[232, 214, 255], [196, 160, 255], [156, 112, 232], [1
 GLOW = {"drowned_mere_lighthouse": "pale", "drowned_mere_lantern_post": "pale", "shadowgate_rune_brazier": "pale",
         "shadowgate_rune_brazier_2": "pale", "shadowgate_portal_arch": "violet", "shadowgate_rune_slab": "violet",
         "shadowgate_rune_slab_2": "violet", "mirefen_hag_hut": "wisp", "mirefen_wisp_lantern": "wisp",
-        "mirefen_wisp_lantern_2": "wisp", "umbral_reach_weeping_throne": "violet", "umbral_reach_ruined_shrine": "violet",
+        "mirefen_wisp_lantern_2": "wisp", "umbral_reach_weeping_throne": "violet", "umbral_reach_castle": "violet", "umbral_reach_ruined_shrine": "violet",
         "umbral_reach_ruined_arch": "violet", "umbral_reach_ruined_arch_2": "violet", "umbral_reach_wisp_fire": "violet",
         "umbral_reach_wisp_fire_2": "violet", "umbral_reach_candle_ring": "violet"}      # name: a GLOWS key
 GREEN_KEY = ("drowned_mere_wreck_mast", "hollowcrown_banner", "hollowcrown_banner_2") + tuple(n for n, g in GLOW.items() if g == "violet")                # props painted on flat green, not magenta (violet, wine red: too near the magenta key)
-LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86)}      # a land whose stone is not the shared cool grey (bone)
+LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86), "mirefen": (1.06, 1.05, 0.84)}      # a land whose stone is not the shared cool grey (bone)
 LIFT_TO = 0.42                # a prop darker than this (mean value 0..1, fire left out) is lifted to it: worn, never black
 WATER = ((92, 106, 138), (62, 74, 108), (168, 184, 210))    # a puddle: shallow edge, deep middle, reflection (before the dusk tint)
 GROUND_SAT = 0.85             # a ground's target colour keeps this much colour (its brightness stays)
@@ -930,7 +959,7 @@ LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "m
                 "umbral_reach_ruined_shrine": 80, "umbral_reach_ruined_arch": 50, "umbral_reach_ruined_arch_2": 50,
                 "umbral_reach_wisp_fire": 72, "umbral_reach_wisp_fire_2": 64, "umbral_reach_candle_ring": 36}
 LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern", "weepingwold_woodcutter_hut", "drowned_mere_stilt_house",
-       "wintermarch_ice_fortress", "wintermarch_longhouse", "mirefen_hag_hut", "mirefen_stilt_hut") + tuple(LIGHT_RADIUS)      # only these glow
+       "wintermarch_ice_fortress", "wintermarch_longhouse", "mirefen_hag_hut", "mirefen_stilt_hut", "umbral_reach_castle") + tuple(LIGHT_RADIUS)      # only these glow
 
 
 def master_palette():
@@ -1320,11 +1349,21 @@ def build_prop(name):
             alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])
             rgb, alpha = ripple_ring(rgb, alpha)
     h, w = alpha.shape
+    if kind == "post":                                             # it stands on its pole: the pole's foot is the middle, not the flag's
+        at = np.flatnonzero(alpha[-4:].max(axis=0) > 0)
+        middle, base = int(at.mean()), int(np.ptp(at)) + 1
+        left, right = max(0, w - 2 * middle), max(0, 2 * middle - w)
+        rgb, alpha, solid = (np.pad(a, ((0, 0), (left, right)) + ((0, 0),) * (a.ndim - 2)) for a in (rgb, alpha, solid))
+        w += left + right
     sprite = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8))
     foot = [round(v * (w, h)[k % 2]) for k, v in enumerate(more["foot"])] if "foot" in more else foot_of(kind, w, h)
+    if kind == "post" and "foot" not in more:
+        fw = min(w, base + 8)
+        foot = [(w - fw) // 2, h - 10, fw, 10]
     pad = 0
     if kind not in ("flat", "water", "litter", "wading"):          # the same soft contact shadow under everything that stands
         sw = round(w * (0.6 if kind == "tree" else 0.95)) if kind == "tree" or not foot or "foot" in more else foot[2] + 8
+        sw = min(sw, base + 14) if kind == "post" else sw
         sh = max(6, min(18, round(sw * 0.3)))
         pad = sh // 2
         canvas = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))
