@@ -12,105 +12,317 @@ paint: mud mirefen_ground_bog
 paint: forest_floor mirefen_ground_bog
 paint: deep_water mirefen_ground_black_pool
 paint: shallow_water mirefen_ground_murky_shallows
-forest: mirefen_hag_tree mirefen_hag_tree dead_tree
-crags: mirefen_mire_crag mirefen_mire_crag crag
+forest: none
+prop: mirefen_dead_fen_bush_2 1.9 33.1
+prop: mirefen_hag_tree_2 2 66.5
+prop: mirefen_sedge 2.1 48.1
+prop: mirefen_hag_tree_3 2.5 4.5
+prop: mirefen_dead_fen_bush_2 2.5 20
+prop: mirefen_sedge 2.5 29
+prop: mirefen_reeds_2 3 62
+prop: mirefen_sedge 3.1 30.4
+prop: mirefen_skull_pole 3.1 35
+prop: mirefen_reeds_3 3.1 48.1
+prop: mirefen_reeds_2 3.4 28
+prop: mirefen_reeds_3 3.5 29
+prop: mirefen_bog_log_2 3.7 49.7
+prop: mirefen_hag_tree 3.7 64.3
+prop: mirefen_fish_trap 3.9 33.5
+prop: mirefen_fungus_shelf_2 4 10.8
+prop: mirefen_reeds_2 4 24.6
+prop: mirefen_reeds_3 4.1 29.8
+prop: mirefen_sedge 4.1 36
+prop: mirefen_hag_tree 4.3 6.4
+prop: mirefen_sunken_idol 4.4 22.4
+prop: mirefen_mire_crag_2 4.6 48.1
+prop: mirefen_hag_tree_3 4.8 68.8
+prop: mirefen_hag_tree 4.9 3
+prop: mirefen_fungus_shelf 4.9 11.6
+prop: mirefen_sedge 5.1 61.3
+prop: mirefen_mire_crag_3 5.3 43.7
+prop: mirefen_fungus_shelf_2 5.5 49.1
+prop: mirefen_boardwalk 5.6 32.6
+prop: mirefen_boardwalk_2 5.6 34.35
+prop: mirefen_boardwalk 5.6 36.1
+prop: mirefen_hag_tree_2 5.7 65.8
+prop: mirefen_reeds 5.8 63.7
+prop: mirefen_reeds_2 6 45.5
+prop: mirefen_fungus_shelf 6.1 2.6
+prop: mirefen_bubbles 6.1 32.3
+prop: mirefen_bubbles 6.1 34.3
+prop: mirefen_reeds_3 6.1 62.2
+prop: mirefen_hag_tree_2 6.5 6.6
+prop: mirefen_bubbles 6.6 32.5
+prop: mirefen_fungus_shelf 6.9 10.6
+prop: mirefen_hag_tree_3 7.1 67.9
+prop: mirefen_hag_tree_3 7.3 4
+prop: mirefen_dead_fen_bush 7.3 64.1
+prop: mirefen_skull_pole 7.4 9.6
+prop: mirefen_sedge 7.5 66
+prop: mirefen_hag_tree_2 7.9 72.4
+prop: mirefen_reeds_3 8.2 6.3
+prop: mirefen_sedge 8.5 3.7
+prop: mirefen_dead_fen_bush_2 8.7 22.8
+prop: mirefen_mire_crag 8.7 29.2
+prop: mirefen_skull_pole 8.8 41.4
 prop: mine_mouth 9 13
+prop: mirefen_reeds_3 9.1 27.6
+prop: mirefen_sedge 9.2 25.5
+prop: mirefen_sedge 9.3 42.2
+prop: mirefen_toad_stone 9.3 71
+prop: mirefen_dead_fen_bush_2 9.5 2.9
+prop: mirefen_mire_crag_3 9.5 31.1
+prop: mirefen_fish_trap 9.6 39.9
+prop: mirefen_skull_pole 9.6 49.2
+prop: mirefen_sedge 10.1 29.5
+prop: mirefen_sedge 10.4 66.8
+prop: mirefen_reeds_2 10.5 1.5
+prop: mirefen_hag_hut 11.2 53
+prop: mirefen_bubbles 11.5 48.1
+prop: mirefen_hag_tree_2 11.6 5.1
+prop: mirefen_reeds 12 21.4
+prop: mirefen_toad_stone 12 59.6
+prop: mirefen_sedge 12.3 22.6
+prop: mirefen_wisp_lantern 12.4 26
+prop: mirefen_sunken_idol 12.4 70.4
+prop: mirefen_reeds_2 12.5 20.1
+prop: mirefen_stilt_hut 12.8 64.6
+prop: mirefen_toad_stone 13 3.7
+prop: mirefen_reeds_2 14.1 74.1
+prop: mirefen_wisp_lantern 15 68.6
+prop: mirefen_reeds_3 15.4 74.2
+prop: mirefen_sedge 15.5 46.3
+prop: mirefen_reeds 15.5 72.6
+prop: mirefen_reeds_2 16 71.3
+prop: mirefen_reeds_3 16.5 72.2
+prop: mirefen_hag_tree_3 16.6 43.3
+prop: mirefen_reeds_3 16.6 44.7
+prop: mirefen_fungus_shelf_2 17.2 29
+prop: mirefen_fungus_shelf_2 17.2 70
+prop: mirefen_mire_crag 17.4 57.2
+prop: mirefen_stilt_hut_2 17.6 12.4
+prop: mirefen_fungus_shelf 17.6 30.3
+prop: mirefen_hag_tree_3 17.6 39.3
+prop: mirefen_reeds_3 17.8 58.8
+prop: mirefen_bog_log_2 17.9 3.1
+prop: mirefen_fungus_shelf 17.9 70.8
+prop: mirefen_mire_crag_3 18.2 55.3
+prop: mirefen_fungus_shelf_2 18.3 1.8
+prop: mirefen_reeds_2 18.6 19.6
+prop: mirefen_bog_log 18.6 34.4
+prop: mirefen_dead_fen_bush_2 18.7 4.7
+prop: mirefen_hag_tree_2 18.7 42
+prop: mirefen_sedge 18.8 40.2
+prop: mirefen_bubbles 21 51.8
+prop: mirefen_fungus_shelf 21.3 72.4
+prop: mirefen_bubbles 21.6 52.2
+prop: mirefen_bubbles 22.2 52.7
+prop: mirefen_hag_tree 22.4 21.1
+prop: mirefen_hag_tree_2 22.6 77
+prop: mirefen_boardwalk 22.8 46.2
+prop: mirefen_boardwalk_2 22.8 47.95
+prop: mirefen_boardwalk 22.8 49.7
+prop: mirefen_boardwalk_2 22.8 51.45
+prop: mirefen_reeds 22.9 36
+prop: mirefen_dead_fen_bush_2 23 24.6
+prop: mirefen_hag_tree_2 23.1 8.3
+prop: mirefen_sedge 23.2 37.2
+prop: mirefen_mire_crag 23.5 92.7
+prop: mirefen_hag_tree 23.7 82.6
+prop: mirefen_toad_stone 24 75.6
+prop: mirefen_dead_fen_bush 24 78.5
+prop: mirefen_hag_tree_2 24.1 22.8
+prop: mirefen_bubbles 24.1 35.4
+prop: mirefen_mire_crag_3 24.3 94.6
+prop: mirefen_hag_tree_3 24.4 18.6
+prop: mirefen_bubbles 24.4 33.8
+prop: mirefen_hag_tree_3 24.4 106.2
+prop: mirefen_hag_tree_2 24.4 109.2
+prop: mirefen_dead_fen_bush 24.5 6.8
+prop: mirefen_toad_stone 24.5 9.7
+prop: mirefen_fungus_shelf_2 24.6 56.9
+prop: mirefen_hag_tree 24.6 85.3
+prop: mirefen_bubbles 24.8 102.9
+prop: mirefen_reeds_3 24.9 5.5
+prop: mirefen_sedge 24.9 93
+prop: mirefen_sedge 25 7.9
+prop: mirefen_hag_tree_2 25.4 80.6
+prop: mirefen_sedge 25.6 6.5
+prop: mirefen_sedge 25.7 109.9
+prop: mirefen_fungus_shelf 25.8 57.2
+prop: mirefen_dead_fen_bush 25.8 82.4
+prop: mirefen_reeds 25.9 23.6
+prop: mirefen_bubbles 25.9 89.4
+prop: mirefen_dead_fen_bush 26.2 19.6
+prop: mirefen_fungus_shelf_2 26.3 55.1
+prop: mirefen_hag_tree_3 26.6 21.5
+prop: mirefen_fungus_shelf 26.6 57.8
+prop: mirefen_sedge 26.7 18.5
+prop: mirefen_mire_crag_3 26.9 52.4
+prop: mirefen_hag_tree_3 26.9 64.9
+prop: mirefen_hag_tree 26.9 107.9
+prop: mirefen_fungus_shelf 27 62.4
+prop: mirefen_hag_tree 27 67.6
+prop: mirefen_boardwalk 27 89
+prop: mirefen_boardwalk_2 27 90.75
+prop: mirefen_boardwalk 27 92.5
+prop: mirefen_skull_pole 27.1 54.3
+prop: mirefen_sedge 27.3 19.7
+prop: mirefen_dead_fen_bush_2 27.4 109.9
+prop: mirefen_sedge 28.1 53.3
+prop: mirefen_sedge 28.1 89
+prop: mirefen_dead_fen_bush 28.2 7.8
+prop: mirefen_sedge 28.4 66.6
+prop: mirefen_stilt_hut_2 28.4 85
+prop: mirefen_hag_tree_2 28.5 32.3
+prop: mirefen_hag_tree_3 28.8 5.9
+prop: mirefen_stilt_hut 28.8 100
+prop: mirefen_hag_tree_2 29.3 9.9
+prop: mirefen_dead_fen_bush 29.3 29.4
+prop: mirefen_hag_tree_2 29.4 64.2
+prop: mirefen_hag_tree 29.8 68.7
+prop: mirefen_hag_tree_2 30.2 34
+prop: mirefen_mire_crag_3 30.3 58.8
+prop: mirefen_sedge 30.5 29.4
+prop: mirefen_reeds 30.7 5.1
+prop: mirefen_hag_tree_3 30.7 31.2
+prop: mirefen_hag_tree_3 31 66.4
 prop: mine_mouth 31 95
+prop: mirefen_hag_tree_2 31.4 7.3
+prop: mirefen_sedge 31.4 12.4
+prop: mirefen_boardwalk 31.6 20.4
+prop: mirefen_boardwalk_2 31.6 22.15
+prop: mirefen_boardwalk 31.6 23.9
+prop: mirefen_boardwalk_2 31.6 25.65
+prop: mirefen_boardwalk 31.6 27.4
+prop: mirefen_hag_tree 31.6 63.5
+prop: mirefen_sedge 31.8 10
+prop: mirefen_reeds_2 31.9 71
+prop: mirefen_reeds 32.2 72.8
+prop: mirefen_hag_tree_2 32.5 32.8
+prop: mirefen_hag_tree 32.5 45.9
+prop: mirefen_sedge 32.5 74
+prop: mirefen_dead_fen_bush_2 32.9 13.5
+prop: mirefen_reeds_2 33 84.1
+prop: mirefen_hag_tree 33.2 50.1
+prop: mirefen_bubbles 33.2 72.9
+prop: mirefen_bog_log 33.3 109.5
+prop: mirefen_reeds_2 33.4 56.9
+prop: mirefen_reeds_2 33.6 23.1
+prop: mirefen_bog_log 33.6 54.9
+prop: mirefen_skull_pole 34.2 6.4
+prop: mirefen_reeds_3 34.4 23.8
+prop: mirefen_reeds_3 34.4 28.8
+prop: mirefen_fungus_shelf 34.6 56.2
+prop: mirefen_fungus_shelf 34.7 108.7
+prop: mirefen_hag_tree_2 34.8 44.4
+prop: mirefen_skull_pole 35.1 19
+prop: mirefen_bog_log_2 35.2 86.6
+prop: mirefen_hag_tree_2 35.3 47.7
+prop: mirefen_fungus_shelf 35.3 94.9
+prop: mirefen_mire_crag_2 35.5 84.6
+prop: mirefen_reeds_3 35.5 109.6
+prop: mirefen_wisp_lantern_2 35.6 16.4
+prop: mirefen_fish_trap 35.9 20.5
+prop: mirefen_dead_fen_bush 35.9 49.9
 prop: mine_mouth 36 10
-prop: mirefen_hag_hut 11 53
-prop: mirefen_stilt_hut 18 31
-prop: mirefen_stilt_hut 27 85
-prop: mirefen_stilt_hut 26.5 98
-prop: mirefen_stilt_hut 13 63
-prop: mirefen_stilt_hut 35 63
-prop: mirefen_stilt_hut 17 13
-prop: mirefen_stilt_hut 37 84
-prop: mirefen_hag_tree 37 8
-prop: mirefen_hag_tree 36 87
-prop: mirefen_hag_tree 38 69
-prop: mirefen_hag_tree 33 76
-prop: mirefen_hag_tree 24 16
-prop: mirefen_hag_tree 27 56
-prop: mirefen_hag_tree 10 60
-prop: mirefen_hag_tree 35 37
-prop: mirefen_hag_tree 33 111
-prop: mirefen_hag_tree 5 70
-prop: mirefen_hag_tree 22 71
-prop: mirefen_hag_tree 26 29
-prop: mirefen_hag_tree 30 6
-prop: mirefen_hag_tree 9 39
-prop: mirefen_wisp_lantern 29 46
-prop: mirefen_wisp_lantern 25 112
-prop: mirefen_wisp_lantern 4 43
-prop: mirefen_wisp_lantern 8 62
-prop: mirefen_wisp_lantern 13 70
-prop: mirefen_wisp_lantern 27 93
-prop: mirefen_wisp_lantern 2 10
-prop: mirefen_wisp_lantern 33 66
-prop: mirefen_wisp_lantern 24 10
-prop: mirefen_wisp_lantern 17 5
-prop: mirefen_wisp_lantern 22 56
-prop: mirefen_wisp_lantern 25 81
-prop: mirefen_wisp_lantern 25 22
-prop: mirefen_wisp_lantern 15 24
-prop: mirefen_sunken_idol 35 13
-prop: mirefen_sunken_idol 9 56
-prop: mirefen_sunken_idol 25 3
-prop: mirefen_sunken_idol 29 31
-prop: mirefen_sunken_idol 27 95
-prop: mirefen_sunken_idol 8 46
-prop: mirefen_sunken_idol 32 85
-prop: mirefen_sunken_idol 26 107
-prop: mirefen_sunken_idol 8 28
-prop: mirefen_boardwalk 2 17
-prop: mirefen_boardwalk 1 3
-prop: mirefen_boardwalk 21 70
-prop: mirefen_boardwalk 21 46
-prop: mirefen_boardwalk 38 34
-prop: mirefen_boardwalk 32 52
-prop: mirefen_boardwalk 33 69
-prop: mirefen_boardwalk 35 87
-prop: mirefen_boardwalk 8 64
-prop: mirefen_boardwalk 25 95
+prop: mirefen_dead_fen_bush_2 36 88.2
+prop: mirefen_sedge 36.1 18
+prop: mirefen_hag_tree 36.1 74.9
+prop: mirefen_sedge 36.4 45.1
+prop: mirefen_stilt_hut_2 36.4 63.4
+prop: mirefen_fungus_shelf_2 36.4 85.6
+prop: mirefen_reeds_3 36.5 6.2
+prop: mirefen_sedge 36.6 21.8
+prop: mirefen_hag_tree 36.6 77.8
+prop: mirefen_reeds_3 37 57.6
+prop: mirefen_mire_crag 37.2 2.6
+prop: mirefen_sedge 37.2 84.6
+prop: mirefen_mire_crag_3 37.4 87
+prop: mirefen_bog_log_2 37.5 40.3
+prop: mirefen_bubbles 37.5 111.1
+prop: mirefen_reeds_3 37.6 1
+prop: mirefen_bubbles 37.6 57.9
+prop: mirefen_hag_tree_2 37.6 80.2
+prop: mirefen_bubbles 37.7 102.3
+prop: mirefen_reeds_3 37.7 112
+prop: mirefen_mire_crag_2 37.8 42.3
+prop: mirefen_hag_tree 37.8 106.5
+prop: mirefen_mire_crag_3 38 4.5
+prop: mirefen_reeds 38 96.1
+prop: mirefen_reeds_2 38.2 76.4
+prop: mirefen_dead_fen_bush_2 38.3 38.7
+prop: mirefen_dead_fen_bush_2 38.3 65.6
+prop: mirefen_dead_fen_bush 38.3 77.8
+prop: mirefen_sedge 38.3 94.9
+prop: mirefen_dead_fen_bush_2 38.3 104.1
+prop: mirefen_mire_crag_2 38.4 34.6
+prop: mirefen_bog_log_2 38.5 32.4
+prop: mirefen_sedge 38.5 64.2
+prop: mirefen_sedge 38.5 71.8
+prop: mirefen_reeds_2 38.5 97.4
+prop: mirefen_sedge 38.6 2.9
+prop: mirefen_sedge 38.6 7.4
+prop: mirefen_fungus_shelf_2 38.7 41.3
+prop: mirefen_bubbles 38.7 111.6
+prop: mirefen_mire_crag 38.8 69.1
+prop: mirefen_fungus_shelf_2 38.8 81.7
+prop: mirefen_reeds_2 38.9 60.8
+prop: mirefen_hag_tree 38.9 74.4
+prop: mirefen_reeds_3 39 96.5
+prop: mirefen_sedge 39.1 106.6
+prop: mirefen_sedge 39.1 107.8
+prop: mirefen_reeds_3 39.2 70.7
+prop: mirefen_dead_fen_bush_2 39.4 80.6
+prop: mirefen_sedge 39.4 103.8
+prop: mirefen_dead_fen_bush 39.4 105.1
+prop: mirefen_mire_crag_3 39.6 62.5
+prop: mirefen_mire_crag_3 39.6 67.2
+prop: mirefen_dead_fen_bush_2 39.9 30
+prop: mirefen_sedge 40.1 95.9
+prop: mirefen_sedge 40.2 68.8
+prop: mirefen_sedge 40.2 71.5
+prop: mirefen_reeds_2 40.4 7
+prop: mirefen_mire_crag_3 40.5 8.8
 XXXXXXXXXXXXXKKKKKKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXKKKKKKKXXXXXXXXXXXXXXXXXXX......................................
-XBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBGGBBBBBBBBBBWWWWWBBBBBBBBBBBBBFBFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBGGBBBBBBBBBBWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBGGBBBBBBBBBBWWWWWBBBWWWWWBBBBBFBFBBBBWWBBBBGGGGBBBBBBBBBBBBBBBBBBBX......................................
-XGGBBBBBBBBBBBBBBBBBBWWWWWBBBWWWWWBBBBBFBFGGGGWWBBFBGLGGBBBBBBBBBBBBBBBBBBBX......................................
-XGGBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBGGGGWWBBFBGGGGBBBBBBBBBBBBBBBBBBFX......................................
-XGGBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBGGGGWWBBBBGGGGBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBGGGGBBBBBBBBBGGGGBBBBBBBBBBBBBBBWWWWWBBFBFFBBBBBBBBBBBBBBBBBBBBFX......................................
-XBBBBBBBBBBGGMGBBFBFBFBBGGGGBBBBBBBBBBBBBBBWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBGGWWWGGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBBBBBBBBBBBBBBBBBGGGX......................................
-XBBBBBGGWWWBBBGGGBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBGGGX......................................
-XBBBBBGGWWWBBBGGGBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBGGGX......................................
-XBBBBBGGWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBGGGX......................................
-XBGGGGBBWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBBBBBBBWWWWBGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBBBBBBBWWWWBGWWWBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBBBBBBBBBBBBGWWWBBBBGGGGGBBBBBBBBBBBBBBBBBBWWWWGGGBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBBBBBBBBBBBBGWWWBBBBGGGGGBBBBBBBBBBBBBBBBBBWWWWGGGBBBBBBBBBBBBBBBX......................................
-XBBBBBBBBBBBBBBBBBBBBBBWWWGGGBGGGBBBBBBBBBBBBBBBBBBBBWWWWGGGBBGGGGGBBBBBBBBX......................................
-XBBBBBBBBBFBBBBBBBBBBBBBBBGGGBGGGWWBBBBBBBBBWWWWWWWWWWBBBBBBBBGGGGGBBBBBBBBBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XFBBBBBBBBFBBBFBBBBBBBBBBBGGGBBBBWWWWBBBBBBBWWWWWWWWWWBBBBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWBBBBBBBBX
-XBBBBBBBBBBBBBBBBBBBBBBBBBGGGBBBBWWWWBBBBBBBWWWWWWWWWWBBBBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWBBBBBBBBX
-XFBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBWWWBBBBBBBWWWWWBWWWWBBBBBBBBGTGGBBBBBFFBFBBBBBBBBBBBBBBWWWBBBBBBBBBBWWWBBBBBBBBX
-XFBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBGGGBBBWWWWWBBBBBBBBBBBBBGGGGBBBBBFFGFBBBBBBBBBBBBBBWWWBBBBBBBBBBWWBBBBGGGGBX
-XBBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBGGGBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBFFBFBBBBBBBBBBBBBBWWWBBBBBBBBBBWWBBBBGGGGBX
-XBBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBFBBBBBBBBBBBBBGGBBWWWBBBBBBBBBBWWBBBBGGGGBX
-XBBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBBBBBBBBBBBBBBBGGBBWWWBBBBBBBBBBWWBBBBGGGGBX
-XBBBBGGGGBBBBBBBGGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGGBBBBBBBBBBBBBBBWWBBBBBBBBBK
-XBBBBGGGGBBBBBBBWWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGGBBBBBBGGGGGBGGGBBBBBBBBBBBK
-XBWWWGGGGBBBBBBBWWWWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGWWWWWBBGGMGGBGGGBBBGGGBBBBBK
-XBWWWBBBBBBBBBGGWWWWWWWWWWWWBBBBBBBBBBBBBFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWBBBBBBBBBBBWWWWWWBGGGGGBBBBBBBGGGBBBBBK
-XBBBBBBBBBBBBBGGGBBBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGBBBBBBBBBBBBWWWBBBBBBBBBBBBBBBWWBBBBBBBBBBBBBGGGBBBBBK
-XBBBBBBBBBBBBBGGGBBBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGGGBBBBBBBBBBBBWWWBBBBBBBBBBBBBBBWWBBBBBBBBBBBBBGGGBBBBBK
-XBBBBBBBBGGGGBBBBBBBBBWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBWWWWGGGGBBBBBBGGGGBBBBBBBBBBBBBBBBBBBBWWBBBBBBBWWWWBBBBBBBBBFX
-XBBBBBBBBGMGGBBBBBBBBFFFBBBWWWWBBBBBBBBBBBBBBBBBBBBBWWWWBBBBBBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWBBBBBBBBWWX
-XBBBBFBBBGGGGBBBBBBBBBBBBBBWWWWBBBBBBBBBBBBBBBWWFBBBWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWBBBBBBGGWWX
-XBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBFFFBBBBBBBBBBBBBBBGGWWX
-XBBBBBBBBBBGGGGWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBFFFBBBBBBBBBBBBBBBBBWWX
-XBBBBBBBBBBGGGGWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWBBBBBGGGGBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBGBBBBBBBBBBBBBBBBBBWWX
+XXXBBBBBBBBBBBBRRRBBBWXXXXXXBBBBBBXXBBBBBXXXXXXXBBBBBBRRRBBBBBXXBBBBBBBXXXXX......................................
+XXXBBBBBBBBBBBBRRRBBBWWWWXXBBBBBBBBBBBBBBXXXXXXXBBBBBBRRRRRBBBBBBBBBBBBXXXXX......................................
+XXXBBBBBBBBBBBBRRBBBBWWWWWWBBBBBBBBBBBBBBBXXXXXXBBBBBBBRRRRBBBBBBBBBBBBXXXXX......................................
+XXBBBBBBBBBBBBRRRBBBWWWWWWWBBBBBBBBBBBBBBBBXXXXBBBBBBBBBRRRBBBBBBBBBBBBXXXXX......................................
+XXBBBBBBBBBBBBRRRBBBWWWWWWWBBBBBWWWWWBBBBBBBBBBBBBBBBLBBRRRBBBBBBBBBBBBXXXXX......................................
+XBBBBBBBBBBBBBRRRBBBBWWWWWBBBBBBWWWWWBBBBBBBBBBBBBBBBBBBBRRBBBBBBBBBBBBBBBXX......................................
+XBBBBBBBBBBBBRRRRBBBBBBWBBBBBBBBBBWBBBBBBBBBBBBBBBBBBBBBBRRRBBBBBBBBBBBBBBXX......................................
+XBBBBBBBWBBBBRRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWBBBBBBBBRRRRBBBBBBBBBBBBBBXX......................................
+XBBBBBBWWWBBBMRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWBBBBBBBBRRRRBBBBBBBBBBBBBXXX......................................
+XBBBBBBWWWBBRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBRRRRBBBBBBBBBWWWWWXX......................................
+XBBBBBBWWWBBRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBRRRBBBBBBBBWWWWWWWWX......................................
+XBBBBBBWWWBBRRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWRRRRRBBRRBBBBBBBBBWWWWWWWWX......................................
+XBBBBBBWWWBBBRRRRRRRRBBBBBBBBBBBBBRRRRRRRRRWWWWWRRRRRRRRRRRRBBBBBBBBBWWWWWWX......................................
+XBBBBBBWWWBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRRRRWWRRRRRRRRBBRRRRRRBBBBBBBBWBBBWX......................................
+XBBBBBBBBBBBBBBBBBBRRRRRRRRRRRRRRRRRRRRRRRRBBBBBBBBBRRBBBBRRRRRRRBBBBBBBBBWX......................................
+XXBBBBBBBBBBBBBBBBBBBBRRRRWBBBBBBBBBBBBBBBBBBBBBBBBRRRBBBBBBRRRRRRRRBBBBBBXX......................................
+XXBBBBBBBBBBBBBBBWWWWBBBWWWWBBBBBBBBBBBBBBBBBBBBBBRRRRBBBBBBBBBRRRRRRBBBBBXX......................................
+XXBBBBBBBBBBBBBBWWWWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBBRRRRBBBBBBBBBBBRRRRBBBBBXX......................................
+XXXBBBBBBBBBBBBBWWWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBBRRRRRBBBWWBBBBBBBRRRRBBBBBX......................................
+XXXXBBBBBBBBBBBBBWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRRBBWWWWBBBBBBBRRRBBBBBX......................................
+XXXXXBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBWWWBBBBBBBBBRRRBBBBBXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XXXXXBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWBBBBBBBBBBBWWWWWWWWBBBBBBBBBBBBBBBRRRRBBBBBBBBBBBBBBXXXXXXXXXXXXXXXXWWWBBBBBBBX
+XXXXXBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWBBBBBBBBBWWWWWWWWWBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBBBBBBWWWBBBXXXXXXXWWWWBBBBBBBX
+XXXXXBBBBBBBWWBBBBBBBBBBBBBBBBBWWWWWWBBBBBBBRWWWWWWWWWBBBBBBBBBTBBBBBBRRRRBBBBBBBBBBBBBBBWWWBBBBBBBBBBWWWWBBBBBBBX
+XXBBBBBBBBBWWWWBBBBBBBBBBBBBBBBWWWWWBBBBBBBRRRWWWWWWBBBBBBBBBBBBBBBBBBRRRRRRBBBBBBBBBBBBBWWWBBBBBBBBBBWWWWBBBBBBXX
+XBBBBBBBBBBWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBRRRRRRRBBBBBBBBBBBWWWWBBBBBBBBBWWWWBBBBBBBX
+XBBBBBBBBBBWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBXXXXXBBBBBBBBBBBBRRRRRRBBBBBBBBBBBWWWBBBBBBBBBWWWWBBBBBBBX
+XBBBBBBBBBBBWWWBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBXXXXXXXBBBBBBBBBBBBRRRRRRBBBBBBBBBBWWWBBBBBBBBBBWWWBBBBBBBX
+XBBBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBBBRRRRRBBBBBBBBBBXXXXXXBBBBBBBBBBBBBBRRRRRRBBBBBBBBBWWWBBBBBBBBBBBWWBBBBBBBK
+XXWWBBBBBBBBBBBBBBBWWWWWWWBBBBBBBBBBBBBRRRRRBBBBBBBBBBBBBXBBBBBBBBBBBBBBBBBBBRRRRRRRWWWRRRWWBBBBBBBBBBBBBRRRRRRRRK
+XWWWWBBBBBBBBBBBBBWWWWWWWWWWBBBBBBBBBBBRRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWBRRRRRRBMBRRRRRRRRRRRRRRRRK
+XWWWWWBBBBBBBBBBBBWWWWWWWWWWWBBBBBBBBBRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBRRRRRBBRRRRRRRRRRRRRRRRK
+XWWWWBBBBBBBBBBBBBWWWWWWWWWWWBBBBBBRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWWWWWWWWWWWWWBBBBBRRRRRRRRWWWWBBBBBBBBBK
+XBBBBBBBBBBBBBBBBBBBBBBWWWWWWWWBBRRRRRRRBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWWWWWWWWWWWWBBBBBBBBBBBBBBWWWWWWBBBBBBBBK
+XBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWRRRRRRRRBBBBBBBBBBBBBBBWWBBBBBBBBBBBWWWWWBBBBWWWBBBBBBBBBBBBBBBBBBWWWWWWWBBBBBBBBX
+XBBBBBBBBBMBBBBBBBBBBBBBBRWWWWWWRRRRRRRBBBBBBBWWWBBBBBWWWWWBBBBBBBBBBWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBWWWWWWBBBBBWWWX
+XBBBBBBBBRRRRRRBBRRRRRRRRRBBBWWWBBBBBBBBBBBBBWWWWWBBBWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBXXBBBBBBBBBWWBBBBBBWWWWX
+XBBBBBBBBRRRRRRRRRRRRRRRRRRBWRBBBBBBXBBBBBBBBWWWWWWWWWWWWWWBBBBBBBBBBBBBBBBBBBBBBBBBBXXXXXXXXXXBBBBBBBWBBBBBBWWWWX
+XBBBBBBBBRRRRRRBBRRRRRRRRRRRWBBBXXXXXXXXXBBBBWWWWWWWWWWWWWWBBBBBBBBBBBBBBBBBXXXXBBBBXXXXXXXXXXXXBBBBBBWBBBBBBWWWWX
+XBBBBBBBBBBBBBBBBBBBBBBBBBBBWBBBXXXXXXXXXBBBXXXXXXWWWWWWWWWBBBBBBBBBBBBBBBBXXXXXXXXXXXXXXXXXXXXXBBBBBBXXXXXXXXWWXX
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
