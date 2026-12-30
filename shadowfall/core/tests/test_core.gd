@@ -65,8 +65,8 @@ func test_stones_give_abilities_and_push_gloom_back() -> void:
 	check_eq(Game.abilities().size(), 7, "7 abilities")
 	Game.stones.clear()
 	Game.tick(1000 * 60.0)
-	check_eq(Game.gloom, Game.GLOOM_LIMIT, "never darker than GLOOM_LIMIT (stage 1)")
-	check_eq(Game.gloom_stage(), 1, "stage 1 at most")
+	check_eq(Game.gloom, Game.GLOOM_LIMIT, "never darker than GLOOM_LIMIT")
+	check_eq(Game.gloom_stage(), 3, "the full dark is stage 3")
 
 
 func test_save_and_load() -> void:

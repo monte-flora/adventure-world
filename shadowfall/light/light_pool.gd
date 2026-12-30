@@ -4,7 +4,7 @@ extends Node2D
 ## GloomLight finds every pool in the "light_pools" group. Radius in world pixels.
 
 const GROUP := "light_pools"
-const LANTERN := 170.0               # the hero's lantern (was 130; playtest 2026-12-18: a bigger pool for 7-8)
+const LANTERN := 150.0               # the hero's lantern (first 130, kids 170; difficulty pass 2026-12-29: 150)
 const CRYSTAL := 36.0                # crystals: 30-40
 
 @export var radius := LANTERN

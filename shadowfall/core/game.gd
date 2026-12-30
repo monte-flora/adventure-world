@@ -24,7 +24,7 @@ const ABILITY_OF := {
 const GLOOM_MINUTES := 90.0
 const GLOOM_PUSH := 0.25
 const GLOOM_CAP_DROP := 0.1
-const GLOOM_LIMIT := 0.5               # never darker than stage 1 for 7-8 year olds (playtest 2026-12-18); 1.0 = the full teen dark
+const GLOOM_LIMIT := 1.0               # the full teen dark (0.5 = never past stage 1, the old limit for 7-8 year olds)
 const START_HEARTS := 5
 const MAX_HEARTS := 10
 const SAVE_PATH := "user://shadowfall_save.json"

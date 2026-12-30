@@ -39,12 +39,25 @@ CAVE = {
     "gap": 20,            # longest stretch of the route with no pickup within 2 squares, in squares
     "pickups": 3,         # fewest pickups ($ T * s) in one screen the route crosses
     "kinds": 3,           # fewest kinds of thing to do in one screen the route crosses (of KINDS)
-    "foes_screen": 3,     # most monsters in one screen
     "foes_first": 2,      # most monsters in the first screen (the one with S): it teaches
-    "hazard_run": 3,      # widest row of hazards side by side with no ledge, platform or vine in the 5 rows above
-    "rest": (35, 65),     # a shrine (C) or spring (u) by the route, this far along it, %
+    "hazard_run": 4,      # widest row of hazards side by side with no ledge, platform or vine in the 5 rows above (the jump is 4)
+    "back": 70,           # longest stretch of the route with no shrine (C) within 3 squares: the walk back after a death (20-30 s)
+    "guard_foe": 4,       # no monster this near (columns, rows -1..+1) a start, shrine, exit or door
+    "guard_hazard": 2,    # no spikes, trap, fire, jet or thorns this near one
     "cells": {"mine": (800, 2000), "stone": (1500, 3200)},     # width x height
     "height": (14, 30),
+}
+# Tough but fair (docs/teen/redesign/difficulty.md): by how far into the game the cave is (its `land:` line).
+# foes: fewest monsters in the cave; foes_screen: most in one screen; wide: the widest hazard run, with or
+# without a ledge over it, must be at least this (a jump that needs skill).
+TIER = {"emberhold": "first", "weepingwold": "early", "hollowcrown": "early", "drowned_mere": "mid",
+        "wintermarch": "mid", "cinder_wastes": "late", "mirefen": "late", "umbral_reach": "late"}
+TEEN = {
+    "first": {"foes": 2, "foes_screen": 3, "wide": 2},      # Emberhold teaches
+    "early": {"foes": 3, "foes_screen": 3, "wide": 3},
+    "mid": {"foes": 5, "foes_screen": 4, "wide": 4},
+    "late": {"foes": 7, "foes_screen": 5, "wide": 5},
+    "castle": {"foes": 8, "foes_screen": 6, "wide": 5},
 }
 LAND = {
     "bare": 10,           # most bare ground in one screen, %: squares with no prop or feature within 3
@@ -92,11 +105,13 @@ def near(rows, r, c, letters, radius):
 
 def route(rows):
     """The shortest way S -> (s) -> * -> E, as a list of squares ([] if there is none)."""
-    where = {ch: [(r, c) for r, row in enumerate(rows) for c, x in enumerate(row) if x == ch] for ch in "Ss*E"}
+    where = {ch: [(r, c) for r, row in enumerate(rows) for c, x in enumerate(row) if x == ch] for ch in "Ss*EKD"}
+    where["E"] = where["E"] or where["D"]            # a castle level: the key (K) or the lever, then the door (D)
+    where["*"] = where["*"] or where["K"]
     if not where["S"] or not where["E"]:
         return []
     levers = [(r, c) for r, row in enumerate(rows) for c, x in enumerate(row) if x == "L"]
-    gates = any("G" in row for row in rows)
+    gates = any("G" in row for row in rows) or bool(where["D"])
     at, path = where["S"][0], []
     legs = [(levers if gates else [], WALLS + "G<>"), (where["s"], WALLS + "<>"), (where["*"], WALLS + "<>"),
             (where["E"], WALLS)]
@@ -148,7 +163,9 @@ def check_cave(path, solve=True, time_limit=120):
         text = f.read()
     rows = cave_rows(text)
     height, width = len(rows), len(rows[0])
-    kind = "stone" if os.path.basename(os.path.dirname(os.path.abspath(path))) == "stone" else "mine"
+    folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
+    kind = folder if folder in ("stone", "castle") else "mine"
+    tier = "castle" if kind == "castle" else TIER.get((settings(text, "land") or [""])[0].replace("the ", "").strip().lower().replace(" ", "_"), "early")
     body = "".join(rows)
     screens = []
     for top, bottom in cuts(height, SCREEN_H):
@@ -164,13 +181,20 @@ def check_cave(path, solve=True, time_limit=120):
                 "kinds": sum(any(ch in letters for ch in group) for group in KINDS.values()),
                 "start": "S" in letters, "cells": set(cells)})
     path_cells = route(rows)
-    lo, hi = CAVE["rest"]
-    middle = path_cells[len(path_cells) * lo // 100:len(path_cells) * hi // 100 + 1]
     crossed = [s for s in screens if s["cells"] & set(path_cells)] or screens
     hazard_run = max([len(run) for r, row in enumerate(rows) for run in "".join(
         ch if ch in HAZARDS and not any(rows[rr][c] in "=-PUR" for rr in range(max(0, r - 5), r)) else " "
         for c, ch in enumerate(row)).split()] or [0])
-    spawn = [(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "SE"]
+    wide = max([len(run) for row in rows for run in "".join(ch if ch in HAZARDS else " " for ch in row).split()] or [0])
+    spawn = [(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "SED"]
+    safe = spawn + [(r, c) for r, row in enumerate(rows) for c, ch in enumerate(row) if ch == "C"]
+
+    def beside(r, c, letters, reach):
+        return any(rows[rr][cc] in letters for rr in range(max(0, r - 1), min(height, r + 2))
+                   for cc in range(max(0, c - reach), min(width, c + reach + 1)))
+    guard = not any(beside(r, c, FOES, CAVE["guard_foe"]) or beside(r, c, "^A!Jn", CAVE["guard_hazard"]) for r, c in safe)
+    flat = all(r + 1 < height and all(rows[r + 1][cc] in caves.SOLIDS + "=" for cc in (c - 1, c, c + 1) if 0 <= cc < width)
+               for r, row in enumerate(rows) for c, ch in enumerate(row) if ch in "zk")
     on_floor = all(r + 1 < height and rows[r + 1][c] in caves.SOLIDS + "=" for r, c in spawn)
     m = {
         "file": short(path), "kind": kind, "size": "%dx%d" % (width, height), "cells": width * height,
@@ -179,25 +203,31 @@ def check_cave(path, solve=True, time_limit=120):
         "quiet": longest_without(rows, path_cells, THINGS) if path_cells else None,
         "gap": longest_without(rows, path_cells, PICKUPS) if path_cells else None,
         "pickups": min(s["pickups"] for s in crossed), "kinds": min(s["kinds"] for s in crossed),
+        "tier": tier, "foes": sum(body.count(ch) for ch in FOES),
         "foes_screen": max(s["foes"] for s in screens),
         "foes_first": max([s["foes"] for s in screens if s["start"]] or [0]),
-        "hazard_run": hazard_run,
-        "rest": any(near(rows, r, c, "uC", 3) for r, c in middle),
-        "spawn": body.count("S") == 1 and body.count("E") == 1 and on_floor,
-        "ore": body.count("*") == 1,
-        "beat": beatable(text, time_limit) if solve else "-",
+        "hazard_run": hazard_run, "wide": wide,
+        "back": longest_without(rows, path_cells, "C", 3) if path_cells else None,
+        "guard": guard, "flat": flat,
+        "spawn": body.count("S") == 1 and body.count("E") + body.count("D") == 1 and on_floor,
+        "ore": body.count("*") == 1 or (kind == "castle" and ("K" in body or "L" in body)),
+        "beat": beatable(text, time_limit) if solve and kind != "castle" else "-",   # castle levels: pytest plays them (tests/test_castle*.py)
     }
     fails = []
-    for key in ("air", "empty", "quiet", "gap", "foes_screen", "foes_first", "hazard_run"):
-        if m[key] is None or m[key] > CAVE[key]:
+    teen = TEEN[tier]
+    most = dict(CAVE, foes_screen=teen["foes_screen"], foes_first=CAVE["foes_first"] + (kind == "castle"))
+    for key in ("air", "empty", "quiet", "gap", "foes_screen", "foes_first", "hazard_run", "back"):
+        if m[key] is None or m[key] > most[key]:
             fails.append(key)
     for key in ("pickups", "kinds"):
         if m[key] < CAVE[key]:
             fails.append(key)
-    small, big = CAVE["cells"][kind]
-    if not small <= m["cells"] <= big or not CAVE["height"][0] <= height <= CAVE["height"][1]:
-        fails.append("size")
-    fails += [key for key in ("rest", "spawn", "ore") if not m[key]]
+    fails += [key for key in ("foes", "wide") if m[key] < teen[key]]
+    if kind != "castle":
+        small, big = CAVE["cells"][kind]
+        if not small <= m["cells"] <= big or not CAVE["height"][0] <= height <= CAVE["height"][1]:
+            fails.append("size")
+    fails += [key for key in ("guard", "flat", "spawn", "ore") if not m[key]]
     if m["beat"] == "no":
         fails.append("beat")
     m["fails"] = fails
@@ -281,7 +311,7 @@ def is_land(path):
 
 def every_file():
     found = []
-    for folder in ("caves", "secret", "shadow", "stone", "realm"):
+    for folder in ("caves", "secret", "shadow", "stone", "castle", "realm"):
         full = os.path.join(ROOT, "levels", folder)
         found += [os.path.join(full, f) for f in sorted(os.listdir(full)) if f.endswith(".txt")]
     return found
@@ -289,8 +319,9 @@ def every_file():
 
 CAVE_COLUMNS = [("file", "cave"), ("size", "size"), ("screens", "scr"), ("air", "air%"), ("empty", "empty%"),
                 ("quiet", "quiet"), ("gap", "gap"), ("pickups", "pick"), ("kinds", "kinds"),
-                ("foes_screen", "foes/scr"), ("foes_first", "foes1"), ("hazard_run", "haz"),
-                ("rest", "rest"), ("spawn", "S/E"), ("beat", "beat")]
+                ("tier", "tier"), ("foes", "foes"), ("foes_screen", "foes/scr"), ("foes_first", "foes1"),
+                ("hazard_run", "haz"), ("wide", "wide"), ("back", "back"), ("guard", "guard"), ("flat", "flat"),
+                ("spawn", "S/E"), ("beat", "beat")]
 LAND_COLUMNS = [("file", "land"), ("screens", "scr"), ("props_total", "props"), ("bare", "bare%"),
                 ("bare_at", "at"), ("dress", "dress/100"), ("dress_at", "at"), ("props", "props/100"), ("props_at", "at"), ("kinds", "kinds"),
                 ("kinds_at", "at"), ("own", "own%"), ("painted", "painted"), ("missing", "missing")]

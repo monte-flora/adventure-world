@@ -6,25 +6,29 @@ extends CharacterBody2D
 const T := 32.0
 const KINDS := {
 	#        hp  size (px)          colour
-	"z": [3, Vector2(22, 30), Color("6b8a5a")],    # Zombie: slow walk, arms up 45 f, grab lunge
-	"k": [2, Vector2(20, 30), Color("d8d0c0")],    # Skeleton: keeps 3-7 tiles off, bow glow 2 s, arrow
-	"c": [1, Vector2(20, 20), Color("e0753a")],    # Ember Skull: floats in, flares 1.5 s, blast 2.2 tiles
-	"x": [2, Vector2(24, 16), Color("4a3658")],    # Spider: rear-up 24 f, drops on a thread
+	"z": [3, Vector2(22, 30), Color("6b8a5a")],    # Zombie: slow walk, arms up 36 f, grab lunge
+	"k": [2, Vector2(20, 30), Color("d8d0c0")],    # Skeleton: keeps 3.5-7 tiles off, bow glow 1.4 s, arrow
+	"c": [1, Vector2(20, 20), Color("e0753a")],    # Ember Skull: floats in, flares 1.2 s, blast 2.2 tiles
+	"x": [2, Vector2(24, 16), Color("4a3658")],    # Spider: rear-up 30 f, drops on a thread
 }
 const SEE := 9.0 * T                             # how far they notice you
 const ZOMBIE_WALK := 1.5 * T
-const ZOMBIE_LUNGE := 5.5 * T                    # was 7 (playtest 2026-12-18: zombies hit 7-8 year olds most)
-const ZOMBIE_TELL := 45                          # arms up 0.75 s before the lunge (was 30)
-const ZOMBIE_LUNGE_FRAMES := 10                  # was 12
+# Tough but fair (docs/teen/redesign/difficulty.md, 2026-12-29): every tell is >= 30 f (2 human reactions).
+const ZOMBIE_LUNGE := 6.5 * T                    # 1.3 tiles over the lunge (kids: 5.5; first: 7)
+const ZOMBIE_TELL := 36                          # arms up 0.6 s before the lunge (kids: 45; first: 30)
+const ZOMBIE_LUNGE_FRAMES := 12
 const SKELETON_WALK := 2.0 * T
-const SKELETON_TELL := 120                       # 2 s bow glow (was 1.2 s; playtest 2026-12-18)
-const SKELETON_RELOAD := 180                     # an arrow every 3 s (was 2.2 s)
-const SKELETON_KEEP_AWAY := 3.0 * T              # backs off when you are closer than this (was 4 tiles): easier to reach
-const ARROW_SPEED := 6.5 * T                     # was 9 tiles a second
-const SKULL_FLOAT := 2.2 * T
-const SKULL_FLARE := 90                          # 1.5 s
+const SKELETON_TELL := 84                        # 1.4 s bow glow (kids: 2 s; first: 1.2 s)
+const SKELETON_RELOAD := 150                     # an arrow every 2.5 s (kids: 3 s; first: 2.2 s)
+const SKELETON_KEEP_AWAY := 3.5 * T              # backs off when you are closer than this
+const ARROW_SPEED := 8.0 * T                     # kids: 6.5 tiles a second; first: 9
+const SKULL_FLOAT := 2.6 * T
+const SKULL_FLARE := 72                          # 1.2 s
 const SKULL_BLAST := 2.2 * T
-const SPIDER_TELL := 24
+const SPIDER_TELL := 30
+const SHADOW_HP := 1                             # shadow-touched (Nightfall's caves, the castle): 1 more hit...
+const SHADOW_QUICK := 0.8                        # ...and tells this much shorter, never under MIN_TELL
+const MIN_TELL := 30
 const SPIDER_DROP := 14.0 * T
 const KNOCKBACK := 1.5 * T                       # pushed this far when hit (over 6 frames)
 const GRAVITY := 1507.0
@@ -41,6 +45,7 @@ var act := 0                                      # frames left of the attack it
 var flash := 0
 var knock := 0.0
 var dropping := false
+var quick := 1.0                                  # SHADOW_QUICK for a shadow-touched monster
 var sprite: AnimatedSprite2D
 
 
@@ -50,6 +55,10 @@ func setup(letter: String, at: Vector2, c) -> void:
 	size = KINDS[kind][1]
 	color = KINDS[kind][2]
 	cave = c
+	var f := str(c.get("file")) if c != null else ""
+	if f.begins_with("shadow/") or f.begins_with("castle/"):
+		hp += SHADOW_HP
+		quick = SHADOW_QUICK
 	position = at
 	home = at
 	collision_layer = 4
@@ -73,6 +82,11 @@ func setup(letter: String, at: Vector2, c) -> void:
 
 func rect() -> Rect2:
 	return Rect2(position - size / 2.0, size)
+
+
+## A telegraph's length in frames for this monster (shorter when shadow-touched).
+func tell_of(frames: int) -> int:
+	return maxi(mini(frames, MIN_TELL), int(frames * quick))
 
 
 func flying() -> bool:
@@ -134,7 +148,7 @@ func _zombie(to: Vector2, side: float) -> void:
 	if to.length() > SEE:
 		velocity.x = 0.0
 	elif absf(to.x) < 2.0 * T and absf(to.y) < T and cool == 0:
-		tell = ZOMBIE_TELL
+		tell = tell_of(ZOMBIE_TELL)
 		cool = 90
 	else:
 		velocity.x = side * ZOMBIE_WALK
@@ -155,9 +169,9 @@ func _skeleton(to: Vector2, side: float) -> void:
 		tell -= 1
 		if tell == 0:
 			cave.shoot(position, Vector2(side * ARROW_SPEED, 0), self)
-			cool = SKELETON_RELOAD - SKELETON_TELL
+			cool = SKELETON_RELOAD - tell_of(SKELETON_TELL)
 	elif cool == 0 and absf(to.y) < 3.0 * T:
-		tell = SKELETON_TELL
+		tell = tell_of(SKELETON_TELL)
 
 
 func _skull(to: Vector2) -> void:
@@ -172,7 +186,7 @@ func _skull(to: Vector2) -> void:
 	if to.length() > SEE or cool > 0:
 		velocity = velocity.move_toward((home - position).limit_length(SKULL_FLOAT * 0.5), 8.0)
 	elif to.length() < 1.8 * T:
-		tell = SKULL_FLARE
+		tell = tell_of(SKULL_FLARE)
 	else:
 		velocity = to.normalized() * SKULL_FLOAT
 
@@ -193,7 +207,7 @@ func _spider(to: Vector2) -> void:
 			act = 0
 			velocity = Vector2(0, SPIDER_DROP)
 	elif to.y > 0 and absf(to.x) < 1.5 * T and to.y < 10.0 * T and cool == 0:
-		tell = SPIDER_TELL
+		tell = tell_of(SPIDER_TELL)
 		cool = 150
 
 
@@ -217,7 +231,7 @@ func _draw() -> void:
 	if kind == "x":                                  # the spider's thread
 		draw_line(Vector2(0, home.y - position.y - size.y / 2.0), Vector2(0, -size.y / 2.0), Color(1, 1, 1, 0.4), 1.0)
 	if kind == "c" and tell > 0:                     # how far the Ember Skull's blast will reach
-		draw_arc(Vector2.ZERO, SKULL_BLAST * (1.0 - tell / float(SKULL_FLARE)), 0, TAU, 32, Color(1, 0.6, 0.2, 0.5), 2.0)
+		draw_arc(Vector2.ZERO, SKULL_BLAST * (1.0 - tell / float(tell_of(SKULL_FLARE))), 0, TAU, 32, Color(1, 0.6, 0.2, 0.5), 2.0)
 
 
 ## A skeleton's arrow. R reflects it: then it flies back and hurts monsters.
