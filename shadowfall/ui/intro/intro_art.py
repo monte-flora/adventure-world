@@ -1,58 +1,78 @@
-"""The opening movie's pictures (ui/intro.gd): the still layers each scene pans, zooms and lights.
+"""The opening movie's pictures (ui/intro.gd): the stills each shot moves with camera, light and dust.
 
   python shadowfall/ui/intro/intro_art.py placeholders        the plain stand-ins in ui/intro/ (committed)
   python shadowfall/ui/intro/intro_art.py paint [name ...] [--seed N]
-        paints the real layers on this Mac (mflux, FLUX.2 klein, about a minute each, words only) into
-        ui/intro/painted/, which git ignores: the game shows a painted layer when it is there, else the
-        stand-in. Run it through ~/local-art-test/tools/heavy.sh (one heavy job at a time).
+        paints the real pictures on this Mac (mflux, FLUX.2 klein, 1-2 minutes each) into ui/intro/painted/,
+        which git ignores: the game shows a painted picture when it is there, else the stand-in.
+        Run it through ~/local-art-test/tools/heavy.sh (one heavy job at a time).
 
-A layer is one PNG: a back (1344x768, the view is 960x540, so there is room to pan and zoom) or a cut-out
-with a see-through background (the gate). The spots the movie puts things on (the gate's foot, the lamp,
-the ground line) are in intro.gd; a new painting that moves them needs those numbers checked in game.
+The prince is one man in every shot: `prince_sun` is painted from words alone, and the other pictures of
+him are painted FROM that picture (mflux's edit tool), so paint it first and look at it. His last form is
+painted from the game's own Shadow King portrait (art/ui/shadow_king_portrait.png), and the hero from
+art/ui/hero_portrait.png. All are 1344x768 (the view is 960x540, so there is room to move).
+The look is charcoal and ink; intro.gd's shader also takes out the colour that is left, but for gold and violet.
 """
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
-BACK = (1344, 768)
+SIZE = (1344, 768)
+UI_ART = os.path.join(HERE, "..", "..", "art", "ui")
 
-STYLE = ("Style: a wide background painting for a storybook fantasy adventure game for children, hand-painted "
-         "pixel art matching a painted pixel realm: clean dark outlines, crisp pixels (no blur, no photo texture), "
-         "chunky readable shapes, soft even light, rich but gentle colours, calm and friendly, not scary. "
-         "No people, no characters, no animals, no text, no letters, no numbers, no logos, no signatures, "
-         "no watermark, no border, no frame.")
+STYLE = ("Style: a rough charcoal and ink drawing on grey-brown paper for a sad, epic storybook: heavy black "
+         "shadows, scratchy charcoal strokes, smudges, paper grain, drifting ash and dust, almost no colour, only "
+         "greys and dull browns%s. Simple strong shapes, readable for a child, quiet and sad, not frightening, "
+         "no blood, no wounds. No wings, no halo, no religious symbols. No text, no letters, no logos, "
+         "no signatures, no watermark, no border, no frame.")
+GOLD = ", with pale warm gold only in the sunlight"
+VIOLET = ", with glowing violet only in the gem and the eyes"
+PRINCE = ("the same young prince as in the picture: the same gentle face, the same long fair wavy hair, the same "
+          "white and gold robes and white cloak, the same clear diamond-shaped gem on his chest")
 
-# name -> (size the model paints, size kept, key colour or None, seed, words)
+# name -> (seed, pictures it is painted from, accent colour, words)
 LAYERS = {
-    "lands_back": (BACK, BACK, None, 11,
-                   "A wide sunny view from a grassy hilltop over many different lands stretching to the horizon: "
-                   "green meadows with a tiny village, a deep forest, a misty marsh, golden desert dunes, a blue "
-                   "lake, snowy mountains and red rocky hills far away. A big warm golden sun high in a clear blue "
-                   "sky with soft clouds. A wide flat grassy hilltop fills the bottom third of the picture, empty."),
-    "reach_back": (BACK, BACK, None, 12,
-                   "A calm twilight land deep underground that has never seen the sun: a huge cavern with a dark "
-                   "violet ceiling, a quiet lake, purple and blue rocks, softly glowing blue mushrooms and pale "
-                   "violet crystals lighting the ground, a small far-off castle with tiny lit windows. Deep blues "
-                   "and purples with a soft teal glow, clear and readable, not too dark. A wide flat stone ledge "
-                   "fills the bottom third of the picture, empty."),
-    "wold_back": (BACK, BACK, None, 13,
-                  "A quiet misty forest at dusk: big old trees, mossy rocks, a small cave mouth in a hillside on "
-                  "the right, soft blue-green mist between the trunks, the first stars in a violet evening sky, a "
-                  "few fireflies. Gentle and mysterious. A wide flat dirt path fills the bottom third of the "
-                  "picture, empty."),
-    "emberhold_back": (BACK, BACK, None, 14,
-                       "A cosy little village square at night: timber cottages with warm glowing orange windows "
-                       "and smoking chimneys, strings of small lanterns between the roofs, one tall iron lamp post "
-                       "with a big glowing lantern standing in the middle of the square, a deep blue starry sky, "
-                       "dark hills behind. Warm, safe and welcoming. A wide flat cobblestone square fills the "
-                       "bottom third of the picture, empty."),
-    "gate": ((1024, 1024), (512, 512), (255, 0, 255), 15,
-             "One huge ancient stone gate standing alone, seen straight from the front: two thick carved stone "
-             "pillars and a round stone arch over them, closed by two heavy dark stone doors with a seam down the "
-             "middle. Weathered grey stone with a little moss. The whole gate is in the picture, centred, with "
-             "space around it, on a completely flat pure magenta (#FF00FF) background, no ground, no shadow."),
+    "prince_sun": (21, [], GOLD,
+                   "A beautiful gentle young prince with a kind face and long fair wavy hair to his shoulders, in "
+                   "simple white and gold robes and a white cloak, one clear diamond-shaped crystal gem on the "
+                   "middle of his chest. He stands on the left on a high stone terrace at the edge of a bright "
+                   "city of tall towers, seen from the side from the knees up, his face lifted with closed eyes "
+                   "into the warm light of a big low sun on the right. Peaceful."),
+    "cast_out": (22, ["prince_sun"], GOLD,
+                 "A new scene with " + PRINCE + ". He stands small and alone in the dark foreground on the left, "
+                 "seen from behind and a little to the side, one hand held out towards a huge stone gate on the "
+                 "right. In the gate stands a wall of tall guards, only flat black faceless shapes holding "
+                 "upright spears, with blinding sunlight pouring out behind them. Long shadows fall towards him."),
+    "prince_fall": (23, ["prince_sun"], GOLD,
+                    "A new scene with " + PRINCE + ". He falls backwards through endless empty black darkness, "
+                    "seen whole from head to feet in the middle of the picture, arms spread, face turned up, "
+                    "hair and white cloak streaming upwards and tearing into shreds. The background is plain "
+                    "pure black, nothing else in the picture."),
+    "kneel_1": (24, ["prince_sun"], "",
+                "A new scene with " + PRINCE + ", now dusty and torn. He kneels alone in the middle of the "
+                "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, hands "
+                "on the ground, one thin grey beam of light on him. Ash drifts down."),
+    "kneel_2": (25, ["kneel_1", "king"], VIOLET,
+                "The first picture, the same kneeling man in the same place and pose, but years have passed: "
+                "black iron armour like the armour in the second picture now covers his arms, shoulders and legs "
+                "over the torn white robes, his hair has gone dark, the gem on his chest glows violet, his head "
+                "begins to lift. The beam of light is gone."),
+    "kneel_3": (26, ["kneel_1", "king"], VIOLET,
+                "The same dark cavern and place as the first picture, but now the armoured king from the second "
+                "picture stands up there, seen whole from the front in the middle: the same black spiked armour, "
+                "the same tall crown of black spikes, the same closed helmet with two glowing violet eyes, the "
+                "same violet gem on his chest, a torn dark cloak. No beam of light."),
+    "lands": (27, [], "",
+              "A wide high view over many dark lands at dusk under a heavy sky: rolling hills, forests, a river, "
+              "far mountains, and a few tiny villages as small dark clusters of roofs. No lights, no fires, no "
+              "sun. Empty and quiet."),
+    "hero_lantern": (28, ["hero"], ", with warm gold only in the lantern's light",
+                     "A new scene with the same hooded traveller as in the picture: the same dark hood and cloak, "
+                     "the same leather coat, the same lantern. Seen from the side from the knees up on the left, "
+                     "standing on a dark hill at night, lifting the glowing lantern high in one hand. Behind and "
+                     "below on the right, far away, one small village with a single fire. A huge dark sky."),
 }
+REFS = {"king": os.path.join(UI_ART, "shadow_king_portrait.png"), "hero": os.path.join(UI_ART, "hero_portrait.png")}
 
 
 def paint(names, seed=None):
@@ -62,85 +82,72 @@ def paint(names, seed=None):
     out_dir = os.path.join(HERE, "painted")
     os.makedirs(out_dir, exist_ok=True)
     for name in names or LAYERS:
-        made, kept, key, base_seed, words = LAYERS[name]
+        base_seed, refs, accent, words = LAYERS[name]
+        images = []
+        for r in refs:
+            if r in REFS:                       # a small game portrait: make it big enough to paint from
+                big = os.path.join(out_dir, "_ref_%s.png" % r)
+                p = pygame.image.load(REFS[r])
+                pygame.image.save(pygame.transform.scale(p, (p.get_width() * 4, p.get_height() * 4)), big)
+                images.append(big)
+            else:
+                images.append(os.path.join(out_dir, r + ".png"))
         raw = os.path.join(out_dir, name + "_raw.png")
         if os.path.exists(raw):
             os.remove(raw)                      # mflux never writes over a file
-        err = gemini_next.mflux(words + " " + STYLE, made[0], made[1], base_seed if seed is None else seed, raw)
+        err = gemini_next.mflux(words + " " + STYLE % accent, SIZE[0], SIZE[1],
+                                base_seed if seed is None else seed, raw, images=images or None)
+        for i in images:
+            if os.path.basename(i).startswith("_ref_"):
+                os.remove(i)
         if err:
-            print("%s: FAILED: %s" % (name, err))
+            print("%s: FAILED: %s" % (name, err), flush=True)
             continue
-        pic = pygame.image.load(raw)
-        if key:
-            w, h = pic.get_size()
-            px = bytearray(pygame.image.tobytes(pic, "RGB"))
-            mask = gemini_next.background_mask(px, w, h, key=key)
-            rgba = bytearray(pygame.image.tobytes(pic, "RGBA"))
-            for i in range(w * h):
-                r, g, b = rgba[4 * i], rgba[4 * i + 1], rgba[4 * i + 2]
-                if mask[i] or (r > g + 50 and b > g + 30):     # the background, and the pink shadow it paints
-                    rgba[4 * i + 3] = 0
-            pic = pygame.image.frombytes(bytes(rgba), (w, h), "RGBA")
-        if pic.get_size() != kept:
-            pic = pygame.transform.smoothscale(pic, kept)
-        pygame.image.save(pic, os.path.join(out_dir, name + ".png"))
-        os.remove(raw)
+        os.replace(raw, os.path.join(out_dir, name + ".png"))
         print("%s: ok" % name, flush=True)
 
 
 def placeholders():
-    """Plain flat-colour stand-ins with the same sizes and the same spots as the paintings."""
+    """Plain grey stand-ins: a dark ground, a paler sky, and a rough figure where the painting has one."""
     os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
     import pygame
-    w, h = BACK
+    w, h = SIZE
 
-    def back(sky_top, sky_low, far, ground, extra=None):
-        s = pygame.Surface(BACK)
+    def back(top, low):
+        s = pygame.Surface(SIZE)
         for y in range(h):
-            t = min(1.0, y / (h * 0.62))
-            pygame.draw.line(s, [int(a + (b - a) * t) for a, b in zip(sky_top, sky_low)], (0, y), (w, y))
-        for i, x in enumerate(range(-100, w, 190)):                      # far hills
-            pygame.draw.ellipse(s, far, (x, 380 - 30 * (i % 3), 420, 320))
-        pygame.draw.rect(s, ground, (0, 520, w, h - 520))
-        pygame.draw.ellipse(s, ground, (-200, 470, w + 400, 200))
-        if extra:
-            extra(s)
+            t = y / float(h)
+            pygame.draw.line(s, [int(a + (b - a) * t) for a, b in zip(top, low)], (0, y), (w, y))
         return s
 
-    def sun(s):
-        pygame.draw.circle(s, (255, 236, 150), (1010, 150), 64)
+    def figure(s, x, y, tall, colour, kneel=False):
+        tall = tall * (0.6 if kneel else 1.0)
+        pygame.draw.ellipse(s, colour, (x - tall * 0.2, y - tall * 0.8, tall * 0.4, tall * 0.8))
+        pygame.draw.circle(s, colour, (int(x), int(y - tall * 0.88)), int(tall * 0.11))
 
-    def glows(s):
-        for x, y in ((180, 560), (420, 610), (900, 590), (1180, 560), (660, 480)):
-            pygame.draw.circle(s, (90, 200, 220), (x, y), 12)
-
-    def trees(s):
-        for x in (60, 250, 480, 860, 1100, 1290):
-            pygame.draw.rect(s, (24, 34, 44), (x - 18, 150, 36, 420))
-            pygame.draw.circle(s, (30, 56, 60), (x, 170), 110)
-
-    def village(s):
-        for x in (140, 380, 900, 1140):
-            pygame.draw.rect(s, (52, 44, 60), (x - 90, 330, 180, 200))
-            pygame.draw.polygon(s, (74, 50, 54), ((x - 110, 330), (x, 240), (x + 110, 330)))
-            pygame.draw.rect(s, (250, 170, 70), (x - 30, 400, 60, 50))
-        pygame.draw.rect(s, (30, 28, 40), (666, 300, 12, 240))            # the lamp post
-        pygame.draw.circle(s, (255, 214, 120), (672, 290), 26)
-
-    pics = {
-        "lands_back": back((92, 164, 232), (198, 226, 240), (96, 150, 120), (98, 160, 84), sun),
-        "reach_back": back((30, 22, 60), (62, 48, 110), (48, 40, 92), (56, 52, 96), glows),
-        "wold_back": back((58, 50, 110), (110, 120, 150), (40, 70, 80), (74, 86, 70), trees),
-        "emberhold_back": back((20, 26, 64), (50, 56, 104), (28, 30, 60), (70, 66, 84), village),
-    }
-    gate = pygame.Surface((512, 512), pygame.SRCALPHA)
-    pygame.draw.rect(gate, (120, 122, 132), (86, 85, 340, 360))          # foot at y 445, arch round (256, 215)
-    pygame.draw.rect(gate, (58, 58, 72), (166, 215, 180, 230))
-    pygame.draw.circle(gate, (58, 58, 72), (256, 215), 90)
-    pygame.draw.line(gate, (30, 30, 40), (256, 125), (256, 445), 4)
-    pics["gate"] = gate
+    pale, dark, iron = (200, 196, 186), (60, 56, 54), (34, 30, 38)
+    pics = {}
+    s = back((214, 204, 176), (120, 112, 100)); pygame.draw.circle(s, (240, 226, 170), (1060, 330), 90)
+    figure(s, 380, 800, 640, pale); pics["prince_sun"] = s
+    s = back((40, 38, 36), (20, 19, 18)); pygame.draw.rect(s, (226, 214, 170), (820, 120, 380, 560))
+    for x in range(840, 1200, 60):
+        figure(s, x, 680, 330, (12, 12, 12)); pygame.draw.line(s, (12, 12, 12), (x + 26, 680), (x + 26, 250), 5)
+    figure(s, 330, 720, 300, pale); pics["cast_out"] = s
+    s = pygame.Surface(SIZE); s.fill((0, 0, 0)); figure(s, 672, 600, 420, pale); pics["prince_fall"] = s
+    for i, c in enumerate((pale, (110, 104, 104), iron)):
+        s = back((30, 28, 30), (14, 13, 14)); figure(s, 672, 640, 430, c, kneel=i < 2)
+        if i:
+            pygame.draw.circle(s, (150, 80, 220), (672, 640 - (150 if i == 1 else 250)), 10)
+        pics["kneel_%d" % (i + 1)] = s
+    s = back((70, 68, 70), (30, 29, 28))
+    for i, x in enumerate(range(-100, w, 190)):
+        pygame.draw.ellipse(s, (36, 35, 34), (x, 380 - 30 * (i % 3), 420, 320))
+    pics["lands"] = s
+    s = back((26, 26, 34), (12, 12, 14)); figure(s, 380, 800, 620, dark)
+    pygame.draw.circle(s, (240, 190, 90), (520, 250), 22); pygame.draw.circle(s, (200, 140, 60), (1040, 600), 8)
+    pics["hero_lantern"] = s
     for name, pic in pics.items():
-        pygame.image.save(pic, os.path.join(HERE, name + ".png"))
+        pygame.image.save(pygame.transform.smoothscale(pic, (w // 2, h // 2)), os.path.join(HERE, name + ".png"))
         print(name)
 
 
