@@ -13,114 +13,287 @@ gate: Riven Gap 12 63 dash
 ground: painted
 paint: grass weepingwold_ground_moss
 paint: forest_floor weepingwold_ground_leaf_litter
-forest: weepingwold_willow weepingwold_willow oak dead_tree pine
+forest: none
+prop: weepingwold_fallen_leaves_3 1.1 55.3
+prop: weepingwold_willow_3 1.1 69.2
+prop: weepingwold_fern_bush 1.2 13.1
+prop: weepingwold_fern_bush 1.2 51.4
+prop: weepingwold_fallen_leaves_3 1.3 53.1
+prop: weepingwold_fern_bush 1.6 18.9
+prop: weepingwold_dead_fern 1.7 32
+prop: weepingwold_willow_2 1.7 64.7
+prop: weepingwold_dead_fern 1.7 73.8
+prop: weepingwold_mossy_rock_2 2.1 12.6
+prop: weepingwold_mossy_rock 2.1 49.6
+prop: weepingwold_willow_2 2.2 43.6
+prop: weepingwold_mossy_tree_2 2.3 26.5
+prop: weepingwold_dead_fern 2.3 52.6
+prop: weepingwold_dead_fern_2 2.4 54
+prop: weepingwold_willow 2.4 71.7
+prop: weepingwold_willow_3 2.6 57
+prop: weepingwold_mossy_rock_2 2.7 51.3
+prop: weepingwold_mossy_tree 2.7 67.3
+prop: weepingwold_dead_fern 2.8 0.9
+prop: weepingwold_mossy_tree 2.8 17.2
+prop: weepingwold_ferns_2 2.9 48.8
+prop: weepingwold_willow_2 3.1 29
+prop: weepingwold_willow 3.2 23.8
+prop: weepingwold_moss_patch_2 3.2 49.9
+prop: weepingwold_mossy_rock 3.2 68.9
+prop: weepingwold_fern_bush 3.3 32.2
+prop: weepingwold_root_tangle 3.4 11.8
+prop: weepingwold_cairn 3.6 36
+prop: weepingwold_willow_2 3.6 46.7
+prop: weepingwold_willow 4 20.8
+prop: weepingwold_willow_2 4.1 40.4
+prop: weepingwold_fern_bush 4.2 73.7
+prop: weepingwold_willow 4.3 14.5
+prop: weepingwold_sap_pool 4.6 11.3
+prop: weepingwold_willow_3 4.7 56.1
+prop: weepingwold_willow_3 4.7 62.7
+prop: weepingwold_willow_2 4.8 43.7
+prop: weepingwold_ferns 4.8 58.3
+prop: weepingwold_willow_2 4.9 26.7
+prop: weepingwold_fern_bush 4.9 39.2
 prop: mine_mouth 5 6
+prop: weepingwold_mossy_rock 5 24
+prop: weepingwold_willow 5 71.8
+prop: weepingwold_willow_3 5.1 30.4
+prop: weepingwold_mossy_tree 5.2 17.7
+prop: weepingwold_willow_3 5.2 67.2
+prop: weepingwold_fern_bush 5.3 13.4
+prop: weepingwold_toadstools 5.4 35.7
+prop: weepingwold_ferns 5.5 40.7
+prop: weepingwold_ferns_3 5.6 34.6
+prop: weepingwold_ferns 5.7 28.6
+prop: weepingwold_fern_bush 5.9 25.4
+prop: weepingwold_toadstools 5.9 36.5
+prop: weepingwold_willow_2 6 22.2
+prop: weepingwold_ferns_3 6.1 29.5
+prop: weepingwold_willow_2 6.1 53.9
+prop: weepingwold_ferns_2 6.1 72
+prop: weepingwold_moss_patch 6.2 12.3
+prop: weepingwold_fallen_leaves 6.2 27.3
+prop: weepingwold_fern_bush 6.2 56.4
+prop: weepingwold_ferns 6.4 14.7
+prop: weepingwold_mossy_rock 6.4 44.1
+prop: weepingwold_willow 6.4 69.5
+prop: weepingwold_willow 6.5 46.1
+prop: weepingwold_mossy_tree_2 6.5 64.7
+prop: weepingwold_ferns_2 6.7 28.6
+prop: weepingwold_fallen_leaves 6.7 66.8
+prop: weepingwold_toadstools 6.8 36.5
+prop: weepingwold_ferns_2 6.9 26.8
+prop: weepingwold_moss_patch_2 7 12.6
+prop: weepingwold_ferns_2 7 14.1
+prop: weepingwold_moss_patch 7 40.6
+prop: weepingwold_ferns_3 7.2 27.5
+prop: weepingwold_ferns 7.2 71.5
+prop: weepingwold_hollow_stump 7.3 23.5
+prop: weepingwold_mossy_tree 7.4 20.1
+prop: weepingwold_mossy_tree_2 7.4 42.5
+prop: weepingwold_willow_3 7.5 16.7
+prop: weepingwold_dead_fern 7.7 59.5
+prop: weepingwold_dead_fern 7.8 67.6
+prop: weepingwold_ferns_3 8 36.1
+prop: weepingwold_fern_bush_2 8 68.8
+prop: weepingwold_toadstools 8 71.1
+prop: weepingwold_ferns_3 8.1 24.9
+prop: weepingwold_willow_3 8.2 38.3
+prop: weepingwold_moss_patch 8.3 19.8
+prop: weepingwold_toadstool_ring_2 8.3 21.9
+prop: weepingwold_standing_stone 8.4 3.2
+prop: weepingwold_standing_stone 8.6 9.6
+prop: weepingwold_mossy_rock 8.6 18.4
+prop: weepingwold_dead_fern 8.6 24
+prop: weepingwold_standing_stone 8.6 56.6
+prop: weepingwold_fallen_leaves 8.7 16.1
+prop: weepingwold_fallen_leaves_3 8.9 21.9
+prop: weepingwold_dead_fern 8.9 59.3
+prop: weepingwold_dead_fern_2 9.1 58.4
+prop: weepingwold_moss_patch 9.1 68.4
+prop: weepingwold_fern_bush 9.3 37.1
+prop: weepingwold_fallen_leaves_3 9.3 60.2
+prop: weepingwold_ferns 9.5 41.2
+prop: weepingwold_dead_fern_2 9.6 23.3
+prop: cart 9.6 51.6
+prop: weepingwold_fern_bush 9.8 17.1
 prop: mine_mouth 10 63
+prop: weepingwold_dead_fern 10.2 22.4
+prop: weepingwold_mossy_tree 10.3 14.1
+prop: weepingwold_ferns 10.3 58.5
+prop: weepingwold_willow_2 10.6 39.2
+prop: weepingwold_ferns_3 10.6 51.3
+prop: weepingwold_willow_3 11 11.2
+prop: fallen_log 11.2 42.2
+prop: weepingwold_ferns_2 11.3 49.1
+prop: weepingwold_woodcutter_hut 11.4 46.5
+prop: campfire 11.7 50.2
 prop: mine_mouth 12 26
+prop: lamppost 12 43.6
+prop: weepingwold_mossy_log 12 52.4
+prop: weepingwold_mossy_rock 12.1 3.1
+prop: weepingwold_ferns_2 12.3 1.7
+prop: weepingwold_mossy_rock 12.3 12.5
+prop: weepingwold_mossy_tree 12.4 14.7
+prop: weepingwold_fallen_leaves_2 12.4 42.6
+prop: weepingwold_fallen_leaves 12.6 41
+prop: weepingwold_ferns_2 12.6 50.5
+prop: weepingwold_mossy_rock_2 12.7 4.8
+prop: weepingwold_root_tangle_2 12.9 56
+prop: weepingwold_moss_patch_2 13.2 3.4
+prop: weepingwold_willow_3 13.3 17.2
+prop: weepingwold_dead_fern_2 13.5 54.4
+prop: weepingwold_sap_pool 13.5 57.2
+prop: weepingwold_ferns_3 13.5 68.4
+prop: weepingwold_toadstools 13.6 67.5
+prop: weepingwold_fern_bush 13.9 2
+prop: weepingwold_ferns 13.9 15
+prop: weepingwold_fern_bush 15.2 72.3
+prop: weepingwold_fern_bush 16.3 43.4
+prop: weepingwold_fallen_leaves_3 16.7 36.5
+prop: weepingwold_mossy_tree 16.9 3.4
+prop: weepingwold_mossy_tree 17.2 7.1
+prop: weepingwold_dead_fern 17.4 48.8
+prop: weepingwold_fallen_leaves_2 17.5 37.3
+prop: weepingwold_fallen_leaves 17.6 36.1
+prop: weepingwold_dead_fern_2 17.6 47.2
+prop: weepingwold_ferns_3 17.7 0.8
+prop: weepingwold_hollow_stump 17.8 62.2
+prop: weepingwold_fern_bush 18.2 46
+prop: weepingwold_ferns 18.3 38.5
+prop: weepingwold_mossy_tree_2 18.5 30.3
+prop: weepingwold_mossy_tree_2 18.5 40.8
+prop: weepingwold_ferns_3 18.6 63.6
+prop: weepingwold_willow_2 18.6 72.7
+prop: weepingwold_dead_fern 18.8 48.3
+prop: weepingwold_mossy_rock 18.9 4.4
+prop: weepingwold_mossy_tree 19 65.4
+prop: weepingwold_willow_3 19.2 9.3
+prop: weepingwold_ferns 19.2 68.9
+prop: weepingwold_willow_2 19.3 2.6
+prop: weepingwold_willow_2 19.3 34
+prop: weepingwold_mossy_tree 19.3 43.7
+prop: weepingwold_mossy_rock_2 19.3 46.6
+prop: weepingwold_willow 20.1 26.2
+prop: weepingwold_fern_bush 20.2 4.2
+prop: weepingwold_ferns_2 20.2 8.6
+prop: weepingwold_mossy_tree 20.2 19.5
+prop: weepingwold_mossy_tree 20.2 22.9
+prop: weepingwold_ferns_3 20.4 2
+prop: weepingwold_mossy_tree_2 20.4 6.4
+prop: weepingwold_ferns 20.4 30
+prop: weepingwold_ferns 20.6 2.8
+prop: weepingwold_mossy_tree_2 21 36.2
+prop: weepingwold_dead_fern 21.1 34.4
+prop: weepingwold_fallen_leaves 21.2 4
+prop: weepingwold_willow 21.2 32.3
+prop: weepingwold_fallen_leaves 21.6 26
+prop: weepingwold_dead_fern_2 21.6 27.1
+prop: weepingwold_fallen_leaves_3 21.9 28.4
+prop: weepingwold_fern_bush 22.6 4.3
+prop: weepingwold_fern_bush 22.8 25.3
+prop: weepingwold_mossy_rock 22.8 31.1
+prop: weepingwold_fallen_leaves 22.8 34.8
+prop: weepingwold_fern_bush 23 33.3
+prop: weepingwold_ferns 23.1 22.4
+prop: weepingwold_dead_fern 23.1 27.8
+prop: weepingwold_fern_bush_2 23.2 23.6
+prop: weepingwold_mossy_log 23.7 26.2
+prop: weepingwold_willow_2 23.8 19.4
+prop: weepingwold_fern_bush 23.8 32.4
+prop: weepingwold_ferns 24 4.3
+prop: weepingwold_willow_3 24.8 6.2
+prop: weepingwold_willow_3 25.2 29.9
+prop: weepingwold_mossy_tree_2 25.6 2.4
+prop: weepingwold_mossy_tree 26.2 22.5
+prop: weepingwold_woodcutter_hut 26.4 9.4
+prop: weepingwold_mossy_tree 26.4 19.3
+prop: weepingwold_fern_bush 26.5 21
+prop: weepingwold_willow_3 26.5 34.9
+prop: weepingwold_mossy_tree_2 27.3 31.1
+prop: weepingwold_moss_patch_2 27.6 20.7
+prop: weepingwold_ferns 27.9 3.7
+prop: weepingwold_dead_fern 27.9 29.3
+prop: weepingwold_ferns_3 28.5 18.5
+prop: weepingwold_fallen_leaves_3 28.6 28.9
+prop: weepingwold_hanging_charm 28.6 32.6
+prop: weepingwold_moss_patch 28.7 17.7
+prop: weepingwold_moss_patch 28.9 20.6
+prop: weepingwold_willow_2 30.1 6.3
+prop: weepingwold_hollow_stump 30.3 32.8
+prop: weepingwold_root_tangle_2 30.4 21.4
+prop: weepingwold_toadstool_ring 30.4 30.8
+prop: weepingwold_grieving_oak 30.6 25.5
+prop: weepingwold_mossy_tree 30.9 3.3
+prop: weepingwold_willow_2 31.5 8.5
+prop: weepingwold_ferns_2 31.8 5.4
+prop: weepingwold_fern_bush 32.7 4.2
+prop: weepingwold_ferns_3 32.9 5.8
+prop: weepingwold_fallen_leaves 33.8 4.8
+prop: weepingwold_mossy_tree_2 34.7 2.3
+prop: weepingwold_root_tangle_2 34.7 15.3
 prop: mine_mouth 35 8
-prop: weepingwold_grieving_oak 31 24.5
-prop: weepingwold_standing_stone 27.5 15.5
-prop: weepingwold_standing_stone 34.5 15.5
-prop: weepingwold_standing_stone 34.5 22.5
-prop: weepingwold_standing_stone 27.5 22.5
-prop: weepingwold_toadstools 29 16.5
-prop: weepingwold_toadstools 33.5 21
-prop: weepingwold_hollow_stump 29 14
-prop: weepingwold_willow 36 17
-prop: flowers 29.5 19.5
-prop: weepingwold_standing_stone 3.5 2.5
-prop: weepingwold_standing_stone 3.5 10
-prop: weepingwold_standing_stone 9 3
-prop: weepingwold_standing_stone 9 10
-prop: weepingwold_toadstools 6 9
-prop: weepingwold_hollow_stump 4.5 13
-prop: weepingwold_willow 6 13
-prop: weepingwold_woodcutter_hut 33 3
-prop: weepingwold_woodcutter_hut 38 3.5
-prop: campfire 37 8.5
-prop: fallen_log 38.5 10
-prop: cart 39.5 1.5
-prop: lamppost 36 6.5
-prop: fence 39.5 3.5
-prop: bush 33.5 9.5
-prop: well 38 11.5
-prop: weepingwold_woodcutter_hut 11 46.5
-prop: campfire 13 50.5
-prop: fallen_log 15.5 48.5
-prop: cart 12.5 54
-prop: lamppost 12.5 48.5
-prop: fence 10 50
-prop: flowers 11.5 50
-prop: weepingwold_standing_stone 4 56
-prop: weepingwold_standing_stone 8 59
-prop: weepingwold_willow 3 52.5
-prop: weepingwold_willow 6 53
-prop: weepingwold_toadstools 5.5 56.5
-prop: weepingwold_hollow_stump 12 41
-prop: weepingwold_willow 15 27.5
-prop: weepingwold_toadstools 10.5 24
-prop: weepingwold_hollow_stump 11 28
-prop: weepingwold_standing_stone 9.5 71
-prop: weepingwold_standing_stone 15 71
-prop: weepingwold_willow 16.5 67.5
-prop: weepingwold_toadstools 17 48
-prop: weepingwold_toadstools 17.5 60
-prop: weepingwold_hollow_stump 16.5 52
-prop: weepingwold_toadstools 27 34
-prop: weepingwold_hollow_stump 27 33
-prop: weepingwold_toadstools 35.5 33
-prop: ruined_wall 38 22
-prop: ruined_wall 38 27
-prop: campfire 37 24
-prop: fallen_log 38.5 17.5
-prop: cart 36.5 27.5
-prop: bush 40 15
-prop: weepingwold_willow 36 28.5
-prop: weepingwold_toadstools 38 19.5
-prop: weepingwold_willow 26.5 11
-prop: weepingwold_toadstools 26 14
-prop: weepingwold_hollow_stump 24.5 29
-prop: flowers 26.5 15.5
-prop: weepingwold_standing_stone 21 11
+prop: weepingwold_sap_pool 35.9 15.8
+prop: weepingwold_willow_2 36.5 33.3
+prop: weepingwold_willow 36.7 1.5
+prop: weepingwold_ferns 37.8 23
+prop: weepingwold_ferns 37.9 1.5
+prop: weepingwold_willow_3 37.9 4.7
+prop: weepingwold_fern_bush 38.4 3.3
+prop: weepingwold_moss_patch 38.5 23.2
+prop: weepingwold_mossy_tree 38.8 20.6
+prop: weepingwold_mossy_tree 38.8 28.1
+prop: weepingwold_dead_fern 39.1 4.9
+prop: weepingwold_mossy_tree_2 39.1 32.6
+prop: weepingwold_willow_3 39.2 25.3
+prop: weepingwold_ferns_3 39.3 3
+prop: weepingwold_moss_patch 39.4 3.9
+prop: weepingwold_fern_bush 39.4 29.4
+prop: weepingwold_fallen_leaves 39.7 34.4
+prop: weepingwold_ferns 40.1 22.5
+prop: weepingwold_mossy_rock 40.2 23.9
+prop: weepingwold_mossy_rock_2 40.3 5.4
+prop: weepingwold_ferns 40.4 3.1
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XGGGGGGGGGGFGFFGGGGGGGGGGGGGGGGFGGGGGGFFGFFGFGFGFFFGGGGGGGGGFFFGGGGFGFGFFGFX
 XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGFGFFGGGGGGGGGGGGGGFFFGGTGGGFFGFFFFGFGFFFGGGGGGGGGFFFFFGGFGFFFFGFX
-XFFFGGGGGGGGGGGFFGGGGGGFFGFFGFFFGGGGGGFFGFFFFGFFFFFGGGGGGGGGFFFFFGFFGFFFFGFX
-XFFFGGSGGGGGGGGFFGGGGGGFFGFFGFFGGGGGGGFFGFFFFGFFFFFGGGGGGGGGGGGGGGFFGFFFFGFX
-XGFFGGGGGGGGGGGGGGGGGGGFFGFFFFFGGGGGGGGFGFFFFGFFFFFGGGGGGGGGGGGGGGFFGFFGGGFX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGFFGFGGGGGGGGFFFFGGGGGFFGFFFFFGGGGGGGGGGGGFFGFFFFFGFFFGFFGGGXXXXXXFGFFFGGFY
-XFFFGFFGFFGGGGFFFFGGGGFFFGFFFFFFGFFFGGGGGGGGGGFFFFFGFFFGFFGGGXGGGGXFGFFFGGGY
-XFFFGFFGFFFFGFFFFFGFGFFFFGFFFFFFGFFFGFFFGFFGGGGGGGGGFFFGFFGFFXGMGGXFGFFFGGGY
-XGGGGFFGFGFFGFFFFFGFGFFFGGGGFFFFGFFFGFFFGFFGGGGGGGGGFFFGFFGFFXGGGGXGGGFFGGGY
-XGGGGFFGFGFFGFFFFFGFGFFGGGMGFFFFGFFFGFFFGFFFGGGGGGGGGGGGFFGFFXXXXXXGGGGGGGGY
-XGGGGFFGFGGFGFFFFFGFGFFGGGGGFFFGGGFFGFFFGFFFGGGGGGGGGGGGFFGFFFFFGGGGGGFFFGFX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XFFGGGGGGGGFGFFFFFGFGFFFGGGFFFFGGGFFGFFFGFFFGGGGFFGGGGGGFFGFFFFGGGGGGGFFFGFX
-XFFFGGGGGGGGGFFFFFGFGFFFGGFFFFFFGGFFGFFFGFFFGGGGFFGGGGGGGFGFGGGGGGGGGFFFFGFX
-XFFFGGGGGGGGGGGGGGGGGGGGGGFFFFFFGFFGGFFFGFFFGGGFFFGGGFFGGFGFGGGGGGGGGFFFFGFX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XFFFGGGGFFGFGFGGGGGGGGGGGGFFFFGGGFFGGFFFGFFFGGGFFFRRRFFGRRRFFGGGFGFFGFFGFGFX
-XFFFGFGGFFGFGFGGGGGGGGGGGGFFFFGGGGGGGGXXXXXXXXXXXXRRRRRRRRRXXXXXXXXXXXXXXXXX
-XGFFGFGGFFGFGFGGGFGFGFFFFGFFFFFGGGGGGX......................................
-XGGGGGGGGGFFGFGGGFGFGFFFFGFFFFFGGGGFGX......................................
-XGGFGFFGFGFFGFGGGFGFGFFGGGGFFFFFGFFFGX......................................
-XGGFGFFGFFFFGFGGGGGGGGGGGGGGGGGFGFFFGX......................................
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFFGGGGGGGGGGGGGGGGGGGFFFFGGGGGGX
+XGGGGGGGGGGGGGGGFFFFFGGGGFFFFFGGGGTGGGGGFFFFFFFGGGGGGGFFFFGGGGGGFFFFFFFFFGGX
+XGGGGGGGGGGGGGGFFFFFFFFGFFFFFFFGRRRGGGGGFFFFFFFGGGGGGGFFFFFGGGGGFFFFFFFFFGGX
+XGGGGGSGGGGGGGGFFFFFFFFGGFFFFFFGRRRGGGGGGFFFFFFGGGGGGGFFFFFGGGGGFFFFFFFFFGGX
+XGGGGRRRGGGGGGGFFFFFFFFGGGGGGGGGRRRGGGGGGGFFFFFGGGGGGGFFFFGGGGGGGFFFFFFFGGGX
+XGGGGRRRGGGGGGGFFFFFFFFGGGGGGGGGRRRGGGGGGGFFFGGGGGGGGGGGGGGGGGGGGGFFFFFGGGGX
+XGGGGRRRGGGGGGGGFFFFFGGGGGGGGGGGRRRGGFFFGGGGGGGGGGGGGGGGGGGGGXXXXXXGGGGGGGGY
+XGGGGRRRRGGGGGGGGGGGGGGGGGGGGGGGRRRGGFFFFGGGGGGGGGGGGGGGGGGGGXGGGGXGGGGGRRRY
+XGGGGGRRRGGGGGFFFGGGGGGGGGGGGGGGRRRRRFFFFGGGGGGGGGGGGGGGGGGGGXGMGGXGGGGRRRRY
+XGGGGGRRRRGGFFFFFFGGGGGGGGGGGGGGRRRRRRRFFGGGGGGGGGGGGGGGGGGGGXGGGGXGGGRRRRRY
+XGGGGGRRRRRGFFFFFFGGGGGGGGMGGGGGGGRRRRRRRGGGGGGGGGGGGGGGGGGGGXXXXXXGGRRRRRGY
+XGGGGGGGRRRRRRFFGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGRRRRGGGGGGRRRRGGX
+XGGGGGGGGRRRRRRGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGRRRRRRRRRGGGRRRRGGX
+XGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGX
+XGGGGGGGGGGRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRGGGGRRRRRRRGGGGGX
+XGGGFFFFFGGGGRRRRRRRGGGGGGGGGGGGGGGGGGGGGFFFGGGGGGGGGGRRRGGGGGGGGFFRRRFFGGGX
+XGFFFFFFFFGGGRRRGGGFFFFFFGGGGGGGGGGGGGGFFFFFFFGGGGGGGGRRRGGGGGGGGFFFFFFFFFGX
+XGFFFFFFFGGGGRRRGGFFFFFFFFFFGGFFFFFGGGGGFFFFFFGGGGGGGRRRRRGGGGGGGGGGFFFFFGGX
+XGGGFFFGGGGGGRRRGGFFFFFFFFFGGGFFFFFFGGXXXXXXXXXXXXRRGRRRRRGXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGGGRRRGGGFFFFFGGGGGGFFFFFGGX......................................
+XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGFFFFGGX......................................
+XGGFFFFGGGGGGRRRGGGGFFFGGGGGGGGGGGGGGX......................................
+XGFFFFFGGGGGGRRRGGGFFFFFGGGGGGGFFFFGGX......................................
+XGFFFFGGGGGGGRRRGGGFFFFFGGGGGGGFFFFFGX......................................
+XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGFFFFGGX......................................
+XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX......................................
+XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGRRX......................................
+XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGRRR......................................
+XGGFFFFFFGGGGRRRRGGGGGGGGGGGGGGGGGGRRR......................................
+XGGFFFFFFGGGGRRRRRRLGGGGGRRRRRRRGRRRRR......................................
+XGGGGFFGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRR......................................
+XGGGGGGGGGGGRRRGGRRRRRRRRRRRRRRRGRRRRR......................................
+XGGGGGGGGGGGRRRGGGRRRRRGGGGGGGGGGGGGRR......................................
+XGGGGGGGMGGGRRGGGGGGGGGGGGGGGGGGGGGGRR......................................
+XGGFFGGRRRRRRRGGGGGGGGGGGGGGFFFFFFGRRX......................................
+XGGFFGGRRRRRRRGGGGFFFFGGFFFFFFFFFFFGGX......................................
+XGGFFGGRRRRRRRGGGFFFFFGGGFFFFFFFFFFGGX......................................
+XGGGGGGGGGGGGGGGGGFFFFGGGFFFFFFFFFGGGX......................................
 XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
-XFFGGFFGFFFFGGGGGGGGGGFFFGFGGGGGGGGGGX......................................
-XFFFGFFGFFGGGGFFGGGGGFFFFGFFFFFFGFGGGX......................................
-XFFFGFFGFGGFGFFFGGGGGFFFFGFFFFFFGFFRRX......................................
-XFFFGFGGGGGFGFFGGGGGGGFFFGFFFFFFGFFRRR......................................
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRR......................................
-XGGGGFFGFFGFGFFFFGGLGGFFFGFFFFFFGFFFGR......................................
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGR......................................
-XGGGGFFGFFGFGFFFFGGGGGFFFGFFFFFFGFFGGR......................................
-XGGGGFGGGGGFGFFFFFGGGFFFGGFFFFFFGGGGRR......................................
-XGGGGGGGMGGFGFFFFFGFGFFFGGFFFGGGGGFFRR......................................
-XGGGGGGGGGFGGGFFFFGFGFFFGGGFFFFGGGFRRX......................................
-XGGGGGFGFFFGGGFFFFGFGFFFGGGFFFFGGGFFGX......................................
-XGGGGGFGFFFFGFFFFGGGGGGGGGGGGFFGGFFFGX......................................
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX......................................
-XGGGGGFGFFFFGFFFFGGGGGGGFGFFFGGFGFFFGX......................................
 XXXXXXXXXXXXXFFFFGGGGXXXXXXXXXXXXXXXXX......................................
