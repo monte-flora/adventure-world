@@ -685,7 +685,8 @@ func _face_someone() -> void:
 func _see(dt: float) -> void:
 	var c := hero.cell()
 	var top := world.at(c) in ON_TOP
-	hero.z_index = 1 if top else 0
+	if not talking:                           # talk() draws the two over the roofs
+		hero.z_index = 1 if top else 0
 	see.step(hero.position, dt, c if top else Vector2i(-1, -1))
 
 
