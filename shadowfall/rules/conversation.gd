@@ -6,7 +6,8 @@ extends RefCounted
 ##   var c := Conversation.new("maera")
 ## Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N,
 ## stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:<condition>. Effects: start_quest|advance_quest|finish_quest:ID,
-## give|take:ITEM:N, set_flag:NAME, open:shop|forge, event:<quest event>.
+## give|take:ITEM:N, set_flag:NAME, count_flag:NAME (one more), gloom:N (that much darker, up to the cap),
+## play:<story scene> (once the talk is over), open:shop|forge, event:<quest event>.
 
 var person: Dictionary
 var nodes: Dictionary
@@ -31,7 +32,7 @@ static func visible(person_id: String) -> bool:
 
 
 func name() -> String:
-	return person.get("name", "")
+	return node.get("who", person.get("name", ""))      # "who": "" is narration
 
 
 func go(node_name: String) -> void:
@@ -122,7 +123,7 @@ func end() -> void:
 
 
 func fill(text: String) -> String:
-	return text.format({"hero": Game.flags.get("hero_name", "Wanderer"), "gold": Game.gold,
+	return text.format(Names.WORDS).format({"hero": Game.flags.get("hero_name", "Wanderer"), "gold": Game.gold,
 		"stones": Game.stones.size(), "person": name()})
 
 
@@ -145,6 +146,14 @@ static func check_condition(cond: String, first: bool) -> bool:
 
 
 func run(effect: String) -> void:
+	if effect.begins_with("open:"):
+		then = effect.substr(5)
+	else:
+		apply(effect)
+
+
+## An effect that needs no talk (a story card's choice uses these too).
+static func apply(effect: String) -> void:
 	var a := effect.split(":")
 	match a[0]:
 		"start_quest": Quests.start(a[1])
@@ -153,6 +162,10 @@ func run(effect: String) -> void:
 		"give": Quests.give_reward({a[1]: a[2] if a[1] == "sigil" else int(a[2])})
 		"take": Vitals.take(a[1], int(a[2]))
 		"set_flag": Game.flags[effect.substr(9)] = true
-		"open": then = a[1]
+		"count_flag": Game.flags[a[1]] = int(Game.flags.get(a[1], 0)) + 1
+		"gloom":
+			Game.gloom = minf(Game.gloom_cap(), Game.gloom + float(a[1]))
+			Game.changed.emit()
+		"play": Story.queue(a[1])
 		"event": Quests.event(effect.substr(6))
 		_: push_warning("unknown effect: " + effect)

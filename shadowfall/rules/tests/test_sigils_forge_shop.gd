@@ -57,7 +57,7 @@ func test_forge_tiers_and_sunfang() -> void:
 	for s in Game.STONES:
 		Game.take_stone(s)
 	check_eq(Forge.forge([0.5, 0.52, 0.5]), "perfect", "forge Sunfang")
-	check_eq(Forge.blade_name(), "Sunfang", "named")
+	check_eq(Forge.blade_name(), "Emberwake", "named")
 	check_eq(Forge.sword_damage(), 7, "Sunfang: 7")
 	check_eq(Forge.forge([0.5, 0.5, 0.5]), "can't", "the last tier")
 

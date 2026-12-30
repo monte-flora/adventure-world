@@ -1,9 +1,10 @@
 extends Control
 ## The title screen: the Shadowfall logo, a line of lore, and the menu
 ## (Continue when there is a save, New journey, Quit on desktop). UP/DOWN choose, SPACE/G confirm.
+## Continue first asks you to take up the lantern again: a key to hold (Story.morning).
 ## Applies the player's settings (volume, remapped keys) once per run.
-## New journey first plays the opening movie (ui/intro.gd): one animated scene for each opening story
-## card (rules/data/main_quest.json "story.opening", Quests.story). SPACE/G the next scene, ESC skips them all.
+## New journey first plays the opening movie (ui/intro.gd): five short shots with one line each
+## (rules/data/main_quest.json "story.opening", Quests.story). SPACE/G the next shot, ESC skips them all.
 
 const LOGO := "res://ui/fonts/shadowfall_logo.png"
 const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer (art/src/make_hero.py)
@@ -98,9 +99,15 @@ func choose(item: String) -> void:
 		"Continue":
 			if not Game.load_save():
 				Game.reset()
-			Scenes.goto("overworld")
+			Quests.catch_up()
+			if Story.ending_due() != "":    # he was beaten, but the choice or its ending is still to come
+				Scenes.goto("boss", {"choice": true})
+			else:
+				await Story.morning(self)
+				Scenes.goto("overworld")
 		"New journey":
 			Game.reset()
+			Quests.start_main()             # the first quest is in the log from the first step
 			movie = Intro.new()
 			add_child(movie)
 			movie.finished.connect(_story_done)

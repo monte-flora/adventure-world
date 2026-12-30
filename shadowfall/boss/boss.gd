@@ -3,6 +3,8 @@ extends Node2D
 ##   Scenes.goto("boss", {"castle": 1..5})   a castle level (played in B2's cave scene); its door
 ##                                           leads to the next level, the last one to the throne
 ##   Scenes.goto("boss")                      the Shadow King (ThroneFight), drawn here
+##   Scenes.goto("boss", {"choice": true})    no fight: what comes after it (Story.play_ending), then the
+##                                           title, or Emberhold after Mercy
 ## Art: shadow_king, hero_side, tiles_castle (walls, floor, platforms), lieutenant echoes from the
 ## monster sheets; the hall's windows, pillars and braziers are drawn in the palette. GloomLight on top.
 
@@ -66,7 +68,9 @@ const ECHO_SHEET := {
 func _ready() -> void:
 	level = int(Scenes.args.get("castle", 0))
 	_build_hud()
-	if level > 0:
+	if Scenes.args.has("choice"):
+		_ending.call_deferred()
+	elif level > 0:
 		_start_castle()
 	else:
 		_start_throne()
@@ -77,8 +81,10 @@ func _ready() -> void:
 func _start_castle() -> void:
 	level = clampi(level, 1, Castle.LEVELS)
 	if level == 1 and Game.stones.size() == Game.STONES.size() and Castle.forge_sunfang():
-		_say("The seven Light Stones burn together into one blade: %s." % Names.SUNFANG)
-		_sfx("forge")
+		Story.queue("last_forge")
+		Story.play_due.call_deferred(self)        # over the gate, once its own tune has started
+	if level == 1:
+		Quests.event("castle")
 	Scenes.args["file"] = Castle.file(level)      # the cave scene reads its file from here
 	cave = load("res://caves/cave.tscn").instantiate()
 	cave.drawn_elsewhere = "KD"                    # the key goes when it's taken, the door swings open: drawn here
@@ -265,8 +271,9 @@ func _physics_process(dt: float) -> void:
 			_retry()
 	elif fight.won:
 		end_t += dt
-		if end_t > 4.0 and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack")):
-			Scenes.goto("title")
+		if end_t > CROWN_TIME and not has_meta("ending"):
+			set_meta("ending", true)
+			_ending()
 	shake_t = maxf(0.0, shake_t - dt)
 	var k := shake_t / shake_len if shake_len > 0.0 else 0.0
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * shake_px * k * Juice.shake_scale()
@@ -281,7 +288,14 @@ func _physics_process(dt: float) -> void:
 	glow.queue_redraw()
 
 
-const VICTORY_AFTER := 2.6                 # s after he falls: the victory sting, once boss_defeat dies down
+const CROWN_TIME := 4.5                    # s the crown lies there before the choice
+
+
+## The choice and the ending it leads to, over the dark hall. Mercy goes on in Emberhold.
+func _ending() -> void:
+	Audio.stop_music(1.5)
+	await Story.play_ending(self)
+	Scenes.goto("overworld" if Story.ending() == "mercy" else "title")
 
 
 ## How far the music's dark stem is pushed in: phase 1 none, phase 2 half (all of it while the hall is
@@ -328,11 +342,28 @@ func _music(name: String) -> void:
 	Audio.play_music(name if Audio.Tunes.TUNES.has(name) else MUSIC_LIKE.get(name, "boss"))
 
 
+## His sheet wears the crown; in the Fall it floats free, so it is cut out of the sprite (cells are 192 x 256).
+const BARE_HEAD := "
+shader_type canvas_item;
+void fragment() {
+	vec2 p = mod(UV / TEXTURE_PIXEL_SIZE, vec2(192.0, 256.0));
+	if (p.y < 43.0 && p.x > 66.0 && p.x < 126.0) COLOR.a = 0.0;
+}"
+
+
 ## Which row of his sheet fits what he is doing.
 func _king_anim(f: ThroneFight) -> void:
 	var anim := "idle"
-	if f.state in ["finale", "dead"]:
+	if f.phase == 3 and king_spr.material == null:
+		var bare := ShaderMaterial.new()         # whole before the sprite gets it, or it draws without it
+		bare.shader = Shader.new()
+		bare.shader.code = BARE_HEAD
+		king_spr.material = bare
+	elif f.phase < 3:
+		king_spr.material = null
+	if f.state == "dead":                        # the armour comes away like ash; the card shows the man
 		anim = "fade_out"
+		king_spr.speed_scale = 0.4 if king_spr.frame < 4 else 0.0
 	elif f.flash > 0.0:
 		anim = "hurt"
 	elif f.phase == 3:
@@ -437,11 +468,8 @@ func _event(e: Dictionary) -> void:
 			_say("The dark takes you... The lantern by the door flickers back to life.")
 		"won":
 			end_t = 0.0
-			_sfx("boss_defeat")
 			Audio.stop_music(1.5)
-			get_tree().create_timer(VICTORY_AFTER).timeout.connect(_sfx.bind("victory"))
-			Juice.burst(self, fight.king, GOLD, 40, 160.0, 1.6, 3.0, -30.0)
-			Juice.burst(self, fight.king, LIGHT, 24, 90.0, 2.0, 2.0, -50.0)
+			Quests.king_fell()
 
 
 func _retry() -> void:
@@ -628,7 +656,7 @@ func _draw_glow() -> void:
 	var h := f.hero
 	ci.draw_circle(h.pos + Vector2(-h.facing * 10, 2), 3, EMBER2)              # your lantern
 	if f.alpha > 0.05 and f.phase < 3 or f.state in ["shatter", "hover", "beam_aim", "beam", "rain", "watch"]:
-		var eye := f.king + Vector2(0, -ThroneFight.KING_SIZE.y / 2.0 + 16)
+		var eye := f.king + Vector2(0, -ThroneFight.KING_SIZE.y / 2.0 + (16 if f.phase < 3 else 24))
 		var ea := maxf(f.alpha, 0.3) if f.phase < 3 else 1.0
 		ci.draw_circle(eye + Vector2(-6, 0), 2.5, Color(SHADOW2, ea))
 		ci.draw_circle(eye + Vector2(6, 0), 2.5, Color(SHADOW2, ea))
@@ -654,13 +682,10 @@ func _draw_glow() -> void:
 		"beam":
 			ci.draw_line(f.beam_from, f.beam_end(), Color(SHADOW2, 0.5), ThroneFight.BEAM_WIDTH + 10)
 			ci.draw_line(f.beam_from, f.beam_end(), LIGHT, ThroneFight.BEAM_WIDTH * 0.4)
-		"finale":
-			var top := Vector2(h.pos.x, -20)
-			ci.draw_line(top, f.king, Color(LIGHT, clampf(1.6 - f.t, 0.0, 1.0)), 18)
 	for z in f.hazards:
 		if f.dark or z["tele"] > 0.0:
 			_draw_hazard(z, true, glow)
-	if f.phase == 3 and f.crown_state != "on" and f.state not in ["finale", "dead"]:
+	if f.phase == 3 and f.crown_state != "on":
 		if f.crown_open():
 			ci.draw_circle(f.crown, 26, Color(GOLD, 0.15 + 0.1 * sin(f.time * 8.0)))
 		_draw_crown(f.crown, 1.0, glow)
@@ -681,7 +706,7 @@ func _draw_hud() -> void:
 	var font: Font = UiStyle.font("body")
 	if flash > 0.0:
 		hud.draw_rect(Rect2(0, 0, ThroneFight.W, ThroneFight.H), Color(LIGHT, minf(0.9, flash)))
-	if fight:
+	if fight and fight.crown_state != "off":
 		var bar := Rect2(180, 500, 600, 10)      # his bar, split into the 3 phases
 		hud.draw_rect(bar.grow(2), INK0)
 		hud.draw_rect(Rect2(bar.position, Vector2(bar.size.x * fight.hp_share(), bar.size.y)), SHADOW1)
@@ -697,10 +722,8 @@ func _draw_hud() -> void:
 			var at := Vector2((ThroneFight.W - 160) / 2.0, 60)
 			hud.draw_texture(king_portrait, at, Color(1, 1, 1, ca))
 			hud.draw_string(font, at + Vector2(0, 224), Names.BOSS.to_upper(), HORIZONTAL_ALIGNMENT_CENTER, 160, 16, Color(SHADOW2, ca))
-		if fight.state == "finale" and fight.t < 2.2:
-			var word := Names.SUNFANG.to_upper()
-			hud.draw_string(font, Vector2(0, 250), word, HORIZONTAL_ALIGNMENT_CENTER, ThroneFight.W, 64, Color(GOLD, minf(1.0, fight.t * 2.0)))
 	if caption_t > 0.0:
 		var a := minf(1.0, caption_t)
-		hud.draw_rect(Rect2(120, 400, 720, 52), Color(INK0, 0.75 * a))
-		hud.draw_multiline_string(font, Vector2(136, 424), caption, HORIZONTAL_ALIGNMENT_CENTER, 688, 16, 2, Color(LIGHT, a))
+		var y := 60.0 if fight and fight.crown_state == "off" else 400.0      # clear of the fallen crown
+		hud.draw_rect(Rect2(120, y, 720, 52), Color(INK0, 0.75 * a))
+		hud.draw_multiline_string(font, Vector2(136, y + 24), caption, HORIZONTAL_ALIGNMENT_CENTER, 688, 16, 2, Color(LIGHT, a))

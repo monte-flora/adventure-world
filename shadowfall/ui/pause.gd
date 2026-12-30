@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The pause screen, opened by Scenes.pause() (ESC / Start; ESC again resumes).
-## Tabs: JOURNEY (resume, save and quit, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
+## Tabs: JOURNEY (resume, save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
 ## Q / E (LB / LT) change tab, UP/DOWN choose, LEFT/RIGHT change a value, SPACE / G confirm.
 ## TAB opens straight on the map. Quests come from Quests.log_entries(), sigils from Sigils
 ## (rules/), the map from Game.flags ("map_screen": [x, y], "map_seen": [[x, y], ...]).
@@ -9,12 +9,14 @@ const TABS := ["JOURNEY", "MAP", "SIGILS", "SOUND", "CONTROLS"]
 const BOX := Rect2(80, 40, 800, 460)
 const GRID := Vector2i(6, 5)          # the realm's screen grid (B1)
 const CELL := Vector2(56, 40)
+const MEMORIES_FIT := 16              # rows of the Memories page shown at once
 const COLUMN := 200                   # width of the name column in menu rows
 const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer, on the JOURNEY tab
 
 var tab := 0
 var cursor := 0
 var rows: Array = []                  # [{text, ok: Callable, change: Callable}] for this tab
+var memories := false                 # the JOURNEY tab shows the Memories page
 var remapping := ""                   # action waiting for a key, or ""
 var _content: VBoxContainer
 var _tabs: Label
@@ -60,6 +62,7 @@ func show_tab(i: int) -> void:
 	tab = posmod(i, TABS.size())
 	cursor = 0
 	remapping = ""
+	memories = false
 	_portrait.visible = tab == 0
 	_build()
 
@@ -98,6 +101,11 @@ func _note(text: String, color := UiStyle.INK5, which := "body") -> Label:
 
 
 func _draw_rows() -> void:
+	if memories:                          # a long list: the part round the cursor
+		var top := clampi(cursor - MEMORIES_FIT / 2, 0, maxi(0, rows.size() - MEMORIES_FIT))
+		for i in rows.size():
+			rows[i].label.get_parent().visible = i >= top and i < top + MEMORIES_FIT
+		_content.get_child(0).text = "MEMORIES  %d of %d" % [cursor + 1, rows.size()]
 	for i in rows.size():
 		var r: Dictionary = rows[i]
 		var on: bool = i == cursor
@@ -110,8 +118,15 @@ func _draw_rows() -> void:
 # --- tabs ----------------------------------------------------------------------------------
 
 func _tab_journey() -> void:
+	if memories:
+		_memories_page()
+		return
 	_row("Resume", "", Scenes.resume)
 	_row("Save and return to the title", "", save_and_quit)
+	var seen := Story.entries()
+	if not seen.is_empty():
+		var unread := seen.filter(func(e): return e.unread).size()
+		_row("Memories", "%d unread" % unread if unread > 0 else "", show_memories.bind(true))
 	_note("")
 	_note("QUEST LOG", UiStyle.INK7)
 	var entries := quest_entries()
@@ -122,6 +137,38 @@ func _tab_journey() -> void:
 		_note(("[x] " if done else "[ ] ") + str(e.get("title", "?")), UiStyle.INK4 if done else UiStyle.INK6)
 		if str(e.get("text", "")) != "" and not done:
 			_note("    " + str(e.text), UiStyle.INK5, "small")
+
+
+## Every story scene seen or missed; picking one plays it again.
+func _memories_page() -> void:
+	_note("MEMORIES", UiStyle.INK7)
+	for e in Story.entries():
+		_row(e.title, "unread" if e.unread else "", _replay.bind(e.id))
+	if Story.ending() != "":
+		_row("Return to the throne", "", _back_to_throne)
+	_row("Back", "", show_memories.bind(false))
+
+
+func show_memories(on: bool) -> void:
+	memories = on
+	_build()
+	cursor = 0 if on else 2                 # back on the Memories row
+	_draw_rows()
+
+
+## Choose again: the ending is taken back, and the throne's choice plays.
+func _back_to_throne() -> void:
+	Story.take_back_ending()
+	Game.save()
+	Scenes.goto("boss", {"choice": true})
+
+
+func _replay(id: String) -> void:
+	await Story.play(id, self, true)
+	var keep := cursor
+	_build()                                # it is read now
+	cursor = keep
+	_draw_rows()
 
 
 func _tab_map() -> void:
@@ -304,6 +351,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if memories and event.is_action_pressed("pause"):       # ESC: back to the journey, not to the game
+		show_memories(false)
+		get_viewport().set_input_as_handled()
+		return
 	for a in ["heal", "tool", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact"]:
 		if event.is_action_pressed(a):
 			press(a)

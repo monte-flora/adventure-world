@@ -89,6 +89,7 @@ func _place_lantern() -> void:
 	if facing.x < -0.01 and _dir() == "_side":
 		at.x = -at.x
 	light.position = at
+	light.gain = Story.lantern_gain()
 	embers.position = at
 
 

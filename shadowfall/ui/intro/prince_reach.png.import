@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfpa8odfot38q"
-path="res://.godot/imported/reach_back.png-8d727030d6468c4a926c1cc6530675d1.ctex"
+uid="uid://707lh0xuao05"
+path="res://.godot/imported/prince_reach.png-cbc14192815e38fcaecb76f4ac027254.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/intro/reach_back.png"
-dest_files=["res://.godot/imported/reach_back.png-8d727030d6468c4a926c1cc6530675d1.ctex"]
+source_file="res://ui/intro/prince_reach.png"
+dest_files=["res://.godot/imported/prince_reach.png-cbc14192815e38fcaecb76f4ac027254.ctex"]
 
 [params]
 

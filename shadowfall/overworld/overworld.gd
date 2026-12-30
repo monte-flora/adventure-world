@@ -7,11 +7,12 @@ extends Node2D
 ## Walk onto a Mine to play its cave; onto a waystone (L) to light it (heal, respawn point); G on a lit
 ## waystone travels to the next lit one. Ability gates (Y ivy cliff, O rubble, K shadow thorns, water,
 ## gate: lines) stay shut until Game.has_ability(). Tiles: art/sheets/realm_<land> (RealmTiles).
-## People (rules/data/people.json, Person) stand in the light realm's lands: face one and press G
+## People (rules/data/people.json, Person) stand in their realm's lands: face one and press G
 ## (interact) to talk; the talk runs in ui/dialogue_box (music ducked), then may open the shop or forge.
 
 const TILE := LevelFile.TILE
 const MONSTERS_PER_LAND := 3
+const BEACON_BLUE := Color("6fb0ff")         # the Ember Beacon, once
 var world: WorldMap
 var realm := "light"
 var map: TileMapLayer                         # the ground: grass, path, water
@@ -56,6 +57,14 @@ func _ready() -> void:
 		if opts.has("gloom"):
 			Game.gloom = float(opts["gloom"]) / 3.0
 		_shot(opts["shot"], opts.get("cell", ""))
+	else:
+		if realm == "nightfall":
+			Story.on_shrines()
+		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
+
+
+func _play_story() -> void:
+	Story.play_due(self)
 
 
 ## Saves a screenshot (a silent window, not headless) and quits: for checking the art.
@@ -200,7 +209,8 @@ func _arrive(c: Vector2i, starting := false) -> void:
 			light_waystone(c)
 		"M", "S":
 			if world.cave_of.has(c):
-				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c})
+				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c,
+						"land": WorldMap.names_id(id)})
 		"C":
 			if realm == "nightfall":                # the Shadow Castle: its first level (boss/castle.gd)
 				Scenes.goto("boss", {"castle": 1})
@@ -208,7 +218,15 @@ func _arrive(c: Vector2i, starting := false) -> void:
 			if realm == "nightfall":
 				Scenes.goto("overworld", {"realm": "light", "at": _portal_in_light()})
 			elif Game.stones.size() >= Game.STONES.size():
-				Scenes.goto("overworld", {"realm": "nightfall"})
+				_cross()
+
+
+## Through the Shadowgate. The first time, a night in front of it comes first.
+func _cross() -> void:
+	if Story.on_map and not Story.seen("night_at_gate") and not Game.flags.has("shadow_king_beaten"):
+		await Story.play("night_at_gate", self)
+	Quests.event("portal")
+	Scenes.goto("overworld", {"realm": "nightfall"})
 
 
 ## A land's name across the top the first time you enter it: fades in, holds, fades out.
@@ -228,6 +246,34 @@ func light_waystone(c: Vector2i) -> void:
 	Game.hearts = Game.max_hearts
 	respawn = c
 	Game.changed.emit()
+	if realm == "light":
+		Quests.event("lookout:" + WorldMap.names_id(world.land(c)))
+	if realm == "light" and world.land(c) == "emberhold" and Story.ending() == "mercy" \
+			and Game.flags.has("epilogue_maera") and not Game.flags.has("the_end"):
+		_the_end.call_deferred()
+	var blue := realm == "light" and world.land(c) == "emberhold" and Story.ending() == "" and not Story.seen("beacon_blue")
+	if blue:
+		Story.queue("beacon_blue")
+	Story.on_waystone()
+	if blue:
+		var glow: PointLight2D = _waystone_lights[c]
+		var halo := RealmProps.halo(BEACON_BLUE, 150.0)
+		glow.color = BEACON_BLUE
+		glow.add_child(halo)
+		var t := glow.create_tween()
+		t.tween_interval(0.4)
+		t.tween_callback(_play_story)
+		t.tween_property(glow, "color", RealmLight.WARM, 0.4)
+		t.parallel().tween_property(halo, "modulate:a", 0.0, 0.4)
+		t.tween_callback(halo.queue_free)
+	else:
+		_play_story.call_deferred()
+
+
+## The last scene, at the Ember Beacon. Then the realm is yours to walk.
+func _the_end() -> void:
+	await Story.play("ending_mercy_final", self)
+	Game.save()
 
 
 func waystone_lit(c: Vector2i) -> bool:
@@ -282,7 +328,11 @@ func talk(p: Person) -> String:
 	_freeze(true)
 	p.face(hero.position)
 	Audio.duck(true)
-	var then: String = await box.talk(Conversation.new(p.id))
+	var c := Conversation.new(p.id)
+	var picture := _talk_picture(c.node.get("pic", ""))
+	var then: String = await box.talk(c)
+	if picture:
+		picture.queue_free()
 	if then == "shop" or then == "forge":
 		screen = ShopScreen.new() if then == "shop" else ForgeScreen.new()
 		if then == "shop":
@@ -294,14 +344,34 @@ func talk(p: Person) -> String:
 	_freeze(false)
 	talking = false
 	_show_people()
+	_send_prey()                              # the talk may have asked for a hunt
+	Story.play_due(self)                      # the talk may have given a Stone
 	return then
 
 
+## A talk's picture (people.json "pic"), under the text box while they speak; null if it isn't there.
+func _talk_picture(pic: String) -> CanvasLayer:
+	if pic == "" or Intro.picture(pic) == null:
+		return null
+	var layer := CanvasLayer.new()
+	layer.layer = box.layer - 1
+	add_child(layer)
+	var film := Intro.new()
+	layer.add_child(film)
+	film.still(pic)
+	film.get_node("Hint").hide()
+	return layer
+
+
+## Everyone who stands in this realm.
 func _spawn_people() -> void:
-	if realm != "light":
-		return
 	var taken := {}
-	for d in RulesData.get_file("people").get("people", []):
+	for d: Dictionary in RulesData.get_file("people").get("people", []):
+		var moved: Dictionary = d.get("moved", {})          # somewhere else once its "if" is true
+		if not moved.is_empty() and Conversation.check_condition(moved["if"], false):
+			d = d.merged(moved, true)
+		if (d["place"]["land"] == "umbral_reach") != (realm == "nightfall"):
+			continue
 		var at := person_cell(d, taken)
 		if at.x < 0:
 			push_warning("overworld: no place for %s" % d.get("id"))
@@ -315,13 +385,15 @@ func _spawn_people() -> void:
 	_show_people()
 
 
-## Where a person stands: their land's top-left plus their row and column, or the nearest open square.
+## Where a person stands: their land's top-left (or their `mine`, by its cave file) plus their row and
+## column, or the nearest open square.
 func person_cell(d: Dictionary, taken := {}) -> Vector2i:
 	var pl: Dictionary = d.get("place", {})
 	var id := str(pl.get("land", ""))
 	for key in [id, WorldMap.realm_id(id), WorldMap.names_id(id)]:
 		if world.lands.has(key):
-			var want: Vector2i = world.lands[key].rect.position + Vector2i(int(pl.get("col", 0)), int(pl.get("row", 0)))
+			var from: Vector2i = world.cave_of.find_key(pl["mine"]) if pl.has("mine") else world.lands[key].rect.position
+			var want := from + Vector2i(int(pl.get("col", 0)), int(pl.get("row", 0)))
 			for r in 5:
 				for dy in range(-r, r + 1):
 					for dx in range(-r, r + 1):
@@ -429,6 +501,59 @@ func _hurt_edge() -> TextureRect:
 	return r
 
 
+func _add_monster(m: MapMonster) -> void:
+	m.died.connect(_on_monster_died)
+	monsters.append(m)
+	entities.add_child(m)
+
+
+func _on_monster_died(m: MapMonster) -> void:
+	monsters.erase(m)
+	if realm == "light":
+		Quests.event("defeat:%s:%s" % [WorldMap.names_id(world.land(m.born)), m.kind])
+		_send_prey()
+
+
+const PREY_NEAR := 20.0                       # squares from the hero a hunted foe comes at, or more ...
+const PREY_FAR := 34.0                        # ... and less, if there is room
+
+
+## A quest that asks for foes never runs out of them: with none left that you can walk to, one more
+## comes, out of sight but near if you are in that land.
+func _send_prey() -> void:
+	var hunts := Quests.hunts()
+	if realm != "light" or hunts.is_empty():
+		return
+	var here := hero.cell()
+	var reach := _reach(here)
+	for hunt: Array in hunts:
+		var id := WorldMap.realm_id(hunt[0])
+		if monsters.any(func(m): return is_instance_valid(m) and hunt[1] in ["any", m.kind] \
+				and world.land(m.born) == id and reach.has(m.born)):
+			continue
+		var pool := reach.keys().filter(func(p): return world.land(p) == id and world.cells[p] in "GFB" \
+				and (p - here).length() > PREY_NEAR)
+		var near := pool.filter(func(p): return (p - here).length() < PREY_FAR)
+		if not pool.is_empty():
+			var m := MapMonster.new()
+			var kind: String = MapMonster.kind_for(id, 0) if hunt[1] == "any" else hunt[1]
+			m.setup(world, hero, kind, (pool if near.is_empty() else near).pick_random(), randi())
+			_add_monster(m)
+
+
+## Every square you can walk to from `from` with the Stones you hold.
+func _reach(from: Vector2i) -> Dictionary:
+	var seen := {from: true}
+	var queue: Array[Vector2i] = [from]
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_back()
+		for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			if not seen.has(p + d) and world.walkable(p + d):
+				seen[p + d] = true
+				queue.append(p + d)
+	return seen
+
+
 func _spawn_monsters() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7 if realm == "light" else 13
@@ -441,15 +566,16 @@ func _spawn_monsters() -> void:
 			by_land.get_or_add(world.land(p), []).append(p)
 	var lands := by_land.keys()
 	lands.sort()
+	if realm == "light" and Story.ending() == "mercy":
+		lands.erase("emberhold")              # peace at home
 	for id in lands:
 		var pool: Array = by_land[id]
 		for i in mini(MONSTERS_PER_LAND, pool.size()):
 			var kind := MapMonster.kind_for("umbral_reach" if realm == "nightfall" else id, i)
 			var m := MapMonster.new()
 			m.setup(world, hero, kind, pool[rng.randi_range(0, pool.size() - 1)], rng.randi())
-			m.died.connect(func(dead): monsters.erase(dead))
-			monsters.append(m)
-			entities.add_child(m)
+			_add_monster(m)
+	_send_prey()
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).
