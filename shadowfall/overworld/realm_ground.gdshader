@@ -90,7 +90,7 @@ void fragment() {
 		int mt = int(round(map_at(here ? c : c - ivec2(0, 1)).r * 255.0));
 		vec3 rock = tex_at(mt, vec2(px.x, px.y * 2.5), 0.0).rgb;              // the same rock, stretched into strata
 		float crack = step(0.86, hash(vec2(floor(px.x / 2.0) * 2.0 + floor(depth * 3.0) * 31.0, float(c.y))));    // a few upright cracks
-		col = vec4(depth < 0.09 ? rock * 1.25 : rock * (0.7 - 0.22 * depth - 0.12 * crack), 1.0);
+		col = vec4(depth < 0.09 ? rock * 1.35 : rock * (0.6 - 0.24 * depth - 0.14 * crack), 1.0);
 	}
 	else if (here) {                                     // the top's other edges: a dark line; north and west also a lit rim
 		float d = 1.0;
@@ -108,7 +108,7 @@ void fragment() {
 	else if (m > 0) {                                    // the cliff's shadow on the ground: south and east (the light is top left)
 		bool dark = (cn && fr.y < foot + shade) || (cw && fr.x < side + shade)
 			|| (cnw && fr.x < side + shade && fr.y < foot + shade);
-		if (dark) col.rgb *= 0.7;
+		if (dark) col.rgb *= 0.6;
 		else if ((cs && fr.y > 1.0 - near) || (ce && fr.x > 1.0 - near)) col.rgb *= 0.84;     // north and west: a thin dark foot
 	}
 	col.rgb = gloom_grade(col.rgb, stage);

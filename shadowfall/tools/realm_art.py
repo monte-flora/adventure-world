@@ -61,6 +61,8 @@ LANDS = {
                  "still lived in and safe.",
     "weepingwold": "Mood: an old wet grieving forest in endless drizzle, dripping moss and rot, grey-green and cold "
                    "brown, melancholy, eerie and quiet.",
+    "hollowcrown": "Mood: a windswept high heath among the ruins of a fallen kingdom, bleached bone-grey stone, dry "
+        "heather and tattered banners, lonely, proud and long dead.",
 }
 # Only the LIT props hear about fire (said to all, the model hangs lanterns and embers in trees and bushes).
 FIRELIGHT = "The only strong colour is the warm amber firelight, bright against the dull worn rest."
@@ -72,23 +74,26 @@ def land_of(name):
 
 
 # The gates' words: a gate's variants are the SAME words painted with other seeds (SEEDS), so a run is one mass.
-THORNS = ("A tall wild bramble thicket of thick twisting thorn vines with long sharp thorns: a ragged irregular "
-          "outline with spikes sticking out and a few gaps and holes to see through, dull dark violet vines with "
-          "pale lilac-grey highlights on the lit upper left edges and deep shadow inside.")
-RUBBLE = ("A tall pile of big cracked grey boulders and broken stone slabs, a wide blocky heap with a flat bottom, "
-          "as tall as it is wide.")
-IVY = ("A steep grey rock face covered in hanging green ivy vines, a blocky upright slab a little taller than wide "
-       "with a flat top and a flat bottom.")
+THORNS = ("A tall wall of tangled giant bramble seen from the front: many thick twisting thorny canes rising from the ground, "
+          "crossing and curling outwards, some canes much taller than others so the top is ragged and spiky, canes arching "
+          "out to both sides, gaps to see through, long thorns, dull violet-grey canes with paler lilac tips, no ball, no "
+          "straight sides.")
+RUBBLE = ("A wide heap of collapsed masonry and big cracked angular grey-brown boulders, broken slabs leaning on each other, "
+          "an uneven top, dust and moss, as tall as it is wide.")
+IVY = ("A steep cracked grey-brown rock face, a blocky upright mass a little taller than wide, overgrown with hanging "
+       "ivy in dull olive green and bare brown vines, ragged edges.")
+# kind "litter": loose small things, drawn by litter() (the model lays them in a ring, a ball or a coin)
+LEAVES, STONES, MOSS, FUNGI = "leaves", "stones", "moss", "fungi"
 FERN = ("A big bushy fern plant seen from the side: many long arching feathery green fronds with rows of tiny "
         "leaflets, drooping outwards.")
-RING = "A ring of seven small tan and orange toadstools, a fairy ring seen from above."
 PUDDLE = "drawn by code"      # kind "water": the model paints a round pool with a mud rim (an egg in the game), so water_blob() draws it
-SEEDS = {"weepingwold_fern_bush_2": 21, "weepingwold_toadstool_ring_2": 21,
-         "shadow_thorns": 21, "shadow_thorns_3": 33, "rubble_heap": 21, "rubble_heap_3": 33, "ivy_cliff_3": 33}   # else --seed
+SEEDS = {"weepingwold_ferns": 35, "weepingwold_ferns_2": 49}                    # name: its own seed. Else --seed, + 14 for a <name>_2, + 28 for a <name>_3 (seed_of)
 
-# name: (what, width px, kind[, lights]).  32 px = one square; the map hero is 27 x 51 px.
+# name: (what, width px, kind[, {"foot": [x, y, w, h] as shares of the picture, "front": share of the height,
+# "cut": the share cut off at the bottom}]).
+# 32 px = one square; the map hero is 27 x 51 px.
 # kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it), water (flat,
-# no outline, a soft edge).
+# no outline, a soft edge), litter (flat too, drawn by code), wading (stands in water: no foot, no shadow, its bottom rows fade into the ripples).
 SPEC = {
     "cottage_a": (
         "An old poor village cottage: a crooked timber-framed front wall of cracked, stained "
@@ -124,52 +129,72 @@ SPEC = {
         "leaves, many bare twisted branches sticking out, a thick gnarled grey-brown trunk with "
         "roots.", 104, "tree"),
     "oak_3": (
-        "A crooked wind-bent young tree with a thin leaning twisted trunk and a small sparse uneven "
-        "crown of muted sage-green leaves, some bare twigs.", 76, "tree"),
+        "A crooked wind-bent young tree with a thin leaning twisted grey-brown trunk and a small sparse uneven "
+        "crown of muted olive-green and yellow-brown leaves with gaps, some bare twigs.", 76, "tree"),
     "pine": ("A tall old pine tree: a ragged pointed cone of layered drooping dark grey-green branches, a few bare broken branches, a short grey-brown trunk.", 64, "tree"),
     "pine_2": ("A slim tall old fir tree with sparse layered drooping muted green branches, bare near the bottom, a thin grey-brown trunk.", 54, "tree"),
     "dead_tree": ("A bare leafless old tree with twisting grey-brown branches.", 72, "tree"),
     "bush": (
-        "A scraggly wild thorn bush: an uneven ragged clump of dull dark olive-green leaves with bare "
-        "twigs sticking out.", 38, "block"),
+        "A wild leafy hawthorn shrub seen from the side at eye level, many thin bare stems fanning out from "
+        "one point at the bottom, wider than tall, irregular lopsided outline, clusters of muted olive-green "
+        "and a few rust leaves with see-through gaps, dry twigs sticking out.", 48, "block", {"cut": 0.17}),
     "bush_2": (
-        "A ragged wild bramble bush, uneven and wide, dull dark green leaves, bare thorny stems "
-        "sticking out, a few tiny dark red berries.", 40, "block"),
+        "A wild leafy hawthorn shrub seen from the side at eye level, many thin bare stems fanning out from "
+        "one point at the bottom, wider than tall, irregular lopsided outline, clusters of muted olive-green "
+        "and a few rust leaves with see-through gaps, dry twigs sticking out.", 44, "block", {"cut": 0.17}),
     "bush_3": (
-        "A low wide dry withered shrub of grey-brown twigs with a few dull olive leaves, ragged and "
-        "uneven.", 46, "block"),
-    "rocks": ("A grey boulder with a smaller rock beside it, a little moss on top.", 44, "block"),
-    "rocks_2": ("One big rounded grey-brown boulder.", 36, "block"),
-    "rocks_3": ("Three small grey stones in a little pile.", 34, "block"),
-    "fence": ("A short section of rustic wooden fence: three posts and two horizontal rails.", 50, "fence"),
-    "well": ("A round stone village well with a small wooden roof on two posts, a bucket on a rope.", 52, "block"),
+        "A wild leafy hawthorn shrub seen from the side at eye level, many thin bare stems fanning out from "
+        "one point at the bottom, wider than tall, irregular lopsided outline, clusters of muted olive-green "
+        "and a few rust leaves with see-through gaps, dry twigs sticking out.", 38, "block", {"cut": 0.17}),
+    "rocks": (
+        "A weathered cracked grey-brown boulder with an angular broken face and a smaller chipped rock beside "
+        "it, lichen stains and a little moss.", 44, "block"),
+    "rocks_2": (
+        "One big angular weathered grey-brown rock, split and chipped, lichen spots, moss in a crack.", 38, "block"),
+    "rocks_3": ("Four small broken angular grey-brown stones lying in a loose uneven group.", 34, "block"),
+    "fence": (
+        "A long low section of an old wooden field fence seen from the front, three times as wide as it is "
+        "tall: three short leaning weathered grey-brown posts and two long warped horizontal rails, moss.", 56, "fence"),
+    "well": (
+        "An old round village well of cracked mossy grey-brown stone with a small sagging roof of rotten "
+        "wooden shingles on two weathered posts, a rope and a worn bucket.", 54, "block"),
     "cart": (
         "An old broken wooden farm hand cart seen from the side: weathered grey planks, one big "
         "spoked wheel and one wheel missing so it tilts, empty, a rotten board hanging.", 76, "block"),
-    "lamppost": ("A tall dark iron street lamp post with one lit warm yellow lantern on top, no glow halo around it.", 18, "post"),
-    "campfire": ("A campfire: a ring of stones with burning logs and bright orange and yellow flames.", 42, "block"),
+    "lamppost": (
+        "A tall dark iron street lamp post with one lit warm yellow lantern on top, no glow halo around it.", 18, "post"),
+    "campfire": ("A campfire: a ring of stones with burning logs and bright orange and yellow flames.", 44, "block"),
     "fallen_log": (
         "A fallen rotten tree log lying on its side, dark wet grey-brown bark, dull moss, a broken "
         "stub of a branch.", 62, "block"),
-    "mine_mouth": ("The entrance to a mine in a rocky mound: a dark tunnel opening framed by three thick wooden "
-                   "beams, grey boulders around it, moss on top, a small lantern on the beam.", 116, "block"),
-    "waystone": ("A tall standing stone carved with a glowing warm golden spiral rune.", 30, "block"),
+    "mine_mouth": (
+        "The entrance to an old mine in a low rocky mound: a dark tunnel opening framed by thick old rotten "
+        "splintered timber beams, cracked grey-brown boulders around it, moss and dead grass on top, a small "
+        "rusted lit lantern hanging on the beam, a broken cart rail in front.", 116, "block"),
+    "waystone": (
+        "A tall weathered cracked grey-brown standing stone, chipped at the top, lichen and moss, carved with "
+        "a faintly glowing warm golden spiral rune.", 32, "block"),
     # the gates: one sprite on EVERY gate square (realm_props.gd GATE_PROPS), wider and taller than a square so
     # neighbours overlap into one mass. <name>_2, <name>_3 are variants: realm_props.gd picks one per square.
-    "shadow_thorns": (THORNS, 46, "gate"),
-    "shadow_thorns_2": (THORNS, 46, "gate"),
-    "shadow_thorns_3": (THORNS, 46, "gate"),
-    "rubble_heap": (RUBBLE, 46, "gate"),
-    "rubble_heap_2": (RUBBLE, 46, "gate"),
-    "rubble_heap_3": (RUBBLE, 46, "gate"),
+    "shadow_thorns": (THORNS, 50, "gate"),
+    "shadow_thorns_2": (THORNS, 48, "gate"),
+    "shadow_thorns_3": (THORNS, 50, "gate"),
+    "rubble_heap": (RUBBLE, 50, "gate"),
+    "rubble_heap_2": (RUBBLE, 48, "gate"),
+    "rubble_heap_3": (RUBBLE, 50, "gate"),
     "ivy_cliff": (IVY, 44, "gate"),
-    "ivy_cliff_2": ("A square block of grey cliff rock overgrown with thick green ivy leaves and hanging vines, a "
-                    "little taller than wide, flat top and flat bottom.", 44, "gate"),
+    "ivy_cliff_2": (IVY, 44, "gate"),
     "ivy_cliff_3": (IVY, 44, "gate"),
-    "riven_boulder": ("A huge round grey boulder split by a deep crack down the middle.", 44, "block"),
+    "riven_boulder": (
+        "A huge weathered angular grey-brown boulder split from top to bottom by a deep jagged crack, lichen, "
+        "moss in the crack.", 46, "block"),
     # small things you walk over: natural GROUPS, about a square, with variants (use them in clusters, calm ground between)
-    "tuft": ("A clump of several tufts of green grass blades, a small loose group.", 28, "flat"),
-    "tuft_2": ("A loose group of tall light green grass tufts with one tiny white flower.", 30, "flat"),
+    "tuft": (
+        "A loose clump of wild grass blades of different lengths, muted olive green with dry tips, seen from "
+        "the side.", 26, "flat"),
+    "tuft_2": (
+        "A sparse group of tall wild grass blades with seed heads, muted olive green and straw, seen from the "
+        "side.", 28, "flat"),
     "tuft_3": ("A small tuft of green grass blades.", 14, "flat"),
     "flowers": (
         "Four thin green stalks with tiny white wild flowers and a few pale dry grass blades between "
@@ -180,21 +205,17 @@ SPEC = {
     "flowers_3": (
         "A low clump of withered heather seen from the side: grey-brown twigs with a few tiny faded "
         "dusty mauve flowers.", 32, "flat"),
-    "pebbles": ("Five small grey pebbles of different sizes scattered loosely, seen from above.", 32, "flat"),
+    "pebbles": (STONES, 34, "litter"),
     "pebbles_2": ("Three grey stones of different sizes, one bigger and two tiny, lying apart, seen from "
                    "above.", 24, "flat"),
-    "pebbles_3": ("Four small grey and brown pebbles of different shapes scattered loosely with gaps "
-                   "between them, seen from above.", 32, "flat"),
-    "leaves": (
-        "Seven separate dead fallen leaves, dull brown and dark rust, curled and dry, lying flat and "
-        "scattered apart with gaps between them, seen from above.", 36, "flat"),
-    "leaves_2": (
-        "Five separate dead fallen oak leaves, grey-brown and dull ochre, lying flat and scattered "
-        "far apart, seen from above.", 38, "flat"),
+    "pebbles_3": (STONES, 26, "litter"),
+    "leaves": (LEAVES, 40, "litter"),
+    "leaves_2": (LEAVES, 32, "litter"),
     "mushrooms": (
         "A small group of five thin wild mushrooms of different sizes with pale bone-white stems and "
         "drooping pale grey-brown caps.", 30, "flat"),
-    "mushrooms_2": ("A small group of four brown and tan mushrooms of different sizes.", 28, "flat"),
+    "mushrooms_2": (
+        "A small group of four thin old brown wild mushrooms with torn drooping caps, seen from the side.", 24, "flat"),
     "puddle": (PUDDLE, 26, "water"),
     "puddle_2": (PUDDLE, 32, "water"),
     # worn things: what is left of better days
@@ -205,8 +226,9 @@ SPEC = {
               "bones, dull ivory grey, seen from above.", 30, "flat"),
     "broken_wheel": ("One old broken wooden cart wheel lying flat on the ground, grey weathered wood, two spokes and a "
                      "piece of the rim missing, seen from above.", 34, "flat"),
-    "old_tool": ("An old rusty broken scythe lying flat on the ground: a snapped grey wooden handle and a dull rusty "
-                 "curved blade, seen from above.", 34, "flat"),
+    "old_tool": (
+        "An old rusty spade with a cracked grey wooden handle lying flat on the ground at a slant, seen from "
+        "above.", 32, "flat"),
     "carved_stone": ("A low old weathered grey stone block, cracked and half sunken, with a worn carved spiral and "
                      "lichen and moss on it.", 34, "block"),
     "grave": ("A small old weathered grey stone grave marker with a rounded top, leaning to one side, cracked, a worn "
@@ -214,79 +236,221 @@ SPEC = {
     "grave_2": ("A small old crooked wooden grave marker: a simple cross of two weathered grey sticks tied with rope, "
                 "leaning.", 22, "post"),
     "twigs": ("Two small broken brown twigs lying flat.", 16, "flat"),
-    "clover": ("A flat patch of green clover leaves, a loose group seen from above.", 28, "flat"),
-    "stone_flat": ("One flat grey stepping stone seen from above.", 18, "flat"),
+    "clover": ("A flat patch of green clover leaves, a loose group seen from above.", 26, "flat"),
 
     # ---- the Weepingwold: a wet, grieving forest (accent soft green 8bbd5a)
-    "weepingwold_willow": ("A big weeping willow tree: a wide dome of long hanging leaf curtains in fresh bright "
-                           "leaf-green, drooping almost to the ground, a thick dark brown trunk showing in the "
-                           "middle.", 104, "tree"),
-    "weepingwold_willow_2": ("A tall slim weeping willow tree: a narrow crown of long drooping yellow-green leaf "
-                             "strands, a bent brown trunk with roots.", 82, "tree"),
-    "weepingwold_willow_3": ("A small young weeping willow tree with a round drooping crown of fresh light green "
-                             "leaves and a thin brown trunk.", 66, "tree"),
-    "weepingwold_mossy_tree": ("An old gnarled forest tree: a wide deep forest-green leafy crown in three shades of "
-                               "green, a thick twisted brown trunk covered in green moss, big roots.", 98, "tree"),
-    "weepingwold_mossy_tree_2": ("A tall old beech tree with a lumpy deep green crown with a few yellow leaves, a "
-                                 "smooth grey trunk with moss at the foot.", 80, "tree"),
-    "weepingwold_grieving_oak": ("A giant ancient oak tree, the oldest tree of the forest: a huge wide crown of rich "
-                                 "mid-green leaves in three shades with sunlit light green tops, an enormous gnarled "
-                                 "warm brown trunk whose bark forms a gentle sad sleeping face with closed eyes, thick "
-                                 "spreading roots, a little hanging moss.", 196, "tree"),
-    "weepingwold_hollow_stump": ("A wide old hollow tree stump with a dark round hole in its front, green moss on "
-                                 "top, a few small tan mushrooms on its side.", 60, "block"),
+    "weepingwold_willow": (
+        "An old weeping willow, long thin hanging curtains of muted sage-green leaves with gaps between them, "
+        "bare drooping branches showing, a twisted grey-brown trunk split with age.", 104, "tree"),
+    "weepingwold_willow_2": (
+        "An old weeping willow, half bare: long thin drooping bare branches, only a few hanging curtains of "
+        "muted olive leaves left, a bent split grey-brown trunk with roots.", 96, "tree"),
+    "weepingwold_willow_3": (
+        "A small leaning weeping willow, long thin hanging strands of muted sage and olive leaves with gaps, a "
+        "crooked thin grey-brown trunk.", 84, "tree"),
+    "weepingwold_mossy_tree": (
+        "A gnarled old alder tree, an uneven sparse olive-green crown with gaps and bare branches, thick moss "
+        "sleeves on the crooked grey-brown trunk, exposed roots.", 88, "tree"),
+    "weepingwold_mossy_tree_2": (
+        "A tall crooked old forest tree with a broken top, a sparse ragged crown of muted olive leaves on one "
+        "side only, bare branches on the other, a mossy grey-brown trunk.", 84, "tree"),
+    "weepingwold_grieving_oak": (
+        "A colossal ancient dying oak tree, an enormous old trunk split open by one long dark crack, one side "
+        "of the crown bare broken twisted grey branches, the other side sparse dull olive leaves, long grey "
+        "moss hanging like tears, wet black sap running down the bark, thick spreading gnarled roots, natural "
+        "bark with folds, no holes, no eyes.", 196, "tree"),
+    "weepingwold_hollow_stump": (
+        "A wide old rotten tree stump, splintered jagged broken top, a dark ragged rotten hollow in its front, "
+        "grey-brown bark peeling, dull moss, a few pale thin fungi.", 58, "block"),
     "weepingwold_standing_stone": ("A tall narrow old standing stone, grey and weathered, half covered in green "
                                    "moss, with one simple carved spiral.", 34, "block"),
-    "weepingwold_woodcutter_hut": ("A small woodcutter's log cabin: a front wall of round dark brown logs with a "
-                                   "plank door in the middle and one small warm glowing yellow window, a steep roof "
-                                   "of mossy green wooden shingles, a stone chimney, a stack of firewood beside "
-                                   "it.", 132, "house"),
-    "weepingwold_mossy_rock": ("A big rounded grey boulder with a thick cap of bright green moss.", 44, "block"),
-    "weepingwold_mossy_rock_2": ("Two low grey rocks side by side, covered in green moss, a tiny fern between "
-                                 "them.", 50, "block"),
-    "weepingwold_fern_bush": (FERN, 46, "block"),
-    "weepingwold_fern_bush_2": (FERN, 52, "block"),
+    "weepingwold_woodcutter_hut": (
+        "A low woodcutter's hut of weathered grey-brown logs, a sagging moss-covered shingle roof with a hole "
+        "patched by boards, a crooked stone chimney, a plank door in the middle, one small window glowing warm "
+        "amber, a chopping block and stacked firewood by the door.", 132, "house"),
+    "weepingwold_mossy_rock": (
+        "A big angular weathered grey-brown rock, cracked, dull green moss hanging over its top and one side, "
+        "wet streaks.", 46, "block"),
+    "weepingwold_mossy_rock_2": (
+        "Two low angular weathered grey-brown rocks of different size leaning together, cracked, dull moss in "
+        "the gaps.", 50, "block"),
+    "weepingwold_fern_bush": (
+        "A wild clump of bracken fern seen from the side at eye level, seven long lacy feathery fronds growing "
+        "upward from one point at the bottom and arching over to the left and right, tall in the middle and "
+        "low at both sides, muted olive green, two fronds brown and dead.", 52, "block", {"cut": 0.2}),
+    "weepingwold_fern_bush_2": (
+        "A wild clump of bracken fern seen from the side at eye level, seven long lacy feathery fronds growing "
+        "upward from one point at the bottom and arching over to the left and right, tall in the middle and "
+        "low at both sides, muted olive green, two fronds brown and dead.", 46, "block", {"cut": 0.2}),
     "weepingwold_mossy_log": ("A fallen tree log lying on its side, covered in thick green moss, with small ferns "
                               "growing on it.", 64, "block"),
     # small things you walk over
-    "weepingwold_toadstools": ("A small group of five toadstools of different sizes with pale cream stems and "
-                               "soft green spotted caps.", 40, "flat"),
-    "weepingwold_toadstool_ring": (RING, 38, "flat"),
-    "weepingwold_toadstool_ring_2": (RING, 34, "flat"),
-    "weepingwold_ferns": ("Three small bracken ferns close together, feathery green fronds with tiny leaflets, "
-                          "seen from the side.", 34, "flat"),
-    "weepingwold_ferns_2": ("Two small light yellow-green ferns with feathery fronds and curled tips, seen from "
-                            "the side.", 30, "flat"),
+    "weepingwold_toadstools": (
+        "A loose uneven cluster of six pale thin grey-white fungi with small caps on thin stems, seen from the "
+        "side.", 30, "flat"),
+    "weepingwold_toadstool_ring": (FUNGI, 44, "litter"),
+    "weepingwold_toadstool_ring_2": (FUNGI, 36, "litter"),
+    "weepingwold_ferns": (
+        "A wild clump of bracken fern seen from the side at eye level, seven long lacy feathery fronds growing "
+        "upward from one point at the bottom and arching over to the left and right, tall in the middle and "
+        "low at both sides, muted olive green, two fronds brown and dead.", 36, "flat", {"cut": 0.2}),
+    "weepingwold_ferns_2": (
+        "A wild clump of bracken fern seen from the side at eye level, seven long lacy feathery fronds growing "
+        "upward from one point at the bottom and arching over to the left and right, tall in the middle and "
+        "low at both sides, muted olive green, two fronds brown and dead.", 30, "flat", {"cut": 0.2}),
     "weepingwold_ferns_3": ("One small feathery green fern frond plant, seen from the side.", 18, "flat"),
-    "weepingwold_moss_patch": ("A flat soft cushion of bright green moss, an irregular round patch seen exactly "
-                               "from above.", 32, "flat"),
-    "weepingwold_moss_patch_2": ("A flat irregular splat of soft light green moss with three tiny cream flowers "
-                                 "on it, seen exactly from above.", 36, "flat"),
-    "weepingwold_fallen_leaves": ("Seven separate fallen willow leaves, long and narrow, yellow and light green, "
-                                  "lying flat and scattered apart with gaps between them, seen from above.", 36, "flat"),
-    "weepingwold_fallen_leaves_2": ("Six separate fallen oak leaves, golden yellow and warm orange, lying flat "
-                                    "and scattered far apart, seen from above.", 36, "flat"),
-    "weepingwold_fallen_leaves_3": ("Three small fallen yellow leaves lying flat and apart, seen from above.", 22, "flat"),
+    "weepingwold_moss_patch": (MOSS, 34, "litter"),
+    "weepingwold_moss_patch_2": (MOSS, 42, "litter"),
+    "weepingwold_fallen_leaves": (LEAVES, 42, "litter"),
+    "weepingwold_fallen_leaves_2": (LEAVES, 36, "litter"),
+    "weepingwold_fallen_leaves_3": (LEAVES, 24, "litter"),
     "weepingwold_puddle": (PUDDLE, 30, "water"),
     "weepingwold_puddle_2": (PUDDLE, 38, "water"),
+    "fence_broken": (
+        "A long low section of an old collapsed wooden field fence seen from the front, three times as wide as "
+        "it is tall: three short leaning grey-brown posts, one long rail snapped and its end hanging to the "
+        "ground.", 56, "fence"),
+    "dead_tree_2": (
+        "A bare leafless old tree with a split hollow trunk leaning to one side, broken crooked grey-brown "
+        "branches.", 66, "tree"),
+    "dead_tree_3": (
+        "A tall broken dead tree snag, grey-brown, the top snapped off, only three bare crooked branches.", 50, "tree"),
+    "ruined_wall": (
+        "A stretch of ruined low old stone wall seen from the front, uneven broken top, missing stones, moss "
+        "and ivy, grey-brown.", 64, "block"),
+    "ruined_wall_2": (
+        "A stretch of ruined low old stone wall seen from the front, crumbling down to a few stones at one "
+        "end, moss, grey-brown.", 64, "block"),
+
+    # ---- the Weepingwold, later additions
+    "weepingwold_root_tangle": (
+        "A tangle of thick exposed tree roots arching out of the ground, wet, grey-brown and mossy, wide and "
+        "low.", 56, "block"),
+    "weepingwold_root_tangle_2": (
+        "A tangle of thick exposed tree roots arching out of the ground, wet, grey-brown and mossy, wide and "
+        "low.", 56, "block"),
+    "weepingwold_sap_pool": (PUDDLE, 28, "water"),
+    "weepingwold_cairn": (
+        "A small cairn of five stacked mossy grey-brown stones, uneven, with a faded grey ribbon tied round "
+        "it.", 34, "block"),
+    "weepingwold_hanging_charm": (
+        "A twig charm of tied sticks and grey thread hanging from a tall crooked stick.", 22, "post"),
+    "weepingwold_dead_fern": ("A dead withered brown fern with drooping broken fronds, seen from the side.", 28, "flat"),
+    "weepingwold_dead_fern_2": (
+        "A dead withered brown fern with drooping broken fronds, seen from the side.", 28, "flat"),
+
+    # ---- Hollowcrown: a windswept heath of ruins (accent wine red, on cloth only)
+    "hollowcrown_broken_tower": (
+        "The stump of a round old stone watchtower, bone-grey weathered blocks, the top broken off and jagged, "
+        "a dark empty arched doorway in the middle, ivy and cracks, a few fallen blocks leaning at its side.", 128, "house"),
+    "hollowcrown_broken_tower_2": (
+        "A narrow leaning ruined round stone turret, bone-grey weathered blocks, broken jagged top, an empty "
+        "arrow slit, a big crack, dry ivy.", 96, "house"),
+    "hollowcrown_throne": (
+        "A tall weathered bone-grey stone throne on three worn steps, a high cracked back carved with a crown, "
+        "one arm broken off, moss in the carving, empty.", 80, "block"),
+    "hollowcrown_statue": (
+        "A weathered bone-grey stone statue of a medieval king with a crown and a heavy cloak standing on a "
+        "plinth, his hands on a sword hilt, the face worn completely smooth, one arm broken off at the elbow, "
+        "cracks, lichen.", 40, "block"),
+    "hollowcrown_statue_2": (
+        "A weathered bone-grey stone statue of a headless knight on a plinth, both hands leaning on a sword, "
+        "cracked, lichen.", 44, "block"),
+    "hollowcrown_statue_3": (
+        "A broken old bone-grey stone plinth with only two broken stone feet of a lost statue left on top, "
+        "cracks, lichen.", 44, "block"),
+    "hollowcrown_pillar": (
+        "A broken fluted old stone column, bone-grey, jagged top, cracked, on a square base.", 30, "block"),
+    "hollowcrown_pillar_2": (
+        "A tall fluted old stone column with a worn carved capital, bone-grey, cracked, ivy at the bottom.", 30, "block"),
+    "hollowcrown_pillar_3": (
+        "Three fallen drum sections of a fluted stone column lying on their side in a row, bone-grey, chipped, "
+        "moss.", 50, "block"),
+    "hollowcrown_fallen_arch": (
+        "A ruined bone-grey stone archway seen from the front: the left side still standing with the start of "
+        "the arch, the right side collapsed into a heap of blocks.", 96, "block"),
+    "hollowcrown_banner": (
+        "A tall crooked weathered wooden pole with a crossbar and a long tattered faded dark red cloth banner "
+        "hanging from it, torn in strips at the bottom, a worn dull gold crown painted on the cloth.", 40, "post"),
+    "hollowcrown_banner_2": (
+        "A tall crooked weathered wooden pole with a crossbar, only two torn faded dark red cloth rags hanging "
+        "from it.", 34, "post"),
+    "hollowcrown_heather": (
+        "A sparse low clump of dry dusty mauve heather stalks and straw-coloured grass blades seen from the "
+        "side, thin separate stems with gaps, only the plants, no earth.", 42, "flat"),
+    "hollowcrown_heather_2": (
+        "A sparse low clump of dry dusty mauve heather stalks and straw-coloured grass blades seen from the "
+        "side, thin separate stems with gaps, only the plants, no earth.", 36, "flat"),
+    "hollowcrown_heather_3": (
+        "A sparse low clump of dry dusty mauve heather stalks and straw-coloured grass blades seen from the "
+        "side, thin separate stems with gaps, only the plants, no earth.", 30, "flat"),
+    "hollowcrown_wall": (
+        "A long stretch of ruined low stone wall, its left end crumbling down to the ground, its right end cut "
+        "straight, seen from the front, plain broken masonry with no towers and no battlements, bone-grey "
+        "blocks, missing stones, cracks, lichen and dry ivy.", 68, "block"),
+    "hollowcrown_wall_2": (
+        "A long stretch of ruined low stone wall with an uneven broken top, both ends cut straight, seen from "
+        "the front, plain broken masonry with no towers and no battlements, bone-grey blocks, missing stones, "
+        "cracks, lichen and dry ivy.", 68, "block"),
+    "hollowcrown_wall_3": (
+        "A long stretch of ruined low stone wall, its right end crumbling down to the ground, its left end cut "
+        "straight, seen from the front, plain broken masonry with no towers and no battlements, bone-grey "
+        "blocks, missing stones, cracks, lichen and dry ivy.", 68, "block"),
+    "hollowcrown_grave_slab": (
+        "A cracked royal grave slab of bone-grey stone lying flat, a worn carved knight on it, moss in the "
+        "cracks, seen from above.", 40, "flat"),
+    "hollowcrown_grave_slab_2": (
+        "A broken royal grave slab of bone-grey stone lying flat in two pieces, a worn carved crown and sword "
+        "on it, seen from above.", 40, "flat"),
+    "hollowcrown_rusted_helm": ("An old rusted dented knight's helmet lying on its side.", 22, "flat"),
+    "hollowcrown_broken_sword": (
+        "A rusted broken old sword stuck upright in the earth, notched blade, worn hilt.", 14, "post"),
+    "hollowcrown_wind_pine": (
+        "A wind-swept dying old pine tree on a moor, the bare crooked trunk leaning hard to the right, all "
+        "branches blown to the right side, ragged thin dark olive needles, many bare broken twigs, "
+        "asymmetrical.", 80, "tree"),
+    "hollowcrown_wind_pine_2": (
+        "A wind-bent stunted old pine tree leaning hard to the left, twisted bare grey-brown trunk, a few "
+        "sparse flat tufts of muted olive needles.", 70, "tree"),
+    "hollowcrown_scree": (STONES, 44, "litter"),
+    "hollowcrown_scree_2": (STONES, 34, "litter"),
+    "hollowcrown_heath_grass": (
+        "A sparse clump of tall windblown straw-coloured grass bending to one side, only the plants.", 30, "flat"),
+    "hollowcrown_heath_grass_2": (
+        "A sparse clump of tall windblown straw-coloured grass bending to one side, only the plants.", 24, "flat"),
+    "hollowcrown_heath_rock": (
+        "A big angular weathered bone-grey rock split into two slabs, flat broken faces, orange-brown lichen "
+        "patches.", 46, "block"),
+    "hollowcrown_heath_rock_2": ("Two low weathered angular bone-grey rocks leaning together, lichen.", 48, "block"),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
 # game's dusk tint (RealmLight.TINT, x0.54 0.52 0.72 at gloom 0) darkens and blues everything it draws.
 GROUNDS = {
-    "grass": ("Short meadow grass, soft mid green, a few tiny lighter blades.", (138, 190, 92), 0.42, 3),
-    "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (108, 154, 86), 0.42, 3),
-    "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (218, 170, 106), 0.40, 3),
-    "cobblestone": ("Village cobblestones: small rounded warm grey paving stones, tightly packed.", (190, 182, 164), 0.55, 2),
-    "cliff": ("The flat top of a rock plateau: warm grey stone slabs with soft cracks, patches of green moss and "
-              "a few small loose stones.", (180, 168, 138), 0.5, 3),
-    "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (164, 152, 136), 0.45, 2),
+    "grass": ("Short meadow grass, soft mid green, a few tiny lighter blades.", (150, 186, 92), 0.45, 3),
+    "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (122, 148, 80), 0.42, 3),
+    "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (218, 166, 104), 0.42, 3),
+    "cobblestone": (
+        "Old village cobblestones: small worn uneven warm grey-brown paving stones, tightly packed, moss and "
+        "dirt in the joints.", (196, 182, 146), 0.55, 2),
+    "cliff": (
+        "The rough top of a rock plateau: broken grey-brown stone, deep cracks, scree and small loose stones, "
+        "patches of dull moss.", (142, 130, 104), 0.7, 3),
+    "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (164, 150, 126), 0.45, 2),
     # the Weepingwold (its `paint:` lines: grass -> moss, forest_floor -> leaf litter)
-    "weepingwold_ground_moss": ("A plain even carpet of short soft moss, cool green, with tiny darker and lighter "
-                                "specks only, completely flat and uniform, no bushes, no plants, no clumps.",
-                                (108, 184, 114), 0.60, 3),
-    "weepingwold_ground_leaf_litter": ("Forest floor of wet fallen leaves: warm brown earth covered with small "
-                                       "flat brown and dull yellow leaves.", (184, 142, 92), 0.42, 3),
+    "weepingwold_ground_moss": (
+        "A plain even carpet of short soft moss, cool green, with tiny darker and lighter specks only, "
+        "completely flat and uniform, no bushes, no plants, no clumps.", (122, 180, 112), 0.6, 3),
+    "weepingwold_ground_leaf_litter": (
+        "Forest floor of wet fallen leaves: warm brown earth covered with small flat brown and dull yellow "
+        "leaves.", (188, 148, 98), 0.42, 3),
+
+    # ---- Hollowcrown: a windswept heath of ruins (accent wine red, on cloth only)
+    "hollowcrown_ground_heath": (
+        "Windblown dry heath grass, olive and straw, tiny mauve heather specks, flat and even.", (172, 166, 102), 0.5, 3),
+    "hollowcrown_ground_kings_road": (
+        "An ancient road of large worn pale flagstones, cracked, grass in the joints, some slabs missing.", (192, 174, 142), 0.5, 3),
+    "hollowcrown_ground_cliff": ("Weathered pale ruin-stone and scree, deep cracks, lichen.", (142, 134, 120), 0.65, 2),
 }
 
 FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5), "gate": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
@@ -301,9 +465,16 @@ GRADE_GAMMA = 1.12            # ... deepens the shadows (value ** gamma) ...
 GRADE_COOL = (0.97, 1.0, 1.02)   # ... and cools the base a little. Fire-coloured pixels skip all three.
 GRADE_RANGE = (20, 228)       # darkest and lightest value after the grade (no pure black, no white)
 FIRE = [[255, 236, 150], [255, 208, 96], [250, 170, 60], [232, 126, 40], [196, 86, 30], [140, 56, 26]]   # light -> ember
+# A prop's cold glow: name -> the glow's hue (0..1) and its colours, bright -> deep. Kept like fire, only on GLOW props.
+GLOWS = {"violet": (0.77, [[232, 214, 255], [196, 160, 255], [156, 112, 232], [110, 74, 178], [70, 46, 122]]),
+         "pale": (0.55, [[236, 248, 255], [192, 226, 246], [140, 188, 226], [92, 136, 184], [56, 86, 128]]),
+         "wisp": (0.17, [[252, 252, 190], [226, 232, 124], [178, 194, 78], [120, 140, 52], [74, 90, 38]])}
+GLOW = {}                     # name: a GLOWS key (each land's rows below)
+GREEN_KEY = ("hollowcrown_banner", "hollowcrown_banner_2")                # props painted on flat green, not magenta (violet, wine red: too near the magenta key)
+LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86)}      # a land whose stone is not the shared cool grey (bone)
 LIFT_TO = 0.42                # a prop darker than this (mean value 0..1, fire left out) is lifted to it: worn, never black
 WATER = ((92, 106, 138), (62, 74, 108), (168, 184, 210))    # a puddle: shallow edge, deep middle, reflection (before the dusk tint)
-GROUND_SAT = 0.72             # a ground's target colour keeps this much colour (its brightness stays)
+GROUND_SAT = 0.85             # a ground's target colour keeps this much colour (its brightness stays)
 LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36}
 LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern", "weepingwold_woodcutter_hut") + tuple(LIGHT_RADIUS)      # only these glow
 
@@ -354,13 +525,24 @@ def raw_path(name):
     return os.path.join(RAW, name + ".png")
 
 
+def seed_of(name, seed):
+    """A variant with the same words needs another seed: _2 -> + 14, _3 -> + 28."""
+    return SEEDS.get(name, seed + (14 * (int(name[-1]) - 1) if name[-2:] in ("_2", "_3") else 0))
+
+
+DRAWN = ("water", "litter")    # kinds drawn by code: no raw picture
+
+
 def cmd_paint(names, seed, redo):
     os.makedirs(RAW, exist_ok=True)
     took = []
     for name in names:
+        if name in SPEC and SPEC[name][2] in DRAWN:
+            continue
         if name in SPEC:
-            jobs = [(name, " ".join([SPEC[name][0], LANDS.get(land_of(name), ""), FIRELIGHT if name in LIT else "", STYLE]),
-                     SEEDS.get(name, seed))]
+            jobs = [(name, " ".join([SPEC[name][0], LANDS.get(land_of(name), ""), FIRELIGHT if name in LIT and name not in GLOW else "",
+                               STYLE.replace("magenta colour (#FF00FF)", "green colour (#00FF00)") if name in GREEN_KEY else STYLE]),
+                     seed_of(name, seed))]
         else:
             jobs = [(f, GROUNDS[name][0] + " " + GROUND_STYLE, seed + k) for k, f in enumerate(ground_files(name))]
         for f, text, sd in jobs:
@@ -443,7 +625,7 @@ def label(mask):
     return lab
 
 
-def to_palette(rgb, solid=None):
+def to_palette(rgb, solid=None, glow=None, tint=(1, 1, 1)):
     """Every colour -> the nearest master colour, after one shared grade: muted (less colour, deeper shadows, a
     little cool). Bright warm yellow-orange pixels (firelight: windows, lamps, flames) keep their colour."""
     a = rgb.astype(np.float32)
@@ -455,19 +637,26 @@ def to_palette(rgb, solid=None):
             a = 255.0 * (a / 255.0) ** max(0.5, np.log(LIFT_TO) / np.log(mean))
             r, g, b = a[..., 0], a[..., 1], a[..., 2]
     fire = np.clip((r - 205) / 30, 0, 1) * np.clip((r - b - 80) / 40, 0, 1) * np.clip((g - 120) / 30, 0, 1) * (g > b)
+    if glow:                                             # a cold glow: bright, coloured pixels of its hue
+        hue, colours = GLOWS[glow]
+        hsv = np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert("HSV")).astype(np.float32) / 255.0
+        off = np.abs((hsv[..., 0] - hue + 0.5) % 1.0 - 0.5)
+        lit = (off < 0.10) & (hsv[..., 1] > 0.22) & (hsv[..., 2] > 0.62) | (off < 0.14) & (hsv[..., 2] > 0.9) & (hsv[..., 1] > 0.05)
+        fire = np.where(lit, 1.0, 0.0 if glow != "wisp" else fire)
     fire = fire[..., None]
     grey = a @ np.array([0.30, 0.59, 0.11], dtype=np.float32)
     grey = grey[..., None]
     m = grey + (a - grey) * GRADE_SAT
-    m = 255.0 * (m / 255.0) ** GRADE_GAMMA * np.array(GRADE_COOL, dtype=np.float32)
+    m = 255.0 * (m / 255.0) ** GRADE_GAMMA * np.array(GRADE_COOL, dtype=np.float32) * np.array(tint, dtype=np.float32)
     lo, hi = GRADE_RANGE
     m = lo + np.clip(m, 0, 255) * (hi - lo) / 255.0
     a = m * (1 - fire) + a * fire
+    master = np.concatenate([MASTER, np.array(GLOWS[glow][1], dtype=np.float32)]) if glow else MASTER
     flat = a.reshape(-1, 3)
     w = np.array([0.9, 1.2, 0.8], dtype=np.float32)
-    idx = np.concatenate([np.argmin((((flat[i:i + 4096, None, :] - MASTER[None]) * w) ** 2).sum(-1), axis=1)
+    idx = np.concatenate([np.argmin((((flat[i:i + 4096, None, :] - master[None]) * w) ** 2).sum(-1), axis=1)
                           for i in range(0, len(flat), 4096)])
-    return MASTER[idx].reshape(rgb.shape).astype(np.uint8)
+    return master[idx].reshape(rgb.shape).astype(np.uint8)
 
 
 def scale_to(img, width):
@@ -500,6 +689,8 @@ def lights_of(rgb, solid, name):
         return []
     r, g, b = [rgb[..., k].astype(int) for k in range(3)]
     warm = solid & (r > 205) & (g > 140) & (r - b > 80)
+    if name in GLOW:                                     # the glow's three brightest colours
+        warm = solid & np.isin(r * 65536 + g * 256 + b, [c[0] * 65536 + c[1] * 256 + c[2] for c in GLOWS[GLOW[name]][1][:3]])
     lab = label(np.asarray(Image.fromarray(warm).filter(ImageFilter.MaxFilter(5))))     # a window's panes are one light
     out = []
     for k in range(1, lab.max() + 1):
@@ -511,7 +702,7 @@ def lights_of(rgb, solid, name):
 
 
 def foot_of(kind, w, h):
-    if kind in ("flat", "water"):
+    if kind in ("flat", "water", "litter", "wading"):
         return []
     if kind == "tree":
         fw = max(12, round(w * 0.22))
@@ -544,25 +735,82 @@ def water_blob(name, width):
     return out.crop(out.getbbox())
 
 
+LITTER = {LEAVES: ((118, 84, 58), (134, 98, 60), (104, 82, 72), (92, 86, 84), (128, 78, 56)),
+          STONES: ((128, 122, 114), (112, 106, 102), (142, 134, 120)),
+          MOSS: ((96, 122, 72), (110, 134, 78), (84, 108, 74)), FUNGI: ((176, 170, 158), (160, 152, 146))}
+
+
+def litter(name, what, width):
+    """A loose drift of dead leaves or stones, drawn at game size: thick in the middle, a few strays outside; each
+    with a lit upper left and a dark lower edge. (rgb, solid)"""
+    rnd = np.random.default_rng(sum(name.encode()) + 5)
+    w, h = width, round(width * 0.62)
+    rgb, solid = np.zeros((h, w, 3), dtype=np.uint8), np.zeros((h, w), dtype=bool)
+    yy, xx = np.mgrid[0:h, 0:w]
+    lean = rnd.uniform(-0.5, 0.5)
+    many = {LEAVES: 0.75, STONES: 0.26, MOSS: 1.3, FUNGI: 0.32}[what]
+    for k in range(round(width * many)):
+        u, v = np.clip(rnd.normal(0, 0.2, 2), -0.42, 0.42)
+        x, y = (0.5 + u) * w, (0.5 + v * 0.9 + u * lean) * h
+        size, a = rnd.uniform(2.0, 3.1), rnd.uniform(0, np.pi)
+        if what == STONES:
+            size, a = rnd.uniform(1.7, 4.2) * (1.2 - abs(u)), rnd.uniform(-0.3, 0.3)
+        if what == FUNGI:                                 # a broken ring of small pale caps on stems
+            turn = 2 * np.pi * (k + rnd.uniform(-0.3, 0.3)) / round(width * many)
+            x, y = (0.5 + 0.4 * np.cos(turn)) * w, (0.45 + 0.32 * np.sin(turn)) * h
+            size, a = rnd.uniform(1.6, 2.7), 0.0
+            if k % 5 == 3:
+                continue
+        p, q = (xx - x) * np.cos(a) + (yy - y) * np.sin(a), (yy - y) * np.cos(a) - (xx - x) * np.sin(a)
+        round_ = what in (STONES, FUNGI)
+        far = (p / size) ** 2 + (q / (size * 0.75)) ** 2 if round_ else np.abs(p / (size * 1.25)) + np.abs(q / (size * 0.7))
+        one = far < 1
+        if x < 3 or y < 3 or x > w - 3 or y > h - 3 or not one.any():
+            continue
+        c = np.array(LITTER[what][rnd.integers(len(LITTER[what]))], dtype=np.float32) * rnd.uniform(0.85, 1.12)
+        if what == FUNGI:
+            stem = (np.abs(xx - x) < 1) & (yy > y) & (yy < y + size + 2.5)
+            rgb[stem], solid[stem] = (c * 0.7).astype(np.uint8), True
+        low = np.roll(one, 1, 0)                           # its own shadow, one pixel under it; a stone has its outline
+        if round_:
+            low = low | np.roll(one, -1, 0) | np.roll(one, 1, 1) | np.roll(one, -1, 1)
+        low &= ~one
+        rgb[low], solid[low] = (c * (0.6 if what == MOSS else 0.42)).astype(np.uint8), True
+        rgb[one], solid[one] = np.clip(c, 0, 255).astype(np.uint8), True
+        lit = one & ((xx - x) + (yy - y) < -size * (0.2 if round_ else 0.35))
+        rgb[lit] = np.clip(c * 1.28, 0, 255).astype(np.uint8)
+    return rgb, solid
+
+
 def build_prop(name):
     what, width, kind = SPEC[name][:3]
-    cut = water_blob(name, width) if kind == "water" else cut_out(Image.open(raw_path(name)))
-    if cut is None:
-        return None
-    if kind == "gate" and cut.height > GATE_TALL * cut.width:        # a gate's variants: about one height (its bottom kept)
-        cut = cut.crop((0, cut.height - round(GATE_TALL * cut.width), cut.width, cut.height))
-    rgb, solid = scale_to(cut, width - 2)
+    more = SPEC[name][3] if len(SPEC[name]) > 3 else {}
+    if kind == "litter":
+        rgb, solid = litter(name, what, width)
+    else:
+        cut = water_blob(name, width) if kind == "water" else cut_out(Image.open(raw_path(name)))
+        if cut is None:
+            return None
+        if kind == "gate" and cut.height > GATE_TALL * cut.width:    # a gate's variants: about one height (its bottom kept)
+            cut = cut.crop((0, cut.height - round(GATE_TALL * cut.width), cut.width, cut.height))
+        if "cut" in more:                                  # a shrub's trunk: its bottom share goes, the leaves sit on the ground
+            cut = cut.crop((0, 0, cut.width, round(cut.height * (1 - more["cut"]))))
+        rgb, solid = scale_to(cut, width - 2)
     if kind == "water":                                  # still water: its own colours, no outline, the edge fades into the ground
         soft = Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
         alpha = np.round(np.asarray(soft) / 255.0 * 4) * 51 * solid                     # 4 steps: chunky, not a blur
+    elif kind == "litter":
+        rgb, alpha = to_palette(rgb), solid * 255
     else:
-        rgb, solid = outline(to_palette(rgb, solid), solid)
+        rgb, solid = outline(to_palette(rgb, solid, GLOW.get(name), LAND_TINT.get(land_of(name), (1, 1, 1))), solid)
         alpha = solid * 255
+        if kind == "wading":
+            alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])
     h, w = solid.shape
     sprite = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8))
-    foot = foot_of(kind, w, h)
+    foot = [round(v * (w, h)[k % 2]) for k, v in enumerate(more["foot"])] if "foot" in more else foot_of(kind, w, h)
     pad = 0
-    if kind not in ("flat", "water"):                    # the same soft contact shadow under everything that stands
+    if kind not in ("flat", "water", "litter", "wading"):          # the same soft contact shadow under everything that stands
         sw = foot[2] + 8 if kind != "tree" else round(w * 0.6)
         sh = max(6, min(18, round(sw * 0.3)))
         pad = sh // 2
@@ -575,7 +823,7 @@ def build_prop(name):
     os.makedirs(os.path.join(SET, "props"), exist_ok=True)
     sprite.save(os.path.join(SET, "props", name + ".png"))
     meta = {"name": name, "size": [w, h + pad], "placeholder": False, "keep": False,
-            "front": 0, "lights": lights_of(rgb, solid, name), "foot": foot,
+            "front": round(h * more.get("front", 0)), "lights": lights_of(rgb, solid, name), "foot": foot,
             "anchor": [w // 2, h], "base": h}
     with open(os.path.join(SET, "props", name + ".json"), "w") as f:
         json.dump(meta, f, indent=1)
@@ -616,7 +864,7 @@ def cmd_build(names):
     for name in names:
         if name in GROUNDS:
             print("%-18s ground: %s" % (name, " ".join(build_ground(name)) or "no raw picture"))
-        elif os.path.exists(raw_path(name)) or SPEC[name][2] == "water":
+        elif os.path.exists(raw_path(name)) or SPEC[name][2] in DRAWN:
             m = build_prop(name)
             print("%-18s %s" % (name, "%dx%d foot %s lights %d" % (*m["size"], m["foot"], len(m["lights"])) if m else "nothing cut out"))
         else:
@@ -632,21 +880,30 @@ def cmd_sheet(land, dst):
     ground = next(g for g in GROUNDS if land_of(g) == land)
     grass = Image.open(os.path.join(SET, "ground", ground + ".png")).convert("RGB").point(lambda v: v * 3 // 4).convert("RGBA")
     names = [n for n in SPEC if land_of(n) == land and os.path.exists(os.path.join(SET, "props", n + ".png"))]
-    cols, cell_w, cell_h = 8, 210, 230
-    rows = (len(names) + cols - 1) // cols
-    sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h))
+    pics = [(n, Image.open(os.path.join(SET, "props", n + ".png")).convert("RGBA")) for n in names]
+    rows, x = [[]], 0
+    for n, pic in sorted(pics, key=lambda p: -p[1].height):              # shelves: tall ones first
+        w = max(pic.width, 44) + 12
+        if x + w > 960:
+            rows.append([])
+            x = 0
+        rows[-1].append((n, pic, x + (w - pic.width) // 2))
+        x += w
+    tall = [max(p.height for _, p, _ in r) + 18 for r in rows]
+    sheet = Image.new("RGBA", (960, sum(tall)))
     for y in range(0, sheet.height, 256):
         for x in range(0, sheet.width, 256):
             sheet.paste(grass, (x, y))
-    for k, n in enumerate(names):
-        pic = Image.open(os.path.join(SET, "props", n + ".png")).convert("RGBA")
-        x = k % cols * cell_w + (cell_w - pic.width) // 2
-        y = k // cols * cell_h + cell_h - 14 - pic.height
-        sheet.alpha_composite(pic, (x, y))
+    notes, y = [], 0
+    for r, t in zip(rows, tall):
+        for n, pic, x in r:
+            sheet.alpha_composite(pic, (x, y + t - 10 - pic.height))
+            notes.append((x, y + t - 8, n[len(land) + 1:] if land != HOME else n))
+        y += t
     sheet = sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST)
     d = ImageDraw.Draw(sheet)
-    for k, n in enumerate(names):
-        d.text((k % cols * cell_w * 2 + 6, (k // cols + 1) * cell_h * 2 - 22), n, fill=(255, 255, 255))
+    for x, y, n in notes:
+        d.text((x * 2, y * 2), n, fill=(255, 255, 255))
     sheet.convert("RGB").save(dst)
     print(dst)
 

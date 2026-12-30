@@ -7,7 +7,7 @@ extends Node2D
 ## CanvasModulate only touches canvas layer 0, so the HUD (layer >= GloomLight.HUD_LAYER) stays bright.
 
 ## Gloom stage -> tint. Stage 3 is the brief's #2e2c4d; stage 0 is a readable dusk.
-const TINT := [Color("8a86b8"), Color("6c6899"), Color("4b4775"), Color("2e2c4d")]
+const TINT := [Color("8a86b8"), Color("7974a4"), Color("4b4775"), Color("2e2c4d")]
 const WARM := Color("ffc56a")         # lantern gold (outside Shadowfall 32: light, not a pixel)
 const LANTERN := 170.0                # px radius, like LightPool.LANTERN (was 130; playtest 2026-12-18)
 const PERSON := 72.0
