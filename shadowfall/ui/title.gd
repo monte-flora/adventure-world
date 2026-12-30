@@ -101,6 +101,7 @@ func choose(item: String) -> void:
 			Scenes.goto("overworld")
 		"New journey":
 			Game.reset()
+			Quests.start_main()             # the first quest is in the log from the first step
 			movie = Intro.new()
 			add_child(movie)
 			movie.finished.connect(_story_done)

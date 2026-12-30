@@ -183,7 +183,7 @@ func mirror() -> WorldMap:
 	wm.nightfall = true
 	var from := MIRROR_FROM * SCREEN
 	var span := MIRROR_SIZE * SCREEN
-	var reach: String = _names("LAND").get("nightfall", "the Umbral Reach")
+	var reach: String = _names("LAND").get("nightfall", "Shadowfall")
 	wm.lands["nightfall"] = {"name": reach, "file": "", "rect": Rect2i(Vector2i.ZERO, span), "says": ""}
 	for r in span.y:
 		for c in span.x:

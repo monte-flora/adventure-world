@@ -3,11 +3,11 @@
   "first": "main_home",
   "story": {
     "opening": [
-      ["Before the dark", "Seven lands once lay under one sun, and the Umbral Reach lay beneath them all, a realm that has never known a dawn. Between them stood the Shadowgate, sealed by seven Light Stones.", "hollow"],
-      ["The Shadow King", "A prince of the Reach crossed the Gate and saw the sun. He asked for a share of it and was driven back with spears. A hundred winters of darkness turned his grief to iron. Now he wears a crown of shadow and calls himself King.", "king"],
-      ["Shadowfall", "The seals are cracking. Each night the King reaches through and drinks a little more of the light. The old folk have a name for it: the Shadowfall. When it is done, no fire will burn again.", "portal"],
-      ["The Stones are scattered", "The seven Light Stones were hidden long ago, one in every land, and the keepers who knew the way are few and old. The things that crawl out of the gloom hunt for them too.", "monsters"],
-      ["Emberhold", "You wake in Emberhold, the last village that still keeps its fires lit. Warden Maera is waiting at the lantern. Take up your blade, {hero}. (Q shows your quests.)", "light"]
+      ["", "Once, there was a prince who loved the sun.", "sun"],
+      ["", "They cast him out.", "cast"],
+      ["", "He fell.", "fall"],
+      ["", "In the dark, his heart turned to iron.", "iron"],
+      ["", "Now he is coming for the sun.", "coming"]
     ],
     "relic": [
       ["{relic}", "{hero} raises {relic}, and for a heartbeat the whole land remembers the sun. The gloom draws back. {count} of 7.", "light"]
@@ -17,7 +17,7 @@
     "main_home": {
       "title": "The Dawnstone", "main": true, "giver": "maera", "relic": "dawn", "next": "main_woods",
       "steps": [
-        {"text": "Go down into the Mine beneath Emberhold and walk out again", "goal": "cave:home", "to": "mine:home"},
+        {"text": "Warden Maera waits at the lantern. Go down into the Mine beneath Emberhold and walk out again", "goal": "cave:home", "to": "mine:home"},
         {"text": "Return to Warden Maera at the lantern", "to": "person:maera"}
       ],
       "reward": {"gold": 20}
@@ -83,7 +83,7 @@
       "title": "The Shadow King", "main": true, "giver": "morwen",
       "steps": [
         {"text": "Bear all seven Stones to the Shadowgate and step through", "goal": "portal", "to": "portal"},
-        {"text": "Kindle the three dead shrines of the Umbral Reach, forge Sunfang and breach the castle", "goal": "castle"},
+        {"text": "Kindle the three dead shrines of Shadowfall, forge Sunfang and breach the castle", "goal": "castle"},
         {"text": "End the Shadow King", "goal": "king"}
       ],
       "reward": {"gold": 100}

@@ -9,7 +9,7 @@ func test_every_stone_and_ability_has_a_name() -> void:
 	check_eq(Names.stone("dawn"), "Dawnstone", "dawn")
 	check_eq(Names.ability("double_jump"), "Stormwing", "double jump")
 	check_eq(Names.HOME, "Emberhold", "home")
-	check_eq(Names.land("nightfall"), "the Umbral Reach", "Nightfall's place")
+	check_eq(Names.land("nightfall"), "Shadowfall", "Nightfall's place")
 	check_eq(Names.land_named("Murk Swamp"), "the Mirefen", "old world-file name")
 	check_eq(Names.land_named("woods"), "the Weepingwold", "id")
 

@@ -10,15 +10,15 @@ const ABILITY := {
 	"dash": "Wraithstep", "climb": "Ironclaw", "pound": "Kingsfall", "swim": "Tidebinder",
 	"double_jump": "Stormwing", "flare": "Dawnbrand", "truesight": "Veilsight",
 }
-## Lands by id (the old pygame land ids). Home is Emberhold; Nightfall's place is the Umbral Reach.
+## Lands by id (the old pygame land ids). Home is Emberhold; Nightfall's place is Shadowfall.
 const LAND := {
 	"home": "Emberhold", "woods": "the Weepingwold", "ruins": "Hollowcrown", "lake": "the Drowned Mere",
 	"frost": "the Wintermarch", "desert": "the Cinder Wastes", "swamp": "the Mirefen",
-	"portal": "the Shadowgate", "nightfall": "the Umbral Reach",
+	"portal": "the Shadowgate", "nightfall": "Shadowfall",
 	# the same lands by their realm ids (overworld/world_map.gd REALM_ID, MapMonster.OF_LAND)
 	"emberhold": "Emberhold", "weepingwold": "the Weepingwold", "hollowcrown": "Hollowcrown",
 	"drowned_mere": "the Drowned Mere", "wintermarch": "the Wintermarch", "cinder_wastes": "the Cinder Wastes",
-	"mirefen": "the Mirefen", "shadowgate": "the Shadowgate", "umbral_reach": "the Umbral Reach",
+	"mirefen": "the Mirefen", "shadowgate": "the Shadowgate", "umbral_reach": "Shadowfall",
 }
 ## The name a world file still has (levels/world/*.txt `name:`) -> land id, until B-L renames them.
 const LAND_OF_OLD_NAME := {
@@ -27,7 +27,7 @@ const LAND_OF_OLD_NAME := {
 	"Murk Swamp": "swamp", "Portal Island": "portal", "Nightfall Hollow": "nightfall",
 }
 const HOME := "Emberhold"
-const NIGHTFALL_PLACE := "the Umbral Reach"
+const NIGHTFALL_PLACE := "Shadowfall"
 const NIGHTFALL_EVENT := "Nightfall"
 const BOSS := "the Shadow King"
 ## The blade the 7 Light Stones forge at the castle gate.
