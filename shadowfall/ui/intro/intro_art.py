@@ -54,12 +54,15 @@ LAYERS = {
                 "A new scene with " + PRINCE + ", now dusty and torn. He kneels alone in the middle of the "
                 "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, broken, hands "
                 "on the ground, one thin grey beam of light on him. Ash drifts down."),
-    "kneel_2": (25, ["kneel_1", "king"], VIOLET,
-                "The first picture, the same kneeling man in the same place, but years have passed: black iron "
-                "armour like the armour in the second picture now covers his arms, shoulders and legs over the "
-                "torn white robes, and the gem on his chest glows violet. Behind him in the darkness stands "
-                "something tall, only a dim shape that is hard to see, holding out a crown of black spikes above "
-                "him in one long hand. He has lifted his head and one hand to take it. The beam of light is gone."),
+    "kneel_2": (34, ["kneel_1", "king"], VIOLET,
+                "The first picture, the same man with the same face, the same long fair wavy hair falling over his "
+                "shoulders and the same thin silver circlet, still kneeling on the same rock in the same dark cave, seen "
+                "from the front. Now black iron armour plates like those in the second picture cover his shoulders, arms "
+                "and chest over his torn white robes, and the gem on his chest glows violet. In the upper right a long "
+                "thin black arm comes out of the darkness and holds out a crown of black iron spikes to him. Only the arm "
+                "and hand are seen, the rest is lost in black. He looks up at the crown and stretches one open hand "
+                "towards it, not yet touching it; his other hand hangs down and rests on his knee. He has exactly two "
+                "arms. His head is bare but for the circlet."),
     "kneel_3": (26, ["kneel_1", "king"], VIOLET,
                 "The same dark cavern and place as the first picture, but now the armoured king from the second "
                 "picture stands up there, seen whole from the front in the middle: the same black spiked armour, "
@@ -75,12 +78,16 @@ LAYERS = {
                      "side from the knees up on the left, on a bare dark hill at night, bent a little under its "
                      "weight, heaving the lantern up onto one shoulder with both hands. It is the only light: "
                      "everything else is darkness, empty black hills and a huge black sky."),
-    "prince_reach": (29, ["prince_sun"], GOLD,
-                     "The same picture, the same prince, terrace, city and sun, but now his eyes are open and "
-                     "proud and he has raised one arm, his open hand reaching up to close around the sun as if "
-                     "it were his."),
+    "prince_reach": (31, ["prince_sun"], GOLD,
+                "Keep this picture exactly as it is: the same prince in the same place, the same terrace, the same city, "
+                "the same sun in the same spot in the sky. Change only two things: his eyes are open, and his near arm is "
+                "stretched out straight in front of him, the palm open and empty, the fingers spread, reaching out over "
+                "the city. He holds nothing. The sun stays far away in the sky above his hand."),
 }
 REFS = {"king": os.path.join(UI_ART, "shadow_king_portrait.png"), "hero": os.path.join(UI_ART, "hero_portrait.png")}
+
+# the painter tore the paper's edge round this one: cut to x, y, w, h (then made full size again)
+CROP = {"lands": (98, 45, 1164, 665)}
 
 
 def paint(names, seed=None):
@@ -111,6 +118,9 @@ def paint(names, seed=None):
         if err:
             print("%s: FAILED: %s" % (name, err), flush=True)
             continue
+        if name in CROP:
+            pic = pygame.image.load(raw).subsurface(CROP[name])
+            pygame.image.save(pygame.transform.smoothscale(pic, SIZE), raw)
         os.replace(raw, os.path.join(out_dir, name + ".png"))
         print("%s: ok" % name, flush=True)
 
@@ -135,7 +145,7 @@ def placeholders():
 
     pale, dark, iron = (200, 196, 186), (60, 56, 54), (34, 30, 38)
     pics = {}
-    s = back((214, 204, 176), (120, 112, 100)); pygame.draw.circle(s, (240, 226, 170), (1060, 330), 90)
+    s = back((214, 204, 176), (120, 112, 100)); pygame.draw.circle(s, (240, 226, 170), (1125, 145), 90)
     figure(s, 380, 800, 640, pale); pics["prince_sun"] = s
     s = back((40, 38, 36), (20, 19, 18)); pygame.draw.rect(s, (226, 214, 170), (820, 120, 380, 560))
     for x in range(840, 1200, 60):
@@ -143,19 +153,23 @@ def placeholders():
     figure(s, 330, 720, 300, pale); pics["cast_out"] = s
     s = pygame.Surface(SIZE); s.fill((0, 0, 0)); figure(s, 672, 600, 420, pale); pics["prince_fall"] = s
     for i, c in enumerate((pale, (110, 104, 104), iron)):
-        s = back((30, 28, 30), (14, 13, 14)); figure(s, 672, 640, 430, c, kneel=i < 2)
+        s = back((30, 28, 30), (14, 13, 14)); figure(s, (660, 647, 681)[i], (690, 690, 720)[i], 670, c, kneel=i < 2)
         if i:
-            pygame.draw.circle(s, (150, 80, 220), (672, 640 - (150 if i == 1 else 250)), 10)
+            pygame.draw.circle(s, (150, 80, 220), ((647, 354), (681, 267))[i - 1], 10)
+        if i == 1:                              # an arm out of the dark, and the crown
+            pygame.draw.line(s, (6, 6, 8), (w, 40), (920, 165), 44)
+            pygame.draw.polygon(s, (6, 6, 8), [(830, 190), (820, 90), (850, 140), (880, 70), (905, 140), (940, 90), (930, 190)])
+            pygame.draw.line(s, c, (720, 400), (850, 260), 34)
         pics["kneel_%d" % (i + 1)] = s
     s = back((70, 68, 70), (30, 29, 28))
     for i, x in enumerate(range(-100, w, 190)):
         pygame.draw.ellipse(s, (36, 35, 34), (x, 380 - 30 * (i % 3), 420, 320))
     pics["lands"] = s
     s = back((26, 26, 34), (12, 12, 14)); figure(s, 380, 800, 620, dark)
-    pygame.draw.circle(s, (240, 190, 90), (520, 250), 22); pygame.draw.circle(s, (200, 140, 60), (1040, 600), 8)
+    pygame.draw.circle(s, (240, 190, 90), (567, 225), 22); pygame.draw.circle(s, (200, 140, 60), (1040, 600), 8)
     pics["hero_lantern"] = s
     pics["prince_reach"] = pics["prince_sun"].copy()
-    pygame.draw.line(pics["prince_reach"], pale, (400, 330), (640, 250), 40)
+    pygame.draw.line(pics["prince_reach"], pale, (420, 400), (850, 340), 40)
     for name, pic in pics.items():
         pygame.image.save(pygame.transform.smoothscale(pic, (w // 2, h // 2)), os.path.join(HERE, name + ".png"))
         print(name)

@@ -27,26 +27,24 @@ const SHOTS := {
 	"cast": {"seconds": 7.0, "dark": 0.15},
 	"fall": {"seconds": 9.5, "dark": 0.3},
 	"iron": {"seconds": 10.5, "dark": 0.7},
-	"coming": {"seconds": 11.0, "dark": 0.3},
+	"coming": {"seconds": 12.0, "dark": 0.3},
 }
 ## Spots on the paintings: every number that depends on a picture is here (a new painting that moves
 ## one needs its number checked in game: ui/intro/shots.gd).
 const SPOTS := {
 	"sun": Vector2(1125, 145),          # prince_sun: the sun
-	"face": Vector2(430, 140),          # prince_sun: his face
-	"prince_back": Vector2(450, 390),   # cast_out: the prince
+	"prince_back": Vector2(450, 360),   # cast_out: the prince
 	"gate": Vector2(1035, 330),         # cast_out: the middle of the lit gate
 	"gate_size": Vector2(390, 600),     # cast_out: how wide and tall the light is
-	"gem": Vector2(672, 384),           # kneel_2: the gem on his chest
-	"crown": Vector2(672, 90),          # kneel_2: the crown held over him
-	"eyes": Vector2(681, 186),          # kneel_3: the King's eyes
+	"gem": Vector2(647, 354),           # kneel_2: the gem on his chest
+	"eyes": Vector2(679, 165),          # kneel_3: the King's eyes
 	"king_gem": Vector2(681, 267),      # kneel_3: the King's gem
-	"fire": Vector2(1050, 486),         # lands: where the last fire, Emberhold, burns
+	"fire": Vector2(1140, 512),         # lands: where the last fire, Emberhold, burns
 	"lantern": Vector2(567, 225),       # hero_lantern: the lantern on the shoulder
 	# lands: its villages and farms, west to east (each has a light)
-	"lights": [Vector2(150, 520), Vector2(296, 480), Vector2(420, 560), Vector2(560, 470), Vector2(640, 610),
-		Vector2(736, 580), Vector2(840, 450), Vector2(930, 540), Vector2(1016, 486), Vector2(1086, 480),
-		Vector2(1180, 560), Vector2(1260, 470)],
+	"lights": [Vector2(245, 502), Vector2(492, 500), Vector2(552, 404), Vector2(590, 492), Vector2(638, 498),
+		Vector2(750, 614), Vector2(925, 554), Vector2(1000, 519), Vector2(1058, 515), Vector2(1140, 512),
+		Vector2(1215, 478)],
 }
 const GOLD := Color(1.0, 0.86, 0.5)
 const VIOLET := Color(0.7, 0.4, 1.0)
@@ -79,6 +77,26 @@ float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.545
 void fragment() {
 	vec2 p = floor(FRAGCOORD.xy / 2.0) + floor(TIME * 12.0) * 7.13;
 	COLOR = vec4(vec3(hash(p) * 0.6), amount);
+}"
+
+## His shadow: a dark that comes over the land from the west. Its edge is torn, and long points like the
+## spikes of a crown reach ahead of it, longer near us than far off. `front` 0..1 is how far it has come.
+const SHADOW := "
+shader_type canvas_item;
+uniform float front = 0.0;
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(0.0, 1.0, p - i);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+void fragment() {
+	float near = smoothstep(0.3, 1.0, UV.y);
+	float row = pow(UV.y, 1.5) * 7.0;
+	float point = pow(1.0 - abs(fract(row) - 0.5) * 2.0, 1.6) * mix(0.05, 0.42, near) * (0.6 + 0.4 * hash(vec2(floor(row), 3.0)));
+	float torn = noise(UV * vec2(9.0, 14.0) - vec2(TIME * 0.5, 0.0)) * 0.09 + noise(UV * vec2(28.0, 40.0)) * 0.03;
+	float inside = front * 1.55 - 0.42 + point + torn - UV.x;
+	COLOR = vec4(0.012, 0.006, 0.025, smoothstep(0.0, 0.07, inside) * mix(0.8, 0.95, smoothstep(0.0, 0.5, inside)));
 }"
 
 static var _glow: GradientTexture2D
@@ -123,8 +141,24 @@ func _ready() -> void:
 	edge.stretch_mode = TextureRect.STRETCH_SCALE
 	edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	edge.size = VIEW
+	edge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	edge.z_index = 9
 	add_child(edge)
+	var foot := TextureRect.new()       # a dark band under the words, so they read over any picture
+	var fg := GradientTexture2D.new()
+	fg.gradient = Gradient.new()
+	fg.gradient.set_color(0, Color(0, 0, 0, 0))
+	fg.gradient.set_color(1, Color(0, 0, 0, 0.85))
+	fg.fill_to = Vector2(0, 1)
+	fg.width = 4
+	fg.height = 64
+	foot.texture = fg
+	foot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	foot.position = Vector2(0, VIEW.y - 170)
+	foot.size = Vector2(VIEW.x, 170)
+	foot.z_index = 9
+	foot.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(foot)
 	var grain := ColorRect.new()
 	grain.name = "Grain"
 	grain.size = VIEW
@@ -139,14 +173,14 @@ func _ready() -> void:
 	_words.name = "Words"
 	_words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_words.position = Vector2(60, VIEW.y - 104)
-	_words.size = Vector2(VIEW.x - 120, 72)
+	_words.position = Vector2(60, VIEW.y - 88)
+	_words.size = Vector2(VIEW.x - 120, 48)
 	_words.add_theme_constant_override("outline_size", 8)
 	_words.add_theme_color_override("font_outline_color", Color.BLACK)
-	_hint = UiStyle.label("SPACE next   ESC skip", "small", UiStyle.INK4)
+	_hint = UiStyle.label("SPACE next   ESC skip", "small", UiStyle.INK5, UiStyle.SMALL * 2)
 	_hint.name = "Hint"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_hint.position = Vector2(0, VIEW.y - 20)
+	_hint.position = Vector2(0, VIEW.y - 32)
 	_hint.size.x = VIEW.x - 16
 	for l: Label in [_words, _hint]:
 		l.z_index = 11
@@ -182,6 +216,7 @@ func next() -> void:
 	_scene.name = "Shot_" + key
 	_scene.size = VIEW
 	_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_scene.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR     # soft lights (the game itself is NEAREST)
 	add_child(_scene)
 	move_child(_scene, 1)               # over the black, under the grain and the words
 	world = Node2D.new()
@@ -233,7 +268,7 @@ func _place() -> void:
 # ---- the five shots ----
 
 ## Once, there was a prince who loved the sun: his face in the light, at the edge of a bright city; then
-## his hand closing on it. The one warm shot.
+## he looks up and reaches for it. The one warm shot.
 func _shot_sun() -> void:
 	_pic("prince_sun")
 	var reach := _pic("prince_reach")       # he opens his eyes and reaches for it, as if it were his
@@ -241,8 +276,12 @@ func _shot_sun() -> void:
 	for p: Sprite2D in [world.get_child(0), reach]:
 		(p.material as ShaderMaterial).set_shader_parameter("colour", 0.3)
 	_tw().tween_property(reach, "modulate:a", 1.0, 1.8).set_delay(3.0)
-	_pulse(_light(world, SPOTS["sun"], Color(GOLD, 0.5), 7.0), 0.5, 0.32)
-	_camera(lerp(MID, SPOTS["face"] as Vector2, 0.5), 1.22, 7.0)
+	world.modulate = Color(1.0, 0.94, 0.8)
+	var glow := _light(world, SPOTS["sun"], Color(GOLD, 0.6), 4.5)
+	glow.material = null                     # laid over, not added: the pale sky would bleach it white
+	_pulse(glow, 0.6, 0.4)
+	_light(world, SPOTS["sun"], Color(1.0, 0.97, 0.84, 0.95), 2.3).material = null     # the sun itself, bright in it
+	_camera(Vector2(700, 340), 1.1, 7.0)     # close, but his face, his hand and the sun all stay in view
 	_dust(Color(GOLD, 0.6), 22, Vector2(6, -5))
 
 
@@ -251,10 +290,11 @@ func _shot_cast() -> void:
 	_pic("cast_out")
 	var gate: Vector2 = SPOTS["gate"]
 	var wide: Vector2 = SPOTS["gate_size"]
-	var light := _light(world, gate, Color(GOLD, 0.45), 1.0)
+	var light := _light(world, gate, Color(GOLD, 0.4), 1.0)
+	light.material = null
 	light.scale = wide / 128.0 * 1.6
-	cam = lerp(MID, SPOTS["prince_back"] as Vector2, 0.6)
-	zoom = 1.18
+	cam = SPOTS["prince_back"]
+	zoom = 1.12
 	_camera(lerp(MID, gate, 0.5), 1.1, 6.5)
 	var t := _tw()
 	t.tween_property(light, "scale:x", 0.0, 3.2).set_delay(2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)   # the gate shuts
@@ -271,8 +311,8 @@ func _shot_fall() -> void:
 	var man := _pic("prince_fall")
 	(man.material as ShaderMaterial).set_shader_parameter("key_black", 1.0)
 	man.centered = true
-	man.position = MID + Vector2(0, -40)
-	man.scale *= 0.95
+	man.position = MID + Vector2(0, -60)
+	man.scale *= 1.0
 	man.rotation = -0.12
 	var streaks := _sparks(world, Color(0.7, 0.7, 0.72, 0.35), 40, 1.1)      # the dark rushing up past him
 	streaks.position = MID + Vector2(0, 460)
@@ -293,26 +333,28 @@ func _shot_fall() -> void:
 	cloak.spread = 25.0
 	cloak.initial_velocity_min = 120.0
 	cloak.initial_velocity_max = 260.0
-	_camera(MID + Vector2(0, 30), 1.12, 7.5)
 	var t := _tw()
-	t.tween_property(sun, "scale", Vector2(0.12, 0.12), 7.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(sun, "scale", Vector2(0.1, 0.1), 7.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(sun, "position:y", MID.y - 330, 7.2)
-	t.tween_property(man, "rotation", 0.2, 7.5).set_trans(Tween.TRANS_SINE)
-	t.tween_property(man, "scale", man.scale * 0.72, 7.5).set_trans(Tween.TRANS_SINE)
-	t.tween_property(man, "position:y", MID.y + 30, 7.5).set_trans(Tween.TRANS_SINE)
-	t.tween_property(man, "modulate", Color(0.55, 0.55, 0.6), 6.0).set_delay(1.5)   # the light leaves him
-	# the landing: dark, one low thud, dust
+	# he gets very small, fast at first and then ever slower: far below, and still falling
+	t.tween_property(man, "rotation", 0.75, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	for n: Node2D in [man, cloak]:
+		t.tween_property(n, "scale", n.scale * 0.11, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		t.tween_property(n, "position:y", MID.y + 90, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(streaks, "speed_scale", 0.35, 7.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	t.tween_property(man, "modulate", Color(0.5, 0.5, 0.55), 5.5).set_delay(2.0)   # the light leaves him
+	# the landing: dark, one low thud, stone dust in a last faint light
 	t.tween_property(man, "modulate:a", 0.0, 0.25).set_delay(7.5)
 	t.tween_property(sun, "modulate:a", 0.0, 0.25).set_delay(7.5)
 	t.tween_callback(streaks.set_emitting.bind(false)).set_delay(7.3)
-	t.tween_callback(cloak.set_emitting.bind(false)).set_delay(7.3)
+	t.tween_callback(cloak.set_emitting.bind(false)).set_delay(4.6)
 	t.tween_callback(Audio.play_sfx.bind("land", 0.5)).set_delay(7.7)
 	t.tween_callback(set.bind("shake", 9.0)).set_delay(7.7)
 	t.tween_callback(_dust_burst).set_delay(7.7)
 
 
 ## In the dark, his heart turned to iron: the same man on his knees; years pass; the armour closes over
-## him; something behind him, never clearly seen, holds out the crown, and he takes it: the gem turns
+## him; an arm out of the dark, whose is never seen, holds out a crown, and he reaches for it: the gem turns
 ## violet, the eyes light. It ends on the Shadow King as he looks in the game.
 func _shot_iron() -> void:
 	_pic("kneel_1")
@@ -320,16 +362,9 @@ func _shot_iron() -> void:
 	var king := _pic("kneel_3")
 	half.modulate.a = 0.0
 	king.modulate.a = 0.0
-	var giver := Sprite2D.new()             # what holds out the crown: only a taller dark behind him
-	giver.texture = _glow_texture()
-	giver.modulate = Color(0.0, 0.0, 0.02, 0.0)
-	giver.position = SPOTS["crown"] + Vector2(70, 150)
-	giver.scale = Vector2(3.4, 8.0)
-	world.add_child(giver)
-	world.move_child(giver, 1)              # behind the later pictures, over the first
 	var gem := _light(world, SPOTS["gem"], Color(VIOLET, 0.0), 1.4)
-	var king_gem := _light(world, SPOTS["king_gem"], Color(VIOLET, 0.0), 1.6)
-	var eyes := _light(world, SPOTS["eyes"], Color(VIOLET, 0.0), 1.5)
+	var king_gem := _light(world, SPOTS["king_gem"], Color(VIOLET, 0.0), 1.1)
+	var eyes := _light(world, SPOTS["eyes"], Color(VIOLET, 0.0), 0.32)
 	eyes.scale.x *= 1.8
 	_camera(lerp(MID, SPOTS["eyes"] as Vector2, 0.6), 1.25, 10.0)
 	var t := _tw()
@@ -337,7 +372,6 @@ func _shot_iron() -> void:
 		t.tween_property(world, "modulate", Color(0.45, 0.45, 0.5), 0.9).set_delay(step[1])
 		t.tween_property(step[0], "modulate:a", 1.0, 1.8).set_delay(step[1] + 0.3)
 		t.tween_property(world, "modulate", Color.WHITE, 1.2).set_delay(step[1] + 1.2)
-	t.tween_property(giver, "modulate:a", 0.8, 2.0).set_delay(1.0)
 	t.tween_property(gem, "modulate:a", 0.5, 1.5).set_delay(3.4)
 	t.tween_property(gem, "modulate:a", 0.0, 1.0).set_delay(6.2)
 	t.tween_property(king_gem, "modulate:a", 0.45, 1.2).set_delay(7.6)
@@ -358,53 +392,52 @@ func _shot_coming() -> void:
 		if at.distance_to(fire) < 50:
 			continue
 		var l := _light(world, at, Color(GOLD, 0.75), 0.36)
-		t.tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.9 + at.x / BACK.x * 4.6)   # as the shadow reaches it
+		t.tween_property(l, "modulate:a", 0.0, 0.4).set_delay(1.4 + at.x / BACK.x * 3.9)   # as the shadow reaches it
 	var last := _light(world, fire, Color(GOLD, 0.85), 0.6)
 	_pulse(last, 0.85, 0.6)
-	var shadow := Sprite2D.new()                                    # his shadow: a soft dark edge rolling east
-	var sg := GradientTexture2D.new()
-	sg.gradient = Gradient.new()
-	sg.gradient.set_color(0, Color(0.02, 0.01, 0.04, 0.82))
-	sg.gradient.set_color(1, Color(0.02, 0.01, 0.04, 0.0))
-	sg.gradient.set_offset(0, 0.75)
-	sg.width = 256
-	sg.height = 4
-	shadow.texture = sg
-	shadow.centered = false
-	shadow.scale = Vector2(BACK.x * 1.35 / 256.0, BACK.y / 4.0)
-	shadow.position = Vector2(-BACK.x * 1.35, 0)
+	var shadow := ColorRect.new()                                   # his shadow, coming from the west
+	shadow.name = "Shadow"
+	shadow.size = BACK
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sm := ShaderMaterial.new()
+	sm.shader = Shader.new()
+	sm.shader.code = SHADOW
+	shadow.material = sm
 	world.add_child(shadow)
 	world.move_child(shadow, 1)                                     # over the land, under its lights
-	t.tween_property(shadow, "position:x", 0.0, 6.0).set_delay(0.6)
-	_camera(lerp(MID, fire, 0.7), 1.3, 6.4)
+	t.tween_method(func(f: float) -> void: sm.set_shader_parameter("front", f), 0.0, 1.0, 5.4).set_delay(0.6)
+	zoom = 1.06
+	_camera(lerp(MID, fire, 0.5), 1.2, 6.6)
 	# the hero, far off on a hill, lifts the lantern
 	var hero := _pic("hero_lantern")
-	hero.modulate.a = 0.0
+	hero.hide()
 	var lamp := _light(world, SPOTS["lantern"], Color(GOLD, 0.0), 1.2)
-	t.tween_property(hero, "modulate:a", 1.0, 1.4).set_delay(6.2)
-	t.tween_property(last, "modulate:a", 0.0, 0.8).set_delay(6.2)
-	t.tween_callback(_cut_to_hero).set_delay(6.2)
+	t.tween_property(_fader, "color:a", 1.0, 0.3).set_delay(6.5)     # a short blink of black between the two
+	t.tween_callback(_cut_to_hero.bind(hero)).set_delay(6.8)
+	t.tween_property(_fader, "color:a", 0.0, 0.8).set_delay(6.85)
 	t.tween_callback(Audio.play_sfx.bind("checkpoint")).set_delay(7.4)
 	t.tween_property(lamp, "modulate:a", 0.6, 1.0).set_delay(7.4)
 	t.tween_property(lamp, "scale", Vector2(4.2, 4.2), 2.4).set_delay(7.4).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	t.tween_property(_words, "modulate:a", 0.0, 0.8).set_delay(7.6)
+	t.tween_property(_words, "modulate:a", 0.0, 0.7).set_delay(7.4)
 	var logo := TextureRect.new()                                   # then the title
 	logo.name = "Logo"
 	logo.texture = load(LOGO)
 	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	logo.size = logo.texture.get_size()
 	logo.scale = Vector2(2, 2)
-	logo.position = Vector2((VIEW.x - logo.size.x * 2) / 2, VIEW.y - 150)
+	logo.position = Vector2(VIEW.x - logo.size.x * 2 - 40, 300)          # in the dark beside the hero
+	logo.z_index = 12                                               # over the dark corners and the grain
 	logo.modulate.a = 0.0
 	_scene.add_child(logo)
-	t.tween_property(logo, "modulate:a", 1.0, 1.2).set_delay(8.6)
+	t.tween_property(logo, "modulate:a", 1.0, 1.2).set_delay(8.4)
 	_dust(ASH, 24, Vector2(10, 6))
 
 
-func _cut_to_hero() -> void:
+func _cut_to_hero(hero: Sprite2D) -> void:
+	hero.show()
 	cam = MID + Vector2(0, 30)
 	zoom = 1.04
-	_camera(lerp(MID, SPOTS["lantern"] as Vector2, 0.35), 1.14, 4.6)
+	_camera(lerp(MID, SPOTS["lantern"] as Vector2, 0.35), 1.14, 5.0)
 
 
 # ---- the parts ----
@@ -497,20 +530,37 @@ func _dust(colour: Color, amount: int, drift: Vector2) -> void:
 	p.preprocess = 7.0
 
 
-## The landing: a low cloud of dust spreading along the bottom of the dark.
+## The landing: far down a faint light lies on bare stone, and dust jumps from it, hangs and settles.
 func _dust_burst() -> void:
-	var p := _sparks(_scene, Color(0.6, 0.58, 0.56, 0.5), 46, 2.4)
-	p.position = Vector2(VIEW.x / 2, VIEW.y - 150)
-	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	p.emission_rect_extents = Vector2(120, 8)
-	p.direction = Vector2.UP
-	p.spread = 80.0
-	p.initial_velocity_min = 30.0
-	p.initial_velocity_max = 150.0
-	p.scale_amount_min = 0.2
-	p.scale_amount_max = 0.6
-	p.one_shot = true
-	p.explosiveness = 0.9
+	var at := Vector2(VIEW.x / 2, VIEW.y - 175)
+	var pool := _light(_scene, at + Vector2(0, 6), Color(0.62, 0.6, 0.56, 0.0), 1.0)
+	pool.scale = Vector2(5.0, 0.8)
+	var beam := _light(_scene, at + Vector2(0, -110), Color(0.5, 0.5, 0.52, 0.0), 1.0)
+	beam.scale = Vector2(1.6, 3.4)
+	var t := _tw()
+	t.tween_property(pool, "modulate:a", 0.4, 0.4)
+	t.tween_property(beam, "modulate:a", 0.13, 0.8)
+	#          how many, smallest, biggest, slowest, fastest, spread, fall, colour
+	for d: Array in [[420, 0.03, 0.12, 15.0, 170.0, 86.0, 14.0, Color(0.5, 0.48, 0.45, 0.22)],     # dust
+			[60, 0.4, 1.1, 10.0, 110.0, 88.0, 0.0, Color(0.5, 0.48, 0.45, 0.1)],                     # haze
+			[22, 0.02, 0.04, 90.0, 230.0, 50.0, 330.0, Color(0.6, 0.58, 0.55, 0.8)]]:             # chips of stone
+		var p := _sparks(_scene, d[7], d[0], 2.6)
+		p.material = null                   # dust, not sparks
+		p.position = at
+		p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		p.emission_rect_extents = Vector2(60, 3)
+		p.direction = Vector2.UP
+		p.scale_amount_min = d[1]
+		p.scale_amount_max = d[2]
+		p.initial_velocity_min = d[3]
+		p.initial_velocity_max = d[4]
+		p.spread = d[5]
+		p.gravity = Vector2(0, d[6])
+		p.damping_min = 40.0 if d[6] < 100.0 else 0.0
+		p.damping_max = 80.0 if d[6] < 100.0 else 0.0
+		p.color_ramp.set_offset(1, 0.04)    # there at once
+		p.one_shot = true
+		p.explosiveness = 0.95
 
 
 static func _glow_texture() -> GradientTexture2D:
