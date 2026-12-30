@@ -53,6 +53,83 @@
       {"say": "The eighth share. Cut on the eighth stroke, and kept."},
       {"say": "\"Hidden till the night is paid for,\" he swears."},
       {"say": "He walks into the fog, carrying the lantern you are holding now."}
+    ]},
+    "throne_choice": {"title": "The throne", "music": "", "lines": [
+      {"pic": "kneel_1"},
+      {"say": "The armour comes away like ash. What is left is a man in a silver circlet, impossibly old."},
+      {"say": "The crown was holding the years off him, as a leash holds up a dog."},
+      {"who": "{prince}", "say": "I meant to bring it to them. I did mean to. It told me..."},
+      {"say": "He stops. He knows what it told him, and that he liked hearing it."},
+      {"voice": "Finish it. He has earned it ten thousand times over."},
+      {"voice": "Or leave him, and seal the door behind you, and give seven lands their noon."},
+      {"voice": "Either is just. Nobody would blame you."},
+      {"say": "You know the voice now. It shared a fire. It stood in the reeds. It worked a queen's sum for her."},
+      {"say": "And you have listened before.", "if": "flag:voice_heeded"},
+      {"voice": "There is not enough to pay for this."},
+      {"who": "{prince}", "say": "I have nothing to give you. I know that. Might I see the sun? Once?"},
+      {"choice": ["Strike.", "Seal the Gate.", "Take up the crown."], "do": [["set_flag:ending:kill"], ["set_flag:ending:seal"], ["set_flag:ending:mercy"]]}
+    ]},
+    "ending_kill": {"title": "Strike", "sfx": "die", "music": "", "lines": [
+      {"say": "{blade} does what it was made for. It is just."},
+      {"voice": "There. Was that so hard?"},
+      {"say": "Seven lands have their light back. The eighth has what it had."},
+      {"say": "In {evening} the cold lamps wait. Nobody comes up the stair."},
+      {"say": "In the morning the Lanternbearer took up the lantern. It was no lighter."},
+      {"say": "The Gate stands. Return to the throne from the Journey page to choose again."}
+    ]},
+    "ending_seal": {"title": "Seal the Gate", "sfx": "door_locked", "music": "", "lines": [
+      {"say": "You drive {blade} into the Weeping Throne. The Gate closes, stronger than before."},
+      {"voice": "Sensible."},
+      {"say": "Seven lands have bright noons again. Children skip to the old song."},
+      {"say": "On the coldest night of the year you stand at the Gate, and hear a knock."},
+      {"say": "In the morning the Lanternbearer took up the lantern. It was no lighter."},
+      {"say": "The Gate stands. Return to the throne from the Journey page to choose again."}
+    ]},
+    "ending_mercy": {"title": "Take up the crown", "music": "", "lines": [
+      {"say": "\"Hidden till the night is paid for.\""},
+      {"say": "The seven lands cannot pay. They spent it. He cannot. He has only what he stole."},
+      {"say": "That leaves one person in eight kingdoms who owes nothing to anybody."},
+      {"say": "It seems a poor reason. You cannot answer it."},
+      {"say": "\"Yes,\" you tell him. To the voice, nothing. It has no use for being answered, only obeyed."},
+      {"say": "The crown is cold, and heavier than the lantern ever was."},
+      {"say": "A hundred winters. Every cold lamp. A feast's worth of bells. One steady spear."},
+      {"say": "You put it on, since it has to be on somebody."},
+      {"pic": "stair_down", "pan": true},
+      {"hold": "interact", "seconds": 12, "say": "Hold [INTERACT] to go down", "voices": [[2, "You'd use it well."], [5, "Put it down. You have done enough."], [8, "They will not thank you. They will not even know."], [10, "There is not enough."]]},
+      {"pic": ""},
+      {"say": "At the bottom there is no light, and never has been.", "sfx": "land", "key": "attack"},
+      {"say": "You break {blade} across the lantern.", "sfx": "boss_defeat"},
+      {"say": "All the fire in both runs out and up, into eight lands. The guilty with the rest."},
+      {"say": "The lantern goes out. It has never done that before."},
+      {"voice": "There. Now there is not enough for anyone."}
+    ]},
+    "ending_mercy_days": {"title": "Three days", "music": "", "lines": [
+      {"say": "The first day. Every hearth in eight kingdoms died in the same hour.", "least": 4},
+      {"say": "Maera sits by the ashes of the watch-fire with her spear across her knees.", "least": 4},
+      {"say": "The second day. In the dark the grey people find their prince on the throne-room floor.", "least": 4},
+      {"say": "They owe him nothing either. They carry him up the long stair between them.", "least": 4},
+      {"say": "Isolde's brother goes ahead with a dead candle.", "least": 4},
+      {"say": "The third day.", "least": 4}
+    ]},
+    "ending_mercy_morning": {"title": "The third morning", "sfx": "stone", "music": "overworld", "do": ["start_quest:epilogue"], "lines": [
+      {"pic": "third_morning"},
+      {"say": "On the third morning the sun comes up, on eight lands. A little pale, and an hour late."},
+      {"say": "The Gate stands open. It was opened from the inside."},
+      {"say": "At the head of the stair {prince} holds out his empty hands, as he did once before a hedge of spears."},
+      {"say": "This time nothing is lowered at him."},
+      {"who": "{prince}", "say": "Oh."},
+      {"say": "He does not see noon."},
+      {"say": "The Deserter swears somebody came up out of the Gate at first light, walking easily, carrying nothing."},
+      {"say": "Nobody believes the Deserter."}
+    ]},
+    "ending_mercy_final": {"title": "The Ember Beacon", "do": ["set_flag:the_end", "finish_quest:epilogue"], "lines": [
+      {"say": "The lantern hangs at the Beacon, lit. Nobody lit it."},
+      {"say": "The seven lands were let off. There is no other word for it."},
+      {"say": "Some have taken it better than others."},
+      {"say": "The voice still says there is not enough. It never did understand what happened at the bottom of the stair."},
+      {"say": "In the mornings somebody takes the lantern up. Wren, as a rule, in one hand."},
+      {"say": "It weighs nothing at all.", "sfx": "victory"},
+      {"say": "THE END", "logo": true}
     ]}
   }
 }

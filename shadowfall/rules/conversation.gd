@@ -31,7 +31,7 @@ static func visible(person_id: String) -> bool:
 
 
 func name() -> String:
-	return person.get("name", "")
+	return node.get("who", person.get("name", ""))      # "who": "" is narration
 
 
 func go(node_name: String) -> void:

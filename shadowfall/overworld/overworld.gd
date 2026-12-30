@@ -234,6 +234,15 @@ func light_waystone(c: Vector2i) -> void:
 	Game.hearts = Game.max_hearts
 	respawn = c
 	Game.changed.emit()
+	if realm == "light" and world.land(c) == "emberhold" and Story.ending() == "mercy" \
+			and Game.flags.has("epilogue_maera") and not Game.flags.has("the_end"):
+		_the_end.call_deferred()
+
+
+## The last scene, at the Ember Beacon. Then the realm is yours to walk.
+func _the_end() -> void:
+	await Story.play("ending_mercy_final", self)
+	Game.save()
 
 
 func waystone_lit(c: Vector2i) -> bool:
@@ -288,7 +297,11 @@ func talk(p: Person) -> String:
 	_freeze(true)
 	p.face(hero.position)
 	Audio.duck(true)
-	var then: String = await box.talk(Conversation.new(p.id))
+	var c := Conversation.new(p.id)
+	var picture := _talk_picture(c.node.get("pic", ""))
+	var then: String = await box.talk(c)
+	if picture:
+		picture.queue_free()
 	if then == "shop" or then == "forge":
 		screen = ShopScreen.new() if then == "shop" else ForgeScreen.new()
 		if then == "shop":
@@ -304,11 +317,28 @@ func talk(p: Person) -> String:
 	return then
 
 
+## A talk's picture (people.json "pic"), under the text box while they speak; null if it isn't there.
+func _talk_picture(pic: String) -> CanvasLayer:
+	if pic == "" or Intro.picture(pic) == null:
+		return null
+	var layer := CanvasLayer.new()
+	layer.layer = box.layer - 1
+	add_child(layer)
+	var film := Intro.new()
+	layer.add_child(film)
+	film.still(pic)
+	film.get_node("Hint").hide()
+	return layer
+
+
 func _spawn_people() -> void:
 	if realm != "light":
 		return
 	var taken := {}
-	for d in RulesData.get_file("people").get("people", []):
+	for d: Dictionary in RulesData.get_file("people").get("people", []):
+		var moved: Dictionary = d.get("moved", {})          # somewhere else once its "if" is true
+		if not moved.is_empty() and Conversation.check_condition(moved["if"], false):
+			d = d.merged(moved, true)
 		var at := person_cell(d, taken)
 		if at.x < 0:
 			push_warning("overworld: no place for %s" % d.get("id"))
@@ -448,6 +478,8 @@ func _spawn_monsters() -> void:
 			by_land.get_or_add(world.land(p), []).append(p)
 	var lands := by_land.keys()
 	lands.sort()
+	if realm == "light" and Story.ending() == "mercy":
+		lands.erase("emberhold")              # peace at home
 	for id in lands:
 		var pool: Array = by_land[id]
 		for i in mini(MONSTERS_PER_LAND, pool.size()):

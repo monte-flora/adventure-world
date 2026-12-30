@@ -87,6 +87,13 @@
         {"text": "End the Shadow King", "goal": "king"}
       ],
       "reward": {"gold": 100}
+    },
+    "epilogue": {
+      "title": "Emberhold", "main": true, "giver": "maera",
+      "steps": [
+        {"text": "Warm your hands at the watch-fire.", "to": "person:maera"},
+        {"text": "Go up to the Ember Beacon.", "to": "land:home"}
+      ]
     }
   }
 }

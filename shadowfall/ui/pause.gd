@@ -138,6 +138,8 @@ func _memories_page() -> void:
 	_note("MEMORIES", UiStyle.INK7)
 	for e in Story.entries():
 		_row(e.title, "unread" if e.unread else "", _replay.bind(e.id))
+	if Story.ending() != "":
+		_row("Return to the throne", "", _back_to_throne)
 	_row("Back", "", show_memories.bind(false))
 
 
@@ -146,6 +148,13 @@ func show_memories(on: bool) -> void:
 	_build()
 	cursor = 0 if on else 2                 # back on the Memories row
 	_draw_rows()
+
+
+## Choose again: the ending is taken back, and the throne's choice plays.
+func _back_to_throne() -> void:
+	Story.take_back_ending()
+	Game.save()
+	Scenes.goto("boss", {"choice": true})
 
 
 func _replay(id: String) -> void:

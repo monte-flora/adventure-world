@@ -7,10 +7,15 @@ extends CanvasLayer
 ## Lines (rules/data/story.json):
 ##   {"say": "..."}, {"who": "...", "say": "..."}      words, with a speaker or none
 ##   {"voice": "..."}                                  no speaker; the music dips while it shows
-##   {"pic": "name"}                                   the picture from here on (black if it isn't there)
+##   {"pic": "name"}                                   the picture from here on (black if it isn't there);
+##                                                     "pan": true: a hold moves it from its top to its foot
 ##   {"wait": 5}                                       seconds of nothing
 ##   {"choice": ["..."], "do": [["set_flag:x"], ..]}   UP/DOWN picks; effects as in people.json
 ##   {"hold": "interact", "seconds": 1.4}              hold the key; letting go keeps what is done
+##     with "say": "Hold [INTERACT] ..." the prompt, "voices": [[2, "..."], ..] the voice after so many seconds
+## A line of words can also have "sfx": a sound, "least": seconds before it can be passed, "key": the only
+## action that passes it (its key shows as a prompt), "logo": true for the game's logo above it,
+## "if": left out unless this is true (as in people.json).
 
 signal finished
 
@@ -18,7 +23,8 @@ const LAYER := GloomLight.HUD_LAYER + 30      # over the dialogue box and the pa
 const NEXT := ["jump", "interact", "attack"]
 const FADE := 0.6                             # s a line takes to fade in
 const WORDS := Rect2(60, 396, 840, 108)       # 3 lines of the big font, set from the bottom up
-const BAR := Rect2(380, 470, 200, 6)          # a hold's progress
+const BAR := Rect2(380, 508, 200, 4)          # a hold's progress
+const PROMPT_Y := 516                         # under it: the key to hold or press
 
 var lines: Array = []
 var replay := false                           # from Memories: choices change nothing
@@ -28,6 +34,8 @@ var film: Intro                               # draws the picture, dark edges, g
 var words: Label
 var who: Label
 var bar: ColorRect
+var prompt: Label
+var logo: TextureRect
 var clock := 0.0                              # seconds waited or held on this line
 var _fade: Tween
 
@@ -54,6 +62,20 @@ func _ready() -> void:
 	bar.position = BAR.position
 	bar.z_index = 11
 	film.add_child(bar)
+	prompt = UiStyle.label("", "body", UiStyle.LIGHT0)
+	prompt.name = "Prompt"
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	prompt.position.y = PROMPT_Y
+	prompt.size.x = UiStyle.VIEW.x
+	prompt.z_index = 11
+	film.add_child(prompt)
+	logo = TextureRect.new()
+	logo.texture = load(Intro.LOGO)
+	logo.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	logo.scale = Vector2(2, 2)
+	logo.position = Vector2(UiStyle.VIEW.x / 2 - logo.texture.get_width(), 170)
+	logo.z_index = 11
+	film.add_child(logo)
 	next()
 
 
@@ -70,7 +92,7 @@ func line() -> Dictionary:
 func next() -> void:
 	index += 1
 	while line().has("pic"):
-		film.still(line()["pic"])
+		film.still(line()["pic"], line().get("pan", false))
 		index += 1
 	if index >= lines.size():
 		_end()
@@ -81,15 +103,30 @@ func next() -> void:
 	bar.size = Vector2(0, BAR.size.y)
 	Audio.duck(l.has("voice"))
 	who.text = l.get("who", "")
-	words.text = l.get("say", l.get("voice", ""))
-	film.get_node("Hint").visible = l.has("say") or l.has("voice")      # "SPACE next, ESC skip"
+	words.text = l.get("voice", "" if l.has("hold") else l.get("say", ""))
+	prompt.text = _keys(l.get("say", "") if l.has("hold") else ("[%s]" % l["key"].to_upper() if l.has("key") else ""))
+	logo.visible = l.has("logo")
+	if l.has("sfx"):
+		Audio.play_sfx(l["sfx"])
+	film.get_node("Hint").visible = words.text != "" and not l.has("key") and not l.has("least")   # "SPACE next, ESC skip"
 	if l.has("choice"):
 		_show_choices()
+	_fade_in()
+
+
+## "[INTERACT]" -> "[G]": the key that does it now.
+static func _keys(text: String) -> String:
+	for a in NEXT:
+		text = text.replace("[%s]" % a.to_upper(), "[%s]" % UiSettings.key_name(a))
+	return text
+
+
+func _fade_in() -> void:
 	who.position.y = WORDS.end.y - words.get_line_count() * words.get_line_height() - UiStyle.BODY * 2 - 8
 	if _fade:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
-	for w: Label in [who, words]:
+	for w: CanvasItem in [who, words, logo]:
 		w.modulate.a = 0.0
 		_fade.tween_property(w, "modulate:a", 1.0, FADE)
 
@@ -115,7 +152,8 @@ func press(action: String) -> void:
 				for e in effects[cursor]:
 					Conversation.apply(e)
 			next()
-	elif action in NEXT and not l.has("hold") and not l.has("wait"):
+	elif action in NEXT and action == l.get("key", action) and not l.has("hold") and not l.has("wait") \
+			and clock >= float(l.get("least", 0.0)):
 		if _fade.is_running():
 			_fade.custom_step(FADE)
 		else:
@@ -132,7 +170,7 @@ func skip() -> void:
 			return
 		index += 1
 		if line().has("pic"):
-			film.still(line()["pic"])
+			film.still(line()["pic"], line().get("pan", false))
 	_end()
 
 
@@ -150,10 +188,24 @@ func _process(delta: float) -> void:
 			next()
 	elif l.has("hold"):
 		if Input.is_action_pressed(l["hold"]):
-			clock += delta
+			_hold(l, delta)
 		bar.size.x = BAR.size.x * minf(1.0, clock / float(l["seconds"]))
 		if clock >= float(l["seconds"]):
 			next()
+	elif l.has("least"):
+		clock += delta
+		film.get_node("Hint").visible = clock >= float(l["least"])
+
+
+func _hold(l: Dictionary, delta: float) -> void:
+	for v in l.get("voices", []):
+		if clock < float(v[0]) and clock + delta >= float(v[0]):
+			words.text = v[1]
+			Audio.duck(true)
+			_fade_in()
+	clock += delta
+	if film.zoom > 1.1:                       # a picture with "pan"
+		film.pan(minf(1.0, clock / float(l["seconds"])))
 
 
 ## Every key stops here but M (sound), so nothing behind the card hears it.

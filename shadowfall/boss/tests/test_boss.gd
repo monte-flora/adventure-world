@@ -116,7 +116,13 @@ func test_fall_phase() -> void:
 	f.state = "exposed"
 	f.hp = ThroneFight.PHASE_3_AT + 3
 	f._hurt_king(7)
-	check_eq(f.phase, 3, "30%: phase 3, Fall")
+	check_eq(f.state, "seen", "30%: he sees whose fire you carry")
+	check(f.events.any(func(e): return "child of Vesperane" in e.get("text", "")), "and says so")
+	for i in 60 * 5:
+		f.tick(DT)
+		if f.phase == 3:
+			break
+	check_eq(f.phase, 3, "then phase 3, Fall")
 	check_eq(f.platforms().size(), 5, "the floor breaks into 5 platforms")
 	check(not f.ground_at(ThroneFight.WALL_L + ThroneFight.PLATFORM_W + 20), "a gap over the void")
 	check(not f.hittable(), "only his crown can be hurt now")
@@ -135,10 +141,13 @@ func test_sunfang_finale() -> void:
 	f.state = "watch"
 	for i in 3:
 		f._hit_crown()
-	check_eq(f.state, "finale", "3 crown blows: the Sunfang strike")
+	check_eq(f.state, "finale", "3 crown blows: it is off for good")
 	for i in 300:
 		f.tick(DT)
-	check(f.won, "he falls")
+	check(f.won, "the fight is won")
+	check_eq(f.alpha, 1.0, "but he isn't dead")
+	check(f.king.y + ThroneFight.KING_SIZE.y / 2.0 == ThroneFight.FLOOR_Y, "he is down on the stone")
+	check(f.crown_state == "off" and f.crown.x > f.king.x + 40.0, "his crown lies at the edge of the drop")
 	check(Game.flags.get("shadow_king_beaten", false), "the game remembers")
 	check_eq(Game.gloom, 0.0, "the gloom lifts")
 
@@ -152,7 +161,7 @@ func test_bot_beats_the_shadow_king() -> void:
 
 
 ## Each phase has its own tune (Blade, Eclipse, Fall), each a recorded tune, and the dark stem
-## pushes in harder as the fight goes on; once he falls the victory sting is a recorded sound.
+## pushes in harder as the fight goes on. The endings use the recorded victory and defeat.
 func test_music_follows_the_phases() -> void:
 	const Boss := preload("res://boss/boss.gd")
 	Game.reset()

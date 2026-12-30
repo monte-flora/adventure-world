@@ -72,6 +72,8 @@ func tick(seconds: float) -> void:
 
 
 func gloom_cap() -> float:
+	if flags.get("shadow_king_beaten", false):
+		return 0.0                          # his crown is off: the dark comes no more
 	return maxf(0.0, minf(gloom_limit, 1.0 - GLOOM_CAP_DROP * stones.size()))
 
 

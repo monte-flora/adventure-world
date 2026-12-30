@@ -80,7 +80,7 @@ func test_every_line_fits_the_card() -> void:
 	for id in RulesData.get_file("story")["scenes"]:
 		var c := _open(Story.lines(id))
 		while c.is_inside_tree() and c.index < c.lines.size():
-			check(c.words.get_line_count() <= 2, "%s: two caption lines at most: %s" % [id, c.words.text])
+			check(c.words.get_line_count() <= maxi(2, c.line().get("choice", []).size()), "%s: two caption lines at most: %s" % [id, c.words.text])
 			check(Rect2(Vector2.ZERO, UiStyle.VIEW).encloses(c.words.get_global_rect()), id + ": inside the view")
 			c.next()
 

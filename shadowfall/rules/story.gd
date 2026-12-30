@@ -4,8 +4,13 @@ class_name Story
 ## of them again.
 ##   Story.queue("memory_dawn")          play it when the map is next free
 ##   await Story.play("memory_dawn", self)
+##   await Story.play_ending(self)       the throne's choice and all of its ending that is still to come
 ## State in Game.flags: "story_queue": [ids], "seen:<id>": true once it ended (or was skipped),
 ## "memory:<stone>": true, or "missed" for a Stone taken before this save had memories.
+
+## What follows each choice at the throne. After Mercy, Emberhold and "ending_mercy_final" are on the map.
+const ENDINGS := {"kill": ["ending_kill"], "seal": ["ending_seal"],
+	"mercy": ["ending_mercy", "ending_mercy_days", "ending_mercy_morning"]}
 
 ## The playtest robot turns this off: scenes stay queued and nothing covers the map.
 static var on_map := true
@@ -49,6 +54,8 @@ static func play(id: String, host: Node, replay := false) -> void:
 	if s.has("sfx"):
 		Audio.play_sfx(s["sfx"])
 	if s.has("music"):
+		if s["music"] == "":
+			Audio.stop_music(1.5)
 		Audio.play_music(s["music"])
 	var card := StoryCard.new()
 	card.lines = lines(id)
@@ -61,6 +68,49 @@ static func play(id: String, host: Node, replay := false) -> void:
 	if id.begins_with("memory_"):
 		Game.flags["memory:" + id.trim_prefix("memory_")] = true
 	Game.flags.get("story_queue", []).erase(id)
+	if not replay:
+		for e in s.get("do", []):
+			Conversation.apply(e)
+
+
+## The ending chosen at the throne ("kill", "seal", "mercy"), or "".
+static func ending() -> String:
+	for e in ENDINGS:
+		if Game.flags.has("ending:" + e):
+			return e
+	return ""
+
+
+## Once the crown is off: the next scene still to come, or "".
+static func ending_due() -> String:
+	if not Game.flags.get("shadow_king_beaten", false):
+		return ""
+	if ending() == "":
+		return "throne_choice"
+	for id in ENDINGS[ending()]:
+		if not seen(id):
+			return id
+	return ""
+
+
+## Saves before each scene, so quitting in the middle comes back to it (ui/title.gd, Continue).
+static func play_ending(host: Node) -> void:
+	Game.hearts = Game.max_hearts
+	Game.save()
+	while is_instance_valid(host) and host.is_inside_tree() and ending_due() != "":
+		await play(ending_due(), host)
+		Game.save()
+
+
+## The choice is open again, and every ending still to be told.
+static func take_back_ending() -> void:
+	for e in ENDINGS:
+		Game.flags.erase("ending:" + e)
+		for id in ENDINGS[e]:
+			Game.flags.erase("seen:" + id)
+	for f in ["epilogue_maera", "the_end", "seen:ending_mercy_final"]:
+		Game.flags.erase(f)
+	Game.flags.get("quests", {}).erase("epilogue")
 
 
 ## A scene's lines with the names filled in. A memory starts with the relic card (main_quest.json).
@@ -72,6 +122,8 @@ static func lines(id: String) -> Array:
 		for card in Quests.story("relic", words):
 			out.append({"who": card[0].left(1).to_upper() + card[0].substr(1), "say": card[1]})
 	for l: Dictionary in scene(id).get("lines", []):
+		if l.has("if") and not Conversation.check_condition(l["if"], false):
+			continue
 		l = l.duplicate()
 		for k in ["say", "who", "voice"]:
 			if l.has(k):

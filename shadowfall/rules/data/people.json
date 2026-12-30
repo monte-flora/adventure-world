@@ -1,5 +1,5 @@
 {
- "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked). 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next'. Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, open:shop|forge, event:GOAL.",
+ "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked). 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'moved' puts them elsewhere once its 'if' is true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next', 'pic' (a story picture under the box, on the talk's first node), 'who' (another speaker; \"\" is narration). Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, open:shop|forge, event:GOAL.",
  "people": [
   {
    "id": "maera",
@@ -16,6 +16,46 @@
    },
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy",
+       "not:flag:epilogue_maera"
+      ],
+      "pic": "hands",
+      "say": [
+       "...",
+       "You came back. Most don't, the first time.",
+       "There was a basket at the Beacon. Twenty years ago. A cold lantern in it that lit in a baby's fist.",
+       "I decided each morning not to mention it. We needed the fire."
+      ],
+      "next": "not_an_apology"
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "It hangs at the Beacon now. Nobody lit it. Go and see."
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:kill"
+      ],
+      "say": [
+       "The fires are lit. You look as you did when you left. I had hoped for something else. I don't know what."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "flag:ending:seal"
+      ],
+      "say": [
+       "Bright noons. The children sing the old song. I hear knocking, some nights. I am told it's the wind."
+      ],
+      "next": "menu"
+     },
      {
       "if": [
        "quest_step:main_home:1"
@@ -96,6 +136,26 @@
       ],
       "next": "menu"
      }
+    ],
+    "not_an_apology": [
+     {
+      "who": "",
+      "say": [
+       "It is not an apology. It is received as one."
+      ],
+      "next": "go_and_see"
+     }
+    ],
+    "go_and_see": [
+     {
+      "say": [
+       "It hangs at the Beacon now. Nobody lit it. Go and see."
+      ],
+      "do": [
+       "set_flag:epilogue_maera",
+       "advance_quest:epilogue"
+      ]
+     }
     ]
    },
    "move": "idle"
@@ -127,6 +187,15 @@
       "do": [
        "take:sun_ore:3",
        "finish_quest:ore_for_the_forge"
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Fire went out three days. Lit again by itself. I'm a smith. I don't have to understand it."
       ],
       "next": "menu"
      },
@@ -210,6 +279,25 @@
    "talk": {
     "start": [
      {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Grey folk came through with nothing to trade. I gave credit. Don't tell anyone."
+      ],
+      "choices": [
+       {
+        "text": "Show me your wares.",
+        "do": [
+         "open:shop"
+        ]
+       },
+       {
+        "text": "Farewell."
+       }
+      ]
+     },
+     {
       "say": [
        "Gold for goods, goods for gold. The dark is bad for trade, so I don't haggle."
       ],
@@ -254,6 +342,24 @@
      },
      {
       "if": [
+       "flag:ending:mercy",
+       "quest_new:lost_hound"
+      ],
+      "say": [
+       "It's not heavy. Everyone says it was heavy."
+      ],
+      "next": "hound"
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "It's not heavy. Everyone says it was heavy."
+      ]
+     },
+     {
+      "if": [
        "quest_active:lost_hound"
       ],
       "say": [
@@ -268,6 +374,24 @@
        "Ash won't leave my side now. Neither of us goes near the trees."
       ]
      },
+     {
+      "say": [
+       "My hound ran off into the Weepingwold three nights ago. Everyone says he's gone. Will you look?"
+      ],
+      "choices": [
+       {
+        "text": "I'll find him.",
+        "do": [
+         "start_quest:lost_hound"
+        ]
+       },
+       {
+        "text": "I can't. Not yet."
+       }
+      ]
+     }
+    ],
+    "hound": [
      {
       "say": [
        "My hound ran off into the Weepingwold three nights ago. Everyone says he's gone. Will you look?"
@@ -355,6 +479,14 @@
      },
      {
       "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Some doors opened to them. Mine did. It surprised us both."
+      ]
+     },
+     {
+      "if": [
        "quest_active:main_woods"
       ],
       "say": [
@@ -415,6 +547,14 @@
       ],
       "do": [
        "advance_quest:main_lake"
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "I row them over for nothing. The water's right again."
       ]
      },
      {
@@ -483,6 +623,14 @@
      },
      {
       "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "They walk round me. I let them."
+      ]
+     },
+     {
+      "if": [
        "quest_active:main_ruins"
       ],
       "say": [
@@ -504,7 +652,15 @@
      }
     ]
    },
-   "move": "pace"
+   "move": "pace",
+   "moved": {
+    "if": "flag:ending:mercy",
+    "place": {
+     "land": "shadowgate",
+     "row": 7,
+     "col": 5
+    }
+   }
   },
   {
    "id": "hrefna",
@@ -542,6 +698,14 @@
       ],
       "do": [
        "advance_quest:main_frost"
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Days are an hour short. One sun for eight lands. I can count."
       ]
      },
      {
@@ -610,6 +774,14 @@
      },
      {
       "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Three days dry. Then full. I've stopped keeping score with wells."
+      ]
+     },
+     {
+      "if": [
        "quest_active:main_desert"
       ],
       "say": [
@@ -673,6 +845,30 @@
      },
      {
       "if": [
+       "flag:ending:seal"
+      ],
+      "say": [
+       "That was the first dream."
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:kill"
+      ],
+      "say": [
+       "That was the first dream."
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Which dream was it? I am no longer sure there were two."
+      ]
+     },
+     {
+      "if": [
        "quest_active:main_swamp"
       ],
       "say": [
@@ -712,6 +908,14 @@
    "move": "pace",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Evenings come early. I light the fires anyway. Force of habit, and they like to see it."
+      ]
+     },
      {
       "say": [
        "The watch-fires gutter faster every night.",
@@ -754,6 +958,14 @@
    "talk": {
     "start": [
      {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "He came up the stair carrying a dead candle like it was the crown jewels. Idiot. ...He's home."
+      ]
+     },
+     {
       "say": [
        "My brother went into the Mine with a torch and a song.",
        "They found the torch."
@@ -783,6 +995,14 @@
    "move": "pace",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "First winter took eleven. Old Grub was one. The barley came up all the same."
+      ]
+     },
      {
       "say": [
        "Three Stones, they're saying in the tavern. Three!",
@@ -857,6 +1077,14 @@
    "talk": {
     "start": [
      {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "I am writing it down. All eight crowns, this time."
+      ]
+     },
+     {
       "say": [
        "The kings in their barrows grow restless. I hear them turn in the stone.",
        "Pray they stay asleep, {hero}. Pray hard."
@@ -889,6 +1117,14 @@
    "move": "idle",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "I climbed up. It took an afternoon. It's lit."
+      ]
+     },
      {
       "say": [
        "The lighthouse lamp went out last night. Nobody climbed up to light it.",
@@ -923,6 +1159,14 @@
    "move": "pace",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "Wintermarch holds. Now there's somebody else who wants it. We're discussing terms."
+      ]
+     },
      {
       "say": [
        "Skaldra's frost creeps further south each night. My beard froze to my helm this morning."
@@ -1004,7 +1248,10 @@
       ]
      }
     ]
-   }
+   },
+   "show_if": [
+    "not:flag:ending:mercy"
+   ]
   },
   {
    "id": "deserter",
@@ -1021,6 +1268,22 @@
    "move": "idle",
    "talk": {
     "start": [
+     {
+      "if": [
+       "flag:ending:seal"
+      ],
+      "say": [
+       "It's shut. I can stop running. I thought that would feel different."
+      ]
+     },
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "I saw someone come up. Walking easy. Carrying nothing. Ask anyone. No, don't."
+      ]
+     },
      {
       "say": [
        "I stood at the Gate the night it opened. I ran.",

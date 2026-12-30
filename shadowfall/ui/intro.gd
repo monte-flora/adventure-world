@@ -242,7 +242,8 @@ func _new_scene(scene_name: String) -> void:
 
 
 ## A story card's picture (ui/story_card.gd): one still with a slow push-in, or black when it isn't there.
-func still(pic: String) -> void:
+## `panned`: it starts at the picture's top instead, and pan() moves it down.
+func still(pic: String, panned := false) -> void:
 	set_process(false)                  # a card waits for the player: no shot clock
 	_fader.hide()
 	_new_scene("Still")
@@ -252,7 +253,18 @@ func still(pic: String) -> void:
 	_scene.modulate.a = 0.0
 	var t := _tw()
 	t.tween_property(_scene, "modulate:a", 1.0, 1.2)
-	t.tween_method(_push, 1.0, 1.03, 25.0)
+	if panned:
+		pan(0.0)
+	else:
+		t.tween_method(_push, 1.0, 1.03, 25.0)
+
+
+## Down a tall picture: 0 its top, 1 its foot.
+func pan(share: float) -> void:
+	zoom = 1.4
+	var half := VIEW.y / (2.0 * K * zoom)
+	cam.y = lerpf(half, BACK.y - half, share)
+	_place()
 
 
 func _push(to: float) -> void:
