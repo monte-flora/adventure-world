@@ -47,6 +47,17 @@ static func on_waystone() -> void:
 	queue(VOICE.get(Game.stones.size(), ""))
 
 
+## Shadowfall: each shadow Mine you come back from has woken its shrine, and it shows one more thing.
+static func on_shrines() -> void:
+	if not Game.flags.has("shadow_king_beaten"):
+		for i in shrines():
+			queue("vision_%d" % (i + 1))
+
+
+static func shrines() -> int:
+	return Game.flags.keys().filter(func(f): return f.begins_with("cave_done:shadow/")).size()
+
+
 ## How many times wider than its own radius the hero's lantern burns (light/light.gd, HeroTop).
 static func lantern_gain() -> float:
 	return (1.0 + GROWS * Game.stones.size()) * (WIDE if Game.flags.has("lantern_wide") else 1.0)
@@ -81,7 +92,7 @@ static func play(id: String, host: Node, replay := false) -> void:
 	var s := scene(id)
 	var tune := Audio.track
 	if s.has("sfx"):
-		Audio.play_sfx(s["sfx"])
+		Audio.play_sfx(s["sfx"], s.get("pitch", 1.0))
 	if s.has("music"):
 		if s["music"] == "":
 			Audio.stop_music(1.5)
@@ -191,10 +202,15 @@ static func entries() -> Array:
 	return out
 
 
-## A memory from before there were memories, or a time the voice would have spoken that has gone by.
+## A memory from before there were memories, or a time that has gone by: the voice's, a shrine's once the
+## King has fallen, the Last Forge's when the blade was made without it.
 static func missed(id: String) -> bool:
 	if id in VOICE.values():
 		return Game.stones.size() > VOICE.find_key(id) and id not in Game.flags.get("story_queue", [])
+	if id.begins_with("vision_"):
+		return Game.flags.has("shadow_king_beaten") and shrines() >= int(id.trim_prefix("vision_")) and id not in Game.flags.get("story_queue", [])
+	if id == "last_forge":
+		return Game.flags.has("sunfang") and id not in Game.flags.get("story_queue", [])
 	return str(Game.flags.get("memory:" + id.trim_prefix("memory_"), "")) == "missed"
 
 

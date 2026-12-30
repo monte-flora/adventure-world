@@ -34,7 +34,7 @@ func _click_through(ow: Node, pick := -1) -> void:
 func test_everyone_has_a_place_and_a_look() -> void:
 	var ow = await _open()
 	var all: Array = RulesData.get_file("people").get("people", [])
-	check_eq(ow.people.size(), all.size(), "everyone in people.json is in the realm")
+	check_eq(ow.people.size(), all.filter(func(d): return d.place.land != "umbral_reach").size(), "everyone of the light realm in people.json is in it")
 	var cells := {}
 	for p in ow.people:
 		check(ow._can_stand(p.cell), "%s stands on an open square" % p.id)

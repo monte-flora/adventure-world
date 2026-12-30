@@ -169,7 +169,7 @@ func test_the_king_closes_what_is_open() -> void:
 
 const OWN := {"maera": 1, "garrick": 1, "tamsin": 1, "wren": 1, "bram": 1, "isolde": 1, "tollan": 1, "wenna": 2, "oswin": 2,
 	"ash": 2, "aldric": 3, "brother_cael": 3, "corran": 4, "nessa": 4, "hrefna": 5, "jorund": 5, "sefa": 6, "vesh": 6,
-	"morwen": 7, "grub": 7, "deserter": 7}
+	"morwen": 7, "grub": 7, "deserter": 7, "brother": 7}
 
 
 ## The line each has at a point of the story: `n` chapters done, then an ending.
@@ -194,7 +194,7 @@ func test_everyone_has_a_line_all_through_the_story() -> void:
 		check(OWN.has(id), id + " has a land")
 		for when in [[0], [OWN.get(id, 1)], [7], [7, "kill"], [7, "seal"], [7, "mercy"]]:
 			check(_line.bindv([id] + when).call() != "", "%s at %s" % [id, when])
-		if id != "ash":
+		if id not in ["ash", "brother"]:              # nobody meets him before the 7th
 			check(_line(id, 0) != _line(id, 7), id + " says something else at 7 Stones")
 
 

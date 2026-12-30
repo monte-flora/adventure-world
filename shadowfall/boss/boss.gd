@@ -81,8 +81,8 @@ func _ready() -> void:
 func _start_castle() -> void:
 	level = clampi(level, 1, Castle.LEVELS)
 	if level == 1 and Game.stones.size() == Game.STONES.size() and Castle.forge_sunfang():
-		_say("The seven Light Stones burn together into one blade: %s." % Names.SUNFANG)
-		_sfx("forge")
+		Story.queue("last_forge")
+		Story.play_due.call_deferred(self)        # over the gate, once its own tune has started
 	if level == 1:
 		Quests.event("castle")
 	Scenes.args["file"] = Castle.file(level)      # the cave scene reads its file from here

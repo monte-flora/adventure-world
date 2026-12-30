@@ -137,6 +137,23 @@ LAYERS = {
               "at the bottom of the picture. Exactly two hands, each with four fingers and one thumb, worn and rough. Across the "
               "middle of each palm runs one straight dark worn stripe, an old callus from carrying a heavy iron handle. The "
               "sleeves are dark cloth. Everything behind is black. No face, no other people, right out to every edge dark."),
+    # (Shadowfall's own people, by the shrines' light: seen again with fewer in it, story_card.gd "reach";
+    # the one in use is moved up 150 pixels, dark below, so the words do not cover the lamps)
+    "vision_people": (154, [], ", with warm gold only in the one candle's flame and its light on the nearest faces",
+                      "Exactly eight very thin gaunt grey people in worn ragged cloaks, men and women, old and young, sit on the ground in a half "
+                      "ring behind one single small lit candle on the bare rock floor of a vast black ruined hall, seen from far off, small in a huge "
+                      "dark space, high black emptiness above them. Each one holds in the lap one old square iron lantern with glass panes and a ring "
+                      "handle; every lantern is dark, empty and unlit. Calm, patient, tired faces lit only by the candle. The candle is the only light. "
+                      "Every person sits apart from the next, everyone has one head and two arms. Everything behind them is lost in black. The drawing "
+                      "is dark right out to every edge and corner: no bare paper, no pale margin."),
+    # (the one in use: moved up 90 pixels; the doors' iron straps painted out; a soft light added in the basket)
+    "basket": (162, [], ", with warm white-gold light only in the crack and inside the basket",
+               "Two colossal shut stone doors of a black gate in total darkness, and where they meet one long narrow jagged crack, through "
+               "which comes a thin line of gold daylight. On the ground in front of the crack one thin woman in a plain ragged grey hooded cloak kneels, "
+               "seen from the side in profile, facing right, small in a huge dark space. Her two arms are stretched out in front of her, and with both hands she "
+               "pushes a small woven baby basket, a cradle filled with folded cloth, into the foot of the crack: the front half of the basket is already inside the light. "
+               "A soft round white-gold glow comes from inside the cloth, not a flame, not a candle. Exactly one woman, two arms, two hands. The crack "
+               "is far too narrow for her. Everything else is black. The drawing is dark right out to every edge and corner: no bare paper, no pale margin."),
 }
 REFS = {"king": os.path.join(UI_ART, "shadow_king_portrait.png"), "hero": os.path.join(UI_ART, "hero_portrait.png")}
 

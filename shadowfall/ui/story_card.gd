@@ -9,6 +9,7 @@ extends CanvasLayer
 ##   {"voice": "..."}                                  no speaker; the music dips while it shows
 ##   {"pic": "name"}                                   the picture from here on (black if it isn't there);
 ##                                                     "pan": true: a hold moves it from its top to its foot
+##                                                     "reach": 0.3: its flame lights only so much of it
 ##   {"wait": 5}                                       seconds of nothing
 ##   {"choice": ["..."], "do": [["set_flag:x"], ..]}   UP/DOWN picks; effects as in people.json
 ##     with "then": [[lines], ..] the lines that follow each pick
@@ -98,7 +99,7 @@ func line() -> Dictionary:
 func next() -> void:
 	index += 1
 	while line().has("pic"):
-		film.still(line()["pic"], line().get("pan", false))
+		film.still(line()["pic"], line().get("pan", false), line().get("reach", 9.0))
 		index += 1
 	if index >= lines.size():
 		_end()
@@ -178,7 +179,7 @@ func skip() -> void:
 			return
 		index += 1
 		if line().has("pic"):
-			film.still(line()["pic"], line().get("pan", false))
+			film.still(line()["pic"], line().get("pan", false), line().get("reach", 9.0))
 	_end()
 
 

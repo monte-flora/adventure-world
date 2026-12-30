@@ -49,6 +49,7 @@ const SPOTS := {
 const GOLD := Color(1.0, 0.86, 0.5)
 const VIOLET := Color(0.7, 0.4, 1.0)
 const WARM := "third_morning"           # the one story picture that keeps all its colour
+const WINDOWS := "castle_windows"
 const ASH := Color(0.62, 0.6, 0.58, 0.5)
 
 ## Charcoal: grey with a little brown, but what is gold or violet keeps its colour. `key_black` cuts a
@@ -59,6 +60,8 @@ uniform float colour = 0.1;
 uniform float gold = 0.75;
 uniform float violet = 0.9;
 uniform float key_black = 0.0;
+uniform float reach = 9.0;               // how far from the flame at `heart` the light still falls, in picture widths
+uniform vec2 heart = vec2(0.5, 0.54);
 varying vec4 tint;
 void vertex() { tint = COLOR; }
 void fragment() {
@@ -69,6 +72,7 @@ void fragment() {
 	float keep = max(colour, max(is_gold * gold, is_violet * violet));
 	c.rgb = mix(g * vec3(1.0, 0.96, 0.9), c.rgb, keep);
 	c.a *= mix(1.0, smoothstep(0.03, 0.16, g), key_black);
+	c.rgb *= 1.0 - smoothstep(reach * 0.75, reach, length((UV - heart) * vec2(1.0, 0.57)));
 	COLOR = c * tint;
 }"
 const GRAIN := "
@@ -244,8 +248,9 @@ func _new_scene(scene_name: String) -> void:
 
 
 ## A story card's picture (ui/story_card.gd): one still with a slow push-in, or black when it isn't there.
-## `panned`: it starts at the picture's top instead, and pan() moves it down.
-func still(pic: String, panned := false) -> void:
+## `panned`: it starts at the picture's top instead, and pan() moves it down. `reach`: how far its flame
+## still lights it (the GRIT shader). The castle's windows are drawn, not painted.
+func still(pic: String, panned := false, reach := 9.0) -> void:
 	set_process(false)                  # a card waits for the player: no shot clock
 	_fader.hide()
 	_new_scene("Still")
@@ -253,6 +258,9 @@ func still(pic: String, panned := false) -> void:
 		var s := _pic(pic)
 		if pic == WARM:
 			s.material.set_shader_parameter("colour", 1.0)
+		s.material.set_shader_parameter("reach", reach)
+	elif pic == WINDOWS:
+		_castle_windows()
 	_push(1.0)
 	_scene.modulate.a = 0.0
 	var t := _tw()
@@ -261,6 +269,30 @@ func still(pic: String, panned := false) -> void:
 		pan(0.0)
 	else:
 		t.tween_method(_push, 1.0, 1.03, 25.0)
+
+
+## The castle from below, at night: black towers on a violet haze, and a light in every window.
+func _castle_windows() -> void:
+	_light(world, Vector2(MID.x, 380), Color(0.3, 0.12, 0.55, 0.5), 9.0)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = 5
+	for t: Array in [[400, 340, 70], [870, 300, 80], [500, 230, 110], [760, 180, 100], [612, 150, 140], [330, 440, 640]]:   # left, top, width
+		var tower := Polygon2D.new()
+		tower.color = Color("040306")
+		var spire: float = minf(t[2], 120.0) if t[2] < 300 else 0.0
+		tower.polygon = PackedVector2Array([Vector2(t[0], 620), Vector2(t[0], t[1]), Vector2(t[0] + t[2] / 2.0, t[1] - spire),
+			Vector2(t[0] + t[2], t[1]), Vector2(t[0] + t[2], 620)])
+		world.add_child(tower)
+		for at_y in range(int(t[1]) + 14, 580 if spire == 0.0 else 430, 46):
+			for at_x in range(int(t[0]) + 16, int(t[0] + t[2]) - 14, 38):
+				if dice.randf() < 0.3:
+					continue
+				var w := ColorRect.new()
+				w.color = Color("8a4fd0").darkened(dice.randf() * 0.5)
+				w.position = Vector2(at_x + dice.randf_range(-5, 5), at_y + dice.randf_range(-9, 9))
+				w.size = Vector2(4, dice.randi_range(9, 16))
+				world.add_child(w)
+				_light(world, w.position + w.size / 2, Color(0.45, 0.2, 0.8, 0.3), 0.4)
 
 
 ## Down a tall picture: 0 its top, 1 its foot.

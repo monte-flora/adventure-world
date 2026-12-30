@@ -1,5 +1,5 @@
 {
-  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
+  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx (at its `pitch`) and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black, but castle_windows is drawn by code. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
   "relic_lines": {
     "1": "The lantern, with a Stone hung beside it, is a little heavier than it was.",
     "5": "The handle has left a mark across your palm that no longer fades overnight."
@@ -118,6 +118,35 @@
       {"say": "The Deserter sleeps on."},
       {"pic": "hero_lantern"},
       {"hold": "interact", "seconds": 2.4, "words": "In the morning the Lanternbearer took up the lantern. Nobody was making them.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
+    "vision_1": {"title": "The first shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people"},
+      {"say": "The shrine catches. In its light: the people of this place."},
+      {"say": "Grey, thin, patient, holding cold lamps."},
+      {"say": "They are not monsters. They are prisoners, most of them born to it."}
+    ]},
+    "vision_2": {"title": "The second shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people", "reach": 0.29},
+      {"say": "The same people. Fewer."},
+      {"say": "Cut into the stone: \"{evening} kept its lamps lit for a hundred winters, one wick at a time,"},
+      {"say": "until there were no wicks.\""}
+    ]},
+    "vision_3": {"title": "The third shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people", "reach": 0.18},
+      {"say": "Fewer again."},
+      {"say": "A hundred winters of stolen light, and not one lamp."},
+      {"pic": "castle_windows"},
+      {"say": "You look up at the castle. It burns violet at every window."},
+      {"say": "That is where it went."}
+    ]},
+    "last_forge": {"title": "The Last Forge", "lines": [
+      {"say": "The Last Forge, at the castle gate. Seven Stones in a ring round the lantern."},
+      {"say": "They catch from the ember: eight shares together for the first time since the hammer."},
+      {"say": "They run into one blade. {blade}.", "sfx": "sunfang"},
+      {"pic": "basket"},
+      {"say": "In the forge-flame, one more picture. A woman of {evening} on her knees at the Gate's first crack."},
+      {"say": "She works a basket through into the light. In it a baby, a spark shut in its fist."},
+      {"say": "She does not follow. The crack is not that wide."}
     ]},
     "throne_choice": {"title": "The throne", "music": "", "lines": [
       {"pic": "kneel_old"},

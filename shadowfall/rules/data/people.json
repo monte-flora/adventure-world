@@ -1,5 +1,5 @@
 {
- "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked). 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'moved' puts them elsewhere once its 'if' is true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next', 'pic' (a story picture under the box, on the talk's first node), 'who' (another speaker; \"\" is narration). Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, count_flag:NAME, gloom:N, play:STORY_SCENE (after the talk), open:shop|forge, event:GOAL.",
+ "about": "Everyone in the realm (rules/conversation.gd runs their talk). 'place' is a realm land id (levels/realm/, e.g. emberhold) and a row and column in that land's own file (the nearest open square if it is blocked); with 'mine' (a cave file) the row and column count from that Mine. Who is in umbral_reach stands in the dark realm. 'move' is idle or pace (a few steps to and fro). 'look' is a picture in art/ (sheets/people_<look>). 'gear' is what they carry: items laid over the picture (art/sheets/gear_<item>: spear, staff, hammer, axe, shield, torch, lantern, candle, sword_back, bow, pack). 'role' (shop or smith) opens a shop or the forge. 'show_if' hides them until true. 'moved' puts them elsewhere once its 'if' is true. 'talk' is nodes: 'start' first; each node is a list of variants, the first whose 'if' all pass is used. 'say' pages, 'do' effects, 'choices', 'next', 'pic' (a story picture under the box, on the talk's first node), 'who' (another speaker; \"\" is narration). Conditions: first_time, quest_new|quest_active|quest_done:ID, quest_step:ID:N, has:ITEM:N, stones:N, flag:NAME, gloom:N (the gloom stage is N or more), not:... Effects: start_quest|advance_quest|finish_quest:ID, give|take:ITEM:N, set_flag:NAME, count_flag:NAME, gloom:N, play:STORY_SCENE (after the talk), open:shop|forge, event:GOAL.",
  "people": [
   {
    "id": "maera",
@@ -1507,6 +1507,57 @@
       "say": [
        "I stood at the Gate the night it opened. I ran.",
        "Seven Stones, they say, and it closes. Bring them, and maybe I'll stop running."
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "brother",
+   "name": "Isolde's Brother",
+   "look": "peasant",
+   "gear": [
+    "candle"
+   ],
+   "place": {
+    "land": "umbral_reach",
+    "mine": "shadow/1_the_whisper_hollow.txt",
+    "row": 1,
+    "col": 2
+   },
+   "moved": {
+    "if": "flag:ending:mercy",
+    "place": {
+     "land": "emberhold",
+     "row": 30,
+     "col": 51
+    },
+    "gear": []
+   },
+   "move": "idle",
+   "talk": {
+    "start": [
+     {
+      "if": [
+       "flag:ending:mercy"
+      ],
+      "say": [
+       "It went out on the stair. I carried it up anyway."
+      ]
+     },
+     {
+      "if": [
+       "first_time"
+      ],
+      "say": [
+       "Don't. It's the only one.",
+       "I went into the Mine with a torch and a song. I kept the song.",
+       "They come and sit round it. As you would round a hearth. I can't leave them."
+      ]
+     },
+     {
+      "say": [
+       "Tell Isolde the torch was a poor one."
       ]
      }
     ]

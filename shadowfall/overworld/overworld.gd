@@ -7,7 +7,7 @@ extends Node2D
 ## Walk onto a Mine to play its cave; onto a waystone (L) to light it (heal, respawn point); G on a lit
 ## waystone travels to the next lit one. Ability gates (Y ivy cliff, O rubble, K shadow thorns, water,
 ## gate: lines) stay shut until Game.has_ability(). Tiles: art/sheets/realm_<land> (RealmTiles).
-## People (rules/data/people.json, Person) stand in the light realm's lands: face one and press G
+## People (rules/data/people.json, Person) stand in their realm's lands: face one and press G
 ## (interact) to talk; the talk runs in ui/dialogue_box (music ducked), then may open the shop or forge.
 
 const TILE := LevelFile.TILE
@@ -58,6 +58,8 @@ func _ready() -> void:
 			Game.gloom = float(opts["gloom"]) / 3.0
 		_shot(opts["shot"], opts.get("cell", ""))
 	else:
+		if realm == "nightfall":
+			Story.on_shrines()
 		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
 
 
@@ -361,14 +363,15 @@ func _talk_picture(pic: String) -> CanvasLayer:
 	return layer
 
 
+## Everyone who stands in this realm.
 func _spawn_people() -> void:
-	if realm != "light":
-		return
 	var taken := {}
 	for d: Dictionary in RulesData.get_file("people").get("people", []):
 		var moved: Dictionary = d.get("moved", {})          # somewhere else once its "if" is true
 		if not moved.is_empty() and Conversation.check_condition(moved["if"], false):
 			d = d.merged(moved, true)
+		if (d["place"]["land"] == "umbral_reach") != (realm == "nightfall"):
+			continue
 		var at := person_cell(d, taken)
 		if at.x < 0:
 			push_warning("overworld: no place for %s" % d.get("id"))
@@ -382,13 +385,15 @@ func _spawn_people() -> void:
 	_show_people()
 
 
-## Where a person stands: their land's top-left plus their row and column, or the nearest open square.
+## Where a person stands: their land's top-left (or their `mine`, by its cave file) plus their row and
+## column, or the nearest open square.
 func person_cell(d: Dictionary, taken := {}) -> Vector2i:
 	var pl: Dictionary = d.get("place", {})
 	var id := str(pl.get("land", ""))
 	for key in [id, WorldMap.realm_id(id), WorldMap.names_id(id)]:
 		if world.lands.has(key):
-			var want: Vector2i = world.lands[key].rect.position + Vector2i(int(pl.get("col", 0)), int(pl.get("row", 0)))
+			var from: Vector2i = world.cave_of.find_key(pl["mine"]) if pl.has("mine") else world.lands[key].rect.position
+			var want := from + Vector2i(int(pl.get("col", 0)), int(pl.get("row", 0)))
 			for r in 5:
 				for dy in range(-r, r + 1):
 					for dx in range(-r, r + 1):
