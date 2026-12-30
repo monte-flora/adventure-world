@@ -42,9 +42,6 @@ var heal := LumenHeal.new()                   # Q, standing still: a Lumen charg
 const STOP_HIT := 3
 const STOP_KILL := 6
 const STOP_HURT := 10
-const PREY_NEAR := 20.0                       # squares from the hero a hunted foe comes at, or more ...
-const PREY_FAR := 34.0                        # ... and less, if there is room
-const PREY_TRIES := 12
 const LOOK_AHEAD := 0.12                      # s of the hero's speed the camera leads by
 const LOOK_MAX := 40.0                        # px
 var stop := 0                                 # hit-stop frames left
@@ -499,30 +496,6 @@ func _hurt_edge() -> TextureRect:
 	return r
 
 
-func _spawn_monsters() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7 if realm == "light" else 13
-	var by_land := {}
-	var spots := world.cells.keys()
-	spots.sort()
-	for p in spots:
-		var ch: String = world.cells[p]
-		if ch in "GF" and (p - world.home).length() > 8.0:
-			by_land.get_or_add(world.land(p), []).append(p)
-	var lands := by_land.keys()
-	lands.sort()
-	if realm == "light" and Story.ending() == "mercy":
-		lands.erase("emberhold")              # peace at home
-	for id in lands:
-		var pool: Array = by_land[id]
-		for i in mini(MONSTERS_PER_LAND, pool.size()):
-			var kind := MapMonster.kind_for("umbral_reach" if realm == "nightfall" else id, i)
-			var m := MapMonster.new()
-			m.setup(world, hero, kind, pool[rng.randi_range(0, pool.size() - 1)], rng.randi())
-			_add_monster(m)
-	_send_prey()
-
-
 func _add_monster(m: MapMonster) -> void:
 	m.died.connect(_on_monster_died)
 	monsters.append(m)
@@ -534,6 +507,11 @@ func _on_monster_died(m: MapMonster) -> void:
 	if realm == "light":
 		Quests.event("defeat:%s:%s" % [WorldMap.names_id(world.land(m.born)), m.kind])
 		_send_prey()
+
+
+const PREY_NEAR := 20.0                       # squares from the hero a hunted foe comes at, or more ...
+const PREY_FAR := 34.0                        # ... and less, if there is room
+const PREY_TRIES := 12
 
 
 ## A quest that asks for foes never runs out of them: with none left that you can walk to, one more
@@ -558,6 +536,30 @@ func _send_prey() -> void:
 			m.setup(world, hero, MapMonster.kind_for(id, 0) if hunt[1] == "any" else hunt[1], at, randi())
 			_add_monster(m)
 			break
+
+
+func _spawn_monsters() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7 if realm == "light" else 13
+	var by_land := {}
+	var spots := world.cells.keys()
+	spots.sort()
+	for p in spots:
+		var ch: String = world.cells[p]
+		if ch in "GF" and (p - world.home).length() > 8.0:
+			by_land.get_or_add(world.land(p), []).append(p)
+	var lands := by_land.keys()
+	lands.sort()
+	if realm == "light" and Story.ending() == "mercy":
+		lands.erase("emberhold")              # peace at home
+	for id in lands:
+		var pool: Array = by_land[id]
+		for i in mini(MONSTERS_PER_LAND, pool.size()):
+			var kind := MapMonster.kind_for("umbral_reach" if realm == "nightfall" else id, i)
+			var m := MapMonster.new()
+			m.setup(world, hero, kind, pool[rng.randi_range(0, pool.size() - 1)], rng.randi())
+			_add_monster(m)
+	_send_prey()
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).
