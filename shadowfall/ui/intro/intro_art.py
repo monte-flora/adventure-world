@@ -20,37 +20,39 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "tools"))
 SIZE = (1344, 768)
 UI_ART = os.path.join(HERE, "..", "..", "art", "ui")
 
-STYLE = ("Style: a rough charcoal and ink drawing on grey-brown paper for a sad, epic storybook: heavy black "
+STYLE = ("Style: a rough charcoal and ink drawing on grey-brown paper for a sombre dark fantasy film: heavy black "
          "shadows, scratchy charcoal strokes, smudges, paper grain, drifting ash and dust, almost no colour, only "
-         "greys and dull browns%s. Simple strong shapes, readable for a child, quiet and sad, not frightening, "
-         "no blood, no wounds. No wings, no halo, no religious symbols. No text, no letters, no logos, "
+         "greys and dull browns%s. Strong simple shapes, serious, melancholy and restrained, realistic "
+         "proportions, no gore. No wings, no halo, no religious symbols. No text, no letters, no logos, "
          "no signatures, no watermark, no border, no frame.")
 GOLD = ", with pale warm gold only in the sunlight"
 VIOLET = ", with glowing violet only in the gem and the eyes"
 PRINCE = ("the same young prince as in the picture: the same gentle face, the same long fair wavy hair, the same "
-          "white and gold robes and white cloak, the same clear diamond-shaped gem on his chest")
+          "thin silver circlet, the same white and gold robes and white cloak, the same clear diamond-shaped gem "
+          "on his chest")
 
 # name -> (seed, pictures it is painted from, accent colour, words)
 LAYERS = {
     "prince_sun": (21, [], GOLD,
-                   "A beautiful gentle young prince with a kind face and long fair wavy hair to his shoulders, in "
-                   "simple white and gold robes and a white cloak, one clear diamond-shaped crystal gem on the "
+                   "A beautiful gentle young prince with a kind face and long fair wavy hair to his shoulders, a thin "
+                   "silver circlet on his brow, in simple white and gold robes and a white cloak, one clear diamond-shaped crystal gem on the "
                    "middle of his chest. He stands on the left on a high stone terrace at the edge of a bright "
                    "city of tall towers, seen from the side from the knees up, his face lifted with closed eyes "
                    "into the warm light of a big low sun on the right. Peaceful."),
     "cast_out": (22, ["prince_sun"], GOLD,
-                 "A new scene with " + PRINCE + ". He stands small and alone in the dark foreground on the left, "
-                 "seen from behind and a little to the side, one hand held out towards a huge stone gate on the "
-                 "right. In the gate stands a wall of tall guards, only flat black faceless shapes holding "
-                 "upright spears, with blinding sunlight pouring out behind them. Long shadows fall towards him."),
+                 "A new scene with " + PRINCE + ". He stands alone in the dark foreground on the left, seen from "
+                 "the side and a little behind, both empty hands held out, open, towards a huge stone gate on the "
+                 "right. In the gate stands a wall of tall guards, only flat black faceless shapes, their long "
+                 "spears lowered and pointing at his chest, the nearest spear point touching him, with blinding "
+                 "sunlight pouring out behind them. Long shadows fall towards him."),
     "prince_fall": (23, ["prince_sun"], GOLD,
                     "A new scene with " + PRINCE + ". He falls backwards through endless empty black darkness, "
-                    "seen whole from head to feet in the middle of the picture, arms spread, face turned up, "
+                    "seen whole from head to feet in the middle of the picture, arms spread, face turned up in pain, "
                     "hair and white cloak streaming upwards and tearing into shreds. The background is plain "
                     "pure black, nothing else in the picture."),
     "kneel_1": (24, ["prince_sun"], "",
                 "A new scene with " + PRINCE + ", now dusty and torn. He kneels alone in the middle of the "
-                "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, hands "
+                "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, broken, hands "
                 "on the ground, one thin grey beam of light on him. Ash drifts down."),
     "kneel_2": (25, ["kneel_1", "king"], VIOLET,
                 "The first picture, the same kneeling man in the same place and pose, but years have passed: "

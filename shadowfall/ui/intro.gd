@@ -10,7 +10,7 @@ extends Control
 ## ui/intro/<name>.png (plain stand-ins), or the real paintings in ui/intro/painted/ when they are on
 ## this computer (ui/intro/intro_art.py makes both). The look is charcoal: a shader takes the colour
 ## out of every picture but gold (the sun, the lantern) and violet (the King), and grain lies over it all.
-## Sad and quiet on purpose: nobody is hurt, nothing jumps at the camera.
+## A sombre short film for teens and adults: restraint over gore, silence over explanation.
 
 signal finished
 
