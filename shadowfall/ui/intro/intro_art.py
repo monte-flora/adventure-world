@@ -33,6 +33,7 @@ PRINCE = ("the same young prince as in the picture: the same gentle face, the sa
 
 # name -> (seed, pictures it is painted from, accent colour, words)
 LAYERS = {
+    # (the cross tips of two spires in prince_sun and prince_reach were taken off by hand)
     "prince_sun": (21, [], GOLD,
                    "A beautiful gentle young prince with a kind face and long fair wavy hair to his shoulders, a thin "
                    "silver circlet on his brow, in simple white and gold robes and a white cloak, one clear diamond-shaped crystal gem on the "
@@ -47,15 +48,19 @@ LAYERS = {
                  "ground, stretching from the soldiers across the middle of the picture to the left, their sharp points "
                  "stopping just before his chest. No pike stands upright. His hands hold nothing. His ear is small and "
                  "round."),
-    "prince_fall": (23, ["prince_sun"], GOLD,
-                    "A new scene with " + PRINCE + ". He falls backwards through endless empty black darkness, "
-                    "seen whole from head to feet in the middle of the picture, arms spread, face turned up in pain, "
-                    "hair and white cloak streaming upwards and tearing into shreds. The background is plain "
-                    "pure black, nothing else in the picture."),
+    # (the one in use is then turned 20 degrees, head down)
+    "prince_fall": (52, ["prince_sun"], GOLD,
+                    "The same young prince, the same face, long fair hair, silver circlet, white and gold tunic, white "
+                    "cloak and gem, drawn small and whole in the middle of plain pure black. He has been dropped from a "
+                    "great height and falls backwards: his body is bent like a V seen from the side, hips lowest, both "
+                    "knees and both feet up on the right, both arms and hands reaching up on the left, hair and torn cloak "
+                    "whipping upwards past him. Two legs in white trousers, two arms, no more. Limp, helpless, stricken. "
+                    "Nothing else, only black."),
     "kneel_1": (24, ["prince_sun"], "",
                 "A new scene with " + PRINCE + ", now dusty and torn. He kneels alone in the middle of the "
                 "picture on bare black rock in a huge dark cavern, seen whole from the front, head bowed, broken, hands "
                 "on the ground, one thin grey beam of light on him. Ash drifts down."),
+    # (the crown of the one in use was then repainted, seed 61, from a cut-out of the crown in kneel_3)
     "kneel_2": (34, ["kneel_1", "king"], VIOLET,
                 "The first picture, the same man with the same face, the same long fair wavy hair falling over his "
                 "shoulders and the same thin silver circlet, still kneeling on the same rock in the same dark cave, seen "

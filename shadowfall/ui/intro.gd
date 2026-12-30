@@ -316,7 +316,7 @@ func _shot_fall() -> void:
 	man.centered = true
 	man.position = MID + Vector2(0, -60)
 	man.scale *= 1.0
-	man.rotation = -0.12
+	man.rotation = 0.1
 	var streaks := _sparks(world, Color(0.7, 0.7, 0.72, 0.35), 40, 1.1)      # the dark rushing up past him
 	streaks.position = MID + Vector2(0, 460)
 	streaks.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
@@ -339,8 +339,8 @@ func _shot_fall() -> void:
 	var t := _tw()
 	t.tween_property(sun, "scale", Vector2(0.1, 0.1), 7.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	t.tween_property(sun, "position:y", MID.y - 330, 7.2)
-	# he gets very small, fast at first and then ever slower: far below, and still falling
-	t.tween_property(man, "rotation", 0.75, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# he turns head down and gets very small, fast at first and then ever slower: far below, and still falling
+	t.tween_property(man, "rotation", -0.55, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	for n: Node2D in [man, cloak]:
 		t.tween_property(n, "scale", n.scale * 0.11, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_property(n, "position:y", MID.y + 90, 7.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
