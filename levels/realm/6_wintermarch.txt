@@ -10,117 +10,289 @@ mine: caves/13_the_frozen_falls.txt 31 51
 mine: caves/16_the_glacier_crossing.txt 15 25
 gate: Ashen Stair 41 57 double_jump
 ground: painted
+paint: dirt_road cinder_wastes_ground_trail
 paint: grass wintermarch_ground_snow
 paint: ice wintermarch_ground_ice
 paint: cliff wintermarch_ground_frozen_rock
-forest: wintermarch_snow_pine wintermarch_snow_pine pine
-crags: wintermarch_ice_crag wintermarch_ice_crag crag
-prop: mine_mouth 8 13
+forest: none
+prop: wintermarch_ice_crag_3 1.6 28.8
+prop: wintermarch_tracks 1.6 54.5
+prop: wintermarch_frozen_shrub 1.7 37.1
+prop: wintermarch_snow_drift 1.7 52.7
+prop: wintermarch_snow_drift 1.9 66.5
+prop: wintermarch_snow_drift 2.3 38.7
+prop: wintermarch_snow_drift_2 2.5 36.8
+prop: wintermarch_tracks 2.5 53.6
+prop: wintermarch_snow_pine_2 2.6 14.5
+prop: wintermarch_ice_crag_3 2.6 60.6
+prop: wintermarch_frozen_shrub 2.7 27.5
+prop: wintermarch_frozen_shrub 2.7 71.6
+prop: wintermarch_snow_rock 2.8 13.1
+prop: wintermarch_ice_crag 2.8 35.1
+prop: wintermarch_snow_pine 3 4.7
+prop: wintermarch_snow_drift_3 3.1 39.4
+prop: wintermarch_snow_pine_2 3.2 16.8
+prop: wintermarch_snow_pine_2 3.3 48.9
+prop: wintermarch_snow_drift_2 3.4 22.3
+prop: wintermarch_ice_crag_3 3.7 33.1
+prop: wintermarch_snow_drift_2 3.8 37
+prop: wintermarch_snow_pine_3 3.8 51.3
+prop: wintermarch_snow_pine_2 3.9 12
+prop: wintermarch_snow_pine_3 4 2.7
+prop: wintermarch_snow_drift_2 4.2 39.4
+prop: wintermarch_snow_rock 4.2 50.3
+prop: wintermarch_snow_rock 4.2 60.3
+prop: wintermarch_snow_drift 4.2 73.5
+prop: wintermarch_snow_rock 4.4 4.2
+prop: wintermarch_ice_shards 4.4 34.5
+prop: wintermarch_sled 4.4 53.6
+prop: wintermarch_snow_drift_3 4.6 5.9
+prop: wintermarch_snow_pine 4.6 15.1
+prop: wintermarch_snow_pine_3 4.6 23.8
+prop: wintermarch_snow_drift_3 4.7 12.9
+prop: wintermarch_frozen_shrub 4.9 16.9
+prop: wintermarch_snow_pine 5.2 48.4
+prop: wintermarch_tracks 5.3 35.7
+prop: wintermarch_brazier 5.4 19.4
+prop: wintermarch_snow_drift 5.8 44.8
+prop: wintermarch_ice_crag_3 6 46.4
 prop: mine_mouth 6 64
-prop: mine_mouth 31 51
+prop: wintermarch_tracks 6.3 36.3
+prop: wintermarch_snow_pine_3 6.3 52.2
+prop: wintermarch_snow_drift_2 6.3 53.7
+prop: wintermarch_longhouse 6.4 27.6
+prop: wintermarch_tracks 6.4 35.1
+prop: wintermarch_longhouse 6.4 70
+prop: wintermarch_snow_drift_2 6.5 48.6
+prop: wintermarch_longhouse 6.6 57.4
+prop: wintermarch_ice_shards 7.1 3.6
+prop: wintermarch_snow_pine_2 7.4 50.1
+prop: wintermarch_brazier 7.4 61
+prop: wintermarch_snow_rock 7.6 1.4
+prop: wintermarch_snow_drift_2 7.9 2.7
+prop: mine_mouth 8 13
+prop: wintermarch_brazier 8 67.4
+prop: wintermarch_sled 8.4 31
+prop: wintermarch_ice_shards_2 8.5 4.5
+prop: wintermarch_ice_shards 8.8 3.7
+prop: wintermarch_frozen_shrub_2 9.1 40.9
+prop: wintermarch_rune_stone_2 9.5 41.9
+prop: wintermarch_longhouse 9.6 21.4
+prop: wintermarch_longhouse_2 10 7
+prop: wintermarch_ice_crag 11.4 70.7
+prop: wintermarch_snow_drift_2 12.4 72.6
+prop: wintermarch_snow_drift_3 12.9 10
+prop: wintermarch_ice_shards 13 70.1
+prop: wintermarch_frozen_soldier 13.3 34.5
+prop: wintermarch_ice_shards_2 13.5 47.4
+prop: wintermarch_brazier 13.8 11.4
+prop: wintermarch_tracks 13.8 38.6
+prop: wintermarch_snow_pine_2 14 63.4
+prop: wintermarch_frozen_shrub_2 14.3 9.9
+prop: wintermarch_snow_drift_3 14.3 35.9
+prop: wintermarch_sled 14.4 15.4
+prop: wintermarch_brazier 14.4 21
+prop: wintermarch_bone_pile 14.5 33.5
+prop: wintermarch_ice_shards 14.5 47.6
+prop: wintermarch_tracks 14.6 39.5
+prop: wintermarch_tracks 14.8 38
+prop: wintermarch_snow_drift 14.9 3.6
 prop: mine_mouth 15 25
-prop: wintermarch_ice_fortress 31 9.5
-prop: wintermarch_brazier 37 6
-prop: wintermarch_brazier 37 14
-prop: wintermarch_brazier 35 2
-prop: wintermarch_brazier 28 2
-prop: wintermarch_brazier 28 17
-prop: wintermarch_rune_stone 34 21
-prop: wintermarch_rune_stone 38 3
-prop: wintermarch_rune_stone 38 17
-prop: wintermarch_rune_stone 26 5
-prop: wintermarch_rune_stone 26 15
-prop: wintermarch_longhouse 5.5 21
-prop: wintermarch_longhouse 10.5 23
-prop: wintermarch_longhouse 10 28
-prop: wintermarch_longhouse 13.5 13
-prop: wintermarch_longhouse 12 6
-prop: wintermarch_brazier 5 24
-prop: wintermarch_brazier 8 16
-prop: wintermarch_longhouse 5.5 53
-prop: wintermarch_longhouse 10 58
-prop: wintermarch_brazier 8 61
-prop: wintermarch_brazier 8 67
-prop: wintermarch_longhouse 27 45
-prop: wintermarch_longhouse 27 58
-prop: wintermarch_brazier 31 44
-prop: wintermarch_brazier 31 56
-prop: wintermarch_rune_stone 17 38
-prop: wintermarch_rune_stone 21 64
-prop: wintermarch_rune_stone 17 3
-prop: wintermarch_snow_pine 1 35
-prop: wintermarch_snow_pine 3 41
-prop: wintermarch_snow_pine 11 37
-prop: wintermarch_snow_pine 15 33
-prop: wintermarch_snow_pine 22 55
-prop: wintermarch_snow_pine 20 61
-prop: wintermarch_snow_pine 19 24
-prop: wintermarch_snow_pine 26 16
-prop: wintermarch_snow_pine 38 38
-prop: wintermarch_snow_pine 37 41
-prop: wintermarch_snow_pine 21 3
-prop: wintermarch_snow_pine 26 1
-prop: wintermarch_snow_pine 9 49
-prop: wintermarch_snow_pine 11 46
-prop: wintermarch_snow_pine 36 64
-prop: wintermarch_snow_pine 36 62
-prop: wintermarch_snow_pine 21 72
-prop: wintermarch_snow_pine 20 71
-prop: wintermarch_snow_pine 4 1
-prop: wintermarch_snow_pine 3 3
-prop: wintermarch_ice_crag 36 33
-prop: wintermarch_ice_crag 26 29
-prop: wintermarch_ice_crag 33 56
-prop: wintermarch_ice_crag 16 22
-prop: wintermarch_ice_crag 27 15
-prop: wintermarch_ice_crag 4 34
-prop: wintermarch_ice_crag 24 48
-prop: wintermarch_ice_crag 21 68
-prop: wintermarch_snow_drift 27 22
-prop: wintermarch_snow_drift 17 16
-prop: wintermarch_snow_drift 8 55
-prop: wintermarch_snow_drift 37 46
-prop: wintermarch_snow_drift 23 66
-prop: wintermarch_snow_drift 12 66
+prop: wintermarch_frozen_shrub 15 31
+prop: wintermarch_ice_crag_3 15.2 1.8
+prop: wintermarch_frozen_shrub_2 15.2 30
+prop: wintermarch_snow_pine 15.4 65.3
+prop: wintermarch_snow_rock 15.5 13.5
+prop: wintermarch_longhouse 15.6 7
+prop: wintermarch_snow_drift 15.8 15.5
+prop: wintermarch_snow_pine_2 16 62.2
+prop: wintermarch_tracks 16.1 60.8
+prop: wintermarch_frozen_shrub_2 16.3 29.8
+prop: wintermarch_snow_rock 16.6 2.9
+prop: wintermarch_snow_pine 16.7 63.3
+prop: wintermarch_tracks 16.9 60.7
+prop: wintermarch_frozen_shrub_2 17 61.8
+prop: wintermarch_frozen_shrub 17.1 14.5
+prop: wintermarch_frozen_shrub_2 17.2 6.8
+prop: wintermarch_frozen_shrub_2 17.6 6
+prop: wintermarch_frozen_shrub 17.8 4.2
+prop: wintermarch_snow_pine 17.8 65.6
+prop: wintermarch_snow_rock 18 50.8
+prop: wintermarch_snow_pine_2 18.3 31.2
+prop: wintermarch_snow_drift 18.3 48.8
+prop: wintermarch_snow_drift_2 18.4 12.8
+prop: wintermarch_snow_rock 18.5 61.3
+prop: wintermarch_snow_pine 18.7 40.1
+prop: wintermarch_snow_pine_3 19.1 60.3
+prop: wintermarch_snow_drift_2 19.2 32.2
+prop: wintermarch_snow_pine_3 19.2 63
+prop: wintermarch_snow_pine 19.4 66.9
+prop: wintermarch_snow_pine_2 19.5 29.5
+prop: wintermarch_snow_pine_3 19.7 42.1
+prop: wintermarch_snow_rock 19.8 28.1
+prop: wintermarch_frozen_shrub 19.8 50.7
+prop: wintermarch_snow_rock 20.1 40.6
+prop: wintermarch_frozen_shrub 20.1 59.2
+prop: wintermarch_snow_drift_3 20.1 62.5
+prop: wintermarch_frozen_shrub 20.3 32.9
+prop: wintermarch_snow_drift_3 20.3 38.9
+prop: wintermarch_snow_drift_2 21 59.1
+prop: wintermarch_snow_rock 21 64.2
+prop: wintermarch_snow_rock 21.1 71.4
+prop: wintermarch_snow_pine_3 21.2 19.2
+prop: wintermarch_snow_pine 21.2 65.7
+prop: wintermarch_snow_pine 21.3 30.3
+prop: wintermarch_snow_pine_2 21.5 60.9
+prop: wintermarch_frozen_shrub 22 18.1
+prop: wintermarch_tracks 22 42
+prop: wintermarch_snow_drift_2 22.1 72.8
+prop: wintermarch_frozen_shrub_2 22.3 8.8
+prop: wintermarch_snow_pine_2 22.3 21.5
+prop: wintermarch_snow_pine_3 22.3 63
+prop: wintermarch_snow_drift_2 22.3 65.4
+prop: wintermarch_ice_crag 22.6 10.3
+prop: wintermarch_snow_pine 22.9 16.5
+prop: wintermarch_snow_drift_3 23 64.7
+prop: wintermarch_snow_rock 23.1 15.1
+prop: wintermarch_frozen_shrub_2 23.4 19.3
+prop: wintermarch_snow_pine_2 23.4 61
+prop: wintermarch_ice_crag_3 23.5 12.3
+prop: wintermarch_snow_drift_2 23.6 8.4
+prop: wintermarch_ice_shards 24.2 10.9
+prop: wintermarch_snow_pine 24.5 20.8
+prop: wintermarch_snow_drift_3 24.6 15.7
+prop: wintermarch_tracks 25.1 71
+prop: wintermarch_snow_rock 25.2 66.1
+prop: wintermarch_tracks 25.2 69
+prop: wintermarch_frozen_shrub 25.3 64.6
+prop: wintermarch_ice_crag_3 25.4 31
+prop: wintermarch_snow_pine 25.5 5.4
+prop: wintermarch_snow_pine 25.5 17.7
+prop: wintermarch_snow_drift_2 25.6 19.5
+prop: wintermarch_snow_pine_2 25.9 3.1
+prop: wintermarch_tracks 25.9 69.4
+prop: wintermarch_snow_rock 26.1 67.4
+prop: wintermarch_snow_rock 26.2 1.6
+prop: wintermarch_snow_rock 26.2 50.1
+prop: wintermarch_snow_drift 26.4 65.4
+prop: wintermarch_frozen_shrub_2 27 51.4
+prop: wintermarch_snow_pine 27.8 3.7
+prop: wintermarch_frozen_shrub 27.8 50.3
+prop: wintermarch_snow_drift_2 27.9 1.5
+prop: wintermarch_snow_drift_3 28.2 45.7
+prop: wintermarch_frozen_shrub 28.5 5.2
+prop: wintermarch_spear_fence_2 28.7 32.3
+prop: wintermarch_frozen_soldier 29.1 34.5
+prop: wintermarch_snow_rock 29.3 28.1
+prop: wintermarch_snow_drift_2 29.3 62.9
+prop: wintermarch_longhouse_2 29.4 58
+prop: wintermarch_snow_drift_3 29.5 61.5
+prop: wintermarch_snow_drift 29.6 26.1
+prop: wintermarch_snow_drift_3 30.1 35.9
+prop: wintermarch_rune_stone_2 30.2 17.4
+prop: wintermarch_snow_drift_3 30.2 62.2
+prop: wintermarch_snow_pine 30.2 71.9
+prop: wintermarch_bone_pile 30.3 33.5
+prop: mine_mouth 31 51
+prop: wintermarch_frozen_shrub 31.1 27.3
+prop: wintermarch_snow_pine_3 31.2 73.9
+prop: wintermarch_frozen_soldier 31.6 16.4
+prop: wintermarch_snow_rock 31.6 72.4
+prop: wintermarch_snow_drift_3 31.8 70.7
+prop: wintermarch_frozen_shrub 32.3 28.2
+prop: wintermarch_ice_fortress 32.4 9.5
+prop: wintermarch_frozen_shrub_2 32.7 26.3
+prop: wintermarch_snow_pine_2 32.8 39.3
+prop: wintermarch_frozen_soldier_2 33 18
+prop: wintermarch_snow_drift_3 33.4 4.3
+prop: wintermarch_frozen_shrub 33.9 1.3
+prop: wintermarch_snow_pine_3 34.1 41.9
+prop: wintermarch_frozen_shrub_2 34.2 14.7
+prop: wintermarch_snow_drift_2 34.3 40.5
+prop: wintermarch_brazier 34.4 55.4
+prop: wintermarch_brazier 34.6 5.4
+prop: wintermarch_brazier 34.6 13.8
+prop: wintermarch_snow_pine 34.6 37.8
+prop: wintermarch_bone_pile 34.6 47
+prop: wintermarch_snow_drift_2 34.8 1.6
+prop: wintermarch_rune_stone 34.8 3
+prop: wintermarch_rune_stone 34.8 16.6
+prop: wintermarch_snow_rock 35 24.3
+prop: wintermarch_snow_rock 35.1 61.4
+prop: wintermarch_snow_drift_3 35.4 34.4
+prop: wintermarch_frozen_shrub_2 35.5 14.6
+prop: wintermarch_snow_pine 35.8 62.8
+prop: wintermarch_snow_drift 35.9 73.5
+prop: wintermarch_spear_fence 36 18.4
+prop: wintermarch_frozen_shrub 36.1 16
+prop: wintermarch_tracks 36.1 65
+prop: wintermarch_brazier 36.3 12.4
+prop: wintermarch_snow_drift 36.3 24.3
+prop: wintermarch_rune_stone_2 36.3 30.2
+prop: wintermarch_snow_pine_3 36.4 40.9
+prop: wintermarch_snow_pine_3 36.5 60.7
+prop: wintermarch_frozen_shrub_2 36.7 28.8
+prop: wintermarch_snow_pine 36.8 38.5
+prop: wintermarch_frozen_shrub 36.8 47
+prop: wintermarch_snow_pine 37 43.2
+prop: wintermarch_snow_drift_2 37 63.8
+prop: wintermarch_snow_drift_3 37.3 31.4
+prop: wintermarch_snow_rock 37.4 41.9
+prop: wintermarch_spear_fence_2 37.6 69.8
+prop: wintermarch_snow_rock 37.7 48.7
+prop: wintermarch_frozen_soldier 38 72
+prop: wintermarch_snow_pine 38.4 61.8
+prop: wintermarch_snow_pine_2 38.5 40.2
+prop: wintermarch_snow_drift 38.6 64.1
+prop: wintermarch_rune_stone_2 38.8 49.4
+prop: wintermarch_frozen_shrub 39 42.2
+prop: wintermarch_snow_drift_3 39 73.4
+prop: wintermarch_frozen_shrub_2 39.2 50.8
+prop: wintermarch_bone_pile 39.2 71
+prop: wintermarch_tracks 39.4 23
+prop: wintermarch_snow_drift_2 39.5 65.1
+prop: wintermarch_snow_drift_2 39.9 41.7
+prop: wintermarch_snow_drift_3 39.9 49
+prop: wintermarch_ice_crag_3 40.3 1.4
 XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGX
-XGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIGGGGGGGGX
-XGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGIIXIXGGGGGGGGIIIIIGGGGGGGGGGGGGGIIGGGGGGGGX
-XGIIIGGGXXGGGGGGGGGGGGGGGGGGGGGGGIIXIXGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGGX
-XGIIIGGGGGGGGGGGGIIIIIIGGGGGGGGGGIIGGGGGGGGGGGGGGGGIIGGGGGGGGGGGMGGGGGGGGGGX
-XGIIIGGGGGGGGGGGGIIIIIIGGGGGGGGGGIIGGGGGGGGGGGGGGGGIIGGGGGGGGGGGGGGGGGGGGGGX
-XGIIIGGGGGGGGMGGGIIIIIIGGGGGGGGGGGGGGGGGGGGXGGGGGGGIIGGGGGGGGGGGGGGGGGXXGGGX
-XGIIIGGGGGGGGGGGGIIIIIIGGGGGGGGGGGGGGGGGGGGXGGGGGGGIIGGGGGGGGGGGGGGGGGGGGGGX
-XGIIIGGGGGGGGGGGGGGGGIIGGGGGGGGGGGGGGGGGGGGXXXGGGGGIIGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGIIIX
-XGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIX
-XGGGGGGGGGGGGGGGGIIIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGIIIIIIIGGGGGGGGGGGGGGGGIIIX
-XGGGGGGGGGGGGGGGGIIIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGIIIIIIIGGGGGGGGGGGGGGGGIIIX
-XGGGGGGGGGGGXGGXXIIIIIIIGMGGGGGGGGIIIIIIIGXGGGGGGIIIIIIIGXXGGGGGGGGGGGGGIIIX
-XGGGGGGGGGGGIIIIXIIIIIIIGGGGGGGGGGIIIIIIIGXGGGGGGIIIIIIIGXXGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGIIIIGIIIIIIIIIIGGXXGGGIIIIIIIGGGGGGGGIIIIGGGGGGGGGGGGGGGGGTGGGGX
-XGGGGGGGGGGGIIIIGIIIIIIIIIIGGGGGGGIIIIIIIGGGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGX
-XXXGGGGGGGGGIIIIGIIIIGGGGGGGGGGGGXIIIIIIIGGGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGX
-XXXGGGGGGGGGIIIIGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGIIIIGGGGGGGGGGGGGGGGGXIIIGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGIIIGGGGX
-XGGGGGGGGGGGIIGGGGGGGGGGGGGIIIIIIGIIIGGGGGGIIIIIIGGGGGGGGGGGGGGGGGGGIIIGGGGX
-XGGGGGGGGGGGIIXGGGGGGGGGGGGIIIIIIGIIIGGGGGGIIIIIIGGXXGGGGGGGGGGGGGGGIIIGGGGX
-XGGGGGGGGGGGIIXGGGGGGGGGGGGIIIIIIGIIIGGGGGGIIIIIIGGXXGGGGGGGGGGGGGGGIIIGGGGX
-XGGGGGGGGGGGIIGGGGGGGGGGGGGIIIIIIGIIIGGGGGGIIIIIIGGGGGGGGGGGGGGGGGGGIIIGGGGX
-XGGGGGGGGGGGIIGGGGGGGGGXXGGIIIIIIGIIIGGGGGGIIIIIIGGXXGGGGGGGGGGGGGXXXXGGGGGX
-XGGGGGGGGGGGGGIIIIIGGGGXXGGIIIIIIGGGGGGGGGGIIIIIIGGGGGGGGGIIIGGGGGXXXXGGGGGX
-XGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIGGGGGXXXXGGGGGX
-XGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGXGGIIIGGGGXGGGGGGGGGX
-XGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIIIGGGGGGGGGGGGMGGGGGGGGGGIIIIGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIIIGGGGGGGGGGGGGGGGGGGGGGGIIIIGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGXGXGGGGGGGGGGGIIIIIIGGGGGGGGGGGGGGGGGIIIGGGIIIIGGGGGGGGGX
-XGGGGGGGGGIIIIIIGGGGGGGGGGGGGIIIIIIIIIIGGGGXXXGGGGGGGGGGIIIGGGIIIIGGGGGGGGGX
-XGGGGGGGGGIIIIIIGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGIIIGGGIIIIGGGGXGGGGX
-XGGGGGGGGGGGGIIIGGGGGGGGGGGXXIIIIIGGGGGGGXXGGGGGGGGGGGGGXXXGGGGGGGGGGGGIIIIX
-XGGGGGGGGGLGGIIIGGGGGGGGGGGXXIIIIIGGGGGGGGGGGGGGGGGGGGGGXXXGGGGGIIIIGGGIIIIX
-XGGGGGGGGGGGGIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIGGGIIIIX
-XGGGGGGGGGGGGIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIGGGIIIIX
-XGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGIIIIGGGGGGGGGGGGGGGGXXIIIIGGGIIIIX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGGGXXGGGGGXXXXXXXGGGGGGGGGXXXXXXXGGGGGGGXXXXX
+XXXXXXXXXXXXXGGGXXXXGGGGGXXGGIIIIIIIIIIIIXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGXXX
+XXXGGGXXXXXXXGGGGGGGGGGGGGGGGIIIIIIIIIIIIIXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XXGGGGGXXXXXGGGGGGGGGGGGGGGGGIIIIIIIIIIIIIGXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIIIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGMGGGGGGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGXX
+XGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGIIIIIGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGXXX
+XGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGIIIIIRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGXX
+XGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRIIIIIRRRRRRRRRIIRRRRRRRRRRRRRRRGGGGGGGIIIIGX
+XGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRIIIIIIIRRRRRRIIIIIIIRRGGGGGGGGGGGGGGGIIIIIGX
+XGGGGGGGGGGGGGGGGGRRRRRRRRRRRRGGIIIIIIIIIGGRIIIIIIIIGGGXXXXGGGGGGGGGGIIIIIGX
+XGGGGGGGGGGGGGIGGGGGGGGGGRRGGGGGGIIIIIIIIGGRIIIIIIIIGGXXXXXXXGGGGGGGGIIIIIGX
+XGGGGGGGGGGGGIIGGGGGGGGGRMRGGGGGIIIIIIIIIGGRIIIIIIIIIGXXXXXXXGGGGGGGGIIIIIGX
+XXGGGGGGGGGGGIIIGGGGGGGGRRRGGGGGIIIIIIIIIGGRRIIIIIIIIGGXXXXXGGGGGGGGGIIIIIXX
+XXGGGGGGGGGGIIIIGGGGGGGGRRRGGGGGIIIIIIIIIGGRRRGIIIIIGGGGXXXGGGGGGGGGGGTIIGXX
+XXGGGGGGGGGGIIIIIGGGGGGGRRRGGGGGGGIIIIIGGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
+XXXXXXGGGGGIIIIIIGGGGGGRRRRGGGGGGGIIIIGGGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
+XXXXXXXGGGGGIIIIIGGGGGGRRRRGGGGGGIIIIGGGGGGIIIIGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
+XXXXXXXGGGGGGGIIIGGGGGGRRRRGGGGGGIIIIIGGGGGIIIIIGGGGGXXGGGGGGGGGGGGIIIIGGGXX
+XXXXXXXGGGGGGIIIGGGGGGGRRRRGGGGGGIIIIIGGGGIIIIIIGGGXXXXXGGGGGGGGGGGIIIIIGGXX
+XXXXXXGGGGGGIIIIGGGGGGGRRRRGGGGGGIIIIIGGGGIIIIIIIGXXXXXXXGGGGGGGGGGIIIIIGGXX
+XXGGGGGGGGGGIIIIGGGGGGGRRRXXXGGGIIIIIIGGGIIIIIIIIXXXXXXXXGGGGGGGGGGIIIIIGGXX
+XGGGGGGGGGGGIIIIGGGGGGGRRXXXXXGGGIIIIGGGGIIIIIIIIIGGGGGGGGGGGGGGGGGIIIIIGXXX
+XGGGGGGGGGGGIIIGGGGGGGRRRXXXXXGGGIIIIGGGGGIIIIIIIGGGGGGGGGGGGGGGGGGIIIIIGXXX
+XGGGGGGGGGGGGGGGGGGGGGRRRXXXXGGGGIIIIGGGGGRIIIIIGGGGGGGGGGGGGGGGGXXXXXXXXXXX
+XGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGIIIIIGGGGGRIIIIGGGGGGGGGGGGGGGGGXXXXXXXXXXXX
+XGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGIIIIIIIGGGGRRRGGGGGGGGGGGGGGGGGGGXXXXXXXGGGXX
+XXGGGGGGGGGGGGGGGGGGGGRRRGGGGGIIIIIIIIIGGGRRRRRGGGGGGGGGGGGGGGGGGXXXXGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGRRGGGGGGIIIIIIIIIGGGRRRRRRRRRMGGGGGGGIIIGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGRRGGGGGGIIIIIIIIIGGGGGGRRRRRRRGGGGGGGIIIIGGGGGGGGGGGGX
+XGGGGGGGGRRGGGGGGGGGGRRRGGGGGGGIIIIIIIIGGGGGGGGRRRRRGGGGGGIIIIIGGGGGGGGGGGGX
+XGGGGGGGGRRGGGGGGGGGRRRRGGGGIIIIIIIIIIGGGGGGGGGGGGGRRRGGGGGIIIIIGGIIIIIGGGGX
+XGGGGGGGGRRGGGGGGGGGRRRRGGIIIIIIIIIIGGGGGGGGGGGGGGGGRRRGGGGIIIIIGIIIIIIIGGGX
+XGGGGGGGGRRGGGGGGGGGRRRRGGIIIIIIIIIIGGGGGGGGGGGGGGGGRRRRGGGGIIIIIIIIIIIIGGGX
+XGGGGGGGGRLRRRRGGRRRRRRRGXXXXIIIIIGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGIIIIIIIIGGGX
+XGGGGGGGGRRRRRRRRRRRRRRGXXXXXXXIIGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGIIIIIIIIGGGX
+XGGGGRRRRRRRRRRGGRRRRRRGXXXXXXXGGGXXGGGGGGGGGGXXXGGGGGRRRRRGGGGGIIIIIIIIGGGX
+XGGGGRRRRRRRRRRGGGGGGGGGXXXXXXXXXXXXXGGGGGGGXXXXXGGGGGGGRRRGGGGGIIIIIIGGGGGX
 XXXXXWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
