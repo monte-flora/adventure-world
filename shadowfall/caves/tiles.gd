@@ -14,6 +14,19 @@ const MARK := "SECL"               # start, exit, checkpoint (lantern shrine), l
 const DECOR := "iwf"               # torch, moonlit window, banner
 const AIR := "."
 
+## `format: 3` caves (levels/v3/, cave_v3.gd): their own table. A letter means only this there. Only what
+## the first cave needs so far; the whole list is in docs/teen/redesign/caves_v3.md.
+##   # rock  . air  S way in  E way out  ^ shard bed  - sagging bracket  H root tangle  R hanging root
+##   r pale root (light opens it)  ! loose stalactite  w water  , high-water mark  d silt dam  L floating log
+##   N lantern niche  u seep  T pack  $ ore glint  * the lode  z k c x foes  q a stalactite's stub (only while playing)
+const V3 := ".#SE^-HRr!w,dLNuT$*zkcxq"
+const V3_SOLID := "#rd*q"
+
+
+static func is_v3(lf: LevelFile) -> bool:
+	return lf.setting("format") == "3"
+
+
 ## Every letter a cave may use.
 static func known() -> String:
 	return AIR + SOLID + LEDGE + HAZARD + PICKUP + MONSTER + MOVING + CLIMB + MARK + DECOR
@@ -21,7 +34,7 @@ static func known() -> String:
 
 ## Letters in this level that no rule covers, sorted, no repeats.
 static func unknown(lf: LevelFile) -> PackedStringArray:
-	var k := known()
+	var k := V3 if is_v3(lf) else known()
 	var out := PackedStringArray()
 	for row in lf.rows:
 		for ch in row:

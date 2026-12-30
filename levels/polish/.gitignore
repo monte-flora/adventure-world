@@ -6,9 +6,8 @@
 !*/painted.webp
 # what pixi run local-caves paints a cave from (rock, background, words)
 */local/
-# the cave layer system (shadowfall/caves/LAYERS.md): painted on this Mac; scene.json and art.json are kept
+# the layer system and the v3 kits (shadowfall/tools/cave_layers.py): every picture is made on this Mac, none is kept
 */raw/
 */pieces/
 */layers/
-01_the_easy_moss_cave/painted.webp
-02_the_vine_garden/painted.webp
+[0-9]*_the_taproot/painted.webp

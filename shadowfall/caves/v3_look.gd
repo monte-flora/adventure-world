@@ -1,0 +1,628 @@
+class_name V3Look
+extends Node
+## Draws the natural elements of a `format: 3` cave. An element is a run, not a square: a bed of shards, a
+## curtain of roots, a bank of silt. Pieces overlap, sink into the rock and never end on a square's edge.
+## Pictures: levels/polish/_kit_<kit>/pieces/<name>.png or <name>_1.png, _2, ... (painted here, not in git).
+## A piece without a picture is drawn as a plain shape in the kit's earth colours, so tests and the web run.
+## Layers, back to front: `behind` (under the rock's edge), rock, `over` (behind the Hero), `front` (water),
+## and `rim` over the dark, so what hurts, what helps and foes are always seen.
+
+const T := 32.0
+const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"]}
+const BONE := Color("cfc3a4")
+const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
+const EMBER := Color("e8a04a")
+const DAY := Color("9fb0b8")
+const WATER := Color("1b2a28")
+const RIM := 0.7
+
+var cave                                         # CaveV3
+var ramp: Array[Color] = []
+var behind := Node2D.new()
+var over := Node2D.new()
+var front := Node2D.new()
+var rim := Node2D.new()
+var painted := false                             # CaveLayers shows the rock
+var clock := 0
+var _tex := {}                                   # name -> [textures]
+var _dir := ""
+var _rings: Array = []                           # [point, px, age]
+var _label: Label
+var _label_t := 0
+var _level := {}                                 # water square -> how full it looks, 0..1
+var _curls: Array = []                           # one entry per root patch: its strands
+
+
+func setup(c) -> void:
+	cave = c
+	name = "V3Look"
+	for h in KITS.get(c.level.setting("kit"), KITS["earth"]):
+		ramp.append(Color(h))
+	_dir = (CaveArt.polish_root if CaveArt.polish_root != "" else Paths.level("polish")).path_join("_kit_" + c.level.setting("kit", "earth")).path_join("pieces")
+	var layers = c.get_node_or_null("CaveLayers")
+	painted = layers != null
+	for n in [behind, over, front]:
+		n.material = c.light.painted_material
+	behind.draw.connect(_draw_behind)
+	over.draw.connect(_draw_over)
+	front.draw.connect(_draw_front)
+	rim.draw.connect(_draw_rim)
+	if painted and layers._rock:
+		layers.back.add_child(behind)
+		layers.back.move_child(behind, layers._rock.get_index())
+	else:
+		c.add_child(behind)
+		c.move_child(behind, c.map.get_index())
+	c.add_child(over)
+	c.move_child(over, c.overlay.get_index())
+	c.add_child(front)
+	c.move_child(front, c.hero.get_index() + 1)
+	var above := CanvasLayer.new()
+	above.layer = GloomLight.LAYER + 1
+	above.follow_viewport_enabled = true
+	above.add_child(rim)
+	c.add_child(above)
+	var words := CanvasLayer.new()
+	words.layer = GloomLight.HUD_LAYER
+	_label = Label.new()
+	_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_label.offset_left = -360
+	_label.offset_right = 360
+	_label.offset_top = -92
+	_label.offset_bottom = -50
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label.autowrap_mode = TextServer.AUTOWRAP_WORD
+	_label.add_theme_color_override("font_color", Color("d8c8a8"))
+	_label.add_theme_color_override("font_outline_color", Color("120a08"))
+	_label.add_theme_constant_override("outline_size", 6)
+	_label.visible = false
+	words.add_child(_label)
+	c.add_child(words)
+	for r in c.roots:
+		_curls.append(_strands(r.cells))
+	for w in c.water:
+		_level[w] = 1.0
+	c.add_child(self)
+
+
+func say(words: String) -> void:
+	_label.text = words
+	_label.visible = true
+	_label_t = 300
+
+
+func ring(at: Vector2, tiles: float) -> void:
+	_rings.append([at, tiles * T, 0])
+
+
+## Once a physics frame, from the cave.
+func step() -> void:
+	clock += 1
+	_label_t = maxi(0, _label_t - 1)
+	_label.visible = _label_t > 0
+	_label.modulate.a = minf(1.0, _label_t / 40.0)
+	for r in _rings:
+		r[2] += 1
+	_rings = _rings.filter(func(r): return r[2] < 24)
+	for w in cave.water:
+		_level[w] = minf(1.0, _level.get(w, 0.0) + 1.0 / CaveV3.WATER_ROW)
+	for w in _level.keys():
+		if not cave.water.has(w):
+			_level[w] -= 1.0 / CaveV3.WATER_ROW
+			if _level[w] <= 0.0:
+				_level.erase(w)
+	for n in [behind, over, front, rim]:
+		n.queue_redraw()
+
+
+# ---------------------------------------------------------------- pictures
+
+func pics(n: String) -> Array:
+	if not _tex.has(n):
+		var out := []
+		for f in [n + ".png"] + range(1, 7).map(func(i): return "%s_%d.png" % [n, i]):
+			var p := _dir.path_join(f)
+			if FileAccess.file_exists(p):
+				var img := Image.new()
+				if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
+					out.append(ImageTexture.create_from_image(img))
+		_tex[n] = out
+	return _tex[n]
+
+
+## 0..1, always the same for a square: it picks a variant, a flip, a small shift.
+static func rnd(c: Vector2i, k := 0) -> float:
+	return fposmod(sin(c.x * 12.9898 + c.y * 78.233 + k * 37.719) * 43758.5453, 1.0)
+
+
+## A piece standing on (or `hang`ing from) a point. False when it has no picture yet.
+func stamp(ci: CanvasItem, n: String, at: Vector2, key: Vector2i, o := {}) -> bool:
+	var p := pics(n)
+	if p.is_empty():
+		return false
+	var tex: Texture2D = p[int(rnd(key, 3) * 97.0) % p.size()]
+	var size := tex.get_size() * float(o.get("scale", 1.0))
+	var flip: bool = o.get("flip", rnd(key, 5) > 0.5)
+	ci.draw_set_transform(at, float(o.get("turn", 0.0)), Vector2(-1.0 if flip else 1.0, float(o.get("squash", 1.0))))
+	ci.draw_texture_rect(tex, Rect2(Vector2(-size.x / 2.0, 0.0 if o.get("hang", false) else -size.y), size), false, o.get("tint", Color.WHITE))
+	ci.draw_set_transform(Vector2.ZERO)
+	return true
+
+
+## A root or rope along points: a bark picture bent along it, or a shaded band. w0, w1: width at each end.
+func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: Color, pic := "bark", shift := 0.0) -> void:
+	if pts.size() < 2:
+		return
+	var tex: Texture2D = pics(pic)[0] if not pics(pic).is_empty() else null
+	var v := PackedVector2Array()
+	var uv := PackedVector2Array()
+	var col := PackedColorArray()
+	var idx := PackedInt32Array()
+	var run := shift
+	for i in pts.size():
+		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var n := Vector2(-d.y, d.x)
+		var w := lerpf(w0, w1, float(i) / (pts.size() - 1)) / 2.0
+		if i > 0:
+			run += pts[i].distance_to(pts[i - 1])
+		for k in 4:                                   # across: dark edge, light, body, dark edge
+			var s: float = [1.0, 0.45, -0.35, -1.0][k]
+			v.append(pts[i] + n * w * s)
+			uv.append(Vector2(0.5 - s * 0.5, run / 96.0))
+			col.append(tint.darkened([0.6, 0.0, 0.18, 0.7][k]))
+		if i > 0:
+			var a := (i - 1) * 4
+			for k in 3:
+				idx.append_array([a + k, a + k + 1, a + k + 4, a + k + 1, a + k + 5, a + k + 4])
+	RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, v, col, uv, PackedInt32Array(), PackedFloat32Array(),
+		tex.get_rid() if tex else RID())
+
+
+func runs(ch: String) -> Array:                   # each run of a letter along a row: [first, length]
+	var out := []
+	for r in cave.grid.size():
+		var c := 0
+		while c < cave.grid[r].length():
+			var n := 0
+			while c + n < cave.grid[r].length() and cave.grid[r][c + n] == ch:
+				n += 1
+			if n > 0:
+				out.append([Vector2i(c, r), n])
+			c += maxi(1, n)
+	return out
+
+
+# ---------------------------------------------------------------- behind the rock's edge
+
+func _draw_behind() -> void:
+	if not painted:
+		behind.draw_rect(Rect2(-800, -800, cave.level.width * T + 1600, cave.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35))
+	_tangles(behind)
+	for n in cave.niches:
+		_niche(n)
+	for r in runs("u"):
+		var at := _floor(r[0])
+		if not stamp(behind, "seep", at + Vector2(0, 6), r[0], {"flip": false}):
+			_blob(behind, at + Vector2(0, -8), Vector2(18, 14), ramp[2])
+			behind.draw_line(at + Vector2(0, -30), at + Vector2(0, -6), Color("5e7a78"), 2.0)
+	for d in cave.dams:
+		_dam(d)
+	_shards(behind, Color.WHITE)
+	for b in cave.brackets:
+		_bracket(b)
+	for i in cave.roots.size():
+		_pale(cave.roots[i], _curls[i])
+	for s in cave.stones:
+		_stone(behind, s, Color.WHITE)
+
+
+func _floor(cell: Vector2i) -> Vector2:
+	return Vector2(cell.x * T + T / 2.0, (cell.y + 1) * T)
+
+
+func _blob(ci: CanvasItem, at: Vector2, r: Vector2, c: Color, seed_n := 0) -> void:
+	var p := PackedVector2Array()
+	for i in 14:
+		var a := TAU * i / 14.0
+		p.append(at + Vector2(cos(a), sin(a)) * r * (0.85 + 0.3 * rnd(Vector2i(int(at.x), i), seed_n)))
+	ci.draw_colored_polygon(p, c)
+
+
+func _shards(ci: CanvasItem, tint: Color) -> void:
+	for r in runs("^"):
+		var x0: float = r[0].x * T + 2.0
+		var x1: float = (r[0].x + r[1]) * T - 2.0
+		var y: float = (r[0].y + 1) * T
+		var i := 0
+		var x := x0 + 8.0
+		while x < x1 - 2.0:
+			var key := Vector2i(i, r[0].x)
+			var big := 0.8 + 0.45 * rnd(key, 1)
+			if not stamp(ci, "shard", Vector2(x, y + 9.0), key, {"scale": big, "tint": tint, "turn": (rnd(key, 2) - 0.5) * 0.3}):
+				var h := (16.0 + 12.0 * rnd(key, 1))
+				var lean := (rnd(key, 2) - 0.5) * 12.0
+				var c: Color = [ramp[4], ramp[3], BONE.darkened(0.35)][i % 3]
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 7, y + 6), Vector2(x + lean, y - h), Vector2(x + 7, y + 6)]), Color(c, tint.a))
+				ci.draw_line(Vector2(x - 3, y - h * 0.4), Vector2(x + lean, y - h), Color(BONE, tint.a), 1.5)
+			x += 13.0 + 9.0 * rnd(key, 4)
+			i += 1
+
+
+func _bracket(b: V3Props.Bracket) -> void:
+	var mid: Vector2 = b.position + Vector2(b.width / 2.0, 0)
+	var k: float = b.sag()
+	var turn := k * 0.10
+	var squash := 1.0
+	if not b.up():                                 # tipped: it hangs folded against its root, then springs back
+		var back := clampf(1.0 - float(b.gone_t) / V3Props.Bracket.BACK, 0.0, 1.0)
+		turn = lerpf(1.15, 0.0, back)
+		squash = lerpf(0.8, 1.0, back)
+	var shake := sin(clock * 1.7) * k * 1.2
+	var at := mid + Vector2(shake, 0)
+	var o := {"hang": true, "flip": b.cells[0].x % 2 == 0, "turn": turn, "squash": squash}
+	if pics("bracket").is_empty():
+		behind.draw_set_transform(at, turn, Vector2(1, squash))
+		behind.draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(26, 9), Vector2(8, 18), Vector2(-14, 17), Vector2(-30, 8)]), ramp[4])
+		behind.draw_line(Vector2(-33, 1), Vector2(33, 1), ramp[5], 2.0)
+		behind.draw_set_transform(Vector2.ZERO)
+	else:
+		stamp(behind, "bracket", at - Vector2(0, 3), b.cells[0], o)
+
+
+## Pale roots hang from the roof of their gap to its floor, and curl up out of the light.
+func _strands(cells: Array) -> Array:
+	var x0 := INF
+	var x1 := -INF
+	var y0 := INF
+	var y1 := -INF
+	for c in cells:
+		x0 = minf(x0, c.x * T)
+		x1 = maxf(x1, (c.x + 1) * T)
+		y0 = minf(y0, c.y * T)
+		y1 = maxf(y1, (c.y + 1) * T)
+	var out := []
+	var n := int((x1 - x0) / 6.5)
+	for i in n:
+		var key := Vector2i(i * 7 + int(x0), int(y0))
+		out.append({"x": lerpf(x0 + 3.0, x1 - 3.0, (i + rnd(key)) / n), "top": y0 - 10.0, "len": (y1 - y0 + 14.0) * (0.86 + 0.18 * rnd(key, 1)),
+			"w": 4.0 + 7.0 * pow(rnd(key, 2), 1.6), "wave": 4.0 + 6.0 * rnd(key, 3), "phase": rnd(key, 4) * TAU,
+			"side": 1.0 if rnd(key, 5) > 0.5 else -1.0, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
+	out.sort_custom(func(a, b): return a.shade < b.shade)
+	return out
+
+
+func _pale(r: Dictionary, strands: Array) -> void:
+	for s in strands:
+		var k := smoothstep(s.late, s.late + 0.75, r.open)          # each lets go in its own time
+		var tremble: float = sin(clock * 0.9 + s.phase) * 1.5 if r.open > 0.0 and r.open < 1.0 else 0.0
+		var length: float = lerpf(s.len, s.len * 0.2, k)
+		var pts := PackedVector2Array()
+		var n := 16
+		var p := Vector2(s.x, s.top)
+		var a := PI / 2.0
+		for i in n + 1:
+			pts.append(p + Vector2(tremble * i / n, 0))
+			var t := float(i) / n
+			var bend: float = sin(t * 9.0 + s.phase) * 0.055 * s.wave / 4.0
+			a += bend * (1.0 - k) + k * s.side * 0.42 * t             # a curl: the bend grows to the tip
+			p += Vector2(cos(a), sin(a)) * length / n
+		var c := PALE.lerp(Color("5c5347"), 0.75 - 0.75 * s.shade)
+		strip(behind, pts, s.w, s.w * 0.45, c, "pale")
+		if s.w > 6.0 and k < 0.6:                                    # fine hairs
+			for i in [4, 8, 12]:
+				var q := pts[i]
+				behind.draw_line(q, q + Vector2(s.side * (7.0 + 5.0 * s.shade), 6.0), Color(c, 0.6), 1.0)
+
+
+func _stone(ci: CanvasItem, s: V3Props.Stone, tint: Color) -> void:
+	var shake := (1.0 if (clock / 3) % 2 == 0 else -1.0) if s.warn > 0 and not s.falling else 0.0
+	var top := s.position + Vector2(shake, -V3Props.Stone.SIZE.y / 2.0 - (8.0 if not s.falling else 2.0))
+	if not stamp(ci, "stalactite", top, s.cell, {"hang": true, "tint": tint}):
+		ci.draw_colored_polygon(PackedVector2Array([top + Vector2(-10, 0), top + Vector2(10, 0), top + Vector2(5, 20), top + Vector2(1, 38), top + Vector2(-5, 18)]), Color(ramp[4], tint.a))
+		ci.draw_line(top + Vector2(-8, 11), top + Vector2(7, 14), ramp[0], 1.0)
+	if ci != behind:
+		return
+	if s.warn == 0:                                 # a slow drip marks the loose one
+		var k := fposmod(clock / 90.0 + s.cell.x * 0.3, 1.0)
+		behind.draw_rect(Rect2(s.position + Vector2(-1, 16 + k * k * 220.0), Vector2(2, 3)), Color(DAY, 0.35 * (1.0 - k)))
+	elif not s.falling:                             # a thread of dust, thicker as it goes
+		for i in 14:
+			var k := fposmod(clock * 0.03 + i / 14.0, 1.0)
+			behind.draw_rect(Rect2(s.position + Vector2(sin(i * 5.1) * 5.0, 10 + k * 150.0), Vector2(2, 2)), Color(ramp[5], (1.0 - k) * (0.4 + 0.5 * s.warn / V3Props.Stone.WARN)))
+
+
+func _dam(d: Dictionary) -> void:
+	if d.t > CaveV3.RUMBLE:
+		return
+	var top := INF
+	var low := 0.0
+	for c in d.cells:
+		top = minf(top, c.y * T)
+		low = maxf(low, (c.y + 1) * T)
+	var x: float = d.cells[0].x * T + T / 2.0
+	var shake := sin(clock * 2.1) * 1.5 if d.t > 0 else 0.0
+	if not stamp(behind, "dam", Vector2(x + shake, low + 8.0), d.cells[0], {"flip": false}):
+		behind.draw_colored_polygon(PackedVector2Array([Vector2(x - 20, top - 8), Vector2(x + 14, top - 8), Vector2(x + 18, low - 40), Vector2(x + 24, low + 6), Vector2(x - 20, low + 6)]), ramp[2])
+		for i in 9:
+			var y := lerpf(top, low - 6.0, i / 9.0)
+			behind.draw_line(Vector2(x - 14 + rnd(Vector2i(i, 1)) * 10, y + 6), Vector2(x + 6 + rnd(Vector2i(i, 2)) * 12, y + 2 + rnd(Vector2i(i, 3)) * 8), ramp[3], 3.0)
+	for i in 5:                                     # it weeps at the foot; more with every blow
+		var y := low - 14.0 - i * 9.0
+		if i > 1 + d.hits * 2:
+			break
+		var k := fposmod(clock * 0.02 + i * 0.37, 1.0)
+		behind.draw_line(Vector2(x + 14, y), Vector2(x + 18, minf(low, y + 4 + k * 22.0)), Color(DAY, 0.55), 1.0 + d.hits)
+	if d.hits > 0:
+		behind.draw_polyline(PackedVector2Array([Vector2(x + 12, low - 92), Vector2(x + 4, low - 74), Vector2(x + 13, low - 56), Vector2(x + 2, low - 38), Vector2(x + 9, low - 16)]), ramp[0], 2.5)
+
+
+func _niche(cell: Vector2i) -> void:
+	var at := _floor(cell)
+	if not stamp(behind, "niche", at + Vector2(0, 4), cell, {"flip": false}):
+		_blob(behind, at + Vector2(0, -26), Vector2(17, 22), ramp[0])
+		_blob(behind, at + Vector2(0, -8), Vector2(15, 5), ramp[3])
+		behind.draw_rect(Rect2(at + Vector2(-3, -18), Vector2(6, 8)), BONE.darkened(0.3))
+	if cave.niches[cell]:
+		_flame(behind, at + Vector2(0, -20))
+
+
+func _flame(ci: CanvasItem, at: Vector2) -> void:
+	var f := sin(clock * 0.31) * 1.2 + sin(clock * 0.77) * 0.8
+	for g in 5:
+		ci.draw_circle(at + Vector2(0, -5), 26.0 - g * 5.0, Color(EMBER, 0.05))
+	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 0), at + Vector2(-3, -6), at + Vector2(f, -15 - absf(f)), at + Vector2(3, -6), at + Vector2(4, 0)]), EMBER)
+	ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-2, 0), at + Vector2(f * 0.5, -8), at + Vector2(2, 0)]), Color("ffe6b0"))
+
+
+## Root tangles (H): roots that run down through every square of the patch, cross, and knot together.
+func _tangles(ci: CanvasItem) -> void:
+	var seen := {}
+	for r in runs("H"):
+		if seen.has(r[0]):
+			continue
+		var cell: Vector2i = r[0]
+		var n := 0
+		while cave.letter(cell + Vector2i(0, n)) == "H":
+			for x in r[1]:
+				seen[cell + Vector2i(x, n)] = true
+			n += 1
+		var x0 := cell.x * T
+		var w: float = r[1] * T
+		var y0 := cell.y * T - 8.0
+		var long := n * T + 6.0
+		var many := int(w / 7.0) + 2
+		for i in many:                                # the ropes of it
+			var key := Vector2i(cell.x * 3 + i, cell.y)
+			var pts := PackedVector2Array()
+			var mid := x0 + w * (i + 0.5) / many
+			var steps := int(long / 10.0)
+			for k in steps + 1:
+				var t := float(k) / steps
+				pts.append(Vector2(clampf(mid + sin(t * (5.0 + long / 60.0) + rnd(key) * TAU) * w * 0.24, x0 + 2, x0 + w - 2), y0 + t * long * (0.9 + 0.12 * rnd(key, 1))))
+			strip(ci, pts, 5.0 + 6.0 * rnd(key, 2), 2.5 + 2.0 * rnd(key, 4), ramp[3].lerp(ramp[5], 0.15 + 0.5 * float(i) / many), "bark", rnd(key, 3) * 90.0)
+		var y := y0 + 22.0
+		var j := 0
+		while y < y0 + long - 10.0:                    # loops a hand could hold
+			var key := Vector2i(cell.x, int(y))
+			var a := Vector2(x0 + 2 + 6 * rnd(key), y)
+			var b := Vector2(x0 + w - 2 - 6 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 18.0)
+			var pts := PackedVector2Array()
+			for k in 9:
+				var t := k / 8.0
+				pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (5.0 + 5.0 * rnd(key, 3))))
+			strip(ci, pts, 5.0, 3.5, ramp[4].lerp(ramp[5], 0.4 * rnd(key, 4)), "bark", j * 31.0)
+			y += 21.0 + 12.0 * rnd(key, 5)
+			j += 1
+
+
+# ---------------------------------------------------------------- over the rock, behind the Hero
+
+func _draw_over() -> void:
+	if not painted:
+		_plain_rock()
+	for r in cave.props.get_children():
+		if r is V3Props.Root:
+			_hanging(r)
+	for c in cave.stubs:
+		var at := _floor(c)
+		if not stamp(over, "stub", at + Vector2(0, 5), c, {}):
+			over.draw_colored_polygon(PackedVector2Array([at + Vector2(-19, 4), at + Vector2(-16, -31), at + Vector2(15, -32), at + Vector2(20, 4)]), ramp[3])
+			over.draw_line(at + Vector2(-16, -31), at + Vector2(15, -31), ramp[5], 2.0)
+	for r in runs("T"):
+		if not stamp(over, "pack", _floor(r[0]) + Vector2(0, 4), r[0], {"flip": false}):
+			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
+	for r in runs("*"):
+		_lode(over, r[0], 1.0)
+	_glints(over, 1.0)
+	for l in cave.logs:
+		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
+		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
+		if not stamp(over, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll}):
+			over.draw_set_transform(at, roll)
+			over.draw_rect(Rect2(-32, 0, 64, 20), ramp[2])
+			over.draw_rect(Rect2(-32, 0, 64, 4), ramp[4])
+			over.draw_circle(Vector2(31, 10), 9.0, ramp[3])
+			over.draw_set_transform(Vector2.ZERO)
+	for r in _rings:                                # how far a crash is heard: a ring of dust
+		var k: float = r[2] / 24.0
+		for i in 40:
+			var a := TAU * i / 40.0 + rnd(Vector2i(i, 9))
+			over.draw_rect(Rect2(r[0] + Vector2(cos(a), sin(a)) * r[1] * sqrt(k), Vector2(2, 2)), Color(ramp[5], 0.5 * (1.0 - k)))
+	var ll: Vector2 = cave.lost_light_spot()
+	if ll.x < INF:
+		over.draw_circle(ll, 10.0 + (clock / 10) % 2 * 2, Color(1.0, 0.85, 0.4, 0.35))
+		over.draw_circle(ll, 5.0, Color("ffe08a"))
+
+
+func _hanging(r: V3Props.Root) -> void:
+	var pts := PackedVector2Array([Vector2(0, -12) + r.position])
+	var long := r.length + r.give
+	for i in 15:                                    # it bends a little behind the swing
+		var t := (i + 1) / 15.0
+		var a: float = r.angle * (0.75 + 0.25 * t) + sin(clock * 0.02 + t * 2.0) * 0.012 * t
+		pts.append(r.position + Vector2(sin(a), cos(a)) * long * t + Vector2(sin(t * 14.0) * 2.0, 0))
+	strip(over, pts, 11.0, 6.0, ramp[4].lerp(ramp[5], 0.3), "bark")
+	var tip := pts[-1]
+	for i in 3:
+		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
+
+
+func _glints(ci: CanvasItem, alpha: float) -> void:
+	for r in runs("$"):
+		for i in r[1]:
+			var cell: Vector2i = r[0] + Vector2i(i, 0)
+			var at := _floor(cell) + Vector2(0, -12)
+			if cave.solid(cave.letter(cell + Vector2i.DOWN)):
+				at.y += 14.0
+			if not stamp(ci, "ore", at + Vector2(0, 0), cell, {"tint": Color(1, 1, 1, alpha)}):
+				_blob(ci, at + Vector2(0, -8), Vector2(9, 7), Color(ramp[3], alpha))
+				ci.draw_line(at + Vector2(-5, -6), at + Vector2(4, -11), Color("d8a840", alpha), 2.0)
+			var k := (clock + cell.x * 23) % 90
+			if k < 14:                                # only things to take glint
+				var s := 5.0 * sin(k / 14.0 * PI)
+				var p := at + Vector2(3, -10)
+				ci.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 0.93, 0.7, alpha), 1.0)
+				ci.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 0.93, 0.7, alpha), 1.0)
+
+
+func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
+	var at := _floor(cell)
+	var glow := 0.75 + 0.25 * sin(clock * 0.04)
+	for g in 6:
+		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
+	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
+		for i in 5:
+			var a := -PI / 2.0 + (i - 2) * 0.42
+			var tip := at + Vector2(0, 2) + Vector2(cos(a), sin(a)) * (34.0 - absf(i - 2) * 6.0)
+			var side := Vector2(-sin(a), cos(a)) * 5.0
+			ci.draw_colored_polygon(PackedVector2Array([at + side, tip, at - side]), Color(BONE.lerp(DAY, i / 5.0), alpha))
+
+
+## No painting yet: the rock as one dark mass with an uneven, lighter skin.
+func _plain_rock() -> void:
+	for r in cave.grid.size():
+		for c in cave.grid[r].length():
+			var cell := Vector2i(c, r)
+			if cave.letter(cell) != "#":
+				continue
+			var p := Vector2(cell) * T
+			over.draw_rect(Rect2(p, Vector2(T, T)).grow(0.5), ramp[1].lerp(ramp[0], 0.4))
+			for i in 4:
+				var x := p.x + i * 8.0
+				var e := 4.0 + 5.0 * rnd(Vector2i(c * 4 + i, r))
+				if cave.letter(cell + Vector2i.UP) != "#":
+					over.draw_rect(Rect2(x, p.y, 8.5, e), ramp[3])
+				if cave.letter(cell + Vector2i.DOWN) != "#":
+					over.draw_rect(Rect2(x, p.y + T - e * 0.5, 8.5, e), ramp[2])
+				if cave.letter(cell + Vector2i.LEFT) != "#":
+					over.draw_rect(Rect2(p.x, p.y + i * 8.0, e * 0.7, 8.5), ramp[2])
+				if cave.letter(cell + Vector2i.RIGHT) != "#":
+					over.draw_rect(Rect2(p.x + T - e * 0.7, p.y + i * 8.0, e * 0.7, 8.5), ramp[2])
+
+
+# ---------------------------------------------------------------- water, in front of the Hero
+
+func _draw_front() -> void:
+	for w in _level:
+		var full: float = _level[w]
+		var p := Vector2(w) * T
+		var open := not _level.has(w + Vector2i.UP)
+		var y := p.y + T * (1.0 - full) if open else p.y
+		var deepness := 0.0
+		var up: Vector2i = w
+		while _level.has(up + Vector2i.UP) and deepness < 6.0:
+			up += Vector2i.UP
+			deepness += 1.0
+		var c0 := Color(WATER.lerp(Color("36504c"), clampf(0.5 - deepness * 0.15, 0.0, 1.0)), 0.55 + minf(0.25, deepness * 0.07))
+		var x1 := p.x + T
+		var pts := PackedVector2Array()
+		for i in 5:
+			var x := p.x + i * 8.0
+			pts.append(Vector2(x, y + (sin(x * 0.07 + clock * 0.045) * 1.6 if open else 0.0)))
+		var top := pts.duplicate()
+		pts.append(Vector2(x1, p.y + T))
+		pts.append(Vector2(p.x, p.y + T))
+		if pts[0].y < p.y + T - 1.0 and pts[4].y < p.y + T - 1.0:
+			front.draw_colored_polygon(pts, c0)
+		if open and not cave.solid(cave.letter(w + Vector2i.UP)):
+			front.draw_polyline(top, Color("7d9790", 0.75), 2.0)
+			for i in 5:
+				top[i].y += 5.0
+			front.draw_polyline(top, Color("5f7a74", 0.3), 5.0)
+	_spill()
+
+
+## While the pool drains and the bed fills, water runs from the dam's mouth over the lip and down.
+func _spill() -> void:
+	if cave.draining.is_empty() and cave.filling.is_empty():
+		return
+	for d in cave.dams:
+		if d.t <= CaveV3.RUMBLE or cave.marks.is_empty():
+			continue
+		var low: Vector2i = d.cells[0]
+		for c in d.cells:
+			low = c if c.y > low.y else low
+		var y := (low.y + 1) * T
+		var lip: Vector2i = low
+		while cave.solid(cave.letter(lip + Vector2i(0, 1))) and lip.x < cave.level.width:
+			lip.x += 1
+		var strong := 1.0 if not cave.draining.is_empty() else 0.45
+		for i in 5:
+			var pts := PackedVector2Array()
+			var x := low.x * T - 10.0
+			while x < lip.x * T + 6.0:
+				pts.append(Vector2(x, y - 2.0 - i * 3.0 * strong + sin(x * 0.09 - clock * 0.35 + i) * 2.0))
+				x += 10.0
+			front.draw_polyline(pts, Color(Color("6f8a84"), 0.4 * strong), 4.0)
+		var fall := 0.0
+		var under := lip
+		while not cave.solid(cave.letter(under)) and not cave.water.has(under):
+			under.y += 1
+		fall = under.y * T - y
+		for i in 9:
+			var x := lip.x * T + 2.0 + i * 3.4
+			var pts := PackedVector2Array()
+			for k in 9:
+				var t := k / 8.0
+				pts.append(Vector2(x + 14.0 * sqrt(t) + sin(clock * 0.4 + i + t * 7.0) * 1.5, y - 8.0 + t * (fall + 8.0)))
+			front.draw_polyline(pts, Color(Color("8aa49d"), (0.22 + 0.2 * rnd(Vector2i(i, clock / 4))) * strong), 3.0)
+		for i in 12:                                  # foam where it lands
+			var q := Vector2(lip.x * T + 6.0 + rnd(Vector2i(i, clock / 3)) * 46.0, y + fall - rnd(Vector2i(i, clock / 3), 1) * 12.0)
+			front.draw_circle(q, 1.5 + 2.0 * rnd(Vector2i(i, 4)), Color(0.75, 0.82, 0.78, 0.5 * strong))
+
+
+# ---------------------------------------------------------------- seen through the dark
+
+func _draw_rim() -> void:
+	if cave.light == null or cave.light.darkness() <= 0.0:
+		return
+	var pools: Array = cave.light.screen_pools()
+	var xf: Transform2D = cave.map.get_global_transform_with_canvas()
+	for r in runs("$"):
+		_rim_piece("ore", r[0], pools, xf)
+	for m in cave.monsters.get_children():
+		if m is CaveMonster and m.sprite and m.sprite.sprite_frames:
+			var a := RIM * GloomLight.dark_share(xf * m.position, pools)
+			var tex: Texture2D = m.sprite.sprite_frames.get_frame_texture(m.sprite.animation, m.sprite.frame)
+			if a > 0.02 and tex:
+				var size := tex.get_size()
+				rim.draw_set_transform(m.position + m.sprite.position, 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
+				rim.draw_texture_rect(tex, Rect2(m.sprite.offset - (size / 2.0 if m.sprite.centered else Vector2.ZERO), size), false, Color(m.sprite.modulate, a * 0.7))
+				rim.draw_set_transform(Vector2.ZERO)
+	for r in runs("^"):
+		var a := RIM * GloomLight.dark_share(xf * (_floor(r[0]) + Vector2(r[1] * T / 2.0, -10)), pools)
+		if a > 0.02:
+			_shards(rim, Color(1, 1, 1, a * 0.6))
+	for s in cave.stones:
+		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
+		if a > 0.02:
+			_stone(rim, s, Color(1, 1, 1, a * 0.6))
+
+
+func _rim_piece(n: String, cell: Vector2i, pools: Array, xf: Transform2D) -> void:
+	var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
+	if a > 0.02 and n == "ore":
+		var at := _floor(cell) + Vector2(0, -12)
+		if cave.solid(cave.letter(cell + Vector2i.DOWN)):
+			at.y += 14.0
+		stamp(rim, "ore", at, cell, {"tint": Color(1, 1, 1, a)})

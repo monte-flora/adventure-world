@@ -1,0 +1,585 @@
+class_name CaveV3
+extends CaveScene
+## A `format: 3` cave (levels/v3/, docs/teen/redesign/caves_v3.md): the heavier Hero (HeroSide.FEEL_3), a dim
+## cave the lantern opens, and the natural elements: pale roots that draw back from light, a fungus that sags,
+## loose stalactites, a silt dam with water behind it, a floating log. Letters: CaveTiles.V3.
+## Old caves never come here: Scenes.goto("cave") picks this scene for a file that says `format: 3`.
+
+const DIM := 0.30                                # ink over the whole cave, before the lights
+const LANTERN := 150.0
+const LANTERN_UP := 240.0
+const NICHE_LIGHT := 190.0
+const REACH_UP := 4.0                            # tiles: how far a raised lantern moves things...
+const REACH_NICHE := 5.0                         # ...and a lit niche
+const ROOT_OPEN := 30                            # frames for pale roots to curl away
+const ROOT_DARK := 120                           # unlit this long...
+const ROOT_CREEP := 30                           # ...they creep back this long, then stop you again
+const DAM_HITS := 2
+const RUMBLE := 30                               # the dam trickles and shakes, then goes
+const WATER_ROW := 20                            # frames for a row of water to drain or fill
+const TREAD := 150                               # frames you can tread deep water
+const SPIKE_BOX := Rect2(4, 16, 24, 16)
+const LOUD := 5.0                                # tiles a falling stone is heard
+const LOOK_AHEAD := 1.5 * 32.0
+const LOOK_DOWN := 2.0 * 32.0
+
+var brackets: Array = []
+var stones: Array = []
+var logs: Array = []
+var roots: Array = []                            # {cells, open 0..1, dark}
+var niches := {}                                 # Vector2i -> lit?
+var dams: Array = []                             # {cells, hits, t}
+var water := {}                                  # wet squares (the letters stay as they are)
+var marks: Array[Vector2i] = []                  # where the flood rises to
+var draining: Array = []                         # rows of squares still to dry, top first
+var filling: Array = []                          # rows still to fill, bottom first
+var water_t := 0
+var stubs: Array[Vector2i] = []
+var tread := 0
+var look: V3Look
+var down_t := 0
+var ahead := 0.0
+
+
+## Does this cave file (or test text) say `format: 3`?
+static func wants(a: Dictionary) -> bool:
+	if a.has("text"):
+		return CaveTiles.is_v3(LevelFile.from_text(a["text"]))
+	return str(a.get("file", "")).begins_with("v3/")
+
+
+## The new cave in place of the old one it replaces, once the flag `caves_v3` is on (off for now).
+static func swap(a: Dictionary) -> Dictionary:
+	if not Game.flags.get("caves_v3", false) or not a.has("file"):
+		return a
+	for f in Paths.level_files("v3"):
+		if LevelFile.load_file(Paths.level(f)).setting("replaces") == a["file"]:
+			var b := a.duplicate()
+			b["file"] = f
+			return b
+	return a
+
+
+func build(lf: LevelFile, from_file := "") -> void:
+	super(lf, from_file)
+	hero.feel = HeroSide.FEEL_3
+	light.dim = DIM
+	light.lantern.radius = LANTERN
+	juice.stop_hit = 4
+	cam.position_smoothing_speed = 8.0
+	for p in parallax:
+		p.visible = false                             # the old themes' backdrops
+	for side in [-1.0, 1.0]:                        # the sides of the drawing are rock: only E is a way out
+		var wall := StaticBody2D.new()
+		var s := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(32, lf.height * TILE + 400)
+		s.shape = r
+		wall.position = Vector2(-16.0 if side < 0 else lf.width * TILE + 16.0, lf.height * TILE / 2.0)
+		wall.add_child(s)
+		add_child(wall)
+	_find_things()
+	look = V3Look.new()
+	look.setup(self)
+
+
+func _find_things() -> void:
+	var seen := {}
+	for r in level.height:
+		for c in level.width:
+			var cell := Vector2i(c, r)
+			if seen.has(cell):
+				continue
+			match level.at(c, r):
+				"-", "L":
+					var run: Array[Vector2i] = []
+					while level.at(c + run.size(), r) == level.at(c, r):
+						run.append(cell + Vector2i(run.size(), 0))
+						seen[run[-1]] = true
+					var shelf: V3Props.Shelf
+					if level.at(c, r) == "-":
+						shelf = V3Props.Bracket.new()
+						shelf.setup(self, run)
+						brackets.append(shelf)
+					else:
+						shelf = V3Props.Log.new()
+						shelf.setup(self, cell, run.size())
+						logs.append(shelf)
+						for x in run:
+							set_letter(x, ".")
+					props.add_child(shelf)
+				"!":
+					var s := V3Props.Stone.new()
+					s.setup(self, cell)
+					stones.append(s)
+					props.add_child(s)
+				"r":
+					roots.append({"cells": _patch(cell, "r", seen), "open": 0.0, "dark": 0})
+				"d":
+					dams.append({"cells": _patch(cell, "d", seen), "hits": 0, "t": 0})
+				"N":
+					niches[cell] = false
+				"w":
+					water[cell] = true
+					set_letter(cell, ".")
+				",":
+					marks.append(cell)
+					set_letter(cell, ".")
+	for cell in level.find("*"):                    # the lode in a pool is under water too
+		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
+			water[cell] = true
+
+
+## All squares of one letter that touch.
+func _patch(from: Vector2i, ch: String, seen: Dictionary) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var todo: Array[Vector2i] = [from]
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		if seen.has(p) or level.at(p.x, p.y) != ch:
+			continue
+		seen[p] = true
+		out.append(p)
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			todo.append(p + d)
+	return out
+
+
+# ---------------------------------------------------------------- the grid
+
+func letter(cell: Vector2i) -> String:
+	if cell.y < 0 or cell.y >= grid.size() or cell.x < 0 or cell.x >= grid[cell.y].length():
+		return "#"
+	return grid[cell.y][cell.x]
+
+
+func solid(ch: String) -> bool:
+	return ch != "" and ch in CaveTiles.V3_SOLID
+
+
+func _set_tile(cell: Vector2i, ch: String) -> void:
+	if cell.y < 0 or cell.y >= grid.size() or cell.x < 0 or cell.x >= grid[cell.y].length():
+		return
+	if solid(ch):
+		map.set_cell(cell, 0, Vector2i(0, 0))
+	elif ch == "H" and letter(cell + Vector2i.UP) != "H":
+		map.set_cell(cell, 0, Vector2i(1, 0))          # stand on the top of the roots
+	else:
+		map.erase_cell(cell)
+
+
+## Two tiles, neither drawn: rock, and the top of a root tangle. v3_look.gd draws everything.
+func _tileset() -> TileSet:
+	var ts := TileSet.new()
+	ts.tile_size = Vector2i(TILE, TILE)
+	ts.add_physics_layer()
+	ts.add_physics_layer()
+	ts.set_physics_layer_collision_layer(1, LADDER_LAYER)
+	var src := TileSetAtlasSource.new()
+	src.texture = ImageTexture.create_from_image(Image.create(TILE * 2, TILE, false, Image.FORMAT_RGBA8))
+	src.texture_region_size = Vector2i(TILE, TILE)
+	ts.add_source(src, 0)
+	const H := TILE / 2.0
+	for i in 2:
+		src.create_tile(Vector2i(i, 0))
+		var td := src.get_tile_data(Vector2i(i, 0), 0)
+		td.add_collision_polygon(i)
+		var low := H if i == 0 else -H + 8
+		td.set_collision_polygon_points(i, 0, PackedVector2Array([Vector2(-H, -H), Vector2(H, -H), Vector2(H, low), Vector2(-H, low)]))
+		td.set_collision_polygon_one_way(i, 0, i == 1)
+	return ts
+
+
+func _add_platforms(_col: Color) -> void:
+	pass
+
+
+func _add_ropes() -> void:
+	for c in level.width:
+		for r in level.height:
+			if level.at(c, r) == "R" and level.at(c, r - 1) != "R":
+				var n := 0
+				while level.at(c, r + n) == "R":
+					n += 1
+				var rope := V3Props.Root.new()
+				rope.setup(Vector2(c * TILE + TILE / 2.0, r * TILE), n * TILE)
+				props.add_child(rope)
+
+
+# ---------------------------------------------------------------- what the Hero asks
+
+## Rock you can pull up onto: solid, with room to stand over it.
+func lip_at(cell: Vector2i) -> bool:
+	return letter(cell) in "#q" and not solid(letter(cell + Vector2i.UP)) and not solid(letter(cell + Vector2i(0, -2)))
+
+
+## UP takes hold when your hands are in the roots.
+func ladder_at(h: HeroSide) -> bool:
+	return _holds(h, h.position)
+
+
+func _holds(h: HeroSide, p: Vector2) -> bool:
+	for dy in [-HeroSide.SIZE.y / 2.0 + 3.0, 0.0, HeroSide.SIZE.y / 2.0 - 2.0]:
+		if letter_at(p + Vector2(0, dy)) == "H":
+			return true
+	return false
+
+
+func ladder_x(h: HeroSide) -> float:
+	return h.position.x
+
+
+## Climbing keeps you on the roots, whatever their shape.
+func climb_limit(h: HeroSide, v: Vector2) -> Vector2:
+	if v.x != 0.0 and not _holds(h, h.position + Vector2(v.x / 60.0 + signf(v.x) * 4.0, 0)):
+		v.x = 0.0
+	return v
+
+
+func is_safe_ground(h: HeroSide) -> bool:
+	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
+	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x + HeroSide.SIZE.x / 2.0]:
+		var under := letter_at(Vector2(x, y))
+		if under != "H" and (not solid(under) or under == "r"):
+			return false
+	for cell in cells_in(h.rect().grow(TILE)):
+		if letter(cell) == "^" or water.has(cell):
+			return false
+	return true
+
+
+func landed_on(_h: HeroSide) -> void:
+	pass
+
+
+func heavy_landing(h: HeroSide, fell: float) -> void:
+	juice.dust(h.position + Vector2(0, HeroSide.SIZE.y / 2.0), 10 if fell < 9.0 else 16)
+	juice.shake.add(3, 6)
+
+
+func creak(at: Vector2, n := 4) -> void:
+	Juice.burst(self, at, Color("b7ab8c"), n, 24.0, 0.8, 2.0, 60.0)      # spores
+
+
+## The top of the water over a point (its square or the ones over it), INF when it is dry there.
+func surface(p: Vector2) -> float:
+	var cell := cell_of(p)
+	if not water.has(cell):
+		cell.y += 1                                   # just over it (a log, a floating Hero)
+		if not water.has(cell):
+			return INF
+	while water.has(cell + Vector2i.UP):
+		cell.y -= 1
+	return cell.y * TILE
+
+
+## Feet in the water and chest out.
+func _wading(h: HeroSide) -> bool:
+	return water.has(cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4)))
+
+
+func wade(h: HeroSide) -> float:
+	return 0.6 if _wading(h) else 1.0
+
+
+func wade_jump(h: HeroSide) -> float:
+	return sqrt(0.75) if _wading(h) else 1.0
+
+
+## Over your head: two squares of water or more, and you are in it.
+func deep(h: HeroSide) -> bool:
+	if h.is_on_floor() and h.position.y + HeroSide.SIZE.y / 2.0 - surface(h.position) < TILE + 2.0:
+		return false                                  # standing in the shallows, or on the log
+	var cell := cell_of(h.position + Vector2(0, 8))
+	return water.has(cell) and (water.has(cell + Vector2i.DOWN) or water.has(cell + Vector2i.UP))
+
+
+# ---------------------------------------------------------------- light
+
+## Everything that throws light now: [point, reach in tiles].
+func lights() -> Array:
+	var out := []
+	for n in niches:
+		if niches[n]:
+			out.append([cell_rect(n).get_center(), REACH_NICHE])
+	if hero.raised >= 1.0:
+		out.append([hero.position, REACH_UP])
+	return out
+
+
+func lit(cell: Vector2i) -> bool:
+	var to := cell_rect(cell).get_center()
+	for l in lights():
+		if to.distance_to(l[0]) <= l[1] * TILE and clear_line(l[0], to):
+			return true
+	return false
+
+
+## No rock between: pale roots let light through.
+func clear_line(a: Vector2, b: Vector2) -> bool:
+	var n := int(a.distance_to(b) / 6.0) + 1
+	for i in range(1, n):
+		var ch := letter_at(a.lerp(b, float(i) / n))
+		if solid(ch) and ch != "r":
+			return false
+	return true
+
+
+func _tick_roots() -> void:
+	for r in roots:
+		if r.cells.any(lit):
+			r.dark = 0
+			r.open = minf(1.0, r.open + 1.0 / ROOT_OPEN)
+			if r.open >= 1.0:
+				_root_letters(r, ".")
+			continue
+		if r.open <= 0.0:
+			continue
+		r.dark += 1
+		if r.dark <= ROOT_DARK:
+			continue
+		if r.open > 0.7 and r.cells.any(func(c): return cell_rect(c).grow(2.0).intersects(hero.rect())):
+			r.open = maxf(0.7, r.open - 1.0 / ROOT_CREEP)      # the tips tremble; they wait for you to go
+			continue
+		if r.open <= 0.7 and r.cells.any(func(c): return cell_rect(c).grow(2.0).intersects(hero.rect())):
+			r.open = 0.7
+			continue
+		r.open = maxf(0.0, r.open - 1.0 / ROOT_CREEP)
+		if r.open <= 0.0:
+			_root_letters(r, "r")
+
+
+func _root_letters(r: Dictionary, ch: String) -> void:
+	if letter(r.cells[0]) != ch:
+		for c in r.cells:
+			set_letter(c, ch)
+
+
+func light_niche(cell: Vector2i) -> void:
+	if not niches[cell]:
+		niches[cell] = true
+		light.add_crystal(self, cell_rect(cell).get_center() - Vector2(0, 8), NICHE_LIGHT)
+		Juice.burst(self, cell_rect(cell).get_center(), Color("e8a04a"), 10, 40.0, 0.7, 2.0, -40.0)
+	if checkpoint != _cell_spot(cell):
+		checkpoint = _cell_spot(cell)
+		Game.hearts = Game.max_hearts
+		Game.changed.emit()
+		Game.save()
+
+
+# ---------------------------------------------------------------- falling rock and sound
+
+func loud(at: Vector2, tiles: float) -> void:
+	look.ring(at, tiles)
+	for s in stones:
+		if s.position.distance_to(at) <= tiles * TILE:
+			s.loose()
+
+
+func stone_landed(s: V3Props.Stone, cell: Vector2i) -> void:
+	stones.erase(s)
+	s.queue_free()
+	set_letter(cell, "q")
+	stubs.append(cell)
+	var r := cell_rect(cell)
+	if r.intersects(hero.rect()):                    # it fell on you: beside it, not inside it
+		var side := 1.0 if hero.position.x >= r.get_center().x else -1.0
+		if solid(letter(cell + Vector2i(int(side), 0))):
+			side = -side
+		hero.position.x = r.get_center().x + side * (TILE / 2.0 + HeroSide.SIZE.x / 2.0 + 1.0)
+	juice.chips(Vector2(r.get_center().x, r.position.y + 8), Color("8f7350"))
+	juice.dust(Vector2(r.get_center().x, r.end.y), 14)
+	juice.shake.add(4, 8)
+	loud(r.get_center(), LOUD)
+
+
+# ---------------------------------------------------------------- the dam and the water
+
+func _hit_dam(cell: Vector2i) -> void:
+	for d in dams:
+		if cell in d.cells and d.t == 0 and "dam" not in hero.attack_hits:
+			hero.attack_hits.append("dam")
+			d.hits += 1
+			juice.chips(cell_rect(cell).get_center(), Color("6b4e33"))
+			juice.shake.add(2, 5)
+			if d.hits >= DAM_HITS:
+				d.t = 1
+
+
+func _tick_water() -> void:
+	for d in dams:
+		if d.t == 0 or d.t > RUMBLE:
+			continue
+		d.t += 1
+		if d.t % 6 == 0:
+			juice.shake.add(1, 4)
+		if d.t > RUMBLE:
+			_burst(d)
+	if draining.is_empty() and filling.is_empty():
+		return
+	water_t += 1
+	if water_t < WATER_ROW:
+		return
+	water_t = 0
+	if not draining.is_empty():
+		for c in draining.pop_front():
+			water.erase(c)
+	if not filling.is_empty():
+		for c in filling.pop_front():
+			water[c] = true
+
+
+func _burst(d: Dictionary) -> void:
+	var low := 0
+	for c in d.cells:
+		low = maxi(low, c.y)
+		set_letter(c, ".")
+		juice.chips(cell_rect(c).get_center(), Color("4a3423"))
+	juice.shake.add(5, 14)
+	var pool := {}
+	var todo: Array[Vector2i] = []
+	for c in d.cells:
+		for n in [Vector2i.LEFT, Vector2i.RIGHT]:
+			todo.append(c + n)
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		if water.has(p) and not pool.has(p) and p.y <= low:
+			pool[p] = true
+			for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				todo.append(p + n)
+	draining = _rows(pool, false)
+	var bed := {}
+	if not marks.is_empty():
+		todo = marks.duplicate()
+		var top: int = marks.map(func(m): return m.y).min()
+		while not todo.is_empty():
+			var p: Vector2i = todo.pop_back()
+			if p.y >= top and not bed.has(p) and not solid(letter(p)):
+				bed[p] = true
+				for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+					todo.append(p + n)
+	filling = _rows(bed, true)
+	water_t = 0
+
+
+func _rows(cells: Dictionary, bottom_first: bool) -> Array:
+	var by := {}
+	for c in cells:
+		by.get_or_add(c.y, []).append(c)
+	var ys := by.keys()
+	ys.sort()
+	if bottom_first:
+		ys.reverse()
+	return ys.map(func(y): return by[y])
+
+
+func _tick_tread() -> void:
+	tread = tread + 1 if deep(hero) and hero.state != HeroSide.CLIMB else 0
+	if tread >= TREAD:
+		tread = 0
+		_hazard(hero.position)
+
+
+# ---------------------------------------------------------------- every frame
+
+func _physics_process(dt: float) -> void:
+	super(dt)
+	if hero == null or leaving:
+		return
+	if not juice.stopped():
+		for s in brackets + logs + stones.duplicate():
+			s.tick()
+		_tick_roots()
+		_tick_water()
+		_tick_tread()
+	var r := lerpf(LANTERN, LANTERN_UP, hero.raised)
+	if tread > 90:
+		r *= 0.55 + 0.15 * sin(clock * 0.9)              # the lantern gutters: get out
+	light.lantern.radius = r
+	_look_about()
+	if look:
+		look.step()
+
+
+## The camera leans the way you face; hold DOWN on the ground to look down.
+func _look_about() -> void:
+	down_t = down_t + 1 if hero.iy > 0.5 and hero.is_on_floor() and absf(hero.velocity.x) < 5.0 else 0
+	ahead = lerpf(ahead, hero.facing * LOOK_AHEAD, 0.08)
+	cam.position = Vector2(ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else 0.0, 0.1))
+
+
+func _touch() -> void:
+	var r := hero.rect()
+	var inner := r.grow(-3.0)
+	var ll := lost_light_spot()
+	if ll.x < INF and inner.intersects(Rect2(ll - Vector2.ONE * TILE / 2.0, Vector2.ONE * TILE)):
+		Vitals.recover_lost_light()
+	for cell in cells_in(r.grow(2.0)):
+		var ch := letter(cell)
+		var cr := cell_rect(cell)
+		if ch == "*":
+			if r.grow(1.0).intersects(cr):
+				_take(cell, ch)
+			continue
+		if not inner.intersects(cr):
+			continue
+		match ch:
+			"E":
+				leave()
+				return
+			"N":
+				light_niche(cell)
+			"$", "T":
+				_take(cell, ch)
+			"u":
+				if Game.hearts < Game.max_hearts and not springs.has(cell):
+					Game.hearts = Game.max_hearts
+					springs[cell] = SPRING_REFILL
+					Game.changed.emit()
+			"^":
+				if inner.intersects(Rect2(cr.position + SPIKE_BOX.position, SPIKE_BOX.size)):
+					_hazard(cr.get_center())
+					return
+	for m in monsters.get_children():
+		if m is CaveMonster and m.rect().intersects(inner):
+			hurt_hero(m.position, 1)
+
+
+func _take(cell: Vector2i, ch: String) -> void:
+	super(cell, ch)
+	var at := cell_rect(cell).get_center()
+	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 8 if ch == "$" else 18, 50.0, 0.6, 2.0, 80.0)
+	if ch == "*" and level.setting("replaces") != "":
+		Game.flags["cave_done:" + level.setting("replaces")] = true      # a save moves between the old cave and this one
+		Game.save()
+	if ch == "T" and level.setting("pack") != "":
+		look.say(level.setting("pack"))
+
+
+func _strike(cell: Vector2i) -> bool:
+	match letter(cell):
+		"d":
+			_hit_dam(cell)
+		"*":
+			if cell not in hero.attack_hits:
+				hero.attack_hits.append(cell)
+				_take(cell, "*")
+		"!":
+			for s in stones:
+				if s.cell == cell:
+					s.loose()
+		"^":
+			return true
+	return false
+
+
+func dig() -> void:
+	pass
+
+
+func flare() -> void:
+	pass
+
+
+func _draw_overlay() -> void:
+	pass

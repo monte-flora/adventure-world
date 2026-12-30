@@ -51,7 +51,41 @@ const LADDER_LAYER := 4                          # ladder tops (CaveScene.LADDER
 const SIZE := Vector2(20, 28)
 const DUST_SPEED := 8.0 * T                      # landing faster than this kicks up dust
 
-enum { NORMAL, CLIMB, ROPE, DASH, POUND }
+## How the Hero moves, in one place. FEEL_2 is every old cave: the constants above. FEEL_3 is heavier and
+## can pull up onto a lip; only `format: 3` caves (cave_v3.gd) set it. Tiles, seconds and frames at 60 fps.
+const FEEL_2 := {
+	"run": RUN_SPEED, "run_frames": RUN_FRAMES, "stop_frames": STOP_FRAMES, "air": AIR_CONTROL, "ice": ICE_CONTROL,
+	"gravity": GRAVITY, "jump": JUMP_SPEED, "fall": FALL_GRAVITY, "apex": APEX_GRAVITY, "max_fall": MAX_FALL,
+	"double_jump": DOUBLE_JUMP_HEIGHT, "dash": DASH_SPEED, "dash_frames": DASH_FRAMES, "dash_cooldown": DASH_COOLDOWN,
+	"wall_slide": WALL_SLIDE, "wall_out": WALL_JUMP_OUT, "wall_up": WALL_JUMP_UP, "wall_climb": WALL_CLIMB_SPEED,
+	"pogo": POGO_SPEED, "startup": ATTACK_STARTUP, "active": ATTACK_ACTIVE, "recovery": ATTACK_RECOVERY,
+	"climb_up": CLIMB_SPEED, "climb_down": CLIMB_SPEED, "climb_side": CLIMB_SPEED * 0.6,
+	"mantle": 0, "land_from": INF, "land_far": INF, "land_frames": 0, "land_far_frames": 0,
+}
+const FEEL_3 := {
+	"run": 6.5 * T, "run_frames": 8, "stop_frames": 6, "air": 0.6, "ice": 0.25,
+	"gravity": 2.0 * 2.8 * T / (0.35 * 0.35),      # jump: 2.8 tiles in 0.35 s, measured 2.69 (see test_v3_feel.gd)
+	"jump": 2.0 * 2.8 * T / 0.35, "fall": 1.8, "apex": 0.7, "max_fall": 22.0 * T,
+	"double_jump": 2.0, "dash": 26.0 * T, "dash_frames": 10, "dash_cooldown": 21,
+	"wall_slide": 2.0 * T, "wall_out": 8.0 * T, "wall_up": 14.0 * T, "wall_climb": 2.5 * T,
+	"pogo": 14.5 * T, "startup": 3, "active": 5, "recovery": 9,
+	"climb_up": 3.5 * T, "climb_down": 4.5 * T, "climb_side": 2.5 * T,
+	"mantle": 14,                                  # frames to pull up onto a lip (0: can't)
+	"land_from": 5.0, "land_far": 9.0,             # a fall of this many tiles is a heavy landing...
+	"land_frames": 8, "land_far_frames": 14,       # ...and you crouch this long (a buffered jump still fires)
+}
+const MANTLE_UNDER := 8.0                        # grab when the box's top is this far under a lip...
+const MANTLE_OVER := 12.0                        # ...to this far over it...
+const MANTLE_RISE := 2.0 * T                     # ...and you aren't rising faster than this
+const MANTLE_CHANGE := 4                         # DOWN or away in the first frames lets go
+const RAISE_WAIT := 8                            # v3: hold tool this long, and the lantern goes up...
+const RAISE_GROW := 12                           # ...over this many frames
+const RAISE_LOWER := 6
+
+const TREAD_SINK := 2.0 * T
+const TREAD_DRIFT := 1.5 * T                     # so 150 frames of treading take you 3.7 tiles: to the roots
+
+enum { NORMAL, CLIMB, ROPE, DASH, POUND, MANTLE }
 
 var cave                                         # the CaveScene, or null
 var state := NORMAL
@@ -74,6 +108,14 @@ var rope: Node = null
 var rope_grab_cool := 0
 var safe_spot := Vector2.ZERO                    # last safe ground (hazards put you back here)
 var was_rising_held := false
+var feel := FEEL_2
+var mantle_t := 0                                # frames into the pull-up
+var mantle_from := Vector2.ZERO
+var mantle_to := Vector2.ZERO
+var fall_top := INF                              # the highest point since you left the ground
+var crouch := 0                                  # frames left of a heavy landing
+var tool_t := 0                                  # frames tool has been held
+var raised := 0.0                                # 0 the lantern at your side .. 1 held up (v3)
 # input for this physics tick (set by the keyboard/gamepad, or by a test)
 var ix := 0.0
 var iy := 0.0
@@ -82,6 +124,7 @@ var jump_held := false
 var attack_pressed := false
 var dash_pressed := false
 var tool_pressed := false
+var tool_held := false
 var interact_pressed := false
 var sprite: AnimatedSprite2D
 
@@ -124,6 +167,11 @@ func _animate() -> void:
 		anim = "dash"
 	elif state == POUND:
 		anim = "pogo"
+	elif state == MANTLE:
+		anim = "climb" if mantle_t < feel.mantle * 0.7 else "crawl"
+	elif crouch > 0 and is_on_floor():
+		anim = "crawl"
+		sprite.speed_scale = 0.0
 	elif state == CLIMB or state == ROPE:
 		anim = "climb"
 		sprite.speed_scale = 1.0 if velocity.length() > 1.0 or state == ROPE else 0.0
@@ -159,6 +207,7 @@ func _read_input() -> void:
 	attack_pressed = Input.is_action_just_pressed("attack")
 	dash_pressed = Input.is_action_just_pressed("dash")
 	tool_pressed = Input.is_action_just_pressed("tool")
+	tool_held = Input.is_action_pressed("tool")
 	interact_pressed = Input.is_action_just_pressed("interact")
 
 
@@ -189,6 +238,8 @@ func step(dt: float) -> void:
 	var steer := ix if hurt_lock == 0 else 0.0
 	if absf(steer) > 0.1:
 		facing = 1 if steer > 0 else -1
+	if feel.mantle > 0:
+		_raise_step()
 	_attack_step()
 	if cave and interact_pressed:
 		cave.dig()
@@ -203,6 +254,8 @@ func step(dt: float) -> void:
 			_dash_step()
 		POUND:
 			_pound_step()
+		MANTLE:
+			_mantle_step(steer)
 		_:
 			_normal_step(steer, dt)
 	buffer = maxi(0, buffer - 1)
@@ -217,9 +270,14 @@ func _normal_step(steer: float, dt: float) -> void:
 		if cave and cave.is_safe_ground(self):
 			safe_spot = position
 	# ladders and vines: UP grabs one you touch; DOWN grabs it in the air, or climbs down from its top
-	if cave and hurt_lock == 0 and ((iy < -0.5 and cave.ladder_at(self))
+	if cave and hurt_lock == 0 and raised == 0.0 and ((iy < -0.5 and cave.ladder_at(self))
 			or (iy > 0.5 and ((on_floor and cave.ladder_below(self)) or (not on_floor and cave.ladder_at(self))))):
 		_grab_ladder()
+		return
+	if feel.mantle > 0 and cave and cave.deep(self):
+		_tread_step(steer)
+		return
+	if feel.mantle > 0 and not on_floor and _try_mantle(steer):
 		return
 	# dash (Wraithstep), and the heavy slam (Kingsfall) as DOWN+dash in the air
 	if dash_pressed and hurt_lock == 0:
@@ -229,19 +287,19 @@ func _normal_step(steer: float, dt: float) -> void:
 			return
 		if _has("dash") and dash_cool == 0 and not dash_used:
 			state = DASH
-			dash_left = DASH_FRAMES
+			dash_left = feel.dash_frames
 			dash_used = not on_floor
-			velocity = Vector2(facing * DASH_SPEED, 0)
+			velocity = Vector2(facing * feel.dash, 0)
 			return
 	# run
-	var target := steer * RUN_SPEED
-	var accel := RUN_SPEED / (RUN_FRAMES / 60.0)
+	var target: float = steer * feel.run * _slowed()
+	var accel: float = feel.run / (feel.run_frames / 60.0)
 	if absf(target) < absf(velocity.x) or signf(target) != signf(velocity.x):
-		accel = RUN_SPEED / (STOP_FRAMES / 60.0)
+		accel = feel.run / (feel.stop_frames / 60.0)
 	if not on_floor:
-		accel *= AIR_CONTROL
+		accel *= feel.air
 	elif cave and cave.floor_letter(self) == "I":
-		accel *= ICE_CONTROL
+		accel *= feel.ice
 	if wall_lock > 0 and signf(target) == -signf(velocity.x):
 		target = velocity.x
 	velocity.x = move_toward(velocity.x, target, accel * dt)
@@ -253,17 +311,17 @@ func _normal_step(steer: float, dt: float) -> void:
 			wall_dir = d
 			dash_used = false
 	# jumps
-	if buffer > 0:
+	if buffer > 0 and raised == 0.0:
 		if coyote > 0:
-			_jump(JUMP_SPEED)
+			_jump(feel.jump * (cave.wade_jump(self) if cave and cave.has_method("wade_jump") else 1.0))
 		elif wall_dir != 0:
-			velocity.x = -wall_dir * WALL_JUMP_OUT
+			velocity.x = -wall_dir * feel.wall_out
 			facing = -wall_dir
 			wall_lock = WALL_LOCK
-			_jump(WALL_JUMP_UP)
+			_jump(feel.wall_up)
 		elif _has("double_jump") and not air_jump_used:
 			air_jump_used = true
-			_jump(sqrt(2.0 * GRAVITY * DOUBLE_JUMP_HEIGHT * T))
+			_jump(sqrt(2.0 * feel.gravity * feel.double_jump * T))
 	# short hop: let go of jump while rising
 	if was_rising_held and not jump_held and velocity.y < 0.0:
 		velocity.y *= JUMP_CUT
@@ -271,19 +329,21 @@ func _normal_step(steer: float, dt: float) -> void:
 	# gravity
 	var g := 1.0
 	if velocity.y > 0.0:
-		g = FALL_GRAVITY
+		g = feel.fall
 	elif absf(velocity.y) < APEX_SPEED and jump_held:
-		g = APEX_GRAVITY
-	velocity.y = minf(MAX_FALL, velocity.y + GRAVITY * g * dt)
+		g = feel.apex
+	velocity.y = minf(feel.max_fall, velocity.y + feel.gravity * g * dt)
 	if wall_dir != 0:
-		velocity.y = minf(velocity.y, WALL_SLIDE)
+		velocity.y = minf(velocity.y, feel.wall_slide)
 	# climbing wall (%): hold UP (and toward it) to climb
 	if iy < -0.5 and absf(steer) > 0.1 and is_on_wall() and cave and buffer == 0:
 		var d := -int(signf(get_wall_normal().x))
 		if d == int(signf(steer)) and cave.wall_letter(self, d) == "%":
-			velocity.y = -WALL_CLIMB_SPEED
+			velocity.y = -feel.wall_climb
 	var fall_speed := velocity.y
 	move_and_slide()
+	if feel.mantle > 0:
+		_weigh_landing(on_floor)
 	if not is_on_floor():
 		coyote = maxi(0, coyote - 1)
 	elif cave:
@@ -296,6 +356,90 @@ func _normal_step(steer: float, dt: float) -> void:
 			rope = r
 			state = ROPE
 			r.grab(self)
+
+
+## v3: how much slower you run now: the lantern held up, a heavy landing, wading.
+func _slowed() -> float:
+	if feel.mantle == 0:
+		return 1.0
+	return (0.0 if crouch > 0 else 1.0) * lerpf(1.0, 0.5, raised) * (cave.wade(self) if cave and cave.has_method("wade") else 1.0)
+
+
+## v3: hold tool and the lantern goes up; its light then reaches further and moves things (cave_v3.gd).
+func _raise_step() -> void:
+	tool_t = tool_t + 1 if tool_held and hurt_lock == 0 and state == NORMAL and is_on_floor() else 0
+	if tool_t > RAISE_WAIT:
+		raised = minf(1.0, raised + 1.0 / RAISE_GROW)
+	else:
+		raised = maxf(0.0, raised - 1.0 / RAISE_LOWER)
+
+
+## v3: a long fall lands heavily: a short crouch, a thud, never a heart.
+func _weigh_landing(was_on_floor: bool) -> void:
+	crouch = maxi(0, crouch - 1)
+	if not is_on_floor():
+		fall_top = minf(fall_top, position.y)
+		return
+	var fell := (position.y - fall_top) / T
+	fall_top = position.y
+	if was_on_floor or fell < feel.land_from:
+		return
+	crouch = feel.land_far_frames if fell >= feel.land_far else feel.land_frames
+	velocity.x = 0.0
+	if cave and cave.has_method("heavy_landing"):
+		cave.heavy_landing(self, fell)
+
+
+## v3: in the air, steering at rock whose lip is at your hands: pull up onto it.
+func _try_mantle(steer: float) -> bool:
+	if cave == null or raised > 0.0 or hurt_lock > 0 or absf(steer) < 0.3 or iy > 0.5 or velocity.y < -MANTLE_RISE:
+		return false
+	var d := 1 if steer > 0.0 else -1
+	if not test_move(global_transform, Vector2(d * 3.0, 0)):
+		return false
+	var top := position.y - SIZE.y / 2.0
+	var lip := roundf((top + (MANTLE_OVER - MANTLE_UNDER) / 2.0) / T) * T
+	if top - lip > MANTLE_UNDER or lip - top > MANTLE_OVER:
+		return false
+	var x := position.x + d * (SIZE.x / 2.0 + 4.0)
+	if not cave.lip_at(cave.cell_of(Vector2(x, lip + 2.0))):
+		return false
+	mantle_from = position
+	mantle_to = Vector2(roundf((position.x + d * SIZE.x / 2.0) / T) * T + d * (SIZE.x / 2.0 + 3.0), lip - SIZE.y / 2.0)
+	mantle_t = 0
+	state = MANTLE
+	facing = d
+	velocity = Vector2.ZERO
+	attack_t = -1
+	fall_top = mantle_to.y
+	return true
+
+
+## v3: over your head in water and you can't swim: you sink; hold jump to tread at the top (cave_v3.gd counts how long).
+func _tread_step(steer: float) -> void:
+	var want := TREAD_SINK
+	if jump_held:
+		want = clampf((cave.surface(position) + 6.0 - position.y) * 8.0, -4.0 * T, TREAD_SINK)
+	velocity = Vector2(move_toward(velocity.x, steer * TREAD_DRIFT, 16.0), move_toward(velocity.y, want, 60.0))
+	fall_top = position.y
+	buffer = 0
+	move_and_slide()
+
+
+func _mantle_step(steer: float) -> void:
+	mantle_t += 1
+	if mantle_t <= MANTLE_CHANGE and (iy > 0.5 or (absf(steer) > 0.3 and signf(steer) != facing)):
+		state = NORMAL
+		return
+	var k: float = float(mantle_t) / feel.mantle
+	position = Vector2(lerpf(mantle_from.x, mantle_to.x, smoothstep(0.6, 1.0, k)),
+		lerpf(mantle_from.y, mantle_to.y, smoothstep(0.1, 0.75, k)))
+	if mantle_t >= feel.mantle:
+		position = mantle_to
+		state = NORMAL
+		coyote = COYOTE_FRAMES
+		air_jump_used = false
+		dash_used = false
 
 
 func _jump(speed: float) -> void:
@@ -328,12 +472,14 @@ func _climb_step(steer: float) -> void:
 		state = NORMAL
 		collision_mask = 1 | LADDER_LAYER
 		if buffer > 0:
-			velocity.x = steer * RUN_SPEED
-			_jump(JUMP_SPEED * 0.8)
+			velocity.x = steer * feel.run
+			_jump(feel.jump * 0.8)
 		elif iy < 0.0:
-			velocity.y = -JUMP_SPEED * 0.5             # pop up over the top
+			velocity.y = -feel.jump * 0.5             # pop up over the top
 		return
-	velocity = Vector2(steer * CLIMB_SPEED * 0.6, iy * CLIMB_SPEED)
+	velocity = Vector2(steer * feel.climb_side, iy * (feel.climb_up if iy < 0.0 else feel.climb_down))
+	if cave.has_method("climb_limit"):
+		velocity = cave.climb_limit(self, velocity)    # v3: stay on the roots, whatever their shape
 	move_and_slide()
 	air_jump_used = false
 	dash_used = false
@@ -341,12 +487,12 @@ func _climb_step(steer: float) -> void:
 
 func _dash_step() -> void:
 	dash_left -= 1
-	velocity = Vector2(facing * DASH_SPEED, 0)
+	velocity = Vector2(facing * feel.dash, 0)
 	move_and_slide()
 	if dash_left <= 0 or is_on_wall():
 		state = NORMAL
-		dash_cool = DASH_COOLDOWN
-		velocity.x = facing * RUN_SPEED
+		dash_cool = feel.dash_cooldown
+		velocity.x = facing * feel.run
 
 
 func _pound_step() -> void:
@@ -368,7 +514,7 @@ func _rope_step(steer: float) -> void:
 		state = NORMAL
 		rope = null
 		rope_grab_cool = 20
-		velocity = v + Vector2(0, -JUMP_SPEED * 0.5)
+		velocity = v + Vector2(0, -feel.jump * 0.5)
 		_jump(-velocity.y)
 
 
@@ -376,9 +522,9 @@ func _rope_step(steer: float) -> void:
 func _attack_step() -> void:
 	if attack_t >= 0:
 		attack_t += 1
-		if attack_t >= ATTACK_STARTUP + ATTACK_ACTIVE + ATTACK_RECOVERY:
+		if attack_t >= feel.startup + feel.active + feel.recovery:
 			attack_t = -1
-	if attack_pressed and attack_t < 0 and hurt_lock == 0 and state != DASH:
+	if attack_pressed and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0:
 		attack_t = 0
 		attack_hits.clear()
 		if iy > 0.5 and not is_on_floor():
@@ -390,7 +536,7 @@ func _attack_step() -> void:
 
 
 func attacking() -> bool:
-	return attack_t >= ATTACK_STARTUP and attack_t < ATTACK_STARTUP + ATTACK_ACTIVE
+	return attack_t >= feel.startup and attack_t < feel.startup + feel.active
 
 
 ## The sword's box while it can hit.
@@ -407,7 +553,7 @@ func attack_rect() -> Rect2:
 
 ## A down strike hit something: bounce, and get the air dash and double jump back.
 func pogo() -> void:
-	velocity.y = -POGO_SPEED
+	velocity.y = -feel.pogo
 	was_rising_held = false
 	air_jump_used = false
 	dash_used = false

@@ -187,6 +187,11 @@ func letter(cell: Vector2i) -> String:
 	return grid[cell.y][cell.x]
 
 
+## Does this letter stop you? (cave_v3.gd has its own table)
+func solid(ch: String) -> bool:
+	return CaveTiles.is_solid(ch)
+
+
 func cell_of(p: Vector2) -> Vector2i:
 	return Vector2i(floori(p.x / TILE), floori(p.y / TILE))
 
@@ -298,7 +303,7 @@ func is_safe_ground(h: HeroSide) -> bool:
 	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
 	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x + HeroSide.SIZE.x / 2.0]:
 		var under := letter_at(Vector2(x, y))
-		if not CaveTiles.is_solid(under) and under != "=" and under not in CaveTiles.CLIMB:
+		if not solid(under) and under != "=" and under not in CaveTiles.CLIMB:
 			return false
 	for cell in cells_in(h.rect().grow(TILE)):
 		if letter(cell) in CaveTiles.HAZARD:
@@ -348,14 +353,14 @@ func pounded(h: HeroSide) -> void:
 
 func roof_above(p: Vector2) -> Vector2:
 	var cell := cell_of(p)
-	while cell.y > 0 and not CaveTiles.is_solid(letter(cell + Vector2i(0, -1))):
+	while cell.y > 0 and not solid(letter(cell + Vector2i(0, -1))):
 		cell.y -= 1
 	return Vector2(p.x, cell.y * TILE)
 
 
 func ground_ahead(m: Node2D, d: float) -> bool:
 	var p: Vector2 = m.position + Vector2(d * TILE * 0.6, TILE)
-	return CaveTiles.is_solid(letter_at(p)) or letter_at(p) == "="
+	return solid(letter_at(p)) or letter_at(p) == "="
 
 
 func shoot(from: Vector2, v: Vector2, _by: Node) -> void:
@@ -599,19 +604,26 @@ func _attack() -> void:
 			m.velocity = -m.velocity
 			bounced = true
 	for cell in cells_in(box):
-		var ch := letter(cell)
-		if ch == "L" and cell not in hero.attack_hits:
-			hero.attack_hits.append(cell)
-			pull_lever()
-		elif ch in "B*s" and cell not in hero.attack_hits:
-			hero.attack_hits.append(cell)
-			_break(cell)
-		elif ch in "^n" or (ch == "A" and trap_up()):
+		if _strike(cell):
 			bounced = true
 	if down and bounced and hero.attack_hits.find("pogo") == -1:
 		hero.attack_hits.append("pogo")
 		juice.spark(Vector2(box.get_center().x, box.end.y))
 		hero.pogo()
+
+
+## The sword meets a square. True: a down strike bounces off it.
+func _strike(cell: Vector2i) -> bool:
+	var ch := letter(cell)
+	if ch == "L" and cell not in hero.attack_hits:
+		hero.attack_hits.append(cell)
+		pull_lever()
+	elif ch in "B*s" and cell not in hero.attack_hits:
+		hero.attack_hits.append(cell)
+		_break(cell)
+	elif ch in "^n" or (ch == "A" and trap_up()):
+		return true
+	return false
 
 
 func pull_lever() -> void:

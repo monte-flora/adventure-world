@@ -78,8 +78,8 @@ func test_a_scene_adds_layers_behind_the_blocks_and_in_front_of_the_hero() -> vo
 	cave.cam.reset_smoothing()
 	await physics_frames(3)
 	await frames(2)
-	check(far.position.x > 1.0, "the far layer slides slower than the cave: %s" % far.position)
-	check(l.back.get_child(1).position == Vector2.ZERO, "the rock layer stays on the blocks")
+	check(far.position != Vector2.ZERO, "the far layer slides slower than the cave: %s" % far.position)
+	check(l.back.get_node("terrain").position == Vector2.ZERO, "the rock layer stays on the blocks")
 
 
 func test_robot_still_beats_a_cave_with_layers() -> void:

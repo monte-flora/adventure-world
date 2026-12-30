@@ -230,7 +230,7 @@ class Arrow extends Node2D:
 	func _physics_process(dt: float) -> void:
 		position += velocity * dt
 		life -= 1
-		if life <= 0 or CaveTiles.is_solid(cave.letter_at(position)):
+		if life <= 0 or cave.solid(cave.letter_at(position)):
 			queue_free()
 			return
 		cave.arrow_moved(self)
