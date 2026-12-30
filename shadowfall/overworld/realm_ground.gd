@@ -1,8 +1,8 @@
 class_name RealmGround
 extends Sprite2D
-## The painted ground under lands whose file says `ground: painted`: realm/ground/ textures blended
-## square by square from the level letters (realm_ground.gdshader), soft wobbly edges, no seams
-## between screens (one quad for the whole realm). Squares of other lands, and materials whose
+## The painted ground under lands whose file says `ground: painted`: realm/ground/ textures picked
+## square by square from the level letters (realm_ground.gdshader), crisp wobbly edges with a thin
+## dark rim on the lower ground, walls drawn as raised cliffs, no seams between screens (one quad for the whole realm). Squares of other lands, and materials whose
 ## texture is missing, are see-through: today's tiles (RealmTiles) show there.
 
 const TILE := LevelFile.TILE
@@ -17,6 +17,12 @@ const WATER := ["shallow_water", "deep_water"]   # these ripple (the shader move
 const DIR := "res://realm/ground/"
 const VILLAGE_COBBLES := 3.5          # squares from a village's middle where the road is cobbled
 const VARIANTS := 3                   # atlas columns: each texture's variants (<name>.png, <name>_2.png, <name>_3.png)
+## How high each role lies: where two grounds meet, the lower one gets the dark rim (the same height: none).
+const RANK := {"deep_water": 0, "shallow_water": 1, "mud": 2, "ice": 2, "dirt_road": 3, "cobblestone": 4,
+	"rocky_ground": 5, "grass": 6, "forest_floor": 6, "cliff": 7}
+const CHUNK := 2.0                    # px: an edge is made of blocks this size (the shader's `chunk`)
+const RIM := 0.74                     # the lower ground's brightness in the rim (the shader's `rim`)
+const WOBBLE := 0.35                  # squares the noise moves an edge (the shader's `wobble`)
 const VARY := 150.0                   # px across a patch of one variant (the shader mixes them: no repeat shows)
 
 var world: WorldMap
@@ -45,6 +51,7 @@ func build() -> bool:
 	var villages := _villages()
 	var names := {}                       # (land, role) texture picks, so each square is one lookup
 	var cell_tex := {}
+	var cell_rank := {}
 	var water := {}
 	for r in world.size.y:
 		for c in world.size.x:
@@ -58,6 +65,7 @@ func build() -> bool:
 				if not names.has(key):
 					names[key] = texture_for(id, role)
 				cell_tex[p] = names[key]
+				cell_rank[p] = (RANK[role] + 1) * 20
 				if role in WATER:
 					water[names[key]] = true
 	var order: Array = []                 # still ground first, then water (the shader ripples from water_first)
@@ -80,15 +88,18 @@ func build() -> bool:
 			img.convert(Image.FORMAT_RGBA8)
 			atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(v, i) * size)
 		have[order[i]] = i + 1
-	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RG8)     # r: the texture, g: 1 = a cliff top
+	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RGB8)     # r: the texture, g: 1 = a cliff top, b: its height (RANK)
 	for p in cell_tex:
-		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else 0, 0))
+		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else 0, cell_rank[p]))
 	texture = ImageTexture.create_from_image(map_image)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://overworld/realm_ground.gdshader")
 	mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas_image))
 	mat.set_shader_parameter("count", order.size())
 	mat.set_shader_parameter("vary", VARY)
+	mat.set_shader_parameter("chunk", CHUNK)
+	mat.set_shader_parameter("rim", RIM)
+	mat.set_shader_parameter("wobble", WOBBLE)
 	mat.set_shader_parameter("water_first", water_first)
 	mat.set_shader_parameter("tex_size", float(size))
 	mat.set_shader_parameter("tile", float(TILE))
@@ -164,35 +175,35 @@ func _villages() -> Array:
 ## The shader's colour at realm pixel px at gloom `stage`, worked out on the CPU (tests check seams
 ## and the gloom with it). Keep in step with realm_ground.gdshader.
 func color_at(px: Vector2, stage := 0) -> Color:
-	var cells := map_image.get_size()
-	var n := Vector2(_noise(px / 23.0), _noise(px / 23.0 + Vector2(17.3, 17.3))) - Vector2(0.5, 0.5)
-	var n2 := Vector2(_noise(px / 7.0 + Vector2(3.1, 3.1)), _noise(px / 7.0 + Vector2(9.7, 9.7))) - Vector2(0.5, 0.5)
-	var q := px / TILE + (n * 2.0 + n2 * 0.6) * 0.35 - Vector2(0.5, 0.5)
-	var b := Vector2i(floori(q.x), floori(q.y))
-	var fr := q - Vector2(b)
-	var f := Vector2(smoothstep(0.2, 0.8, fr.x), smoothstep(0.2, 0.8, fr.y))
-	var col := Color(0, 0, 0, 0)
-	for j in 2:
-		for i in 2:
-			var c := (b + Vector2i(i, j)).clamp(Vector2i.ZERO, cells - Vector2i.ONE)
-			var m := roundi(map_image.get_pixelv(c).r * 255.0)
-			var w := (1.0 - f.x if i == 0 else f.x) * (1.0 - f.y if j == 0 else f.y)
-			if m > 0:                    # the still frame: no water ripple and no cliff face here
-				col += _variants_at(m, px) * w
+	px = px.floor()
+	var pb := (px / CHUNK).floor() * CHUNK + Vector2(CHUNK, CHUNK) * 0.5
+	var t := _map_of(pb)
+	var m := roundi(t.r * 255.0)
+	var col := _variants_at(m, px) if m > 0 else Color(0, 0, 0, 0)    # the still frame: no water ripple and no cliff face here
+	for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		if _map_of(pb + d * CHUNK).b > t.b + 0.01:                   # a higher ground beside it: the rim
+			col = Color(col.r * RIM, col.g * RIM, col.b * RIM, col.a)
+			break
 	return PaintedGloom.grade(col, stage)
 
 
-## Texture m's colour at px: its 3 variants mixed in big soft patches (the shader's tex_at).
+## The map texel of the square pixel block pb shows (the shader's map_of: the noise pushes the edges about).
+func _map_of(pb: Vector2) -> Color:
+	var n := Vector2(_noise(pb / 23.0), _noise(pb / 23.0 + Vector2(17.3, 17.3))) - Vector2(0.5, 0.5)
+	var n2 := Vector2(_noise(pb / 7.0 + Vector2(3.1, 3.1)), _noise(pb / 7.0 + Vector2(9.7, 9.7))) - Vector2(0.5, 0.5)
+	var q := pb / TILE + (n * 2.0 + n2 * 0.6) * WOBBLE
+	return map_image.get_pixelv(Vector2i(q.floor()).clamp(Vector2i.ZERO, map_image.get_size() - Vector2i.ONE))
+
+
+## Texture m's colour at px: one of its 3 variants, in big crisp-edged patches (the shader's tex_at).
 func _variants_at(m: int, px: Vector2) -> Color:
-	var na := _noise(px / VARY + Vector2(m * 7.1, m * 7.1))
-	var nb := _noise(px / VARY + Vector2(m * 3.7 + 40.0, m * 3.7 + 40.0))
-	var out := Color(0, 0, 0, 0)
-	var ws := [(1.0 - smoothstep(0.42, 0.58, na)) * (1.0 - smoothstep(0.55, 0.7, nb)),
-		smoothstep(0.42, 0.58, na) * (1.0 - smoothstep(0.55, 0.7, nb)), smoothstep(0.55, 0.7, nb)]
-	for v in VARIANTS:
-		var t := Vector2i(int(fposmod(px.x + v * 97.0, 256.0)), int(fposmod(px.y + v * 53.0, 256.0))) + Vector2i(v, m - 1) * 256
-		out += atlas_image.get_pixelv(t) * ws[v]
-	return out
+	var pb := (px / CHUNK).floor() * CHUNK
+	var rag := (_noise(pb / 5.0 + Vector2(5.3, 5.3)) - 0.5) * 0.1
+	var na := _noise(pb / VARY + Vector2(m * 7.1, m * 7.1)) + rag
+	var nb := _noise(pb / VARY + Vector2(m * 3.7 + 40.0, m * 3.7 + 40.0)) + rag
+	var v := 2 if nb > 0.62 else (1 if na > 0.5 else 0)
+	var t := Vector2i(int(fposmod(px.x + v * 97.0, 256.0)), int(fposmod(px.y + v * 53.0, 256.0))) + Vector2i(v, m - 1) * 256
+	return atlas_image.get_pixelv(t)
 
 
 static func _hash(p: Vector2) -> float:

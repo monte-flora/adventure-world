@@ -50,24 +50,32 @@ GROUND_STYLE = ("Seamless tileable ground texture for a top-down adventure RPG, 
                 "small scattered detail only, no big shapes, no objects, no shadows, no border, no text. "
                 "It fills the whole picture edge to edge.")
 
+# The gates' words: a gate's variants are the SAME words painted with other seeds (SEEDS), so a run is one mass.
+THORNS = "A tall dense thicket of twisting dark violet thorn vines."
+RUBBLE = ("A tall pile of big cracked grey boulders and broken stone slabs, a wide blocky heap with a flat bottom, "
+          "as tall as it is wide.")
+IVY = ("A steep grey rock face covered in hanging green ivy vines, a blocky upright slab a little taller than wide "
+       "with a flat top and a flat bottom.")
+SEEDS = {"shadow_thorns": 21, "shadow_thorns_3": 33, "rubble_heap": 21, "rubble_heap_3": 33, "ivy_cliff_3": 33}   # else --seed
+
 # name: (what, width px, kind[, lights]).  32 px = one square; the map hero is 27 x 51 px.
-# kind sets the foot (what you bump into): house, tree, block, post, fence, flat (walk over it).
+# kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it).
 SPEC = {
     "cottage_a": ("A small cosy village cottage: a timber-framed cream plaster front wall with a round-topped "
                   "wooden door in the middle and two small warm glowing yellow windows, a big steep thatched "
-                  "straw roof above, a stone chimney.", 120, "house"),
+                  "straw roof above, a stone chimney.", 150, "house"),
     "cottage_b": ("A small cosy village cottage: a grey fieldstone front wall with a wooden door on the left and "
                   "one warm glowing yellow window on the right, a steep roof of red clay tiles above, a brick "
-                  "chimney.", 120, "house"),
+                  "chimney.", 150, "house"),
     "cottage_c": ("A small cosy village cottage: a warm brown wooden plank front wall with a wooden door in the "
                   "middle and one small warm glowing yellow window, a steep slate-blue shingle roof above, a "
-                  "stone chimney, a flower box under the window.", 120, "house"),
+                  "stone chimney, a flower box under the window.", 150, "house"),
     "tavern": ("A wide two-storey village tavern: timber-framed cream plaster front, a big double wooden door "
                "in the middle, four warm glowing yellow windows, a hanging wooden sign with a mug, a steep "
-               "dark slate-blue shingle roof with a chimney.", 176, "house"),
+               "dark slate-blue shingle roof with a chimney.", 200, "house"),
     "smithy": ("A village blacksmith's forge: a stone building with an open front showing a glowing orange "
                "forge fire and an anvil, a wooden lean-to roof with dark shingles, a stone chimney with a "
-               "little smoke.", 128, "house"),
+               "little smoke.", 160, "house"),
     "oak": ("A big round oak tree: a wide leafy green crown in three shades, a short thick brown trunk.", 100, "tree"),
     "oak_2": ("A big broad oak tree with a lumpy wide green crown and a few yellow-green leaves, a short thick "
               "trunk with roots.", 104, "tree"),
@@ -90,41 +98,65 @@ SPEC = {
     "mine_mouth": ("The entrance to a mine in a rocky mound: a dark tunnel opening framed by three thick wooden "
                    "beams, grey boulders around it, moss on top, a small lantern on the beam.", 116, "block"),
     "waystone": ("A tall standing stone carved with a glowing warm golden spiral rune.", 30, "block"),
-    "crag": ("A low wide jagged grey rock outcrop, much wider than tall, with flat lit tops and shaded faces.", 72, "block"),
-    "crag_2": ("A wide lumpy grey rock outcrop with a little moss.", 76, "block"),
-    "shadow_thorns": ("A dense tangle of dark purple thorny bramble vines with sharp thorns and a faint violet "
-                      "glow.", 44, "block"),
-    "shadow_thorns_2": ("A tall dense thicket of twisting dark violet thorn vines.", 44, "block"),
-    # the gates (one on every gate square, so each is a square wide and joins its neighbours)
-    "rubble_heap": ("A heap of broken grey stone blocks and rubble blocking the way.", 40, "block"),
-    "ivy_cliff": ("A steep grey rock face covered in hanging green ivy vines.", 38, "block"),
+    # the gates: one sprite on EVERY gate square (realm_props.gd GATE_PROPS), wider and taller than a square so
+    # neighbours overlap into one mass. <name>_2, <name>_3 are variants: realm_props.gd picks one per square.
+    "shadow_thorns": (THORNS, 46, "gate"),
+    "shadow_thorns_2": (THORNS, 46, "gate"),
+    "shadow_thorns_3": (THORNS, 46, "gate"),
+    "rubble_heap": (RUBBLE, 46, "gate"),
+    "rubble_heap_2": (RUBBLE, 46, "gate"),
+    "rubble_heap_3": (RUBBLE, 46, "gate"),
+    "ivy_cliff": (IVY, 44, "gate"),
+    "ivy_cliff_2": ("A square block of grey cliff rock overgrown with thick green ivy leaves and hanging vines, a "
+                    "little taller than wide, flat top and flat bottom.", 44, "gate"),
+    "ivy_cliff_3": (IVY, 44, "gate"),
     "riven_boulder": ("A huge round grey boulder split by a deep crack down the middle.", 44, "block"),
-    # small things you walk over
-    "tuft": ("A small tuft of green grass blades.", 13, "flat"),
-    "tuft_2": ("A small clump of tall light green grass.", 15, "flat"),
-    "flowers": ("A small patch of yellow and white wild flowers with green leaves.", 20, "flat"),
-    "flowers_2": ("A small patch of red poppy flowers with green leaves.", 16, "flat"),
-    "flowers_3": ("A few small blue bell flowers with green leaves.", 15, "flat"),
-    "pebbles": ("A few small grey pebbles scattered.", 12, "flat"),
-    "leaves": ("A few fallen orange and brown autumn leaves scattered.", 14, "flat"),
-    "mushrooms": ("Three small red mushrooms with white spots.", 14, "flat"),
-    "puddle": ("A small flat rain puddle of soft grey-blue water with a muddy brown rim, seen from above.", 34, "flat"),
+    # small things you walk over: natural GROUPS, about a square, with variants (use them in clusters, calm ground between)
+    "tuft": ("A clump of several tufts of green grass blades, a small loose group.", 28, "flat"),
+    "tuft_2": ("A loose group of tall light green grass tufts with one tiny white flower.", 30, "flat"),
+    "tuft_3": ("A small tuft of green grass blades.", 14, "flat"),
+    "flowers": ("A loose patch of many small yellow and white wild flowers with green leaves, a natural wide "
+                "group seen from above.", 36, "flat"),
+    "flowers_2": ("A loose patch of several red poppy flowers with green leaves, a natural wide group seen from "
+                  "above.", 34, "flat"),
+    "flowers_3": ("A loose patch of small blue bell flowers with green leaves, a natural wide group seen from "
+                  "above.", 32, "flat"),
+    "pebbles": ("Five small grey pebbles of different sizes scattered loosely, seen from above.", 32, "flat"),
+    "pebbles_2": ("Three grey stones of different sizes, one bigger and two tiny, lying apart, seen from "
+                   "above.", 24, "flat"),
+    "pebbles_3": ("Four small grey and brown pebbles of different shapes scattered loosely with gaps "
+                   "between them, seen from above.", 32, "flat"),
+    "leaves": ("Seven separate fallen autumn leaves, orange and brown, lying flat and scattered apart "
+                "with gaps between them, seen from above.", 36, "flat"),
+    "leaves_2": ("Five separate fallen maple leaves, yellow and red-brown, lying flat and scattered far "
+                  "apart, seen from above.", 38, "flat"),
+    "mushrooms": ("A ring of six small red mushrooms with white spots, a fairy ring seen from above.", 38, "flat"),
+    "mushrooms_2": ("A small group of four brown and tan mushrooms of different sizes.", 28, "flat"),
+    "puddle": ("A small flat rain puddle: one smooth irregular blob of soft powder-blue water, soft "
+                "and pale, low contrast, no rim, no mud, no stones, seen exactly from above.", 30, "flat"),
+    "puddle_2": ("A long flat rain puddle: one smooth irregular kidney-shaped blob of soft powder-blue "
+                  "water, pale and calm, no rim, no mud, no stones, seen exactly from above.", 38, "flat"),
     "twigs": ("Two small broken brown twigs lying flat.", 16, "flat"),
-    "clover": ("A small flat patch of green clover leaves, seen from above.", 16, "flat"),
+    "clover": ("A flat patch of green clover leaves, a loose group seen from above.", 28, "flat"),
     "stone_flat": ("One flat grey stepping stone seen from above.", 18, "flat"),
 }
 
-# name: (what, target colour, contrast kept 0..1, variants)
+# name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
+# game's dusk tint (RealmLight.TINT, x0.54 0.52 0.72 at gloom 0) darkens and blues everything it draws.
 GROUNDS = {
-    "grass": ("Short meadow grass, soft mid green, a few tiny lighter blades.", (104, 142, 84), 0.42, 3),
-    "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (84, 118, 78), 0.42, 3),
-    "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (168, 134, 96), 0.40, 3),
-    "cobblestone": ("Village cobblestones: small rounded warm grey paving stones, tightly packed.", (150, 144, 138), 0.55, 2),
-    "cliff": ("The flat top of a rock plateau: grey-violet stone with soft cracks.", (150, 147, 152), 0.45, 2),
-    "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (128, 120, 116), 0.45, 2),
+    "grass": ("Short meadow grass, soft mid green, a few tiny lighter blades.", (138, 190, 92), 0.42, 3),
+    "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (108, 154, 86), 0.42, 3),
+    "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (218, 170, 106), 0.40, 3),
+    "cobblestone": ("Village cobblestones: small rounded warm grey paving stones, tightly packed.", (190, 182, 164), 0.55, 2),
+    "cliff": ("The flat top of a rock plateau: warm grey stone slabs with soft cracks, patches of green moss and "
+              "a few small loose stones.", (180, 168, 138), 0.5, 3),
+    "rocky_ground": ("Rough stony ground: grey-brown gravel and small stones.", (164, 152, 136), 0.45, 2),
 }
 
-FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
+FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5), "gate": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
+GATE_TALL = 1.3               # a gate sprite is at most this many times as tall as wide
+SPILL_HUE = 16                # hue steps (of 256) round the key colour that count as its spill
+VARIANT_LIGHT = (1.0, 1.05, 0.93)      # a ground's 2nd variant is a bit lighter, its 3rd a bit darker: gentle patches
 OUTLINE = 0.38                # the outline is the neighbouring colour times this
 SHADOW = (24, 22, 46, 70)     # the contact shadow (r, g, b, alpha at its middle)
 LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36}
@@ -180,13 +212,13 @@ def cmd_paint(names, seed, redo):
     took = []
     for name in names:
         if name in SPEC:
-            jobs = [(name, SPEC[name][0] + " " + STYLE)]
+            jobs = [(name, SPEC[name][0] + " " + STYLE, SEEDS.get(name, seed))]
         else:
-            jobs = [(f, GROUNDS[name][0] + " " + GROUND_STYLE) for f in ground_files(name)]
-        for k, (f, text) in enumerate(jobs):
+            jobs = [(f, GROUNDS[name][0] + " " + GROUND_STYLE, seed + k) for k, f in enumerate(ground_files(name))]
+        for f, text, sd in jobs:
             if os.path.exists(raw_path(f)) and not redo:
                 continue
-            s = paint(text, raw_path(f), seed + k)
+            s = paint(text, raw_path(f), sd)
             if s is not None:
                 took.append(s)
                 print("%-18s %.0f s" % (f, s), flush=True)
@@ -211,9 +243,36 @@ def cut_out(img):
         return None
     sizes = np.bincount(lab.ravel())[1:]
     keep = np.isin(lab, [k + 1 for k, n in enumerate(sizes) if n >= 0.04 * sizes.max()])    # drop specks
+    pale = (away < SPILL_HUE * 1.5) & (hsv[..., 1] < 150) & (hsv[..., 2] > 200)      # a glow mixed into the key: salmon pink
+    a, keep = despill(a, keep, (hsv[..., 1] > 40) & (((away < SPILL_HUE) & (hsv[..., 2] > 60)) | pale))
     rgba = np.dstack([a, keep * 255.0]).astype(np.uint8)
     out = Image.fromarray(rgba)
     return out.crop(out.getbbox())
+
+
+def despill(rgb, keep, pink):
+    """Key colour left in the cut (a glow's pink halo, a pale fringe): gone where it touches the outside,
+    else repainted with the colour next to it. `pink`: the pixels whose hue is the key's."""
+    spill = keep & pink
+    near = lambda m: (np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1))      # noqa: E731
+    out = ~keep
+    while True:                                           # the halo: every spill pixel joined to the outside
+        grow = spill & near(out)
+        if not grow.any():
+            break
+        out |= grow
+        spill &= ~grow
+    keep = ~out
+    rgb = rgb.copy()
+    for _ in range(64):                                   # inside the object: the nearest clean colour
+        if not spill.any():
+            break
+        clean = keep & ~spill
+        for axis, step in ((0, 1), (0, -1), (1, 1), (1, -1)):
+            fill = spill & np.roll(clean, step, axis)
+            rgb[fill] = np.roll(rgb, step, axis)[fill]
+            spill &= ~fill
+    return rgb, keep
 
 
 def label(mask):
@@ -307,6 +366,8 @@ def build_prop(name):
     cut = cut_out(Image.open(raw_path(name)))
     if cut is None:
         return None
+    if kind == "gate" and cut.height > GATE_TALL * cut.width:        # a gate's variants: about one height (its bottom kept)
+        cut = cut.crop((0, cut.height - round(GATE_TALL * cut.width), cut.width, cut.height))
     rgb, solid = scale_to(cut, width - 2)
     rgb, solid = outline(to_palette(rgb), solid)
     h, w = solid.shape
@@ -348,12 +409,12 @@ def seamless(a):
 def build_ground(name):
     what, colour, keep, _ = GROUNDS[name]
     made = []
-    for f in ground_files(name):
+    for k, f in enumerate(ground_files(name)):
         if not os.path.exists(raw_path(f)):
             continue
         a = np.asarray(Image.open(raw_path(f)).convert("RGB").resize((256, 256), Image.LANCZOS)).astype(np.float32)
         a = seamless(a)
-        a = np.array(colour, dtype=np.float32) + (a - a.mean(axis=(0, 1))) * keep       # its colour, calm
+        a = np.array(colour, dtype=np.float32) * VARIANT_LIGHT[k] + (a - a.mean(axis=(0, 1))) * keep       # its colour, calm
         a = np.round(np.clip(a, 0, 255) / 6.0) * 6.0                                    # a few flat steps: pixel art, not a photo
         os.makedirs(os.path.join(SET, "ground"), exist_ok=True)
         Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(os.path.join(SET, "ground", f + ".png"))
@@ -376,10 +437,11 @@ def cmd_build(names):
 
 
 def cmd_sheet(dst):
-    """Every prop of the set on the grass, with its foot box, at 2x."""
-    grass = Image.open(os.path.join(SET, "ground", "grass.png")).convert("RGBA")
+    """Every prop of the set on the grass, at 2x. The grass is shown at 3/4 brightness: about how it reads in the
+    game next to the props (the ground textures are lifted for the dusk tint, see GROUNDS)."""
+    grass = Image.open(os.path.join(SET, "ground", "grass.png")).convert("RGB").point(lambda v: v * 3 // 4).convert("RGBA")
     names = [n for n in SPEC if os.path.exists(os.path.join(SET, "props", n + ".png"))]
-    cols, cell_w, cell_h = 8, 190, 210
+    cols, cell_w, cell_h = 8, 210, 230
     rows = (len(names) + cols - 1) // cols
     sheet = Image.new("RGBA", (cols * cell_w, rows * cell_h))
     for y in range(0, sheet.height, 256):

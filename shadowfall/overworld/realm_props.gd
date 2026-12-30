@@ -60,10 +60,12 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):
 ## every gate square gets its gate prop (shown while shut), and F and X squares a tree or a crag
 ## every other square (a checkerboard, nudged a little), from the land's `forest:` / `crags:` lists.
+## A gate's sprite is wider than a square, so a run of them overlaps into one mass; each square takes one
+## of the prop's variants (<name>, <name>_2 .. <name>_<GATE_VARIANTS>, the ones that exist), so no stamp repeats.
 const GATE_PROPS := {"Y": "ivy_cliff", "O": "rubble_heap", "K": "shadow_thorns"}
+const GATE_VARIANTS := 3
 const GATE_ROCK := "riven_boulder"            # a `gate:` rock (the Riven Gap)
 const FOREST := ["oak", "pine", "dead_tree"]
-const CRAGS := ["crag"]
 
 
 ## Adds the decor sprites for every painted square to `sorted`. Returns {"sprites": [...], "gates":
@@ -74,7 +76,7 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	for d in decor_spots(world):
 		var s := Sprite2D.new()
 		s.name = "decor_" + d.name
-		s.texture = texture(d.name)
+		s.texture = texture(d.art)
 		s.centered = false
 		s.offset = -d.anchor
 		s.position = d.at
@@ -87,7 +89,8 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	return {"sprites": out, "gates": gates}
 
 
-## Where scatter puts each decor sprite: [{"name", "at" (px), "anchor", "cell", "gate"}] (the
+## Where scatter puts each decor sprite: [{"name", "art" (the picture: name or one of its variants), "at" (px),
+## "anchor", "cell", "gate"}] (the
 ## painted-screen layout draws the same ones: PaintedScreen.layout).
 static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -113,10 +116,15 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 			nudge = Vector2(RealmTiles.variant(p + Vector2i(7, 3), 13) - 6, RealmTiles.variant(p + Vector2i(2, 9), 9) - 4)
 		if name == "":
 			continue
-		var m := WorldMap.prop_meta(name)
-		if texture(name) == null or m.is_empty():
+		var art := name
+		if GATE_PROPS.has(ch) and not world.gates.has(p):
+			var k := RealmTiles.variant(p, GATE_VARIANTS)
+			if k > 0 and texture("%s_%d" % [name, k + 1]) != null and not WorldMap.prop_meta("%s_%d" % [name, k + 1]).is_empty():
+				art = "%s_%d" % [name, k + 1]
+		var m := WorldMap.prop_meta(art)
+		if texture(art) == null or m.is_empty():
 			continue
-		out.append({"name": name, "at": (Vector2(p) + Vector2(0.5, 0.9)) * t + nudge,    # near the square's bottom
+		out.append({"name": name, "art": art, "at": (Vector2(p) + Vector2(0.5, 0.9)) * t + nudge,    # near the square's bottom
 			"anchor": Vector2(m.anchor[0], m.anchor[1]), "cell": p, "gate": name == GATE_ROCK or GATE_PROPS.has(ch)})
 	return out
 
