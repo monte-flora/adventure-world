@@ -2,21 +2,21 @@
  "name": "pine",
  "size": [
   64,
-  108
+  95
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  22,
-  95,
-  20,
-  13
+  25,
+  78,
+  14,
+  12
  ],
  "anchor": [
   32,
-  108
+  90
  ],
- "base": 108
+ "base": 90
 }

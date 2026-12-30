@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_sap_pool",
+ "size": [
+  26,
+  17
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  13,
+  17
+ ],
+ "base": 17
+}

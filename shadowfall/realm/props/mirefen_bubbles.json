@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_bubbles",
+ "size": [
+  24,
+  12
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  12,
+  12
+ ],
+ "base": 12
+}

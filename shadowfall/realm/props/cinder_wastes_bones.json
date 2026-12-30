@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_bones",
+ "size": [
+  32,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  16,
+  30
+ ],
+ "base": 30
+}

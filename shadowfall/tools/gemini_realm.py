@@ -4,7 +4,7 @@ screen as one Gemini painting (levels/polish/README.txt, "Paint a realm screen")
 --export writes levels/polish/realm_B3/: layout.png (the screen as a map, 2752x1536: ground colours,
 our props drawn where the game puts them; tools/realm_layout.tscn makes it in Godot), legend.png,
 prompt.txt (kept if you edited it) and README.txt.
---import turns the picture you saved there into painted.webp (960x544, the screen's own pixels, under
+--import turns the picture you saved there into painted.webp (1216x672, the screen's own pixels, under
 1 MB). The land file's `painted_screen: B3` line shows it in the game (painted/realm_screen.gd).
 With neither: export, put the map on the clipboard and open Gemini; Enter -> your style picture (the
 painted-realm mockup, --style) on the clipboard; Enter -> the words; then it waits for the painting
@@ -25,7 +25,7 @@ import polish
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 LEVELS = os.path.join(ROOT, "levels")
-SCREEN_PX = (960, 544)                       # 30 x 17 squares of 32 px
+SCREEN_PX = (1216, 672)                      # 38 x 21 squares of 32 px (overworld/world_map.gd SCREEN)
 # The user's style picture (their own art: never in the repo), next to the checkouts by default.
 STYLE = os.path.join(os.path.dirname(ROOT), "refs", "realm_target_painted_mockup.jpg")
 
@@ -80,7 +80,7 @@ def villages(screen, land, levels=LEVELS):
         if line.startswith("village:"):
             parts = line.split(":", 1)[1].split()
             r, c = at[0] + float(parts[-2]), at[1] + float(parts[-1])
-            if int(c // 30) == col and int(r // 17) == row:
+            if int(c // 38) == col and int(r // 21) == row:
                 out.append(" ".join(parts[:-2]))
     return out
 
@@ -153,7 +153,7 @@ def export(screen, levels=LEVELS, run_cmd=subprocess.run, godot=None):
 
 
 def import_painting(screen, levels=LEVELS, godot=None, run_cmd=None):
-    """The picture you saved in the folder -> painted.webp (960x544). Returns (ok, message)."""
+    """The picture you saved in the folder -> painted.webp (1216x672). Returns (ok, message)."""
     out = folder(screen, levels)
     pics = [os.path.join(out, f) for f in os.listdir(out) if f.lower().endswith(polish.IMAGE_TYPES)
             and f not in polish.OURS] if os.path.isdir(out) else []

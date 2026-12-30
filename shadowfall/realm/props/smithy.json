@@ -1,28 +1,28 @@
 {
  "name": "smithy",
  "size": [
-  128,
-  112
+  160,
+  172
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   58,
-   81,
-   70
+   76,
+   123,
+   60
   ]
  ],
  "foot": [
-  5,
-  62,
-  118,
-  50
+  8,
+  95,
+  144,
+  68
  ],
  "anchor": [
-  64,
-  112
+  80,
+  163
  ],
- "base": 112
+ "base": 163
 }

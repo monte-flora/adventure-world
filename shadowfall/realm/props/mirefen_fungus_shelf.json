@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_fungus_shelf",
+ "size": [
+  28,
+  31
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  14,
+  31
+ ],
+ "base": 31
+}

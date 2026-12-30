@@ -2,7 +2,7 @@ class_name PaintedRealmScreen
 extends Node2D
 ## One realm screen as one Gemini painting (a land file's `painted_screen: B3` line; the painting is
 ## levels/polish/realm_B3/painted.webp, made by `pixi run gemini-realm B3`). On that screen:
-## - the painting lies over the painted ground and tiles (960 × 544 px: 1 painted px = 1 game px);
+## - the painting lies over the painted ground and tiles (1216 × 672 px: 1 painted px = 1 game px);
 ## - every prop and decor sprite there is re-skinned with the painting itself, cut out in the prop's
 ##   own shape: it keeps its y-sort (the hero still walks behind canopies and roofs), its lights and
 ##   its gloom shading, but shows the painted pixels, so it matches the picture under it;
@@ -12,7 +12,7 @@ extends Node2D
 ## -- --polish-root=DIR (read the paintings from DIR, e.g. a placeholder: tools/painted_compare.py).
 
 const TILE := LevelFile.TILE
-const SIZE := Vector2i(WorldMap.SCREEN * TILE)          # 960 × 544
+const SIZE := Vector2i(WorldMap.SCREEN * TILE)          # 1216 × 672
 const HIDE_TILES := "HMS"                               # object tiles the painting shows
 ## The layout's colours (gemini_realm.py draws the legend from these): ground roles, then gates.
 const LAYOUT := {"grass": Color8(98, 150, 72), "forest_floor": Color8(38, 84, 44),

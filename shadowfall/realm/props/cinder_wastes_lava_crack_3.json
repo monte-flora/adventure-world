@@ -1,0 +1,23 @@
+{
+ "name": "cinder_wastes_lava_crack_3",
+ "size": [
+  38,
+  24
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   20,
+   10,
+   34
+  ]
+ ],
+ "foot": [],
+ "anchor": [
+  19,
+  24
+ ],
+ "base": 24
+}

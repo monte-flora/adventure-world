@@ -1,0 +1,28 @@
+{
+ "name": "umbral_reach_wisp_fire_2",
+ "size": [
+  22,
+  80
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   11,
+   9,
+   64
+  ]
+ ],
+ "foot": [
+  0,
+  66,
+  22,
+  10
+ ],
+ "anchor": [
+  11,
+  76
+ ],
+ "base": 76
+}

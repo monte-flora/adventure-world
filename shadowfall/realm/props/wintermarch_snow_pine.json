@@ -1,22 +1,22 @@
 {
  "name": "wintermarch_snow_pine",
  "size": [
-  72,
-  120
+  70,
+  115
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  26,
-  108,
-  20,
+  27,
+  97,
+  15,
   12
  ],
  "anchor": [
-  36,
-  120
+  35,
+  109
  ],
- "base": 120
+ "base": 109
 }

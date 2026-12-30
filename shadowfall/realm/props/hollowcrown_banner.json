@@ -1,17 +1,22 @@
 {
  "name": "hollowcrown_banner",
  "size": [
-  27,
-  88
+  100,
+  79
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
+ "foot": [
+  43,
+  66,
   13,
-  88
+  10
  ],
- "base": 88
+ "anchor": [
+  50,
+  76
+ ],
+ "base": 76
 }

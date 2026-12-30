@@ -72,7 +72,7 @@ def test_import_makes_the_screen_sized_webp(tmp_path, monkeypatch):
     good, why = gr.import_painting("B3", lv, run_cmd=fake_run(calls))
     ok(good, why)
     cmd = calls[0]
-    ok(cmd[cmd.index("--") + 3:cmd.index("--") + 5] == ["960", "544"], "the screen's own size, 1 px a game px")
+    ok(cmd[cmd.index("--") + 3:cmd.index("--") + 5] == ["1216", "672"], "the screen's own size, 1 px a game px")
     ok(os.path.exists(os.path.join(out, "painted.webp")), "painted.webp is made")
     ok(not os.path.exists(os.path.join(out, "Gemini_1.png")), "the dropped picture is cleared away")
 

@@ -1,0 +1,22 @@
+{
+ "name": "chest",
+ "size": [
+  34,
+  35
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  15,
+  28,
+  15
+ ],
+ "anchor": [
+  17,
+  30
+ ],
+ "base": 30
+}

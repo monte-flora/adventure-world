@@ -1,0 +1,22 @@
+{
+ "name": "ivy_cliff_2",
+ "size": [
+  44,
+  56
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  25,
+  36,
+  25
+ ],
+ "anchor": [
+  22,
+  50
+ ],
+ "base": 50
+}

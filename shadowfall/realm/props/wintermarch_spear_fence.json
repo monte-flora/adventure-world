@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_spear_fence",
+ "size": [
+  60,
+  59
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  0,
+  40,
+  60,
+  10
+ ],
+ "anchor": [
+  30,
+  50
+ ],
+ "base": 50
+}

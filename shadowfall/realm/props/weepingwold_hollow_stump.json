@@ -1,22 +1,22 @@
 {
  "name": "weepingwold_hollow_stump",
  "size": [
-  72,
-  60
+  58,
+  63
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  7,
-  30,
-  58,
-  30
+  5,
+  27,
+  48,
+  28
  ],
  "anchor": [
-  36,
-  60
+  29,
+  55
  ],
- "base": 60
+ "base": 55
 }

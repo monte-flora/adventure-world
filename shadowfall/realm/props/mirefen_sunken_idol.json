@@ -1,17 +1,17 @@
 {
  "name": "mirefen_sunken_idol",
  "size": [
-  36,
-  96
+  66,
+  67
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  18,
-  96
+  33,
+  67
  ],
- "base": 96
+ "base": 67
 }

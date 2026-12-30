@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_heath_grass",
+ "size": [
+  30,
+  28
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  28
+ ],
+ "base": 28
+}

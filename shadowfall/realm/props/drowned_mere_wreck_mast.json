@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_wreck_mast",
+ "size": [
+  48,
+  58
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  24,
+  58
+ ],
+ "base": 58
+}

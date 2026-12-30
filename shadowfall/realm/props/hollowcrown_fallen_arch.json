@@ -1,22 +1,22 @@
 {
  "name": "hollowcrown_fallen_arch",
  "size": [
-  112,
-  59
+  96,
+  77
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  0,
-  35,
-  112,
-  24
+  8,
+  34,
+  80,
+  34
  ],
  "anchor": [
-  56,
-  59
+  48,
+  68
  ],
- "base": 59
+ "base": 68
 }

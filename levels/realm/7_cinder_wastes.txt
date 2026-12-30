@@ -1,135 +1,434 @@
 land: cinder_wastes
-at: 34 90
+at: 42 114
 screens: D5 E4 E5 F3 F4 F5
 landmark: The Wyrm's Ribs
 says: Ash falls like snow. The ground is hot under your boots.
 about: Down the Ashen Stair from the Wintermarch. Steam vents (V). Thorns (K) on the west edge to the Mirefen.
-mine: stone/6_the_bellows_road.txt 44 40
-mine: caves/07_red_lvl_1.txt 21 80
-mine: caves/08_the_lava_cave.txt 22 40
-mine: caves/11_the_lava_escape.txt 44 80
-mine: caves/17_the_fire_mountain.txt 41 10
-gate: Ashen Stair 0 75 double_jump
+mine: stone/6_the_bellows_road.txt 54 51
+mine: caves/07_red_lvl_1.txt 26 102
+mine: caves/08_the_lava_cave.txt 27 51
+mine: caves/11_the_lava_escape.txt 54 102
+mine: caves/17_the_fire_mountain.txt 51 12
+gate: Ashen Stair 0 95 double_jump
 ground: painted
+paint: dirt_road cinder_wastes_ground_trail
 paint: grass cinder_wastes_ground_ash
 paint: cliff cinder_wastes_ground_basalt
 paint: rocky_ground cinder_wastes_ground_basalt
-forest: cinder_wastes_charred_tree cinder_wastes_charred_tree dead_tree
-crags: cinder_wastes_obsidian_crag cinder_wastes_obsidian_crag crag
-prop: mine_mouth 21 80
-prop: mine_mouth 22 40
-prop: mine_mouth 41 10
-prop: mine_mouth 44 40
-prop: mine_mouth 44 80
-prop: cinder_wastes_wyrm_ribs 8 75
-prop: cinder_wastes_forge_temple 13 70
-prop: cinder_wastes_forge_temple 27 50
-prop: cinder_wastes_forge_temple 42 20
-prop: cinder_wastes_forge_temple 33 70
-prop: cinder_wastes_forge_temple 44 86
-prop: cinder_wastes_forge_temple 21 36
-prop: cinder_wastes_ash_shrine 6 66
-prop: cinder_wastes_ash_shrine 24 72
-prop: cinder_wastes_ash_shrine 28 38
-prop: cinder_wastes_ash_shrine 42 60
-prop: cinder_wastes_ash_shrine 46 24
-prop: cinder_wastes_ash_shrine 34 45
-prop: cinder_wastes_ash_shrine 16 85
-prop: cinder_wastes_ash_shrine 49 75
-prop: cinder_wastes_ash_shrine 10 63
-prop: cinder_wastes_ash_shrine 38 86
-prop: cinder_wastes_ash_shrine 20 56
-prop: cinder_wastes_ash_shrine 26 34
-prop: cinder_wastes_lava_crack 33 65
-prop: cinder_wastes_lava_crack 20 85
-prop: cinder_wastes_lava_crack 37 45
-prop: cinder_wastes_lava_crack 49 81
-prop: cinder_wastes_lava_crack 8 78
-prop: cinder_wastes_lava_crack 12 71
-prop: cinder_wastes_lava_crack 44 30
-prop: cinder_wastes_lava_crack 15 79
-prop: cinder_wastes_lava_crack 36 7
-prop: cinder_wastes_lava_crack 46 53
-prop: cinder_wastes_lava_crack 43 2
-prop: cinder_wastes_lava_crack 25 62
-prop: cinder_wastes_lava_crack 7 62
-prop: cinder_wastes_lava_crack 39 37
-prop: cinder_wastes_lava_crack 38 59
-prop: cinder_wastes_lava_crack 12 61
-prop: cinder_wastes_charred_tree 27 53
-prop: cinder_wastes_charred_tree 15 65
-prop: cinder_wastes_charred_tree 45 8
-prop: cinder_wastes_charred_tree 38 85
-prop: cinder_wastes_charred_tree 10 70
-prop: cinder_wastes_charred_tree 45 68
-prop: cinder_wastes_charred_tree 26 40
-prop: cinder_wastes_charred_tree 46 29
-prop: cinder_wastes_charred_tree 26 31
-prop: cinder_wastes_charred_tree 19 71
-prop: cinder_wastes_charred_tree 31 36
-prop: cinder_wastes_charred_tree 38 63
-prop: cinder_wastes_charred_tree 20 58
-prop: cinder_wastes_charred_tree 44 52
-prop: cinder_wastes_beast_skull 18 64
-prop: cinder_wastes_beast_skull 46 2
-prop: cinder_wastes_beast_skull 32 57
-prop: cinder_wastes_beast_skull 45 45
-prop: cinder_wastes_beast_skull 23 36
-prop: cinder_wastes_beast_skull 16 88
-prop: cinder_wastes_beast_skull 36 37
-prop: cinder_wastes_obsidian_crag 16 65
-prop: cinder_wastes_obsidian_crag 44 82
-prop: cinder_wastes_obsidian_crag 10 86
-prop: cinder_wastes_obsidian_crag 45 63
-prop: cinder_wastes_obsidian_crag 10 72
-............................................................XXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
-............................................................XGGGGGGGGGGGGGGXXGGGGGGGGGGGXX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGLGGGGGGGGGGGGGX
-............................................................XGGGGGGGXXGGGGGGGGGGGXXVGGGGXX
-............................................................XGGGGGGGXXGGGGGGGGGGGXXGGGGGXX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-............................................................XGGXGGVGGGGGGGGGVGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGGGVGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGXXGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGXXGGGGGGGX
-............................................................XGGGGGGGGGGGGXGGGGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-............................................................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGGGGGGGGXGGGGGGGGGVGGGGGGGX
-..............................XGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGGGGGX
-..............................XGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGX
-..............................XGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGX
-..............................XGXGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGXXGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGX
-..............................XGGGGGGGGGGVGGGGGGGGGGGGGGGXGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGXX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGXGGGGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGVGGGGGGGX
-..............................XGGGGGGGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGVGGGGGGGGGVGGGX
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGX
-XGGGGGGGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGVGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-KGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGX
-KGGGGGGGVGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGX
-KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGXXGGGGGXXGGGGGGGGGGGGGGGGGGGGX
-KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGXGGGGGGGGGGGGGGGGVGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGGGXGGGGGGGGGGXXGGGGGGGGGGGGGGGGTGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+forest: none
+prop: cinder_wastes_obsidian_crag_2 2.9 101.7
+prop: cinder_wastes_cinder_bush_2 3 104.1
+prop: cinder_wastes_cinder_bush 3.2 103.1
+prop: cinder_wastes_charred_tree_3 3.6 105.7
+prop: cinder_wastes_ash_drift 4.3 88.4
+prop: cinder_wastes_ash_drift_2 4.3 89.9
+prop: cinder_wastes_charred_tree_3 4.9 102.2
+prop: cinder_wastes_ash_drift_2 5.8 102.1
+prop: cinder_wastes_cinder_bush_2 5.9 100.9
+prop: cinder_wastes_charred_tree 6 81.6
+prop: cinder_wastes_ash_drift 6 88.5
+prop: cinder_wastes_charred_tree_3 6.4 108.6
+prop: cinder_wastes_charred_tree_3 7.1 79.6
+prop: bones 7.2 109.9
+prop: cinder_wastes_cinder_bush 7.6 81.1
+prop: cinder_wastes_bones_2 7.7 107.9
+prop: cinder_wastes_cinders 7.8 82.6
+prop: cinder_wastes_charred_tree_3 7.9 102.4
+prop: cinder_wastes_bones_2 8 109.2
+prop: cinder_wastes_cinder_bush 8.5 104
+prop: cinder_wastes_charred_tree_3 8.7 106.5
+prop: cinder_wastes_cinders 8.9 103
+prop: cinder_wastes_beast_skull 10.6 101.6
+prop: cinder_wastes_cinder_bush 10.8 104.6
+prop: cinder_wastes_ash_drift_2 11.3 106.7
+prop: cinder_wastes_wyrm_ribs 12.6 88.6
+prop: cinder_wastes_obsidian_crag 12.9 78.8
+prop: cinder_wastes_obsidian_crag_3 13.7 80.7
+prop: cinder_wastes_cinders 14 87.5
+prop: cinder_wastes_cinders 14.3 79.3
+prop: cinder_wastes_cinder_bush_2 15 89.5
+prop: cinder_wastes_cinder_bush_2 15.5 106.8
+prop: cinder_wastes_cinders 15.8 90.8
+prop: cinder_wastes_cinder_bush 15.9 105.4
+prop: cinder_wastes_cinder_bush_2 16.1 89
+prop: cinder_wastes_cinders 16.2 106.7
+prop: cinder_wastes_ash_drift 17.6 107.1
+prop: cinder_wastes_melted_armour 17.9 109.5
+prop: cinder_wastes_cinders 18 92.5
+prop: cinder_wastes_lava_crack 18 94.2
+prop: cinder_wastes_ash_drift_2 18.4 108.5
+prop: cinder_wastes_ash_drift_2 18.7 93.5
+prop: cinder_wastes_cinder_bush_2 18.8 107.3
+prop: cinder_wastes_cinders 18.8 110.2
+prop: cinder_wastes_lava_crack_3 19.4 93.4
+prop: cinder_wastes_chain_post 19.6 81.7
+prop: cinder_wastes_lava_crack_2 19.8 96.8
+prop: cinder_wastes_slag_heap 19.9 83.3
+prop: cinder_wastes_cinders 21.2 83.5
+prop: cinder_wastes_obsidian_crag_2 21.3 93.3
+prop: cinder_wastes_charred_tree_2 23 71.4
+prop: cinder_wastes_charred_tree 23.5 68.9
+prop: cinder_wastes_cinder_bush 23.6 66.3
+prop: cinder_wastes_cinder_bush 23.6 76
+prop: cinder_wastes_beast_skull_2 24.3 109.7
+prop: cinder_wastes_melted_armour 24.4 95
+prop: cinder_wastes_ash_shrine 24.4 98
+prop: cinder_wastes_charred_tree 24.6 74.3
+prop: cinder_wastes_ash_drift 24.8 92.4
+prop: cinder_wastes_ash_drift 25.5 108
+prop: cinder_wastes_ash_drift_2 25.6 93.8
+prop: bones 25.6 110.7
+prop: cinder_wastes_charred_tree 25.7 71.9
+prop: cinder_wastes_cinder_bush_2 25.7 106
+prop: cinder_wastes_cinders 25.8 63.8
+prop: cinder_wastes_charred_tree_2 25.8 69.1
+prop: bones 25.8 98.2
+prop: cinder_wastes_cinder_bush_2 26 92.6
+prop: mine_mouth 26 102
+prop: cinder_wastes_charred_tree_2 26.1 66
+prop: cinder_wastes_ash_drift_2 26.3 40.1
+prop: cinder_wastes_burned_house_2 26.4 57.4
+prop: cinder_wastes_cinders 26.4 105.9
+prop: cinder_wastes_ash_drift_2 26.5 70.6
+prop: cinder_wastes_cinders 26.6 63.9
+prop: cinder_wastes_cinder_bush_2 26.7 74.4
+prop: cinder_wastes_bones_2 26.7 97.6
+prop: cinder_wastes_bones_2 26.7 109.7
+prop: cinder_wastes_ash_drift_2 26.9 68.6
+prop: cinder_wastes_cinder_bush_2 26.9 104.9
+prop: mine_mouth 27 51
+prop: cinder_wastes_cinders 27 69.7
+prop: cinder_wastes_cinder_bush 27 72.3
+prop: cinder_wastes_cinders 27 73.5
+prop: cinder_wastes_bones_2 27 79.7
+prop: cinder_wastes_obsidian_crag_2 27.3 86.2
+prop: cinder_wastes_charred_tree 27.4 62
+prop: cinder_wastes_cinders 27.6 105.3
+prop: cinder_wastes_lava_crack 27.9 83.4
+prop: cinder_wastes_charred_tree 28.1 66.9
+prop: cinder_wastes_cinders 28.1 107.1
+prop: cinder_wastes_ash_drift 28.2 73.3
+prop: cinder_wastes_beast_skull_2 28.4 40.6
+prop: cinder_wastes_charred_tree_3 28.8 64.5
+prop: bones 28.8 76.9
+prop: cinder_wastes_ash_drift_2 29 74.7
+prop: cinder_wastes_lava_crack_2 29.1 85.4
+prop: cinder_wastes_ash_drift_2 29.2 63.3
+prop: cinder_wastes_lava_crack_3 29.3 82.6
+prop: cinder_wastes_charred_tree_2 29.5 61.8
+prop: cinder_wastes_charred_tree_2 30.3 66.2
+prop: cinder_wastes_ash_drift 30.3 72.8
+prop: cinder_wastes_ash_shrine 30.4 46.4
+prop: cinder_wastes_cinder_bush 30.4 64.2
+prop: cinder_wastes_cinder_bush 30.7 60.2
+prop: cinder_wastes_obsidian_crag_2 31.2 69.3
+prop: cinder_wastes_cinder_bush_2 31.3 61.5
+prop: cinder_wastes_cinder_bush 31.4 105.8
+prop: cinder_wastes_cinder_bush 31.5 62.5
+prop: cinder_wastes_chain_post 31.6 84.6
+prop: cinder_wastes_chain_post 31.6 95
+prop: cinder_wastes_lava_crack 31.8 72.1
+prop: cinder_wastes_cinders 32.2 62
+prop: cinder_wastes_ash_drift_2 32.3 95.7
+prop: cinder_wastes_ash_drift_2 32.8 106.2
+prop: cinder_wastes_lava_crack_2 33 70.1
+prop: cinder_wastes_lava_crack_3 33.2 72.9
+prop: cinder_wastes_cinders 33.5 78.1
+prop: cinder_wastes_forge_temple 33.6 89.6
+prop: cinder_wastes_slag_heap 33.8 82.4
+prop: cinder_wastes_cinder_bush_2 33.9 79.5
+prop: cinder_wastes_cinders 33.9 86.5
+prop: cinder_wastes_ash_drift_2 34.3 77.1
+prop: cinder_wastes_bones_2 34.4 70.6
+prop: cinder_wastes_burned_house_2 34.6 47
+prop: cinder_wastes_cinder_bush_2 34.7 78.4
+prop: cinder_wastes_bones_2 34.9 71.4
+prop: cinder_wastes_cinders 35 77.5
+prop: bones 35.1 72.5
+prop: bones 35.2 69.4
+prop: cinder_wastes_ash_shrine 35.2 85
+prop: cinder_wastes_charred_tree 35.3 102.2
+prop: bones 35.5 70.5
+prop: cinder_wastes_cinders 35.5 76.7
+prop: cinder_wastes_cinder_bush 35.7 106.5
+prop: cinder_wastes_cinders 35.8 47
+prop: cinder_wastes_cinder_bush_2 36.3 48
+prop: cinder_wastes_charred_tree_2 36.3 104.6
+prop: cinder_wastes_cinders 36.4 106.6
+prop: cinder_wastes_charred_tree_3 36.6 107.9
+prop: cinder_wastes_cinders 36.7 46.7
+prop: cinder_wastes_cinder_bush_2 36.8 102.4
+prop: cinder_wastes_charred_tree 37.3 100.6
+prop: cinder_wastes_ash_drift_2 38.1 42.8
+prop: cinder_wastes_ash_drift_2 38.1 108
+prop: cinder_wastes_ash_drift_2 38.3 50.1
+prop: cinder_wastes_cinders 38.4 44.2
+prop: cinder_wastes_cinders 38.5 41.7
+prop: cinder_wastes_cinders 38.8 51.1
+prop: cinder_wastes_cinders 38.8 107.7
+prop: cinder_wastes_ash_drift_2 39 104.6
+prop: cinder_wastes_slag_heap 39.1 74
+prop: cinder_wastes_obsidian_crag 39.2 93.8
+prop: cinder_wastes_charred_tree_2 39.2 106.1
+prop: cinder_wastes_obsidian_crag 39.3 56.6
+prop: cinder_wastes_obsidian_crag_2 39.3 96.5
+prop: cinder_wastes_ash_drift_2 39.4 41.9
+prop: cinder_wastes_chain_post 39.4 72.5
+prop: cinder_wastes_ash_drift 39.5 40.5
+prop: cinder_wastes_charred_tree_2 39.6 100.3
+prop: cinder_wastes_cinders 39.7 43
+prop: cinder_wastes_slag_heap_2 39.9 75.7
+prop: cinder_wastes_cinders 39.9 109.6
+prop: cinder_wastes_obsidian_crag_3 40.1 54.7
+prop: cinder_wastes_chain_post 40.1 83.3
+prop: cinder_wastes_ash_drift_2 40.3 39.1
+prop: cinder_wastes_cinders 40.4 74.2
+prop: cinder_wastes_slag_heap 40.4 84.9
+prop: cinder_wastes_cinder_bush_2 40.7 40.3
+prop: cinder_wastes_cinders 40.7 56.1
+prop: cinder_wastes_cinders 41 69.7
+prop: cinder_wastes_charred_tree_3 41 104.6
+prop: cinder_wastes_cinder_bush 41.1 103
+prop: cinder_wastes_slag_heap_2 41.2 86.6
+prop: cinder_wastes_cinder_bush_2 41.6 71.2
+prop: cinder_wastes_cinders 41.7 85.1
+prop: cinder_wastes_cinder_bush_2 41.9 77.1
+prop: cinder_wastes_cinder_bush 42.3 78.7
+prop: cinder_wastes_cinders 42.4 70.6
+prop: cinder_wastes_ash_drift 43.5 13.7
+prop: cinder_wastes_ash_drift_2 43.5 72.6
+prop: cinder_wastes_charred_tree 43.6 80.3
+prop: cinder_wastes_cinders 43.8 12.1
+prop: cinder_wastes_cinders 44.2 21.3
+prop: cinder_wastes_charred_tree_2 44.4 76.8
+prop: cinder_wastes_cinder_bush_2 44.6 52.4
+prop: cinder_wastes_melted_armour 44.7 104
+prop: cinder_wastes_cinders 44.9 15.3
+prop: cinder_wastes_charred_tree_3 45.1 74.4
+prop: cinder_wastes_ash_drift 45.1 101.4
+prop: cinder_wastes_ash_drift_2 45.3 52.2
+prop: cinder_wastes_cinders 45.6 15
+prop: cinder_wastes_charred_tree 45.6 81.6
+prop: cinder_wastes_ash_drift_2 45.7 19.1
+prop: cinder_wastes_cinders 45.7 35
+prop: cinder_wastes_cinders 45.9 53.3
+prop: cinder_wastes_ash_drift_2 45.9 102.8
+prop: cinder_wastes_charred_tree 46 78.6
+prop: cinder_wastes_charred_tree_3 46.3 20.9
+prop: cinder_wastes_beast_skull_2 46.3 50.4
+prop: cinder_wastes_cinder_bush_2 46.3 101.6
+prop: cinder_wastes_cinders 46.5 18.9
+prop: cinder_wastes_charred_tree 46.9 17.1
+prop: cinder_wastes_cinders 47 82.5
+prop: cinder_wastes_obsidian_crag_2 47.1 104.8
+prop: cinder_wastes_charred_tree_3 47.2 23.6
+prop: cinder_wastes_cinders 47.3 27.8
+prop: bones 47.3 98.9
+prop: cinder_wastes_charred_tree 47.4 37.3
+prop: bones 47.4 52.1
+prop: cinder_wastes_ash_drift 47.5 48.7
+prop: cinder_wastes_cinders 47.5 91.1
+prop: cinder_wastes_charred_tree 47.6 88.6
+prop: cinder_wastes_ash_drift_2 47.7 78.2
+prop: cinder_wastes_cinders 47.7 106.7
+prop: cinder_wastes_charred_tree_2 47.8 40.1
+prop: cinder_wastes_charred_tree 47.8 79.9
+prop: cinder_wastes_bones_2 47.9 32.3
+prop: cinder_wastes_bones_2 47.9 50.7
+prop: cinder_wastes_ash_drift_2 48.1 27.8
+prop: cinder_wastes_cinder_bush 48.1 28.9
+prop: cinder_wastes_cinders 48.2 38.4
+prop: cinder_wastes_charred_tree 48.2 75.7
+prop: cinder_wastes_ash_drift_2 48.2 91.4
+prop: cinder_wastes_cinder_bush_2 48.4 34
+prop: cinder_wastes_cinders 48.5 5
+prop: bones 48.5 33.1
+prop: cinder_wastes_charred_tree_3 48.7 86.6
+prop: bones 48.7 100.3
+prop: cinder_wastes_cinder_bush 48.8 22.2
+prop: cinder_wastes_ash_drift_2 48.8 80.4
+prop: cinder_wastes_cinder_bush 48.9 23.8
+prop: cinder_wastes_charred_tree_3 49 21
+prop: cinder_wastes_charred_tree 49 63
+prop: cinder_wastes_cinder_bush 49 77.4
+prop: cinder_wastes_bones_2 49.1 32.1
+prop: cinder_wastes_cinder_bush 49.1 71.9
+prop: cinder_wastes_ash_drift_2 49.2 39.6
+prop: cinder_wastes_cinder_bush 49.2 88.1
+prop: bones 49.4 33.3
+prop: cinder_wastes_cinders 49.4 89.6
+prop: cinder_wastes_ash_shrine 49.6 15.6
+prop: cinder_wastes_cinders 49.6 25.4
+prop: cinder_wastes_ash_drift 49.6 70
+prop: cinder_wastes_bones_2 49.6 99.2
+prop: cinder_wastes_charred_tree 49.7 41.4
+prop: cinder_wastes_cinder_bush_2 49.8 27.2
+prop: cinder_wastes_charred_tree 49.8 35.8
+prop: cinder_wastes_cinders 49.8 78.5
+prop: cinder_wastes_cinders 50 82.2
+prop: cinder_wastes_bones_2 50 100
+prop: cinder_wastes_cinders 50.1 39.9
+prop: cinder_wastes_charred_tree_3 50.1 61
+prop: cinder_wastes_charred_tree 50.3 17.6
+prop: cinder_wastes_cinder_bush_2 50.3 83.2
+prop: cinder_wastes_cinder_bush_2 50.4 20.1
+prop: cinder_wastes_cinders 50.4 26.5
+prop: cinder_wastes_cinder_bush_2 50.4 28
+prop: cinder_wastes_ash_drift_2 50.4 70.6
+prop: cinder_wastes_obsidian_crag 50.6 48.6
+prop: cinder_wastes_cinder_bush 50.6 62.5
+prop: cinder_wastes_charred_tree 50.7 2.8
+prop: cinder_wastes_cinders 50.8 35
+prop: cinder_wastes_charred_tree_3 50.8 38.1
+prop: cinder_wastes_cinders 50.8 64
+prop: cinder_wastes_bones_2 50.9 19
+prop: mine_mouth 51 12
+prop: cinder_wastes_cinder_bush 51.2 40.4
+prop: cinder_wastes_bones_2 51.3 16.3
+prop: cinder_wastes_cinder_bush 51.9 36.5
+prop: cinder_wastes_cinders 52 25.4
+prop: bones 52.2 16.7
+prop: bones 52.2 18.1
+prop: cinder_wastes_obsidian_crag_2 52.2 27.2
+prop: cinder_wastes_ash_drift 52.2 66.6
+prop: cinder_wastes_beast_skull_2 52.2 81.7
+prop: cinder_wastes_chain_post 52.3 69.5
+prop: cinder_wastes_beast_skull 52.4 106.4
+prop: cinder_wastes_ash_shrine 52.6 46.4
+prop: cinder_wastes_slag_heap 52.6 71.1
+prop: cinder_wastes_lava_crack 52.8 30
+prop: cinder_wastes_ash_drift_2 53.1 64.9
+prop: cinder_wastes_ash_drift 53.1 66.8
+prop: bones 53.3 80
+prop: cinder_wastes_slag_heap_2 53.4 72.8
+prop: cinder_wastes_ash_drift 53.4 83.4
+prop: cinder_wastes_cinders 53.5 91.6
+prop: cinder_wastes_ash_drift_2 53.7 64
+prop: cinder_wastes_bones_2 53.8 81.4
+prop: cinder_wastes_cinders 53.9 71.3
+prop: cinder_wastes_lava_crack_2 54 28
+prop: mine_mouth 54 51
+prop: mine_mouth 54 102
+prop: cinder_wastes_bones_2 54 109.3
+prop: cinder_wastes_lava_crack_3 54.2 30.8
+prop: cinder_wastes_ash_drift_2 54.2 92.5
+prop: cinder_wastes_ash_drift 54.5 90.4
+prop: bones 54.5 107.9
+prop: bones 54.9 109
+prop: cinder_wastes_ash_drift_2 55.1 110.8
+prop: cinder_wastes_cinder_bush_2 56.3 89.1
+prop: cinder_wastes_cinders 56.3 90.1
+prop: cinder_wastes_ash_drift 56.6 79.1
+prop: cinder_wastes_ash_drift_2 56.7 77.8
+prop: cinder_wastes_cinders 57.1 20
+prop: cinder_wastes_cinders 57.3 13.7
+prop: cinder_wastes_obsidian_crag_2 58 3.4
+prop: cinder_wastes_charred_tree_3 58.2 22
+prop: cinder_wastes_cinder_bush 58.4 15.2
+prop: cinder_wastes_ash_drift 58.4 26.8
+prop: cinder_wastes_ash_drift 58.4 45.5
+prop: cinder_wastes_obsidian_crag_2 58.4 107.8
+prop: cinder_wastes_melted_armour 58.5 8.6
+prop: cinder_wastes_charred_tree_3 58.5 16.5
+prop: cinder_wastes_cinder_bush_2 58.5 100.9
+prop: cinder_wastes_cinders 58.6 102.3
+prop: cinder_wastes_bones_2 58.7 49.1
+prop: cinder_wastes_ash_drift 58.9 11.2
+prop: cinder_wastes_cinders 59 62.4
+prop: cinder_wastes_lava_crack 59 110.6
+prop: cinder_wastes_obsidian_crag_2 59.1 51.1
+prop: cinder_wastes_beast_skull_2 59.3 2.1
+prop: cinder_wastes_cinders 59.3 26.4
+prop: cinder_wastes_cinder_bush 59.4 3.9
+prop: cinder_wastes_obsidian_crag_2 59.5 13
+prop: cinder_wastes_ash_drift_2 59.5 44.3
+prop: cinder_wastes_lava_crack_3 59.8 110.6
+prop: cinder_wastes_chain_post 59.9 90.5
+prop: cinder_wastes_obsidian_crag_2 60 28.1
+prop: cinder_wastes_charred_tree 60.1 18.1
+prop: cinder_wastes_ash_drift_2 60.2 22.8
+prop: cinder_wastes_slag_heap 60.2 92.1
+prop: cinder_wastes_cinder_bush_2 60.2 102.4
+prop: cinder_wastes_lava_crack_2 60.2 108.6
+prop: cinder_wastes_cinders 60.3 26.7
+prop: cinder_wastes_cinder_bush_2 60.4 16.6
+prop: cinder_wastes_charred_tree_2 60.4 20.7
+prop: cinder_wastes_obsidian_crag 60.4 29.9
+prop: cinder_wastes_obsidian_crag_2 60.4 49.4
+prop: cinder_wastes_obsidian_crag 60.5 47.2
+prop: cinder_wastes_cinder_bush 60.5 50.9
+prop: bones 60.6 2.9
+prop: cinder_wastes_lava_crack 60.8 66.8
+prop: cinder_wastes_cinder_bush 60.9 100
+prop: cinder_wastes_cinders 60.9 103.2
+prop: cinder_wastes_cinders 60.9 107.8
+prop: cinder_wastes_slag_heap_2 61 93.8
+prop: cinder_wastes_ash_drift 61 101.8
+prop: cinder_wastes_ash_drift_2 61.1 79.5
+prop: cinder_wastes_lava_crack_2 61.2 69.4
+prop: cinder_wastes_ash_drift_2 61.2 73.5
+prop: cinder_wastes_ash_drift 61.4 75.3
+prop: cinder_wastes_cinders 61.5 92.3
+............................................................................XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+............................................................................XXXXXXXXXXXXGGGGGRRRRGGGXXXXXXXXXXXXXX
+............................................................................XXXXXXXXXXXGGGGGGRRRRGGGXGGGGXXXXXXXXX
+............................................................................XXXXXXXXXGGGGGGGGRRRRGGGGGGGGGGGGGGXXX
+............................................................................XXXXXXXXGGGGGGGGRRRRRGGGGGGGGGGGGGGXXX
+............................................................................XXXXXXGGGGGGGGGGRRRLGGGGGGGGGGGGGGGXXX
+............................................................................XXXXGGGGGGGGGGGRRRRRGGGGGGGGGVGGGGGGXX
+............................................................................XXGGGGGGGGGGGGGRRRRGGGGGGGGGGGGGGGGGXX
+............................................................................XXGGGGGGGGGGGGGRRRRGGGGGGGGGGGGGGGGGXX
+............................................................................XXGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGXXXXXX
+............................................................................XXGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGXXXXXX
+............................................................................XXGGGGGGGGGGGGGRRRRRRRGGGGGGGGGGXXXXXX
+............................................................................XXGGGGGVGGGGGGGGRRRRVRRGGGGGGGGXXXXXXX
+............................................................................XXGGGGGGGGGGGGGGGGRRRRRGGGGGVGXXXXXXXX
+............................................................................XXGGGGGGGGGGGGGGGGRRRRRRGGGGGGGXXXXXXX
+............................................................................XXXXXXGGGGGGGGGGGGGRRRRRGGGGGGGGXXXXXX
+............................................................................XXXXXXXGGGGGGGGGGGGGRRRRGGGGGGGGGGXXXX
+............................................................................XXXXXXXGGGXXXXXGGGGGRRRRRGGGGGGGGGGGXX
+............................................................................XXXXXXXXXXXXXXXXGGGGGRRRRGGGGGGGGGGGXX
+............................................................................XXXXXGGGGXXXXXXXXGGGGGRRRGGGGGGGGGGGXX
+............................................................................XGGGGGGGGXXXXXXXXGGGGGRRRGGGGGGGGGGGGX
+......................................XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGGGGGGXXXXXXXGGGGGGGRRRGVGGGGGGGGGX
+......................................XXXGGGGGGGGGGVGGGXXXXXXXXXXXXXXXXXXXXXGGGGGGGXXXXGGGGGGGGGGGGRRRRGGGGGGGGGGX
+......................................XXGGGGGGGGGGGGGGGGXXXXXXXXXGGGGGGGGGGGGGXXXXXXXXXGGGGGGGGGGGGRRRRGGGGGGGGGGX
+......................................XXGGGGGGGGGGGGGGGGGGXXXXXXGGGGGGGGGGGGGXXXXXXXXXGGGGGGGGGGGGGGRRRGGGGGGGGGGX
+......................................XXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXXXXGGGGGGGGGGGGGGRRRGGGGGGGGGXX
+......................................XXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGRRMRGGGGGGGGXX
+......................................XXGGGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGXX
+......................................XXGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGXX
+......................................XXXXXXXGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGXGVGXX
+......................................XXXXXXXXGGGGRRRRRRGGGGGGGGGGGGGGGGGGXXXXGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGXXGGGX
+......................................XXXXXXXXGGGGGRRRRRRGGGGGGGGGGGGGGGGGXXXXXGGGGGGGGGGGGGGGGGGGRRRRRGGGGGXXXXXX
+......................................XXXXXXXGGGGGGRRRRRRRGGGGGGGGGGGGGGGGXXXXXGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGXXXXX
+......................................XXXXXXXGGGGGGGRRRRRRGGGGGGGGGGGGGGGGXXXXGGGGGGGGGGGGGGGGGGRRRRRRGGGGGGGXXXXX
+......................................XGGGXXGGGGGGGGGRRRRRRGGGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGRRRRRRRGGGGGGGGGGGXX
+......................................XGGGGGGGGGGGGGGGRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRGGGGGGGGGGGGGGXX
+......................................XGGGGGGGGGGGGGGGGGRRRRRGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGXX
+......................................XGGGGGGGGGGGGGVGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGXX
+......................................XGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGXX
+......................................XGGGGGGGGGGGGGGGGGGGGRRRRRRGGGGGGGGGGGGGGVGGGGGGRRRGRRRGGGGGGGGGGVGGGGGGGGXX
+......................................XGGGGGGGXXXXXXXXGGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGGGGGGGGGXX
+......................................XGGGGXXXXXXXXXXXXGGGRRRGGGGVGGGGGGGGGGGGGGGGGGGGGGGGRRRRRVGGGGGGGGGGXGVGXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGXXXXXXXXXXXXGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGXXXXXXXXXX
+XXXXXXXXXXXXGGGGGXXXGGGXXXXXXXXXXXXXXXGGGGGXXXXXXXXXXXGGGGRRRGGGGGGGGGGGGGGGGGGGGGGGGGGVGGGRRRRGGGGGGGGGXXXXXXXXXX
+XXXXXXXXXXXXGGGGGGGGGGGGGXXXXXXXXXXGGGGGGGGGGGGXXXXXGGGGGRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGXXXXXXXXX
+XXXXXXXXXXXGGGGGGGGGGGGGGGXXXXXXXXGGGGGGGGGVGGGGGGGGGGGGGRRRRGGGGGGVGXXXXGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGXXXXXXXXX
+XXXXXXXXXXXGGGGGGGGGGGGGGGGXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGXXXXXXXXXXXGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGXXXXXXX
+XGGGXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRVGGXXXXXXXXXXXGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGGXXXXXX
+XGGGGGGGGGGGGGVGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGXXXXXXXGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGXXXXXX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGXXXXXX
+KGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXXGGRRRRGGGGGGGGXXXXXX
+KGGGGGGGGGVGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXXGGRRRRRGGGGGGGXXXXXX
+KRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXXGGGRRRRRGGGGGGGGXXXX
+KRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGRRRRGGGGGGGGGGXX
+KRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGVGGGGGGGGGRMRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRMGGGGGGGGGXX
+KGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRGGGGGGGGXX
+XGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRGGGGGGGXXX
+XGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGRRRRRRRRRRRRRRRRRRGGVGGGGXXX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXGGGXXXXGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGVGGGGGXX
+XGGGGXXXXXXGGGGGGGGGGGGGGGGGGGGGXXXXXGVGXXXXGGGGGGGGGGGGGGGXXGGGGGRRRRRRRRRRRRRRRRTRRRRRRRGGGGGGGGGGGGGGGGGGGGGGXX
+XGGGXXXXXXXXXXGGGGGGGGGGGGGGGGGGXXXXXGGGXXXXXGGGGGGGGGGXXXXXXXXXXGGGGGGGVGRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGGGGGGGXX
+XXXXXXXXXXXXXXXXXXXXGGGGXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGXXXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXX
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

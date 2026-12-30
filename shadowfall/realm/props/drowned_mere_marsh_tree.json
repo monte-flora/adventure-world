@@ -1,0 +1,22 @@
+{
+ "name": "drowned_mere_marsh_tree",
+ "size": [
+  80,
+  108
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  31,
+  89,
+  18,
+  12
+ ],
+ "anchor": [
+  40,
+  101
+ ],
+ "base": 101
+}
