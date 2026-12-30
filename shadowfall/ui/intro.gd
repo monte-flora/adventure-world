@@ -34,7 +34,7 @@ const SHOTS := {
 const SPOTS := {
 	"sun": Vector2(1125, 145),          # prince_sun: the sun
 	"prince_back": Vector2(450, 360),   # cast_out: the prince
-	"gate": Vector2(1035, 330),         # cast_out: the middle of the lit gate
+	"gate": Vector2(1008, 315),         # cast_out: the middle of the lit gate
 	"gate_size": Vector2(390, 600),     # cast_out: how wide and tall the light is
 	"gem": Vector2(647, 354),           # kneel_2: the gem on his chest
 	"eyes": Vector2(679, 165),          # kneel_3: the King's eyes
@@ -288,7 +288,7 @@ func _shot_sun() -> void:
 	_dust(Color(GOLD, 0.6), 22, Vector2(6, -5))
 
 
-## They cast him out: the wall of guards in the gate, the light behind them closing, his hand held out.
+## They cast him out: the guards in the gate, spears lowered at him, the light behind them closing, his hand held out.
 func _shot_cast() -> void:
 	_pic("cast_out")
 	var gate: Vector2 = SPOTS["gate"]
