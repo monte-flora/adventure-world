@@ -63,6 +63,18 @@ LANDS = {
                    "brown, melancholy, eerie and quiet.",
     "hollowcrown": "Mood: a windswept high heath among the ruins of a fallen kingdom, bleached bone-grey stone, dry "
         "heather and tattered banners, lonely, proud and long dead.",
+    "drowned_mere": "Mood: a drowned city under a still black lake, cold mist, rotting piers and bell towers standing out "
+        "of the water, silent and sorrowful.",
+    "shadowgate": "Mood: a silent black island where the Shadow King's gate stands, ancient rune stones and watching "
+        "statues, cold starlight, dread and awe.",
+    "wintermarch": "Mood: a hard bright frozen north, wind-scoured snow, blue ice and black pines, clear cold air, "
+        "austere and merciless.",
+    "cinder_wastes": "Mood: a burned land of ash and old fire, black basalt, dead forests and the bones of a great beast, "
+        "hot wind, ruin and smouldering anger.",
+    "mirefen": "Mood: a drowned fog-bound fen of dark pools, leaning dead trees and rotten boardwalks, uneasy and "
+        "watchful, olive and rot-brown.",
+    "umbral_reach": "Mood: the land with no dawn, a pale ash-grey mirror of the realm under a violet twilight, bone-white "
+        "dead trees, broken royal ruins, grief and menace.",
 }
 # Only the LIT props hear about fire (said to all, the model hangs lanterns and embers in trees and bushes).
 FIRELIGHT = "The only strong colour is the warm amber firelight, bright against the dull worn rest."
@@ -80,17 +92,25 @@ THORNS = ("A tall wall of tangled giant bramble seen from the front: many thick 
           "straight sides.")
 RUBBLE = ("A wide heap of collapsed masonry and big cracked angular grey-brown boulders, broken slabs leaning on each other, "
           "an uneven top, dust and moss, as tall as it is wide.")
+RUBBLE_WIDE = ("A long low rockfall seen from the front, four times as wide as it is tall: one continuous heap of collapsed masonry, big "
+               "cracked angular grey-brown boulders and broken slabs of very different sizes, highest in the middle, sloping "
+               "down to small stones at both ends, dust and moss.")
+RUBBLE_TALL = ("A tall solid stack of big cracked angular grey-brown boulders and broken masonry slabs of very different sizes, packed "
+               "tight against each other and filling the whole narrow column from top to bottom, no earth, no path, no gaps "
+               "between them, uneven sides, deep shadows between the stones, dust and moss.")
 IVY = ("A steep cracked grey-brown rock face, a blocky upright mass a little taller than wide, overgrown with hanging "
        "ivy in dull olive green and bare brown vines, ragged edges.")
 # kind "litter": loose small things, drawn by litter() (the model lays them in a ring, a ball or a coin)
 LEAVES, STONES, MOSS, FUNGI = "leaves", "stones", "moss", "fungi"
+TRACKS, ASH, CINDERS, LILY, SNOW, LAVA = "tracks", "ash", "cinders", "lily", "snow", "lava"
 FERN = ("A big bushy fern plant seen from the side: many long arching feathery green fronds with rows of tiny "
         "leaflets, drooping outwards.")
 PUDDLE = "drawn by code"      # kind "water": the model paints a round pool with a mud rim (an egg in the game), so water_blob() draws it
 SEEDS = {"weepingwold_ferns": 35, "weepingwold_ferns_2": 49}                    # name: its own seed. Else --seed, + 14 for a <name>_2, + 28 for a <name>_3 (seed_of)
 
 # name: (what, width px, kind[, {"foot": [x, y, w, h] as shares of the picture, "front": share of the height,
-# "cut": the share cut off at the bottom}]).
+# "cut": the share cut off at the bottom, "turn": degrees, "raw": another row's picture,
+# "height": px (else in proportion), "paint": the raw picture's [w, h]}]).
 # 32 px = one square; the map hero is 27 x 51 px.
 # kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it), water (flat,
 # no outline, a soft edge), litter (flat too, drawn by code), wading (stands in water: no foot, no shadow, its bottom rows fade into the ripples).
@@ -233,8 +253,9 @@ SPEC = {
                      "lichen and moss on it.", 34, "block"),
     "grave": ("A small old weathered grey stone grave marker with a rounded top, leaning to one side, cracked, a worn "
               "carved line, moss at its foot.", 24, "block"),
-    "grave_2": ("A small old crooked wooden grave marker: a simple cross of two weathered grey sticks tied with rope, "
-                "leaning.", 22, "post"),
+    "grave_2": (
+        "A small old weathered wooden grave board: one single upright plank with a rounded top, split and "
+        "leaning, a worn carved line, moss at its foot.", 20, "block"),
     "twigs": ("Two small broken brown twigs lying flat.", 16, "flat"),
     "clover": ("A flat patch of green clover leaves, a loose group seen from above.", 26, "flat"),
 
@@ -373,8 +394,8 @@ SPEC = {
         "A tall crooked weathered wooden pole with a crossbar and a long tattered faded dark red cloth banner "
         "hanging from it, torn in strips at the bottom, a worn dull gold crown painted on the cloth.", 40, "post"),
     "hollowcrown_banner_2": (
-        "A tall crooked weathered wooden pole with a crossbar, only two torn faded dark red cloth rags hanging "
-        "from it.", 34, "post"),
+        "A broken old wooden banner pole leaning far over to one side, snapped at the top, one long torn faded "
+        "dark red cloth hanging down from its tip, a single slanted pole.", 40, "post"),
     "hollowcrown_heather": (
         "A sparse low clump of dry dusty mauve heather stalks and straw-coloured grass blades seen from the "
         "side, thin separate stems with gaps, only the plants, no earth.", 42, "flat"),
@@ -422,6 +443,385 @@ SPEC = {
         "A big angular weathered bone-grey rock split into two slabs, flat broken faces, orange-brown lichen "
         "patches.", 46, "block"),
     "hollowcrown_heath_rock_2": ("Two low weathered angular bone-grey rocks leaning together, lichen.", 48, "block"),
+    "rubble_heap_wide": (RUBBLE_WIDE, 236, "gate", {'height': 64, 'paint': (1280, 512)}),
+    "rubble_heap_wide_5": (RUBBLE_WIDE, 174, "gate", {'height': 60, 'raw': 'rubble_heap_wide'}),
+    "rubble_heap_tall": (RUBBLE_TALL, 56, "gate", {'height': 250, 'paint': (384, 1280)}),
+    "rubble_heap_tall_5": (RUBBLE_TALL, 54, "gate", {'height': 186, 'raw': 'rubble_heap_tall'}),
+
+    # ---- the Drowned Mere: a drowned city (accent pale cold light)
+    "drowned_mere_lighthouse": (
+        "A tall leaning old round stone lighthouse, cracked and stained with green weed at its foot, a rusted "
+        "iron gallery, its glass lamp room at the top glowing pale cold blue-white, a broken door.", 112, "house"),
+    "drowned_mere_stilt_house": (
+        "A fisher's shack of grey weathered planks standing on tall crooked wooden stilts, a sagging reed "
+        "roof, a ladder, nets hanging, one window glowing warm amber.", 112, "house"),
+    "drowned_mere_stilt_house_2": (
+        "An abandoned fisher's shack of grey rotten planks on tall crooked wooden stilts, the reed roof fallen "
+        "in, dark empty window, hanging boards.", 104, "house"),
+    "drowned_mere_dock": (
+        "A straight section of an old rotting wooden pier seen from directly above, a flat rectangle of grey "
+        "weathered planks side by side, two mooring posts at one end.", 56, "flat"),
+    "drowned_mere_dock_2": (
+        "A straight section of an old rotting wooden pier seen from directly above, a flat rectangle of grey "
+        "weathered planks side by side, some gaps, a rope.", 56, "flat"),
+    "drowned_mere_dock_3": (
+        "A broken end of an old rotting wooden pier seen from directly above, grey weathered planks, half of "
+        "them missing or snapped, dark gaps.", 56, "flat"),
+    "drowned_mere_sunken_spire": (
+        "The pointed top of a drowned old stone bell tower rising out of water, a broken slate roof, an arched "
+        "opening with a green bronze bell inside, dark green weed at the bottom edge.", 60, "wading", {'cut': 0.1}),
+    "drowned_mere_sunken_spire_2": (
+        "The broken roofless top of a drowned old round stone tower rising out of water, jagged wall, an empty "
+        "arched window, dark green weed at the bottom edge.", 60, "wading", {'cut': 0.3}),
+    "drowned_mere_sunken_spire_3": (
+        "The top of a drowned old stone house rising out of water: only a tilted pointed gable wall with a "
+        "dark window and a leaning chimney, dark green weed at the bottom edge.", 64, "wading", {'cut': 0.38}),
+    "drowned_mere_drowned_statue": (
+        "A weathered cracked grey stone statue of an old bearded fisherman in a hat and coat, one hand on a "
+        "broken oar, seen only from the waist up, green stains and hanging weed.", 42, "wading"),
+    "drowned_mere_drowned_statue_2": (
+        "A weathered broken grey stone statue of a crowned king, half of the head and one arm missing, seen "
+        "only from the waist up, green stains and hanging weed.", 40, "wading"),
+    "drowned_mere_sea_crag": (
+        "A low jagged dark grey wet rock, barnacles and dark green weed at the bottom, wide and uneven.", 72, "wading"),
+    "drowned_mere_sea_crag_2": (
+        "A low jagged dark grey wet rock, barnacles and dark green weed at the bottom, wide and uneven.", 60, "wading"),
+    "drowned_mere_sea_crag_3": (
+        "Two sharp dark grey wet rocks side by side, one tall and one low, barnacles and dark green weed at "
+        "the bottom.", 56, "wading"),
+    "drowned_mere_reeds": (
+        "A clump of tall grey-green reeds and a few brown bulrushes, separate thin stems with gaps, only the "
+        "plants, seen from the side.", 40, "flat"),
+    "drowned_mere_reeds_2": (
+        "A clump of tall grey-green reeds and a few brown bulrushes, separate thin stems with gaps, only the "
+        "plants, seen from the side.", 34, "flat"),
+    "drowned_mere_reeds_3": (
+        "A clump of tall grey-green reeds and a few brown bulrushes, separate thin stems with gaps, only the "
+        "plants, seen from the side.", 30, "flat"),
+    "drowned_mere_boat": (
+        "A half-sunk rotting old wooden rowing boat seen from the side, tilted with the bow up, broken planks, "
+        "weed.", 64, "wading"),
+    "drowned_mere_wreck_mast": (
+        "One broken ship's mast rising at a slant, a crossed yard with torn grey sailcloth and ropes hanging, "
+        "weathered brown wood, no boat.", 48, "wading"),
+    "drowned_mere_bell": (
+        "One single great old bronze bell lying tilted on its side, dull green with age, a long crack.", 42, "block"),
+    "drowned_mere_net_rack": (
+        "A rack of three crooked wooden poles with an old torn grey fishing net hanging over it, cork floats.", 52, "block"),
+    "drowned_mere_lantern_post": (
+        "A crooked wooden mooring post with a rusted iron lantern hanging from a hook, a pale cold blue-white "
+        "flame inside.", 20, "post"),
+    "drowned_mere_lily": (LILY, 36, "litter"),
+    "drowned_mere_lily_2": (LILY, 28, "litter"),
+    "drowned_mere_driftwood": (
+        "One long twisted pale grey driftwood branch with two short side twigs lying flat, seen from above.", 44, "flat"),
+    "drowned_mere_driftwood_2": (
+        "One long twisted pale grey driftwood branch with two short side twigs lying flat, seen from above.", 34, "flat"),
+    "drowned_mere_rooftops": (
+        "The long ridge of a drowned old house roof just above the water, seen from the front, dark grey "
+        "slates with many missing, a leaning chimney, weed along the bottom edge.", 108, "wading", {'cut': 0.42}),
+    "drowned_mere_buoy": (
+        "An old barrel-shaped wooden buoy with rusted iron bands and a small ring on top, tilted, weed at the "
+        "bottom.", 18, "wading"),
+    "drowned_mere_marsh_tree": (
+        "A dead drowned leafless old tree, pale grey twisted trunk and bare branches with hanging grey weed.", 80, "tree"),
+    "drowned_mere_marsh_tree_2": (
+        "A small leaning dead alder tree, pale grey trunk, a few bare branches, sparse grey-green leaves on "
+        "one side.", 62, "tree"),
+
+    # ---- the Shadowgate: the black island (accent violet runes, cold flames)
+    "shadowgate_portal_arch": (
+        "A huge ancient standing stone archway of slate-grey stone, cracked, two stepped plinths, a column of "
+        "simple carved spiral and line marks glowing violet on both pillars, nothing carved on the top. The "
+        "opening of the arch is empty: the flat background colour is seen through it.", 176, "house", {'foot': []}),
+    "shadowgate_rune_brazier": (
+        "A tall black iron brazier on a carved stone foot, big tall cold pale blue-white flames rising high "
+        "from its basket.", 30, "post"),
+    "shadowgate_rune_brazier_2": (
+        "A low wide stone fire bowl on a carved slate-grey stone foot burning with a cold pale blue-white "
+        "flame.", 34, "post"),
+    "shadowgate_broken_pillar": (
+        "A broken slate-grey stone pillar carved with a spiral band of runes, jagged top, cracked.", 38, "block"),
+    "shadowgate_broken_pillar_2": (
+        "A tall leaning slate-grey stone pillar carved with a spiral band of runes, cracked, chipped.", 36, "block"),
+    "shadowgate_broken_pillar_3": (
+        "A fallen slate-grey stone pillar carved with runes lying on its side, broken in two.", 64, "block"),
+    "shadowgate_watcher_statue": (
+        "A tall hooded faceless slate-grey stone figure in a long robe, both hands resting on a sword, "
+        "weathered, facing forward, pale lichen.", 46, "block"),
+    "shadowgate_watcher_statue_2": (
+        "A hooded faceless slate-grey stone statue fallen on its side and broken in two, its hood and its "
+        "sword apart, pale lichen.", 74, "block"),
+    "shadowgate_black_crag": (
+        "A jagged outcrop of slate-black glassy rock, several sharp upright shards, pale edges.", 64, "block"),
+    "shadowgate_black_crag_2": (
+        "A jagged outcrop of slate-black glassy rock, several sharp upright shards, pale edges.", 56, "block"),
+    "shadowgate_black_crag_3": (
+        "One tall leaning shard of slate-black glassy rock with a smaller one, pale edges.", 48, "block"),
+    "shadowgate_rune_slab": (
+        "A flat round old stone slab set in the ground, one carved rune glowing faint violet, cracks, seen "
+        "from directly above.", 40, "flat"),
+    "shadowgate_rune_slab_2": (
+        "A flat broken old stone slab, one carved rune glowing faint violet, cracks, seen from directly above.", 36, "flat"),
+    "shadowgate_offering": ("A rusted old sword lying across a cracked clay bowl.", 30, "flat"),
+    "shadowgate_dead_thorn": (
+        "A small dead leafless thorn shrub, many thin grey twigs with long thorns fanning out from one point "
+        "at the bottom, seen from the side, no ground.", 36, "flat"),
+    "shadowgate_dead_thorn_2": (
+        "A small dead leafless thorn shrub, many thin grey twigs with long thorns fanning out from one point "
+        "at the bottom, seen from the side, no ground.", 30, "flat"),
+    "shadowgate_chain": (
+        "A length of heavy rusted iron chain lying on the ground in a loose curve, one broken link, seen from "
+        "above.", 36, "flat"),
+    "shadowgate_skull_cairn": ("Three old weathered human skulls stacked on a few dark angular stones.", 32, "block"),
+    "shadowgate_dead_grass": (
+        "A sparse clump of tall dead pale grey grass blades bending to one side, separate thin blades growing "
+        "from one point, only the plants, seen from the side.", 28, "flat"),
+
+    # ---- the Wintermarch: a frozen war-torn north (accent brazier orange)
+    "wintermarch_ice_fortress": (
+        "A grim old northern fortress of dark stone sheathed in ice, seen from the front: a heavy iron-bound "
+        "gate in the middle, two squat towers with broken tops, long icicles, snow on every ledge, narrow "
+        "arrow slits glowing warm amber.", 232, "house"),
+    "wintermarch_longhouse": (
+        "A long low northern hall of dark tarred timber, a steep roof of turf and snow, carved crossed gable "
+        "beams, a smoke hole, a door with a hide curtain, slit windows glowing warm amber.", 140, "house"),
+    "wintermarch_longhouse_2": (
+        "The burned-out shell of a long low northern timber hall, charred walls, bare black roof beams with "
+        "snow on them, an empty dark doorway.", 136, "house"),
+    "wintermarch_snow_pine": (
+        "A tall dark spruce tree, black-green boughs weighed down by thick snow, bare lower trunk.", 70, "tree"),
+    "wintermarch_snow_pine_2": (
+        "A slim tall dark spruce tree, sparse black-green boughs with snow, bare lower trunk.", 56, "tree"),
+    "wintermarch_snow_pine_3": (
+        "A dead grey spruce snag with a broken top and short bare branches, a little snow on them.", 46, "tree"),
+    "wintermarch_ice_crag": (
+        "A jagged outcrop of blue glacier ice and dark rock, sharp edges, snow on top.", 64, "block"),
+    "wintermarch_ice_crag_2": (
+        "A jagged outcrop of blue glacier ice and dark rock, sharp edges, snow on top.", 56, "block"),
+    "wintermarch_ice_crag_3": ("A low dark frozen rock with a cap of snow and hanging icicles.", 50, "block"),
+    "wintermarch_snow_drift": (SNOW, 58, "litter"),
+    "wintermarch_snow_drift_2": (SNOW, 46, "litter"),
+    "wintermarch_snow_drift_3": (SNOW, 38, "litter"),
+    "wintermarch_rune_stone": (
+        "A tall grey weathered standing stone carved with one long coiling serpent, faint pale blue in the "
+        "carved lines, snow on its top.", 38, "block"),
+    "wintermarch_rune_stone_2": (
+        "A leaning cracked grey standing stone carved with a serpent band of runes, snow on its top.", 36, "block"),
+    "wintermarch_brazier": (
+        "An iron fire basket on three legs, burning with bright orange and yellow flames, a little snow on its "
+        "feet.", 30, "post"),
+    "wintermarch_frozen_soldier": (
+        "A lone soldier statue-still, frozen on one knee, head bowed, cased in pale ice and snow, a round "
+        "shield on his back.", 36, "block"),
+    "wintermarch_frozen_soldier_2": (
+        "A lone soldier frozen standing upright, leaning on his spear, head bowed, cased in pale ice and snow.", 30, "block"),
+    "wintermarch_spear_fence": (
+        "Six separate old spears and sharpened wooden stakes standing upright in a loose uneven row, some "
+        "leaning, gaps between them to see through, a tattered grey pennant on one.", 60, "fence"),
+    "wintermarch_spear_fence_2": (
+        "Six separate old spears and sharpened wooden stakes standing upright in a loose uneven row, some "
+        "leaning, gaps between them to see through, two of them snapped.", 56, "fence"),
+    "wintermarch_sled": (
+        "An old wooden sled with curved runners seen from the side, loaded with a tied fur bundle, snow on it.", 60, "block"),
+    "wintermarch_bone_pile": (
+        "A horned old animal skull and two rib bones lying beside it, weathered ivory grey, seen from above.", 32, "flat"),
+    "wintermarch_ice_shards": ("A few sharp pale blue ice shards sticking up in a loose group.", 28, "flat"),
+    "wintermarch_ice_shards_2": ("A few sharp pale blue ice shards sticking up in a loose group.", 24, "flat"),
+    "wintermarch_frozen_shrub": ("A small leafless frozen shrub, thin dark twigs covered in frost.", 34, "flat"),
+    "wintermarch_frozen_shrub_2": (
+        "A sparse clump of tall dead straw-coloured grass blades with frost on the tips, seen from the side.", 26, "flat"),
+    "wintermarch_tracks": (TRACKS, 40, "litter"),
+    "wintermarch_snow_rock": ("A weathered angular dark grey rock with a thick cap of snow.", 44, "block"),
+
+    # ---- the Cinder Wastes: ash, basalt and old fire (accent ember orange)
+    "cinder_wastes_forge_temple": (
+        "A massive ruined forge hall of soot-black stone seen from the front, a great arched mouth glowing "
+        "ember-orange and yellow from the fire inside, two cracked chimneys, a carved anvil sign above, soot "
+        "streaks.", 168, "house"),
+    "cinder_wastes_wyrm_ribs": (
+        "The giant old ivory skeleton of a dead dragon lying along the ground, a wide low side view: on the "
+        "left the long horned skull resting flat on the ground, behind it a horizontal spine carried by a row "
+        "of eight huge curved rib bones that stand on the ground like arches, cracked weathered bone.", 186, "block", {"foot": [0.02, 0.6, 0.3, 0.38], "turn": -21}),
+    "cinder_wastes_charred_tree": (
+        "A burned dead tree, a cracked charcoal-grey trunk and a few broken limbs, faint orange embers in a "
+        "split.", 68, "tree"),
+    "cinder_wastes_charred_tree_2": (
+        "A burned dead tree, leaning, a cracked charcoal-grey trunk forked in two, broken limbs, no leaves.", 64, "tree"),
+    "cinder_wastes_charred_tree_3": (
+        "A burned broken tree stump, tall splintered charcoal-grey trunk with one bare limb.", 44, "tree"),
+    "cinder_wastes_obsidian_crag": (
+        "A jagged outcrop of black obsidian with sharp glassy facets and dull red-brown reflections.", 64, "block"),
+    "cinder_wastes_obsidian_crag_2": (
+        "A jagged outcrop of black obsidian with sharp glassy facets and dull red-brown reflections.", 54, "block"),
+    "cinder_wastes_obsidian_crag_3": (
+        "A low broken basalt column cluster, six-sided dark grey-brown pillars of different heights.", 56, "block"),
+    "cinder_wastes_beast_skull": (
+        "A huge long narrow dragon-like beast skull with two curved horns, no lower jaw, cracked old ivory "
+        "bone, facing forward.", 54, "block"),
+    "cinder_wastes_beast_skull_2": (
+        "A huge long-jawed beast skull with one broken horn, cracked old ivory bone, seen from the side.", 58, "block"),
+    "cinder_wastes_ash_shrine": (
+        "A small soot-black stone pillar with a stone bowl of glowing orange embers and flame on top, melted "
+        "candle stubs on its ledge.", 36, "block"),
+    "cinder_wastes_lava_crack": (LAVA, 62, "litter"),
+    "cinder_wastes_lava_crack_2": (LAVA, 48, "litter"),
+    "cinder_wastes_lava_crack_3": (LAVA, 38, "litter"),
+    "cinder_wastes_burned_house": (
+        "The burned shell of a cottage seen from the front: broken charred stone walls, bare black roof beams, "
+        "a standing sooty chimney, an empty dark doorway.", 124, "house"),
+    "cinder_wastes_burned_house_2": (
+        "The burned ruin of a cottage, flat front view: a tall sooty stone chimney standing in the middle of "
+        "one low broken charred stone wall, two fallen black roof beams leaning on it.", 110, "house"),
+    "cinder_wastes_slag_heap": (
+        "A heap of dark grey-brown slag and cinders with a few rusty lumps, uneven.", 50, "block"),
+    "cinder_wastes_slag_heap_2": (
+        "A heap of dark grey-brown slag and cinders with a few rusty lumps, uneven.", 42, "block"),
+    "cinder_wastes_chain_post": ("A tall rusted iron post with a heavy broken chain hanging from its ring.", 20, "post"),
+    "cinder_wastes_melted_armour": ("A half-melted rusted helmet and breastplate lying together.", 32, "flat"),
+    "cinder_wastes_bones": (
+        "A few old animal bones lying flat on the ground: a small horned animal skull and three scattered rib "
+        "bones, dull ivory grey, seen from above.", 32, "flat"),
+    "cinder_wastes_bones_2": ("Three old curved ivory rib bones sticking up in a row.", 30, "flat"),
+    "cinder_wastes_cinder_bush": (
+        "A small burned thorn bush, bare charcoal-grey twigs, seen from the side.", 36, "flat"),
+    "cinder_wastes_cinder_bush_2": (
+        "A small burned thorn bush, bare charcoal-grey twigs, seen from the side.", 30, "flat"),
+    "cinder_wastes_steam_vent": (
+        "A small round cracked mound of grey rock with a dark hole in its top and pale mineral crust round it, "
+        "seen from slightly above.", 34, "flat"),
+    "cinder_wastes_ash_drift": (ASH, 48, "litter"),
+    "cinder_wastes_ash_drift_2": (ASH, 38, "litter"),
+    "cinder_wastes_cinders": (CINDERS, 36, "litter"),
+
+    # ---- the Mirefen: a drowned fen (accent sickly yellow-green light)
+    "mirefen_hag_hut": (
+        "A crooked witch's hut grown into a huge dead tree stump, a sagging mossy roof like a hat, small bones "
+        "and charms hanging from the eaves, a round door, one small window glowing sickly yellow-green.", 128, "house"),
+    "mirefen_stilt_hut": (
+        "A fen-dweller's hut of rotten brown planks on crooked wooden stilts, a ragged reed roof, a rope "
+        "ladder, one window glowing warm amber.", 104, "house"),
+    "mirefen_stilt_hut_2": (
+        "A collapsed fen-dweller's hut of rotten brown planks, leaning on broken wooden stilts, the reed roof "
+        "slipping off, dark empty window.", 100, "house"),
+    "mirefen_hag_tree": (
+        "A dead swamp tree, a pale barkless twisted trunk, clawing bare branches hung with grey-green moss, "
+        "roots like legs.", 96, "tree"),
+    "mirefen_hag_tree_2": (
+        "A dead swamp tree, a pale barkless twisted trunk leaning to one side, clawing bare branches hung with "
+        "grey-green moss, roots like legs.", 82, "tree"),
+    "mirefen_hag_tree_3": (
+        "A small dead swamp tree, a thin pale crooked trunk, a few bare branches with hanging grey-green moss.", 62, "tree"),
+    "mirefen_boardwalk": (
+        "A straight section of a rotten plank boardwalk seen from directly above, a flat rectangle of slimy "
+        "grey-brown planks side by side.", 56, "flat"),
+    "mirefen_boardwalk_2": (
+        "A straight section of a rotten plank boardwalk seen from directly above, a flat rectangle of slimy "
+        "grey-brown planks side by side, one missing.", 56, "flat"),
+    "mirefen_boardwalk_3": (
+        "A broken end of a rotten plank boardwalk seen from directly above, slimy grey-brown planks, half of "
+        "them snapped or missing.", 56, "flat"),
+    "mirefen_wisp_lantern": (
+        "A crooked wooden pole with a rusted cage lantern hanging from it, a pale yellow-green flame inside.", 26, "post"),
+    "mirefen_wisp_lantern_2": (
+        "A short leaning wooden stake with a rusted cage lantern on top, a pale yellow-green flame inside.", 22, "post"),
+    "mirefen_sunken_idol": (
+        "A mossy old stone idol of a squat toad-headed figure, only its head and shoulders, cracked, green "
+        "slime at the bottom edge.", 54, "wading"),
+    "mirefen_mire_crag": ("A hummock of dark brown peat and tangled roots with pale dead grass on top.", 60, "block"),
+    "mirefen_mire_crag_2": ("A hummock of dark brown peat and tangled roots with pale dead grass on top.", 52, "block"),
+    "mirefen_mire_crag_3": ("A low mossy grey-brown fen boulder with roots growing over it.", 48, "block"),
+    "mirefen_reeds": (
+        "A clump of tall pale olive and brown fen reeds, separate thin bent stems with gaps, only the plants, "
+        "seen from the side.", 42, "flat"),
+    "mirefen_reeds_2": (
+        "A clump of tall pale olive and brown fen reeds, separate thin bent stems with gaps, only the plants, "
+        "seen from the side.", 36, "flat"),
+    "mirefen_reeds_3": (
+        "A clump of tall pale olive and brown fen reeds, separate thin bent stems with gaps, only the plants, "
+        "seen from the side.", 30, "flat"),
+    "mirefen_bog_log": (
+        "A half-sunken rotten log covered in slime and pale shelf fungi, dark olive and brown.", 62, "block"),
+    "mirefen_bog_log_2": (
+        "A half-sunken rotten log with one bare branch sticking up, covered in slime, dark olive and brown.", 56, "block"),
+    "mirefen_skull_pole": (
+        "A tall wooden stake with one animal skull on top and a few feathers tied under it.", 18, "post"),
+    "mirefen_fish_trap": ("An old woven willow basket fish trap lying on its side, torn.", 38, "block"),
+    "mirefen_dead_fen_bush": (
+        "A small leafless fen shrub, many thin grey-brown twigs fanning out from one point, a few dead leaves, "
+        "seen from the side.", 40, "flat"),
+    "mirefen_dead_fen_bush_2": (
+        "A small leafless fen shrub, many thin grey-brown twigs fanning out from one point, a few dead leaves, "
+        "seen from the side.", 34, "flat"),
+    "mirefen_toad_stone": ("A squat mossy old stone carved roughly like a crouching toad, worn.", 34, "block"),
+    "mirefen_drowned_cart": (
+        "A half-sunk rotten old wooden cart tilted to one side, one wheel sticking up, slime and weed.", 68, "wading"),
+    "mirefen_bubbles": (PUDDLE, 26, "water"),
+    "mirefen_fungus_shelf": ("A small cluster of pale bone-coloured shelf fungi on a piece of rotten wood.", 28, "flat"),
+    "mirefen_fungus_shelf_2": (
+        "A small group of thin pale grey fungi with drooping caps, seen from the side.", 24, "flat"),
+    "mirefen_sedge": ("A loose tussock of long drooping olive sedge grass blades, seen from the side.", 34, "flat"),
+
+    # ---- the dark land, shown to players as Shadowfall (its files stay umbral_reach): Nightfall's mirror (accent cold violet)
+    "umbral_reach_weeping_throne": (
+        "A vast cracked slate-dark stone throne on a stepped dais, a high back with a broken carved crown, "
+        "heavy chains, violet light glowing from its cracks and running down like tears.", 150, "block"),
+    "umbral_reach_ruined_shrine": (
+        "A roofless ruined small hall of dark violet-grey stone seen from the front, broken walls, a wide open "
+        "doorway with a pale violet flame burning in a stone bowl inside.", 128, "house"),
+    "umbral_reach_ruined_arch": (
+        "A broken pointed stone archway of dark violet-grey stone seen from the front, one side crumbling, its "
+        "keystone glowing faint violet.", 104, "block"),
+    "umbral_reach_ruined_arch_2": (
+        "A broken pointed stone archway of dark violet-grey stone, its middle fallen, two uneven leaning "
+        "sides, one carved stone glowing faint violet.", 104, "block"),
+    "umbral_reach_shadow_tree": (
+        "A dead bone-white tree with dark bark peeling off, bare clawing branches, no leaves.", 84, "tree"),
+    "umbral_reach_shadow_tree_2": (
+        "A dead bone-white tree with dark bark peeling off, a leaning twisted trunk, bare clawing branches, no "
+        "leaves.", 76, "tree"),
+    "umbral_reach_shadow_tree_3": (
+        "A small dead bone-white tree with a broken top and three bare crooked branches.", 56, "tree"),
+    "umbral_reach_shadow_crag": ("A jagged dark violet-grey rock spire with smaller shards, pale edges.", 64, "block"),
+    "umbral_reach_shadow_crag_2": ("A jagged dark violet-grey rock spire with smaller shards, pale edges.", 54, "block"),
+    "umbral_reach_shadow_crag_3": (
+        "A low broken dark violet-grey boulder with pale veins and sharp edges.", 48, "block"),
+    "umbral_reach_king_banner": (
+        "A tall dark iron pole with a long tattered charcoal-grey banner hanging straight down from it, a pale "
+        "broken crown painted on the cloth.", 40, "post"),
+    "umbral_reach_king_banner_2": (
+        "A tall leaning dark iron pole with a torn charcoal-grey banner in shreds, a pale broken crown painted "
+        "on the cloth.", 40, "post"),
+    "umbral_reach_wisp_fire": ("A low stone bowl on a stem holding a cold pale violet flame.", 28, "post"),
+    "umbral_reach_wisp_fire_2": (
+        "A tall thin iron stand with a small dish holding a cold pale violet flame.", 20, "post"),
+    "umbral_reach_grave": ("A leaning old pale grey headstone with a rounded top, cracked.", 28, "block"),
+    "umbral_reach_grave_2": (
+        "A tall old pale grey headstone with a small carved crown at the top, cracked.", 28, "block"),
+    "umbral_reach_grave_3": ("A broken old pale grey headstone, its top half lying beside it.", 34, "block"),
+    "umbral_reach_statue": (
+        "A weeping hooded grey stone statue, both hands covering its face, on a low plinth.", 42, "block"),
+    "umbral_reach_statue_2": (
+        "A kneeling hooded grey stone statue bent forward in grief, on a low plinth, cracked.", 46, "block"),
+    "umbral_reach_dead_grass": (
+        "A sparse clump of bone-white dead grass blades, only the plants, seen from the side.", 30, "flat"),
+    "umbral_reach_dead_grass_2": (
+        "A sparse clump of bone-white dead grass blades, only the plants, seen from the side.", 24, "flat"),
+    "umbral_reach_shadow_bramble": (THORNS, 50, "gate"),
+    "umbral_reach_shadow_bramble_2": (THORNS, 48, "gate"),
+    "umbral_reach_shadow_bramble_3": (THORNS, 50, "gate"),
+    "umbral_reach_bone_field": (
+        "A few scattered old bone-white bones and a broken human skull lying flat, seen from above.", 38, "flat"),
+    "umbral_reach_bone_field_2": ("Three old bone-white ribs sticking up and a few bones lying around.", 34, "flat"),
+    "umbral_reach_cracked_bell": (
+        "A large old dark iron bell standing on the ground, split by a wide crack.", 42, "block"),
+    "umbral_reach_cage": ("An empty rusted iron hanging cage on a tall crooked iron post, its door open.", 32, "post"),
+    "umbral_reach_candle_ring": (
+        "A loose group of seven melted grey candle stubs of different heights with tiny pale violet flames.", 34, "flat"),
+    "umbral_reach_ash_bush": (
+        "A small leafless pale grey shrub, many thin twigs fanning out from one point, seen from the side.", 40, "flat"),
+    "umbral_reach_fallen_blocks": (
+        "A few fallen carved blocks of dark violet-grey stone lying together, cracked.", 48, "block"),
 }
 
 # name: (what, target colour, contrast kept 0..1, variants). The colours are lifted (bright, a little yellow): the
@@ -429,10 +829,11 @@ SPEC = {
 GROUNDS = {
     "grass": ("Short meadow grass, soft mid green, a few tiny lighter blades.", (150, 186, 92), 0.45, 3),
     "forest_floor": ("Forest floor: dark green moss and short grass with tiny brown leaves.", (122, 148, 80), 0.42, 3),
-    "dirt_road": ("Trodden earth path: warm light brown packed dirt with tiny pebbles.", (218, 166, 104), 0.42, 3),
+    "dirt_road": (
+        "Trodden earth path: brown clay, packed dirt with tiny pebbles and faint wheel ruts.", (188, 166, 98), 0.42, 3),
     "cobblestone": (
-        "Old village cobblestones: small worn uneven warm grey-brown paving stones, tightly packed, moss and "
-        "dirt in the joints.", (196, 182, 146), 0.55, 2),
+        "Old village cobblestones: small worn uneven grey paving stones, tightly packed, moss and dirt in the "
+        "joints.", (180, 184, 134), 0.55, 2),
     "cliff": (
         "The rough top of a rock plateau: broken grey-brown stone, deep cracks, scree and small loose stones, "
         "patches of dull moss.", (142, 130, 104), 0.7, 3),
@@ -440,7 +841,7 @@ GROUNDS = {
     # the Weepingwold (its `paint:` lines: grass -> moss, forest_floor -> leaf litter)
     "weepingwold_ground_moss": (
         "A plain even carpet of short soft moss, cool green, with tiny darker and lighter specks only, "
-        "completely flat and uniform, no bushes, no plants, no clumps.", (122, 180, 112), 0.6, 3),
+        "completely flat and uniform, no bushes, no plants, no clumps.", (142, 166, 84), 0.6, 3),
     "weepingwold_ground_leaf_litter": (
         "Forest floor of wet fallen leaves: warm brown earth covered with small flat brown and dull yellow "
         "leaves.", (188, 148, 98), 0.42, 3),
@@ -451,6 +852,46 @@ GROUNDS = {
     "hollowcrown_ground_kings_road": (
         "An ancient road of large worn pale flagstones, cracked, grass in the joints, some slabs missing.", (192, 174, 142), 0.5, 3),
     "hollowcrown_ground_cliff": ("Weathered pale ruin-stone and scree, deep cracks, lichen.", (142, 134, 120), 0.65, 2),
+
+    # ---- the Drowned Mere: a drowned city (accent pale cold light)
+    "drowned_mere_ground_black_water": (
+        "Still deep dark lake water seen from above, slow faint ripples, flat and even.", (74, 110, 116), 0.4, 3),
+    "drowned_mere_ground_shallows": (
+        "Clear shallow water over pale silt and drowned cobbles, faint ripples.", (116, 150, 138), 0.45, 3),
+    "drowned_mere_ground_marsh_grass": ("Wet marsh grass and mud, grey-green, tiny puddles.", (136, 154, 104), 0.5, 3),
+
+    # ---- the Shadowgate: the black island (accent violet runes, cold flames)
+    "shadowgate_ground_black_turf": (
+        "Short dead dark grass and ash, slate grey-green, flat and even.", (116, 130, 112), 0.45, 3),
+    "shadowgate_ground_black_stone": (
+        "Smooth dark basalt paving, hairline cracks, faint worn rune grooves.", (118, 114, 124), 0.5, 2),
+
+    # ---- the Wintermarch: a frozen war-torn north (accent brazier orange)
+    "wintermarch_ground_snow": (
+        "Wind-packed snow, soft blue-grey drifts and faint wind lines, flat and even, a few specks of dead "
+        "grass.", (212, 228, 190), 0.4, 3),
+    "wintermarch_ground_ice": ("Old lake ice, pale blue-green, white cracks and frost, flat.", (150, 196, 202), 0.45, 3),
+    "wintermarch_ground_frozen_rock": ("Dark frozen rock with snow in the cracks.", (128, 132, 136), 0.55, 2),
+
+    # ---- the Cinder Wastes: ash, basalt and old fire (accent ember orange)
+    "cinder_wastes_ground_ash": (
+        "Fine wind-rippled grey-brown ash and cinders, flat and even, soft low ripple lines.", (176, 160, 128), 0.38, 3),
+    "cinder_wastes_ground_basalt": (
+        "Cracked dark basalt plates, a few hairline cracks glowing dull ember.", (116, 104, 104), 0.55, 3),
+    "cinder_wastes_ground_trail": ("A trail of packed pale ash and bone grit.", (200, 184, 142), 0.4, 2),
+
+    # ---- the Mirefen: a drowned fen (accent sickly yellow-green light)
+    "mirefen_ground_bog": (
+        "Sodden bog: olive-khaki sphagnum and sedge, small dark wet hollows, flat and even.", (148, 148, 88), 0.5, 3),
+    "mirefen_ground_murky_shallows": (
+        "Murky green-brown shallow water with duckweed specks, flat.", (118, 136, 98), 0.45, 3),
+    "mirefen_ground_black_pool": ("Still dark peat water, faint oily sheen, a few bubbles.", (84, 104, 92), 0.4, 3),
+
+    # ---- the dark land, shown to players as Shadowfall (its files stay umbral_reach): Nightfall's mirror (accent cold violet)
+    "umbral_reach_ground_ash_grass": (
+        "Dead pale ash-grey grass and dust with a faint violet cast, flat and even.", (158, 150, 152), 0.45, 3),
+    "umbral_reach_ground_shadow_rock": ("Smooth dark violet-grey rock with pale veins.", (112, 102, 120), 0.5, 3),
+    "umbral_reach_ground_black_water": ("Still ink-violet water, faint pale ripples.", (84, 82, 118), 0.4, 3),
 }
 
 FOOT = {"house": (0.05, 0.42), "block": (0.08, 0.5), "gate": (0.08, 0.5)}      # kind: (inset as a share of the width, depth as a share of the height)
@@ -469,14 +910,27 @@ FIRE = [[255, 236, 150], [255, 208, 96], [250, 170, 60], [232, 126, 40], [196, 8
 GLOWS = {"violet": (0.77, [[232, 214, 255], [196, 160, 255], [156, 112, 232], [110, 74, 178], [70, 46, 122]]),
          "pale": (0.55, [[236, 248, 255], [192, 226, 246], [140, 188, 226], [92, 136, 184], [56, 86, 128]]),
          "wisp": (0.17, [[252, 252, 190], [226, 232, 124], [178, 194, 78], [120, 140, 52], [74, 90, 38]])}
-GLOW = {}                     # name: a GLOWS key (each land's rows below)
-GREEN_KEY = ("hollowcrown_banner", "hollowcrown_banner_2")                # props painted on flat green, not magenta (violet, wine red: too near the magenta key)
+GLOW = {"drowned_mere_lighthouse": "pale", "drowned_mere_lantern_post": "pale", "shadowgate_rune_brazier": "pale",
+        "shadowgate_rune_brazier_2": "pale", "shadowgate_portal_arch": "violet", "shadowgate_rune_slab": "violet",
+        "shadowgate_rune_slab_2": "violet", "mirefen_hag_hut": "wisp", "mirefen_wisp_lantern": "wisp",
+        "mirefen_wisp_lantern_2": "wisp", "umbral_reach_weeping_throne": "violet", "umbral_reach_ruined_shrine": "violet",
+        "umbral_reach_ruined_arch": "violet", "umbral_reach_ruined_arch_2": "violet", "umbral_reach_wisp_fire": "violet",
+        "umbral_reach_wisp_fire_2": "violet", "umbral_reach_candle_ring": "violet"}      # name: a GLOWS key
+GREEN_KEY = ("drowned_mere_wreck_mast", "hollowcrown_banner", "hollowcrown_banner_2") + tuple(n for n, g in GLOW.items() if g == "violet")                # props painted on flat green, not magenta (violet, wine red: too near the magenta key)
 LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86)}      # a land whose stone is not the shared cool grey (bone)
 LIFT_TO = 0.42                # a prop darker than this (mean value 0..1, fire left out) is lifted to it: worn, never black
 WATER = ((92, 106, 138), (62, 74, 108), (168, 184, 210))    # a puddle: shallow edge, deep middle, reflection (before the dusk tint)
 GROUND_SAT = 0.85             # a ground's target colour keeps this much colour (its brightness stays)
-LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36}
-LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern", "weepingwold_woodcutter_hut") + tuple(LIGHT_RADIUS)      # only these glow
+LIGHT_RADIUS = {"lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36,
+                "drowned_mere_lighthouse": 110, "drowned_mere_lantern_post": 60, "shadowgate_portal_arch": 100,
+                "shadowgate_rune_brazier": 72, "shadowgate_rune_brazier_2": 72, "shadowgate_rune_slab": 30, "shadowgate_rune_slab_2": 30,
+                "wintermarch_brazier": 64, "cinder_wastes_forge_temple": 90, "cinder_wastes_ash_shrine": 56,
+                "cinder_wastes_lava_crack": 48, "cinder_wastes_lava_crack_2": 40, "cinder_wastes_lava_crack_3": 34,
+                "mirefen_wisp_lantern": 70, "mirefen_wisp_lantern_2": 64, "umbral_reach_weeping_throne": 100,
+                "umbral_reach_ruined_shrine": 80, "umbral_reach_ruined_arch": 50, "umbral_reach_ruined_arch_2": 50,
+                "umbral_reach_wisp_fire": 72, "umbral_reach_wisp_fire_2": 64, "umbral_reach_candle_ring": 36}
+LIT = ("cottage_a", "cottage_b", "cottage_c", "tavern", "weepingwold_woodcutter_hut", "drowned_mere_stilt_house",
+       "wintermarch_ice_fortress", "wintermarch_longhouse", "mirefen_hag_hut", "mirefen_stilt_hut") + tuple(LIGHT_RADIUS)      # only these glow
 
 
 def master_palette():
@@ -503,13 +957,13 @@ def model():
     return found[0] if found else None
 
 
-def paint(text, out, seed, size=512):
+def paint(text, out, seed, size=(512, 512)):
     """One picture from the local model. Returns the seconds it took, or None when it failed."""
     if os.path.exists(out):
         os.remove(out)
     t = time.time()
-    cmd = [MFLUX, "--model", model() or "", "--base-model", "flux2-klein-4b", "--prompt", text, "--width", str(size),
-           "--height", str(size), "--steps", "4", "--seed", str(seed), "--output", out]
+    cmd = [MFLUX, "--model", model() or "", "--base-model", "flux2-klein-4b", "--prompt", text, "--width", str(size[0]),
+           "--height", str(size[1]), "--steps", "4", "--seed", str(seed), "--output", out]
     r = subprocess.run(cmd, env=dict(os.environ, HF_HUB_OFFLINE="1"), capture_output=True, text=True, check=False)
     if r.returncode != 0 or not os.path.exists(out):
         print("  no picture:", (r.stderr or "").strip().splitlines()[-1:] or r.returncode)
@@ -522,7 +976,8 @@ def ground_files(name):
 
 
 def raw_path(name):
-    return os.path.join(RAW, name + ".png")
+    more = SPEC[name][3] if name in SPEC and len(SPEC[name]) > 3 else {}
+    return os.path.join(RAW, more.get("raw", name) + ".png")
 
 
 def seed_of(name, seed):
@@ -548,7 +1003,8 @@ def cmd_paint(names, seed, redo):
         for f, text, sd in jobs:
             if os.path.exists(raw_path(f)) and not redo:
                 continue
-            s = paint(text, raw_path(f), sd)
+            more = SPEC[name][3] if name in SPEC and len(SPEC[name]) > 3 else {}
+            s = paint(text, raw_path(f), sd, more.get("paint", (512, 512)))
             if s is not None:
                 took.append(s)
                 print("%-18s %.0f s" % (f, s), flush=True)
@@ -659,9 +1115,9 @@ def to_palette(rgb, solid=None, glow=None, tint=(1, 1, 1)):
     return master[idx].reshape(rgb.shape).astype(np.uint8)
 
 
-def scale_to(img, width):
+def scale_to(img, width, height=None):
     """Shrinks to `width` px (premultiplied, so no key colour bleeds in), hard edge again."""
-    h = max(1, round(img.height * width / img.width))
+    h = height or max(1, round(img.height * width / img.width))
     a = np.asarray(img).astype(np.float32)
     a[..., :3] *= a[..., 3:] / 255.0
     small = np.asarray(Image.fromarray(a.astype(np.uint8)).resize((width, h), Image.LANCZOS)).astype(np.float32)
@@ -737,7 +1193,9 @@ def water_blob(name, width):
 
 LITTER = {LEAVES: ((118, 84, 58), (134, 98, 60), (104, 82, 72), (92, 86, 84), (128, 78, 56)),
           STONES: ((128, 122, 114), (112, 106, 102), (142, 134, 120)),
-          MOSS: ((96, 122, 72), (110, 134, 78), (84, 108, 74)), FUNGI: ((176, 170, 158), (160, 152, 146))}
+          MOSS: ((96, 122, 72), (110, 134, 78), (84, 108, 74)), FUNGI: ((176, 170, 158), (160, 152, 146)),
+          ASH: ((138, 130, 122), (150, 142, 132), (124, 116, 110)), CINDERS: ((84, 76, 74), (100, 88, 80), (72, 66, 70)),
+          LILY: ((92, 120, 92), (108, 130, 92), (118, 112, 84)), TRACKS: ((132, 142, 166),)}
 
 
 def litter(name, what, width):
@@ -748,7 +1206,39 @@ def litter(name, what, width):
     rgb, solid = np.zeros((h, w, 3), dtype=np.uint8), np.zeros((h, w), dtype=bool)
     yy, xx = np.mgrid[0:h, 0:w]
     lean = rnd.uniform(-0.5, 0.5)
-    many = {LEAVES: 0.75, STONES: 0.26, MOSS: 1.3, FUNGI: 0.32}[what]
+    if what == LAVA:                                      # a jagged crack with a few branches: a burnt rim, ember, a bright heart
+        heat = np.full((h, w), 99.0)
+        line = lambda a, b, bend: [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t       # noqa: E731
+                                    + float(np.interp(t * len(bend) + t, range(len(bend) + 2), [0, *bend, 0]))) for t in np.linspace(0, 1, 60)]
+        main = line((0.05, rnd.uniform(0.35, 0.65)), (0.95, rnd.uniform(0.35, 0.65)), rnd.uniform(-0.2, 0.2, 5))
+        ways = [(main, 2.4)]
+        for at, side in ((rnd.integers(12, 22), -1), (rnd.integers(26, 36), 1), (rnd.integers(40, 50), -1)):
+            x, y = main[at]                                 # a branch leaves the crack and runs outward and on
+            ways.append((line((x, y), (x + rnd.uniform(0.06, 0.16), 0.5 + side * rnd.uniform(0.32, 0.42)), rnd.uniform(-0.05, 0.05, 2)), 1.5))
+        for way, wide in ways:
+            for k, (x, y) in enumerate(way):
+                heat = np.minimum(heat, np.hypot(xx - x * w, yy - y * h) / (wide * (1 - 0.6 * abs(k / 59 - 0.35))))
+        solid = heat < 2.1
+        for upto, c in ((2.1, (62, 50, 50)), (0.95, FIRE[5]), (0.7, FIRE[4]), (0.45, FIRE[2]), (0.2, FIRE[1])):
+            rgb[heat < upto] = c
+        return rgb, solid
+    if what == SNOW:                                      # a low wind-blown drift: one or two long smooth backs, blue in the lee
+        u = (np.arange(w) + 0.5) / w
+        back = lambda at, wide: np.exp(-(((u - at) / np.where(u < at, wide * 0.6, wide)) ** 2))      # noqa: E731
+        tall = np.maximum(back(rnd.uniform(0.28, 0.4), 0.3), 0.55 * back(rnd.uniform(0.62, 0.75), 0.2)) * np.sin(u * np.pi) ** 0.6
+        low, top = h * 0.86 + np.sin(u * np.pi) * h * 0.1, h * 0.86 - tall * h * 0.5
+        solid = (yy >= top) & (yy < low) & (low - top > 1.5)
+        share = (yy - top) / np.maximum(low - top, 1) + (u - 0.4) * 0.35
+        for upto, c in ((9, (166, 178, 204)), (0.8, (198, 208, 224)), (0.45, (228, 233, 238))):
+            rgb[solid & (share < upto)] = c
+        return rgb, solid
+    many = {LEAVES: 0.75, STONES: 0.26, MOSS: 1.3, FUNGI: 0.32, ASH: 1.6, CINDERS: 0.6, LILY: 0.22, TRACKS: 0}[what]
+    if what == TRACKS:                                    # a line of paw prints: a pad and three toes each
+        for k in range(5):
+            x, y = round(4 + k * (w - 9) / 4), round(h * 0.72 - k * h * 0.12 + (k % 2) * 5)
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1), (-1, -2), (1, -3), (2, -1)):
+                rgb[y + dy, x + dx], solid[y + dy, x + dx] = LITTER[what][0], True
+        return rgb, solid
     for k in range(round(width * many)):
         u, v = np.clip(rnd.normal(0, 0.2, 2), -0.42, 0.42)
         x, y = (0.5 + u) * w, (0.5 + v * 0.9 + u * lean) * h
@@ -761,10 +1251,15 @@ def litter(name, what, width):
             size, a = rnd.uniform(1.6, 2.7), 0.0
             if k % 5 == 3:
                 continue
+        if what == LILY:                                  # flat round pads, well apart, each with a notch
+            u, v = rnd.uniform(-0.38, 0.38), rnd.uniform(-0.3, 0.3)
+            x, y, size, a = (0.5 + u) * w, (0.5 + v) * h, rnd.uniform(2.4, 4.4), 0.0
         p, q = (xx - x) * np.cos(a) + (yy - y) * np.sin(a), (yy - y) * np.cos(a) - (xx - x) * np.sin(a)
-        round_ = what in (STONES, FUNGI)
+        round_ = what in (STONES, FUNGI, CINDERS, LILY)
         far = (p / size) ** 2 + (q / (size * 0.75)) ** 2 if round_ else np.abs(p / (size * 1.25)) + np.abs(q / (size * 0.7))
         one = far < 1
+        if what == LILY:
+            one &= ~((p > 0) & (np.abs(q) < p * 0.35))
         if x < 3 or y < 3 or x > w - 3 or y > h - 3 or not one.any():
             continue
         c = np.array(LITTER[what][rnd.integers(len(LITTER[what]))], dtype=np.float32) * rnd.uniform(0.85, 1.12)
@@ -782,6 +1277,20 @@ def litter(name, what, width):
     return rgb, solid
 
 
+def ripple_ring(rgb, alpha):
+    """Two broken pale rings of water round the foot of a thing that stands in it."""
+    w = rgb.shape[1] + 12
+    foot = rgb.shape[0] - 3
+    rgb, alpha = np.pad(rgb, ((0, 6), (6, 6), (0, 0))), np.pad(alpha, ((0, 6), (6, 6))).astype(np.float32)
+    yy, xx = np.mgrid[0:rgb.shape[0], 0:w]
+    for grow, a in ((0, 150), (4, 80)):
+        far = np.hypot((xx - w / 2 + 0.5) / (w / 2 - 5 + grow), (yy - foot) / (3.5 + grow * 0.8))
+        ring = (far < 1) & (np.hypot((xx - w / 2 + 0.5) / (w / 2 - 6.5 + grow), (yy - foot) / (2.4 + grow * 0.8)) >= 1)
+        ring &= (alpha < 128) & (yy >= foot - 1) & ((xx * 7 + grow) % 23 > 4)
+        rgb[ring], alpha[ring] = WATER[2], a
+    return rgb, alpha
+
+
 def build_prop(name):
     what, width, kind = SPEC[name][:3]
     more = SPEC[name][3] if len(SPEC[name]) > 3 else {}
@@ -791,27 +1300,31 @@ def build_prop(name):
         cut = water_blob(name, width) if kind == "water" else cut_out(Image.open(raw_path(name)))
         if cut is None:
             return None
-        if kind == "gate" and cut.height > GATE_TALL * cut.width:    # a gate's variants: about one height (its bottom kept)
+        if kind == "gate" and "height" not in more and cut.height > GATE_TALL * cut.width:    # a gate's variants: about one height (its bottom kept)
             cut = cut.crop((0, cut.height - round(GATE_TALL * cut.width), cut.width, cut.height))
+        if "turn" in more:                                 # degrees, counterclockwise
+            cut = cut.rotate(more["turn"], Image.NEAREST, expand=True)
+            cut = cut.crop(cut.getbbox())
         if "cut" in more:                                  # a shrub's trunk: its bottom share goes, the leaves sit on the ground
             cut = cut.crop((0, 0, cut.width, round(cut.height * (1 - more["cut"]))))
-        rgb, solid = scale_to(cut, width - 2)
+        rgb, solid = scale_to(cut, width - 2, more.get("height"))
     if kind == "water":                                  # still water: its own colours, no outline, the edge fades into the ground
         soft = Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
         alpha = np.round(np.asarray(soft) / 255.0 * 4) * 51 * solid                     # 4 steps: chunky, not a blur
     elif kind == "litter":
-        rgb, alpha = to_palette(rgb), solid * 255
+        rgb, alpha = rgb if what in (SNOW, LAVA) else to_palette(rgb), solid * 255
     else:
         rgb, solid = outline(to_palette(rgb, solid, GLOW.get(name), LAND_TINT.get(land_of(name), (1, 1, 1))), solid)
         alpha = solid * 255
         if kind == "wading":
             alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])
-    h, w = solid.shape
+            rgb, alpha = ripple_ring(rgb, alpha)
+    h, w = alpha.shape
     sprite = Image.fromarray(np.dstack([rgb, alpha]).astype(np.uint8))
     foot = [round(v * (w, h)[k % 2]) for k, v in enumerate(more["foot"])] if "foot" in more else foot_of(kind, w, h)
     pad = 0
     if kind not in ("flat", "water", "litter", "wading"):          # the same soft contact shadow under everything that stands
-        sw = foot[2] + 8 if kind != "tree" else round(w * 0.6)
+        sw = round(w * (0.6 if kind == "tree" else 0.95)) if kind == "tree" or not foot or "foot" in more else foot[2] + 8
         sh = max(6, min(18, round(sw * 0.3)))
         pad = sh // 2
         canvas = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))

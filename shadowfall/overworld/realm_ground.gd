@@ -119,6 +119,10 @@ func texture_for(land_id: String, role: String) -> String:
 		var parts: PackedStringArray = line.split(" ", false)
 		if parts.size() == 2 and parts[0] == role and ResourceLoader.exists(DIR + parts[1] + ".png"):
 			return parts[1]
+	if role == "forest_floor" and land_id != "emberhold":          # a land with its own grass has it under its trees too
+		var own := texture_for(land_id, "grass")
+		if own != "grass":
+			return own
 	if ResourceLoader.exists(DIR + role + ".png"):
 		return role
 	return texture_for(land_id, FALLBACK[role]) if FALLBACK.has(role) else "grass"

@@ -13,15 +13,23 @@ const LAMP := {"energy": 0.8, "color": Color("ffc56a"), "amount": 0.1, "speed": 
 const FORGE := {"energy": 0.9, "color": Color("f0784a"), "amount": 0.2, "speed": 7.0}
 const RUNE := {"energy": 0.9, "color": Color("8fb4ff"), "amount": 0.15, "speed": 6.0}     # the Shadowgate: cold silver-blue
 const WISP := {"energy": 0.9, "color": Color("a070f0"), "amount": 0.25, "speed": 9.0}     # the Umbral Reach: cold violet
+const GLINT := {"energy": 0.5, "color": Color("a070f0"), "amount": 0.15, "speed": 4.0}    # a rune, a candle: the same violet, small
+const MARSH := {"energy": 0.8, "color": Color("d8e27c"), "amount": 0.2, "speed": 5.0}     # the Mirefen: sickly yellow-green
+const EMBER := {"energy": 0.6, "color": Color("f0784a"), "amount": 0.15, "speed": 3.0}    # a glowing crack
 const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 10.0}
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
 	"lamppost": LAMP, "campfire": FIRE,
-	"cinder_wastes_forge_temple": FORGE, "cinder_wastes_ash_shrine": FIRE, "cinder_wastes_lava_crack": FIRE,
-	"mirefen_wisp_lantern": LAMP,
-	"shadowgate_portal_arch": RUNE, "shadowgate_rune_brazier": RUNE,
-	"umbral_reach_ruined_shrine": WISP, "umbral_reach_wisp_fire": WISP, "umbral_reach_weeping_throne": WISP,
-	"umbral_reach_ruined_arch": WISP}
+	"drowned_mere_lighthouse": RUNE, "drowned_mere_lantern_post": RUNE,
+	"shadowgate_portal_arch": WISP, "shadowgate_rune_brazier": RUNE, "shadowgate_rune_brazier_2": RUNE,
+	"shadowgate_rune_slab": GLINT, "shadowgate_rune_slab_2": GLINT,
+	"wintermarch_brazier": FIRE,
+	"cinder_wastes_forge_temple": FORGE, "cinder_wastes_ash_shrine": FIRE, "cinder_wastes_lava_crack": EMBER,
+	"cinder_wastes_lava_crack_2": EMBER, "cinder_wastes_lava_crack_3": EMBER,
+	"mirefen_hag_hut": MARSH, "mirefen_wisp_lantern": MARSH, "mirefen_wisp_lantern_2": MARSH,
+	"umbral_reach_ruined_shrine": WISP, "umbral_reach_wisp_fire": WISP, "umbral_reach_wisp_fire_2": WISP,
+	"umbral_reach_weeping_throne": WISP, "umbral_reach_candle_ring": GLINT,
+	"umbral_reach_ruined_arch": GLINT, "umbral_reach_ruined_arch_2": GLINT}
 
 
 ## Adds one Sprite2D per prop to `sorted` (a y-sorted node); front rows to `over` if given.
@@ -64,6 +72,7 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 ## of the prop's variants (<name>, <name>_2 .. <name>_<GATE_VARIANTS>, the ones that exist), so no stamp repeats.
 const GATE_PROPS := {"Y": "ivy_cliff", "O": "rubble_heap", "K": "shadow_thorns"}
 const GATE_VARIANTS := 3
+const GATE_HEAPS := {"O": "rubble_heap"}      # a straight run of these is ONE picture: <name>_wide or _tall (+ _5 for a run of 4 or 5)
 const GATE_ROCK := "riven_boulder"            # a `gate:` rock (the Riven Gap)
 const FOREST := ["oak", "pine", "dead_tree"]
 
@@ -84,17 +93,19 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 		sorted.add_child(s)
 		out.append(s)
 		if d.gate:
-			gates[d.cell] = s
+			for c in d.cells:
+				gates[c] = s
 	refresh_gates(world, gates)
 	return {"sprites": out, "gates": gates}
 
 
 ## Where scatter puts each decor sprite: [{"name", "art" (the picture: name or one of its variants), "at" (px),
-## "anchor", "cell", "gate"}] (the
+## "anchor", "cell", "cells" (every gate square it stands for), "gate"}] (the
 ## painted-screen layout draws the same ones: PaintedScreen.layout).
 static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	var t := float(LevelFile.TILE)
+	var heaped := {}                          # gate squares a run's one heap covers
 	for p: Vector2i in world.cells:
 		var land: Dictionary = world.lands.get(world.land(p), {})
 		if land.get("ground", "") != "painted":
@@ -102,6 +113,15 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 		var ch: String = world.cells[p]
 		var name := ""
 		var nudge := Vector2.ZERO
+		if heaped.has(p):
+			continue
+		if GATE_HEAPS.has(ch) and not world.gates.has(p):
+			var heap := _heap(world, p, ch)
+			if not heap.is_empty():
+				for c in heap.cells:
+					heaped[c] = true
+				out.append(heap)
+				continue
 		if world.gates.has(p):
 			name = GATE_ROCK
 		elif GATE_PROPS.has(ch):
@@ -125,8 +145,36 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 		if texture(art) == null or m.is_empty():
 			continue
 		out.append({"name": name, "art": art, "at": (Vector2(p) + Vector2(0.5, 0.9)) * t + nudge,    # near the square's bottom
-			"anchor": Vector2(m.anchor[0], m.anchor[1]), "cell": p, "gate": name == GATE_ROCK or GATE_PROPS.has(ch)})
+			"anchor": Vector2(m.anchor[0], m.anchor[1]), "cell": p, "cells": [p], "gate": name == GATE_ROCK or GATE_PROPS.has(ch)})
 	return out
+
+
+## One heap for the whole straight run of gate letter `ch` that square p belongs to (two rows count as one
+## run), or {} when the run is short or its picture is missing: then every square gets its own.
+static func _heap(world: WorldMap, p: Vector2i, ch: String) -> Dictionary:
+	var a := p
+	var b := p
+	for step in [Vector2i.LEFT, Vector2i.UP]:
+		while world.at(a + step) == ch and not world.gates.has(a + step):
+			a += step
+	for step in [Vector2i.RIGHT, Vector2i.DOWN]:
+		while world.at(b + step) == ch and not world.gates.has(b + step):
+			b += step
+	var size := b - a + Vector2i.ONE
+	var run := maxi(size.x, size.y)
+	if run < 4 or mini(size.x, size.y) > 2:
+		return {}
+	var name: String = GATE_HEAPS[ch]
+	var art := name + ("_wide" if size.x > size.y else "_tall") + ("_5" if run <= 5 else "")
+	var m := WorldMap.prop_meta(art)
+	if texture(art) == null or m.is_empty():
+		return {}
+	var cells: Array[Vector2i] = []
+	for y in range(a.y, b.y + 1):
+		for x in range(a.x, b.x + 1):
+			cells.append(Vector2i(x, y))
+	return {"name": name, "art": art, "at": Vector2((a.x + b.x + 1) / 2.0, b.y + 0.95) * float(LevelFile.TILE),
+		"anchor": Vector2(m.anchor[0], m.anchor[1]), "cell": p, "cells": cells, "gate": true}
 
 
 ## Shows each gate's sprite only while the gate is shut.
