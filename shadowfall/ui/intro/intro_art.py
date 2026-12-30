@@ -39,12 +39,14 @@ LAYERS = {
                    "middle of his chest. He stands on the left on a high stone terrace at the edge of a bright "
                    "city of tall towers, seen from the side from the knees up, his face lifted with closed eyes "
                    "into the warm light of a big low sun on the right. Peaceful."),
-    "cast_out": (22, ["prince_sun"], GOLD,
-                 "A new scene with " + PRINCE + ". He stands alone in the dark foreground on the left, seen from "
-                 "the side and a little behind, both empty hands held out, open, towards a huge stone gate on the "
-                 "right. In the gate stands a wall of tall guards, only flat black faceless shapes, their long "
-                 "spears lowered and pointing at his chest, the nearest spear point touching him, with blinding "
-                 "sunlight pouring out behind them. Long shadows fall towards him."),
+    "cast_out": (41, ["prince_sun"], GOLD,
+                 "A new scene with " + PRINCE.replace("young prince", "young prince, about twenty-five years old,") +
+                 ". He stands alone in the dark on the left, seen from the side, both empty hands held out open. On "
+                 "the right is a huge stone gate full of blinding pale sunlight. In the gate a wall of soldiers, flat "
+                 "black faceless shapes, charge their pikes at him: the long pikes lie horizontal, all parallel to the "
+                 "ground, stretching from the soldiers across the middle of the picture to the left, their sharp points "
+                 "stopping just before his chest. No pike stands upright. His hands hold nothing. His ear is small and "
+                 "round."),
     "prince_fall": (23, ["prince_sun"], GOLD,
                     "A new scene with " + PRINCE + ". He falls backwards through endless empty black darkness, "
                     "seen whole from head to feet in the middle of the picture, arms spread, face turned up in pain, "
