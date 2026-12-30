@@ -153,7 +153,7 @@ def placeholders():
     figure(s, 330, 720, 300, pale); pics["cast_out"] = s
     s = pygame.Surface(SIZE); s.fill((0, 0, 0)); figure(s, 672, 600, 420, pale); pics["prince_fall"] = s
     for i, c in enumerate((pale, (110, 104, 104), iron)):
-        s = back((30, 28, 30), (14, 13, 14)); figure(s, (660, 647, 681)[i], (690, 690, 720)[i], 670, c, kneel=i < 2)
+        s = back((30, 28, 30), (14, 13, 14)); figure(s, (660, 647, 681)[i], (620, 620, 720)[i], 670, c, kneel=i < 2)
         if i:
             pygame.draw.circle(s, (150, 80, 220), ((647, 354), (681, 267))[i - 1], 10)
         if i == 1:                              # an arm out of the dark, and the crown
