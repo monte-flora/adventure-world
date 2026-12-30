@@ -2,7 +2,7 @@ class_name V3Look
 extends Node
 ## Draws the natural elements of a `format: 3` cave. An element is a run, not a square: a bed of shards, a
 ## curtain of roots, a bank of silt. Pieces overlap, sink into the rock and never end on a square's edge.
-## Pictures: levels/polish/_kit_<kit>/pieces/<name>.png or <name>_1.png, _2, ... (painted here, not in git).
+## Pictures: levels/polish/_kit_<kit>/pieces/<name>.webp or <name>_1.webp, _2, ... (painted here, not in git).
 ## A piece without a picture is drawn as a plain shape in the kit's earth colours, so tests and the web run.
 ## Layers, back to front: `behind` (under the rock's edge), rock, `over` (behind the Hero), `front` (water),
 ## and `rim` over the dark, so what hurts, what helps and foes are always seen.
@@ -42,6 +42,7 @@ func setup(c) -> void:
 	var layers = c.get_node_or_null("CaveLayers")
 	painted = layers != null
 	for n in [behind, over, front]:
+		n.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED      # bark runs on along a root
 		n.material = c.light.painted_material
 	behind.draw.connect(_draw_behind)
 	over.draw.connect(_draw_over)
@@ -120,11 +121,11 @@ func step() -> void:
 func pics(n: String) -> Array:
 	if not _tex.has(n):
 		var out := []
-		for f in [n + ".png"] + range(1, 7).map(func(i): return "%s_%d.png" % [n, i]):
+		for f in [n + ".webp"] + range(1, 7).map(func(i): return "%s_%d.webp" % [n, i]):
 			var p := _dir.path_join(f)
 			if FileAccess.file_exists(p):
 				var img := Image.new()
-				if img.load_png_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
+				if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
 					out.append(ImageTexture.create_from_image(img))
 		_tex[n] = out
 	return _tex[n]
@@ -168,7 +169,7 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 		for k in 4:                                   # across: dark edge, light, body, dark edge
 			var s: float = [1.0, 0.45, -0.35, -1.0][k]
 			v.append(pts[i] + n * w * s)
-			uv.append(Vector2(0.5 - s * 0.5, run / 96.0))
+			uv.append(Vector2(0.5 - s * 0.5, run / 192.0))
 			col.append(tint.darkened([0.6, 0.0, 0.18, 0.7][k]))
 		if i > 0:
 			var a := (i - 1) * 4
@@ -197,7 +198,6 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 func _draw_behind() -> void:
 	if not painted:
 		behind.draw_rect(Rect2(-800, -800, cave.level.width * T + 1600, cave.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35))
-	_tangles(behind)
 	for n in cave.niches:
 		_niche(n)
 	for r in runs("u"):
@@ -259,7 +259,7 @@ func _bracket(b: V3Props.Bracket) -> void:
 		squash = lerpf(0.8, 1.0, back)
 	var shake := sin(clock * 1.7) * k * 1.2
 	var at := mid + Vector2(shake, 0)
-	var o := {"hang": true, "flip": b.cells[0].x % 2 == 0, "turn": turn, "squash": squash}
+	var o := {"hang": true, "turn": turn, "squash": squash}
 	if pics("bracket").is_empty():
 		behind.draw_set_transform(at, turn, Vector2(1, squash))
 		behind.draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(26, 9), Vector2(8, 18), Vector2(-14, 17), Vector2(-30, 8)]), ramp[4])
@@ -420,6 +420,7 @@ func _tangles(ci: CanvasItem) -> void:
 func _draw_over() -> void:
 	if not painted:
 		_plain_rock()
+	_tangles(over)                                  # over the taproot's picture: you climb the root itself
 	for r in cave.props.get_children():
 		if r is V3Props.Root:
 			_hanging(r)

@@ -4,6 +4,9 @@ extends Node
 ##       --out=/abs/dir --shots=start:3,25;hearth:44,19      a PNG per place (the Hero stands in that square)
 ##   godot --path shadowfall --audio-driver Dummy --fixed-fps 30 --write-movie /abs/walk.avi res://tools/cave_film.tscn -- \
 ##       --file=caves/01_the_easy_moss_cave.txt --walk         the robot plays it; then ffmpeg makes the mp4
+##   ... -- --file=v3/01_the_taproot.txt --out=/abs/dir --beats="mantle:hero.mantle_t == 7;dam:dams[0].t > 25"
+##       the robot plays it, and each picture is taken the first time its words are true (they see the cave's own names)
+## --calm: the robot stops to think between moves, for a film a person can follow. --quiet: no foes.
 ## --gloom=0..3 sets the gloom stage. --flat hides the layers (the flat painting, as a cave without scene.json).
 
 func physics_frames(n: int) -> void:                 # the robot asks its "test case" for this
@@ -21,11 +24,14 @@ func _ready() -> void:
 	if a.has("walk"):
 		Game.hearts = 99
 		Game.max_hearts = 99
-	Scenes.goto("cave", {"file": str(a.get("file", CaveScene.DEFAULT_FILE))})
+	Scenes.goto("cave", {"file": str(a.get("file", CaveScene.DEFAULT_FILE)), "foes": not a.has("quiet")})
 	await physics_frames(3)
 	var cave: CaveScene = Scenes.screen
-	if a.has("walk"):
-		var bot := CaveRobot.new(cave)
+	if a.has("beats"):
+		_beats(cave, str(a["beats"]).split(";"), str(a.get("out", "/tmp")))
+	if a.has("walk") or a.has("beats"):
+		var bot := CalmRobot.new(cave, KidHands.new("pro", 1))
+		bot.pause = int(str(a["calm"])) if a.has("calm") and a["calm"] is String else (24 if a.has("calm") else 0)
 		await bot.run(self, 600)
 		await physics_frames(20)
 	else:
@@ -38,3 +44,35 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(str(a.get("out", "/tmp")).path_join(shot.get_slice(":", 0) + ".png"))
 	get_tree().quit()
+
+
+func _beats(cave: CaveScene, beats: PackedStringArray, out: String) -> void:
+	var left := {}
+	for b in beats:
+		var e := Expression.new()
+		if e.parse(b.get_slice(":", 1)) == OK:
+			left[b.get_slice(":", 0)] = e
+	while is_instance_valid(cave) and not cave.leaving and not left.is_empty():
+		for n in left.keys():
+			if left[n].execute([], cave, false) == true:
+				left.erase(n)
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(out.path_join(n + ".png"))
+				break
+		await get_tree().physics_frame
+	print("not seen: ", left.keys())
+
+
+## The robot for a film: it looks around before each new kind of move.
+class CalmRobot extends PlayRobot:
+	var pause := 0
+	var _was := ""
+
+	func do_move(kind: String, t: Vector2i) -> void:
+		if pause > 0 and kind != _was and h.state == HeroSide.NORMAL and _l(here() + Vector2i.DOWN) != "-":
+			h.ix = 0.0
+			await _frames(pause)
+			if _done():
+				return
+		_was = kind
+		await super(kind, t)

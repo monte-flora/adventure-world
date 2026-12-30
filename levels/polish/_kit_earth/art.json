@@ -1,0 +1,221 @@
+{
+ "_": "The earth kit of format 3 caves (docs/teen/redesign/caves_v3.md 6.3): cave_layers.py paint / cut _kit_earth. v3_look.gd draws these.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted earth colours: umber, clay, slate, bone, rust, dull moss. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "ramps": {
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ]
+ },
+ "paint": {
+  "shard_1": {
+   "words": "A cluster of broken tree-root stumps with sharp splintered pale tips sticking up out of a low mound of dark earth, uneven heights.",
+   "w": 34,
+   "seed": 11,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_2": {
+   "words": "A few jagged grey flint flakes and one splintered root stump sticking up out of a low heap of dark dirt, uneven heights, sharp pale edges.",
+   "w": 32,
+   "seed": 12,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_3": {
+   "words": "One tall broken root stake with a splintered pointed pale tip and two short ones beside it, leaning, dirt heaped at the base.",
+   "w": 26,
+   "seed": 13,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "shard_4": {
+   "words": "Sharp shards of dark flint and old bone sticking up from dark soil, leaning different ways, pale chipped edges.",
+   "w": 36,
+   "seed": 14,
+   "ramp": [
+    "bone",
+    0.55
+   ]
+  },
+  "bracket_1": {
+   "words": "A broad thick grey-brown oyster fungus bracket, wide and low like a shelf, completely flat on top, pale gills underneath, a hairline crack across it. Wide, much wider than tall.",
+   "w": 74,
+   "seed": 5,
+   "size": [
+    768,
+    384
+   ],
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.85
+  },
+  "bracket_2": {
+   "words": "Two overlapping old bracket fungus shelves, wide and low, flat on top, brown rings, ragged pale edge, gills underneath. Wide, much wider than tall.",
+   "w": 74,
+   "seed": 9,
+   "size": [
+    768,
+    384
+   ],
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.85
+  },
+  "stalactite_1": {
+   "words": "A single long wet stone stalactite, broad at the top and hanging straight down to a thin point, a dark crack across it near the top, taller than wide.",
+   "w": 22,
+   "seed": 3,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15
+  },
+  "stalactite_2": {
+   "words": "A single rough crooked stalactite of brown stone, wide at the top, tapering down to a broken point, a crack near the top, taller than wide.",
+   "w": 22,
+   "seed": 8,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15
+  },
+  "stub_1": {
+   "words": "A thick broken stump of a stalactite lying upright in rubble, square and squat, its top broken off completely flat and level, small broken stones around the foot.",
+   "w": 42,
+   "seed": 4,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1
+  },
+  "dam": {
+   "words": "A tall narrow bank of dried silt, clay and wedged sticks and small stones, packed like a beaver dam seen from the side, damp and dark at the bottom, taller than wide.",
+   "w": 46,
+   "seed": 6,
+   "size": [
+    384,
+    960
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ]
+  },
+  "log": {
+   "words": "A fallen tree trunk lying level, bark half gone, soaked dark, one short broken branch stub, flat along the top, wide and low.",
+   "w": 72,
+   "seed": 2,
+   "size": [
+    1024,
+    384
+   ],
+   "ramp": [
+    "earth",
+    0.45
+   ],
+   "light": 1.1
+  },
+  "niche": {
+   "words": "A small rough hollow scooped into a wall of dark earth and stones, black soot above it, an old iron hook, a stub of yellowed wax candle standing in the hollow, unlit.",
+   "w": 46,
+   "seed": 5,
+   "size": [
+    448,
+    576
+   ],
+   "ramp": [
+    "earth",
+    0.35
+   ]
+  },
+  "seep": {
+   "words": "A mossy wet dark stone with a thin trickle of clear water running down it into a small hollow of water at its foot.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "pack": {
+   "words": "A dead miner's old canvas pack slumped on the ground, buckled leather straps, a broken pick handle and a dented tin cup beside it, long abandoned, dusty.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "ore_1": {
+   "words": "A small lump of dark rock with a thin vein of dull yellow gold ore in a crack.",
+   "w": 20,
+   "seed": 3
+  },
+  "ore_2": {
+   "words": "A cracked dark stone with specks and one thin thread of dull gold ore.",
+   "w": 18,
+   "seed": 4
+  },
+  "ore_3": {
+   "words": "Two small dark stones, one split open with a seam of dull gold ore inside.",
+   "w": 24,
+   "seed": 5
+  },
+  "lode": {
+   "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
+   "w": 46,
+   "seed": 7
+  },
+  "bark": {
+   "kind": "strip",
+   "words": "Twisted wet brown tree root bark seen close, long grooves and ridges running straight up and down the picture, knots, soil caught in the grooves.",
+   "w": 32,
+   "seed": 4,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "pale": {
+   "kind": "strip",
+   "words": "Smooth pale bloodless root skin seen close, off-white and grey, fine wrinkles and long faint grooves running straight up and down the picture, small dark specks.",
+   "w": 24,
+   "seed": 4
+  }
+ }
+}

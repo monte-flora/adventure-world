@@ -6,6 +6,7 @@ shows: layers, set pieces, lights, specks) gets depth, natural outlines and life
 
   python3 shadowfall/tools/cave_layers.py paint CAVE [NAME ...] [--redo]   the raw pictures (mflux, slow: use heavy.sh)
   python3 shadowfall/tools/cave_layers.py build CAVE                       raw -> pieces/, layers/, painted.webp
+  python3 shadowfall/tools/cave_layers.py cut CAVE                         raw -> pieces/ only (a kit has no layers)
   python3 shadowfall/tools/cave_layers.py sheet CAVE OUT.png               every cut piece on one sheet, with names
 
 CAVE is a file name without .txt (01_the_easy_moss_cave). Needs Pillow and numpy; mflux as in gemini_next.py.
@@ -14,7 +15,9 @@ Everything painted stays out of git (levels/polish/.gitignore); art.json and sce
 How the rock is drawn (build): the cave file's # and F squares are the mask. Its outline is rounded and
 wobbled by up to a quarter square (never where you stand: tops stay flat), filled with a painted texture
 through a short colour ramp, lit at the rim and dark inside, with a mossy cap on top, hanging strands below
-and a dark outline. Ledges (=) are drawn as beams. `regions` give parts of the cave another material.
+and a dark outline. Ledges (=) are drawn as beams. A `format: 3` cave (levels/v3/) draws its elements in the game (v3_look.gd) from its kit's
+pieces, levels/polish/_kit_<kit>/; art.json `"piece_style"` replaces the words every piece gets, a piece's
+`"ramp"` maps it onto that ramp, and `"kind": "strip"` is a bark the game bends along a root. `regions` give parts of the cave another material.
 """
 import argparse
 import glob
@@ -89,11 +92,11 @@ def cmd_paint(cave, names, redo):
         if (names and name not in names) or (os.path.exists(out) and not redo and not (names and name in names)):
             continue
         kind = p.get("kind", "piece")
-        size = p.get("size", {"piece": [512, 512], "texture": [512, 512], "wide": [1024, 576]}[kind])
-        style = {"piece": PIECE, "texture": TEXTURE, "wide": WIDE}[kind]
+        size = p.get("size", {"piece": [512, 512], "texture": [512, 512], "wide": [1024, 576], "strip": [384, 768]}[kind])
+        style = {"piece": art.get("piece_style", PIECE), "texture": TEXTURE, "wide": WIDE, "strip": TEXTURE}[kind]
         if p.get("alive"):                                    # a little creature
             style = style.replace(" No text, no people, no animals.", " One small wild creature, no text.")
-        text = "%s %s %s" % (p["words"], art.get("style", "") if kind != "texture" else "", style)
+        text = "%s %s %s" % (p["words"], art.get("style", "") if kind not in ("texture", "strip") else "", style)
         if os.path.exists(out):
             os.remove(out)
         t = time.time()
@@ -164,7 +167,7 @@ def cut_out(img, parts=False):
     return out.crop(out.getbbox())
 
 
-def scale_to(img, width):
+def scale_to(img, width, edge_light=0.36):
     """Shrinks to `width` px wide (premultiplied), hard edge, then a 1-px dark outline of its own colour."""
     h = max(1, round(img.height * width / img.width))
     a = np.asarray(img).astype(np.float32)
@@ -178,14 +181,24 @@ def scale_to(img, width):
     out, mask = col.copy(), solid.copy()
     for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
         edge = np.roll(solid, (dy, dx), axis=(0, 1)) & ~solid & ~mask
-        out[edge] = (np.roll(col, (dy, dx), axis=(0, 1))[edge] * 0.36).astype(np.uint8)
+        out[edge] = (np.roll(col, (dy, dx), axis=(0, 1))[edge] * edge_light).astype(np.uint8)
         mask |= edge
     return Image.fromarray(np.dstack([out, mask * 255]).astype(np.uint8))
 
 
-def graded(img, p):
-    """A piece's own grade: light (x), tint [hex, share], silhouette alpha."""
+def graded(img, p, ramps=None):
+    """A piece's own grade: ramp [name, share] (its light and dark on the cave's colours), light (x),
+    tint [hex, share], silhouette alpha."""
     a = np.asarray(img).astype(np.float32)
+    if ramps and "ramp" in p:
+        name, share = p["ramp"]
+        stops = np.array([rgb(c) for c in ramps[name]], dtype=np.float32)
+        lum = a[..., :3] @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+        on = a[..., 3] > 0
+        lo, hi = np.percentile(lum[on], 3), np.percentile(lum[on], 97)
+        v = np.clip((lum - lo) / max(hi - lo, 1), 0, 1) * (len(stops) - 1)
+        col = np.stack([np.interp(v, np.arange(len(stops)), stops[:, k]) for k in range(3)], axis=-1)
+        a[..., :3] += (col - a[..., :3]) * share
     if "tint" in p:
         a[..., :3] += (np.array(rgb(p["tint"][0])) - a[..., :3]) * p["tint"][1]
     a[..., :3] *= p.get("light", 1.0)
@@ -199,6 +212,12 @@ def cut_pieces(cave, art):
     done = {}
     for name, p in art["paint"].items():
         src = os.path.join(raw, name + ".png")
+        if p.get("kind") == "strip" and os.path.exists(src):          # mirrored down its length, so it repeats
+            img = graded(Image.open(src).convert("RGBA").resize((p.get("w", 32), 128), Image.LANCZOS), p, art.get("ramps"))
+            two = Image.new("RGBA", (img.width, 256))
+            two.paste(img, (0, 0))
+            two.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (0, 128))
+            two.save(os.path.join(out, name + ".webp"), lossless=True)
         if p.get("kind", "piece") != "piece" or not os.path.exists(src):
             continue
         cut = cut_out(Image.open(src), p.get("parts", False))
@@ -209,7 +228,7 @@ def cut_pieces(cave, art):
             l, t, r, b = p["crop"]
             cut = cut.crop((int(l * cut.width), int(t * cut.height), int(r * cut.width), int(b * cut.height)))
             cut = cut.crop(cut.getbbox())
-        img = graded(scale_to(cut, p.get("w", 64)), p)
+        img = graded(scale_to(cut, p.get("w", 64), p.get("edge", 0.36)), p, art.get("ramps"))
         img.save(os.path.join(out, name + ".webp"), lossless=True)
         done[name] = img
     return done
@@ -527,7 +546,7 @@ def cmd_sheet(cave, out):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("what", choices=["paint", "build", "sheet"])
+    ap.add_argument("what", choices=["paint", "build", "cut", "sheet"])
     ap.add_argument("cave")
     ap.add_argument("names", nargs="*")
     ap.add_argument("--redo", action="store_true")
@@ -536,6 +555,8 @@ def main():
         cmd_paint(a.cave, a.names, a.redo)
     elif a.what == "build":
         cmd_build(a.cave)
+    elif a.what == "cut":
+        print("%s: %d pieces" % (a.cave, len(cut_pieces(a.cave, load(a.cave, "art.json")))))
     else:
         cmd_sheet(a.cave, a.names[0])
 
