@@ -125,6 +125,6 @@ func _story_done() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	for a in ["move_up", "move_down", "jump", "interact", "pause"]:
 		if event.is_action_pressed(a):
+			get_viewport().set_input_as_handled()    # first: the press may leave this screen, and its viewport with it
 			press(a)
-			get_viewport().set_input_as_handled()
 			return
