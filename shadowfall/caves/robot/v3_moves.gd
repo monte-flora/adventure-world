@@ -266,9 +266,11 @@ func open_way() -> bool:
 		if await _go([push.from]):
 			await _push(push)
 		return true
-	for r in cave.roots:
-		if r.open <= 0.0:
-			var spots := _spots(r.cells)
+	if await _by_a_cap(near):
+		return true
+	for r in _nearest_roots():
+		if r.open <= 0.0 and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
+			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
 				bot.log.append("light the roots %s" % str(r.cells[0]))
 				if await _go(spots):
@@ -334,6 +336,53 @@ func _spots(cells: Array) -> Array:
 	return out
 
 
+## The spots where a raised lantern wakes no bats.
+func _quiet(spots: Array) -> Array:
+	return spots.filter(func(c): return not cave.roosts.any(func(b):
+		var eye: Vector2 = cave._cell_spot(c)
+		return eye.distance_to(b.at()) < V3Light.Roost.NEAR * T + 8.0 and cave.clear_line(eye, b.at())))
+
+
+## The closed roots in reach of a lantern or a cap, the shortest walk first: those behind you close again as you go.
+func _nearest_roots() -> Array:
+	var far := {}
+	for r in cave.roots:
+		var way := bot.route(_quiet(_spots(r.cells)))
+		far[r.cells[0]] = way.size() if not way.is_empty() else 999
+	var out: Array = cave.roots.duplicate()
+	out.sort_custom(func(a, b): return far[a.cells[0]] < far[b.cells[0]])
+	return out
+
+
+## Roots no quiet spot reaches, but a glow cap does: light the cap, lower the lantern, and go.
+func _by_a_cap(near: Callable) -> bool:
+	for r in cave.roots:
+		if r.open > 0.0 or V3Light.is_floor(r.cells):
+			continue
+		for c in cave.caps:
+			var from := cave.cell_rect(c.cell).get_center()
+			if not r.cells.any(func(q): return from.distance_to(cave.cell_rect(q).get_center()) <= V3Light.Cap.REACH * T and cave.clear_line(from, cave.cell_rect(q).get_center())):
+				continue
+			var spots := _quiet(_spots([c.cell]))
+			if not near.call(spots) or near.call(_quiet(_spots(r.cells))):
+				continue
+			bot.log.append("light the cap %s" % str(c.cell))
+			if await _go(spots):
+				await bot._center_on(bot.here())
+				h.tool_held = true
+				for i in 60:
+					await bot._frames()
+					if bot._done() or c.left > 0:
+						break
+				h.tool_held = false
+				for i in 60:                             # it opens them alone
+					await bot._frames()
+					if bot._done() or (r.open >= 1.0 and h.raised == 0.0):
+						break
+			return true
+	return false
+
+
 ## Hold the lantern up until they draw back, and keep it up until you are past them.
 func _light_through(r: Dictionary) -> void:
 	await bot._center_on(bot.here())
@@ -344,6 +393,8 @@ func _light_through(r: Dictionary) -> void:
 		await bot._frames()
 		if bot._done() or r.open >= 1.0:
 			break
+	if _quiet([Vector2i(int(past) + side, bot.here().y)]).is_empty():
+		h.tool_held = false                          # bats on the far side: lower it, and through while they are open
 	for i in 240:
 		if bot._done():
 			return
