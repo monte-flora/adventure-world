@@ -22,39 +22,39 @@
  },
  "paint": {
   "shard_1": {
-   "words": "A cluster of broken tree-root stumps with sharp splintered pale tips sticking up out of a low mound of dark earth, uneven heights.",
-   "w": 34,
-   "seed": 11,
+   "words": "Four huge thick thorns of dark hardened tree root growing up out of the ground, slightly curved like the claws of a beast, each very wide and heavy at its foot and narrowing to one needle-sharp pale bone-white point, old dark red-brown blood dried below the points. Standing close together, their feet touching, different heights, leaning a little different ways. Deadly. No branches, no twigs, no leaves, no grass.",
+   "w": 46,
+   "seed": 42,
    "ramp": [
     "bone",
-    0.55
+    0.35
    ]
   },
   "shard_2": {
-   "words": "A few jagged grey flint flakes and one splintered root stump sticking up out of a low heap of dark dirt, uneven heights, sharp pale edges.",
-   "w": 32,
-   "seed": 12,
+   "words": "Four huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 52,
    "ramp": [
     "bone",
-    0.55
+    0.35
    ]
   },
   "shard_3": {
-   "words": "One tall broken root stake with a splintered pointed pale tip and two short ones beside it, leaning, dirt heaped at the base.",
-   "w": 26,
-   "seed": 13,
+   "words": "Three huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 44,
    "ramp": [
     "bone",
-    0.55
+    0.35
    ]
   },
   "shard_4": {
-   "words": "Sharp shards of dark flint and old bone sticking up from dark soil, leaning different ways, pale chipped edges.",
-   "w": 36,
-   "seed": 14,
+   "words": "Three huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 51,
    "ramp": [
     "bone",
-    0.55
+    0.35
    ]
   },
   "stalactite_1": {

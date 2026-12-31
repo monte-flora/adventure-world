@@ -7,6 +7,7 @@ extends Node
 ## Layers, back to front: `behind` (under the rock's edge), rock, `over` (behind the Hero), `front` (water),
 ## and `rim` over the dark, so what hurts, what helps and foes are always seen.
 
+const SPIKE_IN := 15.0                            # half a spike: a bed ends where it starts to hurt
 const CHEST_SIZE := 1.25                         # he is drawn bigger down here than on the map
 const T := 32.0
 const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
@@ -394,24 +395,24 @@ func _blob(ci: CanvasItem, at: Vector2, r: Vector2, c: Color, seed_n := 0) -> vo
 	ci.draw_colored_polygon(p, c)
 
 
+## A bed of spikes: thick fangs of thorn or rock, foot to foot, pale at the points. It must look deadly at a glance
+## (nobody may take it for a plant), so they are knee-high, stand close and show through the dark.
 func _shards(ci: CanvasItem, tint: Color) -> void:
 	for r in runs("^"):
-		var x0: float = r[0].x * T + 2.0
-		var x1: float = (r[0].x + r[1]) * T - 2.0
+		var x0: float = r[0].x * T + SPIKE_IN
+		var wide: float = r[1] * T - 2.0 * SPIKE_IN
 		var y: float = (r[0].y + 1) * T
-		var i := 0
-		var x := x0 + 8.0
-		while x < x1 - 2.0:
+		var n := maxi(1, roundi(wide / 30.0))
+		for i in n + 1:
 			var key := Vector2i(i, r[0].x)
-			var big := 0.8 + 0.45 * rnd(key, 1)
-			if not stamp(ci, "shard", Vector2(x, y + 9.0), key, {"scale": big, "tint": tint, "turn": (rnd(key, 2) - 0.5) * 0.3}):
-				var h := (16.0 + 12.0 * rnd(key, 1))
-				var lean := (rnd(key, 2) - 0.5) * 12.0
+			var big := 0.8 + 0.35 * rnd(key, 1)
+			var x := x0 + wide * i / n + (rnd(key, 4) - 0.5) * (6.0 if i > 0 and i < n else 0.0)
+			if not stamp(ci, "shard", Vector2(x, y + 6.0), key, {"scale": big, "tint": tint, "turn": (rnd(key, 2) - 0.5) * 0.16}):
+				var h := 40.0 * big
+				var lean := (rnd(key, 2) - 0.5) * 14.0
 				var c: Color = [ramp[4], ramp[3], BONE.darkened(0.35)][i % 3]
-				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 7, y + 6), Vector2(x + lean, y - h), Vector2(x + 7, y + 6)]), Color(c, tint.a))
-				ci.draw_line(Vector2(x - 3, y - h * 0.4), Vector2(x + lean, y - h), Color(BONE, tint.a), 1.5)
-			x += 13.0 + 9.0 * rnd(key, 4)
-			i += 1
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 11, y + 6), Vector2(x + lean, y - h), Vector2(x + 11, y + 6)]), Color(c, tint.a))
+				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 4 + lean * 0.6, y - h * 0.6), Vector2(x + lean, y - h), Vector2(x + 4 + lean * 0.6, y - h * 0.6)]), Color(BONE, tint.a))
 
 
 func _bracket(b: V3Props.Bracket) -> void:
@@ -1195,7 +1196,7 @@ func _draw_rim() -> void:
 			continue
 		var a := RIM * GloomLight.dark_share(xf * (_floor(r[0]) + Vector2(r[1] * T / 2.0, -10)), pools)
 		if a > 0.02:
-			_shards(rim, Color(1, 1, 1, a * 0.6))
+			_shards(rim, Color(1, 1, 1, a))
 	for r in runs("s"):
 		if not seen_run(r):
 			continue
