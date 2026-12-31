@@ -52,7 +52,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Water: he floats at the top for ever; DOWN dives and he swims under water; five pale blue dots are his breath.
   - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
-  - [~] The Taproot lasts 5-7 minutes (it was 2-3): new acts, with diving.
+  - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 
