@@ -63,6 +63,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
     - [ ] Mirefen: The Stake Road, The Reed Tunnels, The Mirefen Maw
     - [ ] Shadowfall: The Whisper Hollow, The Hollow Stair, The Shadow Stairs
   - [~] Then a test player goes through every cave: each can be finished, none is unfair (asked 2026-12-31). The Emberhold ones pass; new files are picked up by themselves.
+  - [x] 2026-12-31 No gold veins in the new caves; a few chests to find instead (letter `C`, G opens it, 20 gold in Emberhold, once for good). Asked 2026-12-31.
+  - [x] 2026-12-31 Taproot: fewer props; keep only what helps the level, the player or the story (asked 2026-12-31). Same rule for every new cave.
   - [x] 2026-12-31 Nothing floats in the caves: roots, pale roots and shelf fungus grow out of rock (asked 2026-12-31); `tests/test_cave_pieces.py` checks every painted piece.
   - [x] 2026-12-31 The mud dead looked torn: a rim drawn 4 pixels off when they face left, and two of them in one spot.
 

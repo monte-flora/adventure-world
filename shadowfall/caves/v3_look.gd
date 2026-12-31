@@ -7,6 +7,7 @@ extends Node
 ## Layers, back to front: `behind` (under the rock's edge), rock, `over` (behind the Hero), `front` (water),
 ## and `rim` over the dark, so what hurts, what helps and foes are always seen.
 
+const CHEST_SIZE := 1.25                         # he is drawn bigger down here than on the map
 const T := 32.0
 const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
 	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
@@ -732,7 +733,7 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 				ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
 		var y := y0 + (46.0 if loose else 26.0)
 		var j := 0
-		while w > T and y < y0 + long - 20.0:                    # and here and there a loop a hand could hold
+		while w > T and y < y0 + long * 0.84 - 24.0:                    # and here and there a loop a hand could hold, never below the shortest rope
 			var key := Vector2i(cell.x, int(y))
 			var a := Vector2(x0 - 3 + 10 * rnd(key), y)
 			var b := Vector2(x0 + w + 3 - 10 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 34.0)
@@ -870,7 +871,7 @@ func _draw_over() -> void:
 	for r in runs("s"):
 		if seen_run(r):
 			_sun_ore(over, r[0], 1.0)
-	_glints(over)
+	_draw_chests()
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
 		for i in 40:
@@ -906,61 +907,30 @@ func _hanging(r: V3Props.Root) -> void:
 		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
 
 
-## Ore sits in the rock its square touches (a floor, a wall or a roof): [the point on the rock's face, the turn,
-## how big it can be]. It is smaller where the rock is thin or ends beside it.
-func _glint_at(cell: Vector2i) -> Array:
-	for d in [[Vector2i.DOWN, 0.0], [Vector2i.LEFT, PI / 2.0], [Vector2i.RIGHT, -PI / 2.0], [Vector2i.UP, PI]]:
-		var into: Vector2i = d[0]
-		if cave.letter(cell + into) == "#":
-			var along := Vector2i(into.y, into.x)
-			var whole: bool = cave.letter(cell + into * 2) == "#"
-			for side in [along, -along]:
-				whole = whole and cave.letter(cell + into + side) == "#"
-			return [cave.cell_rect(cell).get_center() + Vector2(into) * T / 2.0, d[1], 1.0 if whole else 0.72]
-	return [_floor(cell), 0.0, 0.72]
+## A chest, shut or opened: the same painted chest as on the map. A shut one glints now and then.
+func _draw_chests() -> void:
+	for cell: Vector2i in cave.chests:
+		var at := _floor(cell)
+		if not seen(at):
+			continue
+		_chest(over, cell, Color(0.36, 0.5, 0.46) if cave.water.has(cell) else Color(0.68, 0.55, 0.42))   # old and dull; green under water
+		var k: int = (cave.clock + cell.x * 23) % 90
+		if k < 14 and not cave.chests[cell]:
+			for q in [Rect2(-1, -1, 3, 2), Rect2(1, -3, 2, 2), Rect2(-3, 1, 2, 1), Rect2(3, -4, 1, 1)]:   # a lopsided fleck, never a plus sign
+				over.draw_rect(Rect2(at + Vector2(2, -20) + q.position, q.size), Color(1, 0.93, 0.7, sin(k / 14.0 * PI)))
 
 
-func _glints(ci: CanvasItem) -> void:
-	for r in runs("$"):
-		for i in r[1]:
-			var cell: Vector2i = r[0] + Vector2i(i, 0)
-			if not seen(_floor(cell)):
-				continue
-			_seam(ci, cell, "seam", Color.WHITE)
-			var g := _glint_at(cell)
-			var k: int = (cave.clock + cell.x * 23) % 90
-			if k < 14:                                # only things to take glint
-				var s := sin(k / 14.0 * PI)
-				var p: Vector2 = g[0] + (Vector2.DOWN * 7.0 * g[2] + Vector2(3, 0)).rotated(g[1])
-				for q in [Rect2(-1, -1, 3, 2), Rect2(1, -3, 2, 2), Rect2(-3, 1, 2, 1), Rect2(3, -4, 1, 1)]:   # a lopsided fleck, never a plus sign
-					ci.draw_rect(Rect2(p + q.position, q.size), Color(1, 0.93, 0.7, s))
+var _chest_pics := [RealmProps.texture("chest"), RealmProps.texture("chest_open")]   # kept: a picture let go before it is shown is a white box
 
 
-## A crack broken open in the rock with raw gold wedged in it. "seam_gold" is the gold alone.
-func _seam(ci: CanvasItem, cell: Vector2i, n: String, tint: Color) -> void:
-	var g := _glint_at(cell)
-	var into := Vector2.DOWN.rotated(g[1])
-	if n == "seam":                                   # the rock is dark round the break
-		for i in 5:
-			ci.draw_circle(g[0] + into * 14.0 * g[2], (22.0 - i * 3.5) * g[2], Color(ramp[0], 0.13 * tint.a))
-	if not pics(n).is_empty():
-		var deep: float = pics(n)[0].get_height() - 4.0
-		stamp(ci, n, g[0] + into * deep * g[2], cell, {"turn": g[1], "tint": tint, "scale": g[2]})
+func _chest(ci: CanvasItem, cell: Vector2i, tint: Color) -> void:
+	var tex: Texture2D = _chest_pics[int(cave.chests[cell])]
+	var at := _floor(cell) + Vector2(0, 3)
+	if tex == null:
+		ci.draw_rect(Rect2(at + Vector2(-18, -24), Vector2(36, 24)), Color(ramp[3], tint.a))
 		return
-	ci.draw_set_transform(g[0], g[1], Vector2.ONE * g[2])
-	if n == "seam":
-		ci.draw_colored_polygon(PackedVector2Array([Vector2(-9, -1), Vector2(-5, 8), Vector2(-3, 18), Vector2(1, 30), Vector2(4, 17), Vector2(6, 7), Vector2(10, -1)]), Color(ramp[0], tint.a))
-		for q in [[-20, -9, -5, 6], [9, 21, 22, 4]]:      # the broken lips stand up beside it
-			ci.draw_colored_polygon(PackedVector2Array([Vector2(q[0], 1), Vector2(q[0] + 3, -3), Vector2(q[1], -4), Vector2(q[2], q[3]), Vector2(q[0] + 4, 5)]), Color(ramp[3], tint.a))
-			ci.draw_line(Vector2(q[0] + 3, -3), Vector2(q[1], -4), Color(ramp[4], tint.a), 1.5)
-	for q in [Vector3(-2, 5, 3.6), Vector3(3, 7, 3.2), Vector3(0, 12, 3.4), Vector3(1, 18, 2.6), Vector3(0, 24, 1.8)]:
-		var turn := rnd(cell, int(q.y)) * TAU
-		var pts := PackedVector2Array()
-		for i in 5:
-			pts.append(Vector2(q.x, q.y) + Vector2.from_angle(turn + i * TAU / 5.0) * q.z)
-		ci.draw_colored_polygon(pts, Color(Color("b8862e"), tint.a))
-		ci.draw_circle(Vector2(q.x - 0.8, q.y - 0.8), q.z * 0.4, Color(Color("f0cc6a"), tint.a))
-	ci.draw_set_transform(Vector2.ZERO)
+	var size := tex.get_size() * CHEST_SIZE
+	ci.draw_texture_rect(tex, Rect2(at - Vector2(size.x / 2.0, size.y), size), false, tint)
 
 
 func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
@@ -1206,14 +1176,11 @@ func _draw_rim() -> void:
 		return
 	var pools: Array = cave.light.screen_pools()
 	var xf: Transform2D = cave.map.get_global_transform_with_canvas()
-	for r in runs("$"):
-		for i in r[1]:
-			var cell: Vector2i = r[0] + Vector2i(i, 0)
-			if not seen(_floor(cell)):
-				continue
+	for cell: Vector2i in cave.chests:
+		if not cave.chests[cell] and seen(_floor(cell)):
 			var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
 			if a > 0.02:
-				_seam(rim, cell, "seam_gold", Color(1, 1, 1, a * 0.8))
+				_chest(rim, cell, Color(0.85, 0.68, 0.5, a * 0.7))
 	for m in cave.monsters.get_children():
 		if m is CaveMonster and m.sprite and m.sprite.sprite_frames and seen(m.position, 160.0):
 			var a := RIM * GloomLight.dark_share(xf * m.position, pools)
