@@ -26,7 +26,6 @@
   {"image": "pieces/stones.webp", "at": [8.1, 19.3]},
   {"image": "pieces/basket.webp", "at": [11.4, 16.15]},
   {"image": "pieces/stones.webp", "at": [13.7, 16.25], "scale": 0.7, "flip": true},
-  {"image": "pieces/stake_1.webp", "at": [17.0, 19.5]},
   {"image": "pieces/stake_2.webp", "at": [20.1, 19.5], "flip": true},
   {"image": "pieces/rootlets_1.webp", "at": [15.6, 10.8], "hang": true, "sway": 0.05, "brush": true},
   {"image": "pieces/rootlets_2.webp", "at": [18.6, 10.8], "hang": true, "sway": 0.05, "brush": true},
@@ -83,14 +82,12 @@
   {"image": "pieces/root_tip.webp", "at": [39.3, 20.6], "hang": true, "over": true},
   {"image": "pieces/rootlets_1.webp", "at": [31.2, 20.8], "hang": true, "sway": 0.05, "scale": 0.7},
   {"image": "pieces/stones.webp", "at": [30.4, 25.3], "scale": 0.6},
-  {"image": "pieces/stake_2.webp", "at": [24, 32.3], "scale": 1.37},
   {"image": "pieces/stake_1.webp", "at": [22, 32.3], "flip": true, "scale": 1.7},
   {"image": "pieces/mushrooms.webp", "at": [26.6, 30.1]},
   {"image": "pieces/rootlets_2.webp", "at": [26.4, 21.8], "hang": true, "sway": 0.05},
   {"image": "pieces/curtain.webp", "at": [23.7, 21.8], "hang": true, "scale": 0.5, "sway": 0.02},
   {"image": "pieces/candles.webp", "at": [18.3, 24.1]},
   {"image": "pieces/rootlets_1.webp", "at": [18.7, 20.8], "hang": true, "sway": 0.04, "scale": 0.5},
-  {"image": "pieces/rootlets_1.webp", "at": [37.2, 31.9], "hang": true, "sway": 0.02, "scale": 0.8},
   {"image": "pieces/rootlets_2.webp", "at": [42.4, 33.8], "hang": true, "sway": 0.03, "scale": 0.6},
   {"image": "pieces/rootlets_1.webp", "at": [44.6, 33.8], "hang": true, "sway": 0.03, "scale": 0.5},
   {"image": "pieces/rootlets_2.webp", "at": [48.2, 35.8], "hang": true, "sway": 0.02, "scale": 0.55},
@@ -114,7 +111,6 @@
   {"image": "pieces/rootlets_2.webp", "at": [68.8, 31.8], "hang": true, "sway": 0.04, "scale": 0.7},
   {"image": "pieces/curtain.webp", "at": [75.5, 32.7], "hang": true, "scale": 0.5, "sway": 0.02},
   {"image": "pieces/rootlets_1.webp", "at": [78.0, 32.8], "hang": true, "sway": 0.04, "scale": 0.8},
-  {"image": "pieces/rootlets_2.webp", "at": [79.9, 40.6], "hang": true, "sway": 0.02, "scale": 0.5},
   {"image": "pieces/rootlets_1.webp", "at": [76.2, 48.8], "hang": true, "sway": 0.03, "scale": 0.5},
   {"image": "pieces/rootlets_2.webp", "at": [58.4, 48.8], "hang": true, "sway": 0.03, "scale": 0.5},
   {"image": "pieces/root_col_2.webp", "at": [69.6, 48.7], "hang": true, "scale": 0.55, "sway": 0.01},
@@ -196,8 +192,5 @@
   {"rect": [63, 33.1, 0.4, 0.2], "kind": "drip", "count": 1, "color": "9fb0b8", "alpha": 0.6},
   {"rect": [45, 46.1, 0.4, 0.2], "kind": "drip", "count": 1, "color": "9fb0b8", "alpha": 0.6},
   {"rect": [20.6, 37.1, 0.4, 0.2], "kind": "drip", "count": 1, "color": "9fb0b8", "alpha": 0.6}
- ],
- "lines": [
-  {"from": [1.7, 13.6], "to": [1.7, 17.6], "color": "8a744e", "width": 3}
  ]
 }

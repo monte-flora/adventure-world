@@ -335,6 +335,8 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 
 func _draw_still_behind() -> void:
 	_shards(still_behind, Color.WHITE)
+	for b in cave.brackets:
+		_arm(b)
 	_tangles(still_behind, true)
 
 
@@ -432,6 +434,39 @@ func _bracket(b: V3Props.Bracket) -> void:
 		stamp(behind, "bracket", at - Vector2(0, 11), b.cells[0], o)      # you stand among the caps
 
 
+## A shelf fungus with no floor under it (or one far below) grows on a root that comes out of the nearest wall.
+func _arm(b: V3Props.Bracket) -> void:
+	var under: Vector2 = b.position + Vector2(b.width / 2.0, 6.0)
+	var cell := Vector2i((under / T).floor())
+	for dy in range(1, 7):
+		if [-12.0, 0.0, 12.0].all(func(x): return cave.letter(Vector2i(int((under.x + x) / T), cell.y + dy)) == "#"):
+			return                                     # a stump from the floor can hold it (scene.json)
+	var best := Vector2.INF
+	var side := 0.0
+	for way in [-1, 1]:
+		for dx in range(1, 5):
+			for dy in [1, 2, 0]:
+				var c := cell + Vector2i(way * dx, dy)
+				if cave.solid(cave.letter(c)):
+					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
+					if best == Vector2.INF or absf(at.x - under.x) < absf(best.x - under.x):
+						best = at
+						side = float(way)
+					break
+	if side == 0.0:
+		return
+	var key: Vector2i = b.cells[0]
+	for i in 3:                                       # one thick, two thin that cling to it
+		var from := best + Vector2(side * 12.0, i * 7.0 - 3.0)
+		var to := under + Vector2(-side * [16.0, 4.0, 22.0][i], [3.0, 7.0, 6.0][i])
+		var low := Vector2(lerpf(from.x, to.x, 0.6), maxf(from.y, to.y) + [10.0, 18.0, 5.0][i])
+		var pts := PackedVector2Array()
+		for k in 15:
+			var t := k / 14.0
+			pts.append(from.lerp(low, t).lerp(low.lerp(to, t), t) + Vector2(0, sin(t * 9.0 + rnd(key, i) * TAU) * 1.5))
+		strip(still_behind, pts, [19.0, 9.0, 7.0][i], [11.0, 3.0, 2.5][i], _wood(0.25 + 0.15 * i), "bark", i * 37.0)
+
+
 ## Pale roots hang from the roof of their gap to its floor, and curl up out of the light.
 func _strands(cells: Array) -> Array:
 	var x0 := INF
@@ -450,6 +485,20 @@ func _strands(cells: Array) -> Array:
 		out.append({"x": lerpf(x0 + 3.0, x1 - 3.0, (i + rnd(key)) / n), "top": y0 - 10.0, "len": (y1 - y0 + 14.0) * (0.86 + 0.18 * rnd(key, 1)),
 			"w": 4.0 + 7.0 * pow(rnd(key, 2), 1.6), "wave": 4.0 + 6.0 * rnd(key, 3), "phase": rnd(key, 4) * TAU,
 			"side": 1.0 if rnd(key, 5) > 0.5 else -1.0, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
+	var under: Vector2i = cells[0] + Vector2i.UP
+	var row: int = int(y0 / T)
+	if not cave.solid(cave.letter(under)) and cave.solid(cave.letter(Vector2i(int(x0 / T) - 1, row))) and cave.solid(cave.letter(Vector2i(int(x1 / T), row))):
+		out.clear()                                   # nothing to hang from: they reach across, from wall to wall
+		n = maxi(6, int((y1 - y0) / 4.5))
+		for i in n:
+			var key := Vector2i(i * 7 + int(x0), int(y0))
+			var y := lerpf(y0 + 3.0, y1 - 5.0, (i + rnd(key)) / n)
+			var from := 1.0 if i % 2 == 0 else -1.0
+			if not cave.solid(cave.letter(Vector2i(int((x0 if from > 0.0 else x1) / T) - (1 if from > 0.0 else 0), int(y / T)))):
+				from = -from                               # no wall on this side here
+			out.append({"x": x0 - 11.0 if from > 0.0 else x1 + 11.0, "top": y, "len": (x1 - x0 + 16.0) * (0.92 + 0.12 * rnd(key, 1)),
+				"w": 5.0 + 6.0 * pow(rnd(key, 2), 1.6), "wave": 4.0 + 5.0 * rnd(key, 3), "phase": rnd(key, 4) * TAU, "way": 0.0 if from > 0.0 else PI,
+				"side": from, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
 	out.sort_custom(func(a, b): return a.shade < b.shade)
 	return out
 
@@ -464,7 +513,7 @@ func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
 		var pts := PackedVector2Array()
 		var n := 16
 		var p := Vector2(s.x, s.top)
-		var a := PI / 2.0
+		var a: float = s.get("way", PI / 2.0)
 		for i in n + 1:
 			pts.append(p + Vector2(tremble * i / n, 0))
 			var t := float(i) / n
@@ -474,7 +523,11 @@ func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
 		var c := PALE.lerp(Color("5c5347"), 0.75 - 0.75 * s.shade)
 		if ci == over:
 			c = c.lerp(SHALLOW, 0.4)
-		strip(ci, pts, s.w, s.w * 0.45, c, "pale")
+		if s.has("way") or ci == over:                               # seen on the rock: it thins out where it goes in
+			strip(ci, pts.slice(0, 4), 1.5, s.w, c, "pale")
+			strip(ci, pts.slice(3), s.w, s.w * 0.45, c, "pale", length * 3.0 / n)
+		else:
+			strip(ci, pts, s.w, s.w * 0.45, c, "pale")
 		if s.w > 6.0 and k < 0.6:                                    # fine hairs
 			for i in [4, 8, 12]:
 				var q := pts[i]
@@ -655,6 +708,9 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			continue
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
+		var above: String = cave.letter(cell + Vector2i.UP)
+		var loose: bool = not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
+		var sides := [_hold_of(cell, -1), _hold_of(cell + Vector2i(r[1] - 1, 0), 1)]
 		var many := int(w / 13.0) + (1 if w > T else 2)
 		for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
 			var key := Vector2i(cell.x * 3 + i, cell.y)
@@ -665,11 +721,15 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			for k in steps + 1:
 				var t := float(k) / steps
 				pts.append(Vector2(mid + sin(t * (4.0 + long / 70.0) + rnd(key) * TAU) * (6.0 + w * 0.16) + sin(t * 17.0 + i) * 2.0, y0 - 14.0 * rnd(key, 6) + t * ends))
-			strip(ci, pts, 8.0 + 6.0 * rnd(key, 2), 2.5, _wood(0.35 + 0.65 * rnd(key, 7)), "bark", rnd(key, 3) * 90.0)
+			var thick := 8.0 + 6.0 * rnd(key, 2)
+			var wood := _wood(0.35 + 0.65 * rnd(key, 7))
+			if loose:
+				pts = _rooted(ci, pts, sides, x0 + w / 2.0, thick, wood, key)
+			strip(ci, pts, thick, 2.5, wood, "bark", rnd(key, 3) * 90.0)
 			for j in 3:                                  # hairs
 				var at := pts[int(pts.size() * (0.25 + 0.25 * j))]
 				ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
-		var y := y0 + 26.0
+		var y := y0 + (46.0 if loose else 26.0)
 		var j := 0
 		while w > T and y < y0 + long - 20.0:                    # and here and there a loop a hand could hold
 			var key := Vector2i(cell.x, int(y))
@@ -682,6 +742,48 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
 			y += 34.0 + 22.0 * rnd(key, 5)
 			j += 1
+
+
+## The rock beside the top of a root patch: where its edge is, and whether its top is open (a ledge) or it goes on up
+## (a wall). Empty when there is none.
+func _hold_of(cell: Vector2i, side: int) -> Dictionary:
+	for dy in [0, 1, -1]:
+		var c := cell + Vector2i(side, dy)
+		if cave.solid(cave.letter(c)):
+			return {"at": Vector2((c.x + (1 if side < 0 else 0)) * T, c.y * T), "side": float(side), "ledge": not cave.solid(cave.letter(c + Vector2i.UP))}
+	return {}
+
+
+## A rope of roots with no rock above it: it comes over the ledge beside it, out of the soil, or out of the wall.
+## With neither it thins out upwards along what it grows on. Draws that part; returns the rest, which starts where it ends.
+func _rooted(ci: CanvasItem, pts: PackedVector2Array, sides: Array, middle: float, thick: float, wood: Color, key: Vector2i) -> PackedVector2Array:
+	var hold: Dictionary = sides[0] if pts[0].x < middle else sides[1]
+	if hold.is_empty():
+		hold = sides[1] if pts[0].x < middle else sides[0]
+	var up := PackedVector2Array()
+	if hold.is_empty():
+		for k in 5:
+			up.append(pts[0] + Vector2(sin(k * 0.9 + rnd(key, 8) * TAU) * k, -7.0 * k))
+		strip(ci, up, thick, 1.0, wood, "bark", 40.0)
+		return pts
+	var edge: Vector2 = hold.at
+	var out: float = hold.side                       # towards the rock
+	var lip: float = edge.y + (1.0 - thick * 0.25 if hold.ledge else 8.0 + 26.0 * rnd(key, 8))
+	var first := 0
+	while first < pts.size() - 4 and pts[first].y < lip + 14.0 + 0.35 * absf(pts[first].x - edge.x):
+		first += 1
+	var rest := pts.slice(first)
+	var corner := Vector2(edge.x - out * 3.0, lip)
+	var pull := Vector2(lerpf(corner.x, rest[0].x, 0.75), lip + 1.0)
+	for k in 9:
+		var t := k / 8.0
+		up.append(rest[0].lerp(pull, t).lerp(pull.lerp(corner, t), t))
+	var far := 26.0 + 44.0 * rnd(key, 9) if hold.ledge else 12.0
+	for k in 7:                                       # along the ledge, thinner, down into the soil
+		var t := (k + 1) / 7.0
+		up.append(corner + Vector2(out * far * t, sin(t * 7.0 + rnd(key, 4) * TAU) * 1.5 + 7.0 * t * t))
+	strip(ci, up, thick, 1.5 if hold.ledge else thick * 0.8, wood, "bark", 40.0)
+	return rest
 
 
 ## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
@@ -740,10 +842,9 @@ func _draw_over() -> void:
 	for r in cave.props.get_children():
 		if r is V3Props.Root and seen(r.position + Vector2(0, r.length / 2.0), r.length + 60.0):
 			_hanging(r)
-	for s in _scum:                                 # a pale, crusted line in the rock, and a trace of it behind
+	for s in _scum:                                 # a pale, crusted line in the rock on both sides
 		if not view.grow(20.0).intersects(Rect2(s[0], s[1] - s[0]).grow(1.0)):
 			continue
-		over.draw_line(s[0], s[1], Color(BONE, 0.10), 2.0)
 		for side in [[s[0], -1.0], [s[1], 1.0]]:
 			for i in 5:
 				var y: float = side[0].y + rnd(Vector2i(int(side[0].x), i)) * 2.0 - 1.0
