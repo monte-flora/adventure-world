@@ -53,7 +53,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
-  - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31).
+  - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31). The Root Cellars does since 2026-12-31 (robot 127 s; no person has timed it); the Vigil is in testing.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
@@ -72,6 +72,10 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Taproot: fewer props; keep only what helps the level, the player or the story (asked 2026-12-31). Same rule for every new cave.
   - [x] 2026-12-31 Nothing floats in the caves: roots, pale roots and shelf fungus grow out of rock (asked 2026-12-31); `tests/test_cave_pieces.py` checks every painted piece.
   - [x] 2026-12-31 The mud dead looked torn: a rim drawn 4 pixels off when they face left, and two of them in one spot.
+  - [x] 2026-12-31 The map says which key talks ("[CIRCLE] Talk"), until the first talk (asked 2026-12-31).
+  - [x] 2026-12-31 Talk boxes say "Press X to continue", bottom right, once the words are all there (asked 2026-12-31). The PS5 cross button is called X everywhere.
+  - [~] Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
+  - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 

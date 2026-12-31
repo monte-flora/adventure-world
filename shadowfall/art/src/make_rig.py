@@ -152,6 +152,12 @@ def side_moves(wall):
     m["lantern_raise"] = ([dict(near=(-5, 0, 0), far=(4, 0, 0), arm=(-6, 10), off={"hand": h, "bend": -1}, lamp="far", swing=s, head=-3 * j, cloak=(-5, -7, -8, -6))
                            for j, (h, s) in enumerate(raise_at)], 10, False)
     m["raise_walk"] = (walk(off={"hand": (25, -79), "bend": -1}, lamp="far", swing=lambda i: 5 * wave(i, 8, 2), head=-6), 13, True)
+    # a round stone: leaning into it with both hands, and backing off with it, his weight on his heels
+    m["shove"] = (walk(hip=lambda i: (-7, (-25.5, -26.0, -26.8, -27.0)[i % 4]), lean=30, head=-22, arm={"hand": (17, -19), "bend": -1}, off={"hand": (18, -25), "bend": -1},
+                       cloak=lambda i: (-22, -28 + 2 * wave(i, 8), -32 + 4 * wave(i, 8), -34 + 5 * wave(i, 8))), 13, True)
+    back = walk(hip=lambda i: (-13, (-24.5, -25.0, -26.0, -26.2)[i % 4]), lean=-13, head=8, arm={"hand": (17, -21), "bend": 1}, off={"hand": (18, -26), "bend": 1},
+                cloak=lambda i: (-4, 2 * wave(i, 8), 3 + 3 * wave(i, 8), 5 + 4 * wave(i, 8)))
+    m["drag"] = (back[::-1], 13, True)
     c = []
     for i in range(8):
         step = lambda o: (5 * math.cos((i / 8 + o) * math.tau), -3.0 * max(0.0, -math.sin((i / 8 + o) * math.tau)))
@@ -267,7 +273,7 @@ def cave_sheet(name, cell, origin, height, wall, kits, palette):
     m.add("mantle", rig.side, between(PULL), 36, False)
     m.add("climb", rig.back, climb(), 12, True)
     m.add("climb_side", rig.back, climb_side(), 12, True)
-    m.travel(run=RUN_TRAVEL, walk=WALK_TRAVEL, raise_walk=WALK_TRAVEL, climb=CLIMB_TRAVEL, climb_side=SIDE_TRAVEL, crawl=5.0)
+    m.travel(run=RUN_TRAVEL, walk=WALK_TRAVEL, raise_walk=WALK_TRAVEL, shove=WALK_TRAVEL, drag=WALK_TRAVEL, climb=CLIMB_TRAVEL, climb_side=SIDE_TRAVEL, crawl=5.0)
     m.extra["lip"] = [[round(x * m.s, 1), round(y * m.s, 1)] for x, y in between(LIP)]
     return m
 

@@ -33,7 +33,7 @@ func test_every_action_has_a_button() -> void:
 		if action != "mute":
 			check(Controls.key(action) != "-", action + " can be done with a pad")
 	Controls.sony = true
-	check_eq([Controls.key("jump"), Controls.key("attack"), Controls.key("tool"), Controls.key("heal"), Controls.key("pause")], ["CROSS", "SQUARE", "L2", "L1", "OPTIONS"], "by the names on a PlayStation pad")
+	check_eq([Controls.key("jump"), Controls.key("attack"), Controls.key("tool"), Controls.key("heal"), Controls.key("pause")], ["X", "SQUARE", "L2", "L1", "OPTIONS"], "by the names on a PlayStation pad")
 	after_each()
 	check_eq([Controls.key("jump"), Controls.key("pause"), Controls.key("tool")], ["SPACE", "ESC", "E"], "and the keys without one")
 
@@ -47,7 +47,7 @@ func test_a_held_stick_moves_a_menu_one_row() -> void:
 		await _stick(v)
 	check_eq(t.cursor, at + 1, "one row")
 	var hint: Label = get_tree().get_nodes_in_group(Controls.WORDS).filter(func(l): return t.is_ancestor_of(l))[0]
-	check_eq(hint.text, "UP/DOWN choose   %s confirm" % ("CROSS" if Controls.sony else "A"), "the title now names the button")
+	check_eq(hint.text, "UP/DOWN choose   %s confirm" % ("X" if Controls.sony else "A"), "the title now names the button")
 	await _stick(0.0)
 	await _stick(1.0)
 	check(t.cursor != at + 1, "the next push moves again")

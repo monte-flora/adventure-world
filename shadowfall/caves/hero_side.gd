@@ -152,6 +152,9 @@ var dash_pressed := false
 var tool_pressed := false
 var tool_held := false
 var interact_pressed := false
+var interact_held := false
+var stone = null                                 # the round stone he holds on to (V3Props.Boulder): it comes with him
+var shoving := 0                                 # frames left of leaning on one (the stone says so)
 var sprite: AnimatedSprite2D
 var smear := SwordSmear.new()
 
@@ -271,6 +274,12 @@ func _animate() -> void:
 	elif low_ceiling():
 		anim = "crawl"
 		frame = _pace(anim, absf(velocity.x))
+	elif stone and signf(velocity.x) == -facing:
+		anim = "drag"
+		frame = _pace(anim, absf(velocity.x))
+	elif stone or shoving > 0:
+		anim = "shove"
+		frame = _pace(anim, absf(velocity.x))
 	elif raised > 0.0:
 		anim = "lantern_raise" if raised < 1.0 or absf(velocity.x) <= 10.0 else "raise_walk"
 		frame = mini(2, int(raised * 3.0)) if anim == "lantern_raise" else _pace(anim, absf(velocity.x))
@@ -321,6 +330,7 @@ func _read_input() -> void:
 	tool_pressed = Input.is_action_just_pressed("tool")
 	tool_held = Input.is_action_pressed("tool")
 	interact_pressed = Input.is_action_just_pressed("interact")
+	interact_held = Input.is_action_pressed("interact")
 
 
 func _physics_process(dt: float) -> void:
@@ -348,7 +358,12 @@ func step(dt: float) -> void:
 	if jump_pressed:
 		buffer = BUFFER_FRAMES
 	var steer := ix if hurt_lock == 0 else 0.0
-	if absf(steer) > 0.1:
+	shoving = maxi(0, shoving - 1)
+	if feel.mantle > 0:
+		_grip_step()
+	if stone:
+		facing = 1 if stone.position.x > position.x else -1
+	elif absf(steer) > 0.1:
 		facing = 1 if steer > 0 else -1
 	if feel.mantle > 0:
 		_raise_step()
@@ -406,6 +421,8 @@ func _normal_step(steer: float, dt: float) -> void:
 			return
 	# run
 	var target: float = steer * feel.run * _slowed()
+	if stone:
+		target = signf(steer) * V3Props.Boulder.ROLL if absf(steer) > 0.3 and not _brink(steer) else 0.0
 	var accel: float = feel.run / (feel.run_frames / 60.0)
 	if absf(target) < absf(velocity.x) or signf(target) != signf(velocity.x):
 		accel = feel.run / (feel.stop_frames / 60.0)
@@ -485,6 +502,17 @@ func _raise_step() -> void:
 		raised = minf(1.0, raised + 1.0 / RAISE_GROW)
 	else:
 		raised = maxf(0.0, raised - 1.0 / RAISE_LOWER)
+
+
+## v3: hold interact beside a round stone and he holds on to it: a step back pulls it, a step on pushes it.
+func _grip_step() -> void:
+	var can: bool = interact_held and is_on_floor() and state == NORMAL and hurt_lock == 0 and raised == 0.0 and attack_t < 0 and not diving
+	stone = cave.stone_in_reach(self) if can and cave and cave.has_method("stone_in_reach") else null
+
+
+## He walks backwards with a stone: not off an edge he can't see.
+func _brink(steer: float) -> bool:
+	return signf(steer) != facing and not test_move(global_transform.translated(Vector2(signf(steer) * size.x * 0.6, 0)), Vector2(0, 6))
 
 
 ## v3: a long fall lands heavily: a short crouch, a thud, never a heart.

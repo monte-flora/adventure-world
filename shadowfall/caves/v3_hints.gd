@@ -21,7 +21,7 @@ var _bell := 0
 func _init(c) -> void:
 	cave = c
 	layer = GloomLight.HUD_LAYER
-	label.size = Vector2(320, 26)
+	label.size = Vector2(420, 26)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", Color("f0dcae"))
 	label.add_theme_color_override("font_outline_color", Color("120a08"))
@@ -37,9 +37,9 @@ func words(what: String) -> String:
 		"dive": return "%s to dive" % Controls.key("move_down")
 		"air": return "Air. Your breath comes back"
 		"dam", "strike": return "%s to strike it" % Controls.key("attack")
-		"push": return "Lean on it to roll it"
+		"push": return "Push it. Hold %s and step back to pull it" % Controls.key("interact")
 		"look": return "Hold %s to look down" % Controls.key("move_down")
-		"stuck": return "Stuck? Pause, then \"Back to the last niche\""
+		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
 		"chest": return "%s to open" % Controls.key("interact")
 	return ""
 
