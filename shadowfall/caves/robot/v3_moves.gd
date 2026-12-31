@@ -372,7 +372,7 @@ func _bait(s: V3Props.Stone) -> void:
 func _spots(cells: Array) -> Array:
 	var out := []
 	var top_y: int = cells.map(func(c): return c.y).min()
-	for r in range(-2, 3):
+	for r in range(-2, 4):
 		for x in range(-4, 5):
 			var c: Vector2i = cells[0] + Vector2i(x, r)
 			for low in cells:
