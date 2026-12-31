@@ -257,6 +257,169 @@
     "earth",
     0.5
    ]
+  },
+  "plank_1": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 61,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0,
+    0,
+    0.5,
+    1
+   ]
+  },
+  "plank_2": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 62,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0.5,
+    0,
+    1,
+    1
+   ]
+  },
+  "plank_3": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 63,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0,
+    0,
+    0.5,
+    1
+   ]
+  },
+  "thin_1": {
+   "words": "A slab of old packed clay floor seen from the side, a thin horizontal crust, level on top, crumbling ragged underside with a few straws and pebbles hanging out of it, a deep crack through it. Much wider than tall.",
+   "w": 40,
+   "seed": 64,
+   "size": [
+    896,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 0.85,
+   "crop": [
+    0,
+    0,
+    0.48,
+    1
+   ]
+  },
+  "thin_2": {
+   "words": "A slab of old packed clay floor seen from the side, a thin horizontal crust, level on top, crumbling ragged underside with a few straws and pebbles hanging out of it, a deep crack through it. Much wider than tall.",
+   "w": 40,
+   "seed": 65,
+   "size": [
+    896,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 0.85,
+   "crop": [
+    0.56,
+    0,
+    1,
+    1
+   ]
+  },
+  "rubble_1": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 166,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "rubble_2": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 167,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "rubble_3": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 168,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "boulder_1": {
+   "words": "One single large rounded river boulder, roughly round but lumpy and uneven, chipped on one side, grey-brown, wet, pitted, a crack across it, a little dull lichen.",
+   "w": 34,
+   "h": 34,
+   "seed": 171,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.9
+  },
+  "boulder_2": {
+   "words": "One single large rounded river boulder, roughly round but lumpy and uneven, chipped on one side, grey-brown, wet, pitted, a crack across it, a little dull lichen.",
+   "w": 34,
+   "h": 34,
+   "seed": 172,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.9
+  },
+  "sun_ore": {
+   "words": "A squat lump of black rock split open, with one thick pale warm honey-yellow vein of dull metal running across it, not shining, dusty.",
+   "w": 42,
+   "seed": 73
   }
  }
 }
