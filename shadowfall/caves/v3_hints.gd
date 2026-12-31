@@ -3,13 +3,11 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const PADS := {"move_up": "UP", "move_down": "DOWN", "tool": "LT", "attack": "X"}
 const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5}     # tiles
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
 var cave                                         # CaveV3
 var label := Label.new()
-var pad := false                                 # the last thing touched was a gamepad
 var now := ""
 var _t := 0
 
@@ -26,23 +24,12 @@ func _init(c) -> void:
 	add_child(label)
 
 
-func _input(e: InputEvent) -> void:
-	if e is InputEventKey:
-		pad = false
-	elif e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
-		pad = true
-
-
-func key(action: String) -> String:
-	return PADS[action] if pad else OS.get_keycode_string(Controls.BINDINGS[action][0][0]).to_upper()
-
-
 func words(what: String) -> String:
 	match what:
-		"climb": return "%s to climb" % key("move_up")
-		"lantern": return "Hold %s to raise your lantern" % key("tool")
-		"dive": return "%s to dive" % key("move_down")
-		"dam": return "%s to strike it" % key("attack")
+		"climb": return "%s to climb" % Controls.key("move_up")
+		"lantern": return "Hold %s to raise your lantern" % Controls.key("tool")
+		"dive": return "%s to dive" % Controls.key("move_down")
+		"dam": return "%s to strike it" % Controls.key("attack")
 	return ""
 
 

@@ -50,8 +50,12 @@ func test_water_says_down_until_you_dive() -> void:
 
 func test_a_pad_is_told_its_own_buttons() -> void:
 	var c := await _open("########\n#.S....#\n########")
-	c.hints.pad = true
+	Controls.pad = true
 	check_eq(c.hints.words("lantern"), "Hold LT to raise your lantern", "the trigger")
+	Controls.sony = true
+	check_eq(c.hints.words("lantern"), "Hold L2 to raise your lantern", "a PlayStation one")
+	Controls.pad = false
+	Controls.sony = false
 
 
 ## The cave ran at 6 frames a second because every step drew everything anew (2026-12-31).
