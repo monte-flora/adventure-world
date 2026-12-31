@@ -262,6 +262,8 @@ class Boulder extends AnimatableBody2D:
 	var turn := 0.0
 	var from_y := INF                              # where this fall began
 	var hit := false
+	var stuck := 0                                 # frames he has leaned on it in vain
+	var home := Vector2.ZERO
 
 	func setup(c, at: Vector2i) -> void:
 		cave = c
@@ -273,6 +275,7 @@ class Boulder extends AnimatableBody2D:
 		s.shape = r
 		add_child(s)
 		position = Vector2(at.x * T + T / 2.0, (at.y + 1) * T - SIZE.y / 2.0)
+		home = position
 
 	func rect() -> Rect2:
 		return Rect2(position - SIZE / 2.0, SIZE)
@@ -290,6 +293,7 @@ class Boulder extends AnimatableBody2D:
 			idle += 1
 			if idle > 3:
 				push = 0
+				stuck = 0
 			return
 		idle = 0
 		push += 1
@@ -313,7 +317,9 @@ class Boulder extends AnimatableBody2D:
 		var side := signf(by)
 		var c: Vector2i = cave.cell_of(position + Vector2(side * SIZE.x / 2.0 + by, 0))
 		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null:
+			stuck += 1
 			return
+		stuck = 0
 		position.x += by
 		turn += by / (SIZE.x / 2.0)
 

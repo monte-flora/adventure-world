@@ -3,9 +3,11 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "sleeper": 5.0}     # tiles
+const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "push": 1.5, "sleeper": 5.0}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const TAUGHT := 180                              # frames in the first bell of air before its words are done
+const DEEP := 6                                  # rows of air under an edge worth a look down
+const STUCK := 70                                # frames of leaning on a stone that won't go
 const READ := 150                                # frames the words on the first sleeper stay
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
@@ -36,9 +38,12 @@ func words(what: String) -> String:
 		"lantern": return "Hold %s to raise your lantern" % Controls.key("tool")
 		"dive": return "%s to dive" % Controls.key("move_down")
 		"air": return "Air. Your breath comes back"
+		"dam", "strike": return "%s to strike it" % Controls.key("attack")
+		"push": return "Lean on it to roll it"
+		"look": return "Hold %s to look down" % Controls.key("move_down")
+		"stuck": return "Stuck? Pause, then \"Back to the last niche\""
 		"chest": return "%s to open" % Controls.key("interact")
 		"sleeper": return "Asleep. Light wakes it"
-		"dam": return "%s to strike it" % Controls.key("attack")
 	return ""
 
 
@@ -55,6 +60,12 @@ func step() -> void:
 		Game.flags["learned:dive"] = true
 	if cave.dams.any(func(d): return d.hits > 0):
 		Game.flags["learned:dam"] = true
+	if cave.rubble.any(func(b): return b.hits > 0):
+		Game.flags["learned:strike"] = true
+	if cave.boulders.any(func(b): return absf(b.position.x - b.home.x) > 16.0):
+		Game.flags["learned:push"] = true
+	if cave.down_t > 20:
+		Game.flags["learned:look"] = true
 	var afloat: bool = cave.deep(h) and not h.diving
 	_idle = _idle + 1 if afloat and not cave.level.find("*").is_empty() and absf(h.velocity.x) < 60.0 else 0
 	if now == "air":
@@ -77,6 +88,8 @@ func step() -> void:
 
 
 func wanted() -> String:
+	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
+		return "stuck"                              # not one that has fallen: that did its work
 	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
 		return "chest"
 	if cave.deep(cave.hero):
@@ -91,9 +104,35 @@ func wanted() -> String:
 		return "sleeper"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"
+	if not learned("strike") and cave.rubble.any(func(b): return b.hits == 0 and _near(b.cells, "strike")):
+		return "strike"
+	if not learned("push") and cave.hero.is_on_floor() and cave.boulders.any(func(b): return _beside(b)):
+		return "push"
 	if not learned("climb") and cave.hero.state == HeroSide.NORMAL and _near(_climbs(), "climb"):
 		return "climb"
+	if not learned("look") and _over_a_drop():
+		return "look"
 	return ""
+
+
+func _beside(b: V3Props.Boulder) -> bool:
+	return absf(b.rect().end.y - cave.hero.rect().end.y) < 5.0 and absf(b.position.x - cave.hero.position.x) <= NEAR.push * 32.0
+
+
+## He stands still by the edge of a deep drop.
+func _over_a_drop() -> bool:
+	var h: HeroSide = cave.hero
+	if not h.is_on_floor() or absf(h.velocity.x) > 5.0:
+		return false
+	var at: Vector2i = cave.cell_of(h.position)
+	for d in [-1, 1]:
+		for x in [1, 2]:
+			var c := at + Vector2i(d * x, 0)
+			if cave.solid(cave.letter(c)):
+				break
+			if range(1, DEEP + 2).all(func(y): return cave.letter(c + Vector2i(0, y)) in ".$"):
+				return true
+	return false
 
 
 ## A pocket of air under rock: its roof is close over the water.
@@ -113,7 +152,7 @@ func _near(cells: Array, what: String) -> bool:
 	var at: Vector2 = cave.hero.position
 	return cells.any(func(c):
 		var to: Vector2 = cave.cell_rect(c).get_center()
-		return at.distance_to(to) <= NEAR[what] * 32.0 and cave.clear_line(at, to))
+		return at.distance_to(to) <= NEAR[what] * 32.0 and cave.clear_line(at, to + (at - to).limit_length(24.0)))      # to its near side: it may be solid
 
 
 ## The squares of root round the Hero.

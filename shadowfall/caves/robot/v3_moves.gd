@@ -8,7 +8,7 @@ extends RefCounted
 
 const T := 32.0
 const DIVE := 20.0                               # squares under water in one go: half a breath
-const TAKE := 9.0                                # and to the lode, which has to leave enough to get back
+const TAKE := 14.0                               # and to the lode: there and back is still well under a whole breath
 
 var bot: CaveRobot
 var cave: CaveV3
@@ -20,6 +20,7 @@ var back := false                                # a test walks a cave from its 
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
+var _lit_from := {}                              # wet squares beside roots in the water: a dive may end there (_light_wet)
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -60,8 +61,14 @@ func _root(c: Vector2i) -> bool:
 ## Can you land here? Remembered while one route is planned (the planner asks many times).
 func lands(c: Vector2i) -> bool:
 	if not _lands.has(c):
-		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN)
+		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN) and not _stone_in_a_door(c)
 	return _lands[c]
+
+
+## On a stone that lies in a low door there is no room for him.
+func _stone_in_a_door(c: Vector2i) -> bool:
+	var stone: bool = _if[c + Vector2i.DOWN] == "O" if _if.has(c + Vector2i.DOWN) else cave.boulder_at(c + Vector2i.DOWN) != null
+	return stone and cave.solid(cave.letter(c + Vector2i.UP))
 
 
 ## On the roots: the square of them that holds you (your middle, or your hands).
@@ -115,12 +122,18 @@ func moves(c: Vector2i) -> Array:
 		var far := 4 if dy == 0 else (3 if dy > 0 else (4 if dy == -1 else 5))
 		if not stands or (dy > 0 and cave.letter(c + Vector2i.DOWN) == "-"):      # off the roots, or up off a shelf that sags
 			far = mini(far, 2)
+		if cave.solid(cave.letter(c + Vector2i(0, -2))):      # in a low door the roof stops a jump: walk out of it
+			far = mini(far, 1)
+		elif cave.solid(cave.letter(c + Vector2i(0, -3))):   # and under a low roof it is short
+			far = mini(far, 2)
 		for dx in range(-far, far + 1):
 			var t := c + Vector2i(dx, -dy)
 			if dx == 0 or (absi(dx) == 1 and dy == 0) or (dy == 0 and bot._walkable(c, t)):
 				continue
 			if back and t.y > c.y and _held(c, t):
 				continue                                # a shelf or the top of roots on the way down holds him: he climbs down, or walks off
+			if dy <= 0 and range(1, absi(dx)).any(func(k): return cave.solid(cave.letter(c + Vector2i(k * signi(dx), -2)))):    # the lintel of a low door: walk in
+				continue
 			if lands(t) and _clear(c, t, maxi(dy, 0)):
 				out.append(["jump", t])
 	if stands and h.feel.mantle > 0:                # a lip 3 up, right beside you
@@ -222,7 +235,7 @@ func _dives(c: Vector2i) -> Dictionary:
 		var p: Vector2i = at[1]
 		if at[0] > far[p]:
 			continue
-		if p != c and ((floats(p) and not tops.has(p)) or (at[0] <= TAKE and _wet_star(p))):
+		if p != c and ((floats(p) and not tops.has(p)) or (at[0] <= TAKE and _wet_star(p)) or _lit_from.has(p)):
 			var way := [p]
 			while from.has(way[0]):
 				way.push_front(from[way[0]])
@@ -306,6 +319,8 @@ func _dive(t: Vector2i) -> void:
 		if still > 40:                                # held by something: plan again
 			break
 	h.ix = 0.0
+	if _lit_from.has(t):
+		return
 	if not floats(t):                                 # the lode: into it
 		var star := Vector2.INF
 		for c in cave.level.find("*"):
@@ -544,6 +559,8 @@ func open_way() -> bool:
 					been[r.cells[0]] = true
 					await _light_through(r)
 				return true
+	if dives and await _light_wet(ways):
+		return true
 	for s in cave.stones.duplicate():
 		if not is_instance_valid(s) or s.falling:
 			continue
@@ -693,6 +710,42 @@ func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
 	return false
 
 
+## Roots in the water, from a dive beside them: up with the lantern until they draw back. True when he went to one.
+func _light_wet(ways: Dictionary) -> bool:
+	var tops := ways.keys().filter(floats)
+	tops.sort_custom(func(a, b): return ways[a] < ways[b])
+	for r in cave.roots:
+		if not _shut(r) or been.has(r.cells[0]):
+			continue
+		var beside := {}
+		for low in r.cells:
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP * 2]:
+				if _wet(low + d):
+					beside[low + d] = true
+		for top in tops:
+			_lit_from = beside
+			_swims.clear()
+			var ways_down := _dives(top)
+			var spots := beside.keys().filter(func(c): return ways_down.has(c))
+			if not spots.is_empty():
+				bot.log.append("light the roots %s from the water" % str(r.cells[0]))
+				been[r.cells[0]] = true
+				if top == bot.here() or await _go([top]):
+					await _dive(spots[0])
+					h.tool_held = true
+					for i in 120:
+						await bot._frames()
+						if bot._done() or r.open >= 1.0:
+							break
+					h.tool_held = false
+				_lit_from = {}
+				_swims.clear()
+				return true
+	_lit_from = {}
+	_swims.clear()
+	return false
+
+
 ## Hold the lantern up until they draw back, and keep it up until you are past them.
 func _light_through(r: Dictionary) -> void:
 	await bot._center_on(bot.here())
@@ -732,7 +785,7 @@ func _light_through(r: Dictionary) -> void:
 ## beside, each way, at every square it could leave it, and over an edge down to where it would come to rest.
 func plan_push(ways: Dictionary) -> Dictionary:
 	var best := {}
-	var most := 8                                   # squares: less than this is only the stone's own shadow
+	var most := 5                                   # squares: less than this is only the stone's own shadow
 	for b in cave.boulders:
 		var at := cave.cell_of(b.position)
 		for d in [-1, 1]:
@@ -795,6 +848,7 @@ func _push(p: Dictionary) -> void:
 	var last := b.position.x
 	var still := 0
 	for i in 900:
+		await bot._on_guard()
 		h.ix = float(p.dir)
 		await bot._frames()
 		if bot._done() or not is_instance_valid(b) or b.falling() or (want - b.position.x) * p.dir <= 0.5:

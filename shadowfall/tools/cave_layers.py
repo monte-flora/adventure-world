@@ -335,14 +335,29 @@ def depths(m):
     return (run_up(m), run_up(m[::-1])[::-1], run_up(m.T).T, run_up(m.T[::-1])[::-1].T)
 
 
-def tiled(path, h, w, size):
-    """A painted texture as luminance 0..1, mirrored so it tiles, stretched to full contrast."""
+def tiled(path, h, w, size, wrap=False):
+    """A painted texture as luminance 0..1, mirrored so it tiles, stretched to full contrast. wrap: not mirrored (stones
+    mirrored at a seam make crosses) but laid over its own edge where it fits best."""
     if not os.path.exists(path):                           # not painted yet: plain grain
         return noise(h, w, 4, 1) * 0.5 + noise(h, w, 16, 2) * 0.5
-    g = Image.open(path).convert("L").resize((size, size), Image.LANCZOS)
+    lap = size // 5 if wrap else 0
+    g = Image.open(path).convert("L").resize((size + lap, size + lap), Image.LANCZOS)
     a = np.asarray(g).astype(np.float32)
     lo, hi = np.percentile(a, 2), np.percentile(a, 98)
     a = np.clip((a - lo) / max(hi - lo, 1), 0, 1)
+    if wrap:
+        for _ in range(2):                                 # its right edge, then (turned) its lower one
+            cost = (a[:, :lap] - a[:, -lap:]) ** 2 + 0.02        # the line where the two copies differ least
+            for y in range(1, len(cost)):
+                up = np.pad(cost[y - 1], 1, constant_values=1e9)
+                cost[y] += np.minimum.reduce([up[:-2], up[1:-1], up[2:]])
+            at = [int(cost[-1].argmin())]
+            for y in range(len(cost) - 2, -1, -1):
+                x = max(at[-1] - 1, 0)
+                at.append(x + int(cost[y, x:at[-1] + 2].argmin()))
+            cut = np.arange(lap)[None, :] > np.array(at[::-1])[:, None]
+            a = np.hstack([np.where(cut, a[:, :lap], a[:, -lap:]), a[:, lap:-lap]]).T
+        return np.tile(a, (h // a.shape[0] + 1, w // a.shape[1] + 1))[:h, :w]
     a = np.vstack([np.hstack([a, a[:, ::-1]]), np.hstack([a[::-1], a[::-1, ::-1]])])
     return np.tile(a, (h // a.shape[0] + 1, w // a.shape[1] + 1))[:h, :w]
 
@@ -500,7 +515,7 @@ def walls(cave, art, rows, m, seed=11):
     for w in art.get("walls", []):
         c0, r0, c1, r1 = w["rect"]
         y0, y1, x0, x1 = r0 * T, (r1 + 1) * T, c0 * T, (c1 + 1) * T
-        lum = tiled(os.path.join(raw, w["texture"] + ".png"), H, W, w.get("grain", 256))[y0:y1, x0:x1]
+        lum = tiled(os.path.join(raw, w["texture"] + ".png"), H, W, w.get("grain", 256), w.get("wrap", False))[y0:y1, x0:x1]
         v = np.clip((0.25 + 0.75 * lum) * w.get("light", 0.6) * shade[y0:y1, x0:x1] * 1.35, 0, 0.999)
         col = ramp_colours(art, w["ramp"], v)
         yy, xx = np.mgrid[0:y1 - y0, 0:x1 - x0].astype(np.float32)
@@ -509,7 +524,9 @@ def walls(cave, art, rows, m, seed=11):
         if edge:                                              # a ragged edge where the wall just stops
             near = np.minimum.reduce([yy if "t" in w.get("open", "") else yy * 0 + 999, (y1 - y0 - 1 - yy) if "b" in w.get("open", "") else yy * 0 + 999,
                                       xx if "l" in w.get("open", "") else yy * 0 + 999, (x1 - x0 - 1 - xx) if "r" in w.get("open", "") else yy * 0 + 999])
-            a = (near / edge + rag[y0:y1, x0:x1] - 0.6) > 0.25
+            a = blur(((near / edge + rag[y0:y1, x0:x1] - 0.6) > 0.25).astype(np.float32), 9) > 0.5
+            lab = label(a)
+            a &= lab == np.bincount(lab[a]).argmax()             # no loose bits in the air
         out[y0:y1, x0:x1, :3] = np.where(a[..., None] > 0, col, out[y0:y1, x0:x1, :3])
         out[y0:y1, x0:x1, 3] = np.maximum(out[y0:y1, x0:x1, 3], a * 255.0)
     return out

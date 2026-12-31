@@ -352,6 +352,11 @@ func _fight() -> void:
 			h.attack_pressed = true
 
 
+## Asked every frame of a long push: the playtester looks up from it (play_robot.gd).
+func _on_guard() -> void:
+	pass
+
+
 func do_move(kind: String, t: Vector2i) -> void:
 	if v3 and await v3.did(kind, t):
 		return

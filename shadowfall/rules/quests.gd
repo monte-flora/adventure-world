@@ -58,6 +58,16 @@ static func step_target(id: String) -> String:
 	return _step_dict(id, step(id)).get("to", "") if status(id) == "active" else ""
 
 
+## The main story waits for a talk with this person: the step you are on sends you to them, or they give the chapter
+## you have just begun and you never spoke (Maera on the first evening).
+static func waits_for(person_id: String) -> bool:
+	for id in active():
+		if is_main(id) and (step_target(id) == "person:" + person_id
+				or (step(id) == 0 and quest(id).get("giver", "") == person_id and not Game.flags.has("met:" + person_id))):
+			return true
+	return false
+
+
 static func active() -> Array:
 	return _all().keys().filter(func(id): return status(id) == "active")
 

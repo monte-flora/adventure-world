@@ -26,7 +26,8 @@ var front := Node2D.new()                  # in front of the Hero
 var clock := 0.0
 var _scroll: Array = []                    # [node, base position, scroll, is a whole layer]
 var _sway: Array = []                      # [node, amplitude, speed, phase, kick]
-var _glow: Array = []                      # [node, alpha, flicker, phase]
+const NONE := Vector2i(-1, -1)
+var _glow: Array = []                      # [node, alpha, flicker, phase, the lode it comes from]
 var _fade: Array = []                      # front sprites that fade when the Hero is behind them
 var _shy: Array = []                       # [node, home, run px, offset]
 var _tex := {}
@@ -166,7 +167,7 @@ func _piece(p: Dictionary) -> void:
 		_fade.append(s)
 
 
-## A pool of light: "at", radius (squares), color, alpha, flicker (0..1), z.
+## A pool of light: "at", radius (squares), color, alpha, flicker (0..1), z, "of" [col, row]: the lode it comes from (it goes when that is taken).
 func _light(g: Dictionary) -> void:
 	if _spot == null:
 		_spot = _gradient(GradientTexture2D.FILL_RADIAL, Vector2(0.5, 0.5), Vector2(1.0, 0.5))
@@ -201,7 +202,7 @@ func _add_glow(tex: Texture2D, d: Dictionary) -> Sprite2D:
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	s.material = mat
 	_group(d).add_child(s)
-	_glow.append([s, float(d.get("alpha", 0.5)), float(d.get("flicker", 0.0)), s.position.x * 0.07])
+	_glow.append([s, float(d.get("alpha", 0.5)), float(d.get("flicker", 0.0)), s.position.x * 0.07, Vector2i(d["of"][0], d["of"][1]) if d.has("of") else NONE])
 	return s
 
 
@@ -270,7 +271,7 @@ func _process(dt: float) -> void:
 		n.rotation = s[1] * sin(clock * s[2] + s[3]) + s[4] * (1.0 if n.offset.y == 0.0 else -1.0)
 	for g in _glow:
 		var f: float = 1.0 - g[2] * (0.5 + 0.35 * sin(clock * 9.0 + g[3]) + 0.15 * sin(clock * 23.0 + g[3] * 3.0))
-		g[0].modulate.a = g[1] * f
+		g[0].modulate.a = g[1] * f if g[4] == NONE or cave.letter(g[4]) == "*" else move_toward(g[0].modulate.a, 0.0, dt)
 	for n: Sprite2D in _fade:
 		var want := FADE_ALPHA if _rect(n).grow(-4.0).intersects(hero) else 1.0
 		n.self_modulate.a = move_toward(n.self_modulate.a, want, dt * 4.0)

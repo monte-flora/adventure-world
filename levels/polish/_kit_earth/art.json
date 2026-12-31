@@ -21,6 +21,8 @@
   ]
  },
  "paint": {
+  "roost_1": {"words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.", "w": 68, "seed": 31, "ramp": ["earth", 0.3], "size": [960, 512], "crop": [0, 0.24, 1, 1]},
+  "roost_2": {"words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.", "w": 68, "seed": 32, "ramp": ["earth", 0.3], "size": [960, 512], "crop": [0, 0.33, 1, 1]},
   "shard_1": {
    "words": "Four huge thick thorns of dark hardened tree root growing up out of the ground, slightly curved like the claws of a beast, each very wide and heavy at its foot and narrowing to one needle-sharp pale bone-white point, old dark red-brown blood dried below the points. Standing close together, their feet touching, different heights, leaning a little different ways. Deadly. No branches, no twigs, no leaves, no grass.",
    "w": 46,
