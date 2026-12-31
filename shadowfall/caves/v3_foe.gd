@@ -28,6 +28,15 @@ static func box_of(letter: String) -> Vector2:
 	return BODY[letter][1] if BODY.has(letter) else KINDS[letter][1]
 
 
+## A body, not a block: on the base's layer (4, the tops of roots too) a spider that dropped on the Hero pressed him
+## into the floor. And a spider lands on the roots you walk on.
+func setup(k: String, at: Vector2, c) -> void:
+	super(k, at, c)
+	collision_layer = 8
+	if k == "x":
+		collision_mask |= HeroSide.LADDER_LAYER
+
+
 func box() -> Vector2:
 	return box_of(kind)
 
