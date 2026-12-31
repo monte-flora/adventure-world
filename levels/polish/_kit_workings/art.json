@@ -46,30 +46,30 @@
  },
  "paint": {
   "shard_1": {
-   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
-   "w": 34,
-   "seed": 111,
+   "words": "Three huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 51,
    "ramp": [
     "bone",
-    0.6
+    0.35
    ]
   },
   "shard_2": {
-   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
-   "w": 34,
-   "seed": 112,
+   "words": "Four huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 52,
    "ramp": [
     "bone",
-    0.6
+    0.35
    ]
   },
   "shard_3": {
-   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
-   "w": 34,
-   "seed": 113,
+   "words": "One tall and two short huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 53,
    "ramp": [
     "bone",
-    0.6
+    0.35
    ]
   },
   "niche": {
