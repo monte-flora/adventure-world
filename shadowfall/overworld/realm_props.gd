@@ -23,7 +23,7 @@ const WELL_FILLS := "cave_done:caves/01_the_easy_moss_cave.txt"      # The Tapro
 const CELLAR_OPENS := "cave_done:caves/02_the_vine_garden.txt"     # so does The Root Cellars
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
-	"lamppost": LAMP, "campfire": FIRE,
+	"lamppost": LAMP, "campfire": FIRE, "hearth_fire": FIRE,
 	"drowned_mere_lighthouse": RUNE, "drowned_mere_lantern_post": RUNE,
 	"shadowgate_portal_arch": WISP, "shadowgate_rune_brazier": RUNE, "shadowgate_rune_brazier_2": RUNE,
 	"shadowgate_rune_slab": GLINT, "shadowgate_rune_slab_2": GLINT,

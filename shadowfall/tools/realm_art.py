@@ -106,11 +106,11 @@ TRACKS, ASH, CINDERS, LILY, SNOW, LAVA = "tracks", "ash", "cinders", "lily", "sn
 FERN = ("A big bushy fern plant seen from the side: many long arching feathery green fronds with rows of tiny "
         "leaflets, drooping outwards.")
 PUDDLE = "drawn by code"      # kind "water": the model paints a round pool with a mud rim (an egg in the game), so water_blob() draws it
-SEEDS = {"weepingwold_ferns": 35, "weepingwold_ferns_2": 49}                    # name: its own seed. Else --seed, + 14 for a <name>_2, + 28 for a <name>_3 (seed_of)
+SEEDS = {"weepingwold_ferns": 35, "weepingwold_ferns_2": 49, "hearth_fire": 60}                    # name: its own seed. Else --seed, + 14 for a <name>_2, + 28 for a <name>_3 (seed_of)
 
 # name: (what, width px, kind[, {"foot": [x, y, w, h] as shares of the picture, "front": share of the height,
 # "cut": the share cut off at the bottom, "turn": degrees, "raw": another row's picture, "unlit": its glow gone cold,
-# "height": px (else in proportion), "paint": the raw picture's [w, h]}]).
+# "ring": a round thing: its foot is an oval and its shadow follows it, "height": px (else in proportion), "paint": the raw picture's [w, h]}]).
 # 32 px = one square; the map hero is 27 x 51 px.
 # kind sets the foot (what you bump into): house, tree, block, post, fence, gate, flat (walk over it), water (flat,
 # no outline, a soft edge), litter (flat too, drawn by code), wading (stands in water: no foot, no shadow, its bottom rows fade into the ripples).
@@ -184,6 +184,11 @@ SPEC = {
     "lamppost": (
         "A tall dark iron street lamp post with one lit warm yellow lantern on top, no glow halo around it.", 18, "post"),
     "campfire": ("A campfire: a ring of stones with burning logs and bright orange and yellow flames.", 44, "block"),
+    "hearth_fire": (
+        "A big old village bonfire: a ragged ring of rough natural unhewn field boulders of different sizes laid on the ground, "
+        "lumpy, soot-stained, not cut, not bricks, no mortar, no wall. The ring is a wide flat oval. It is heaped full of thick "
+        "charred logs and glowing embers, and a huge broad roaring orange bonfire fills the ring from side to side, many ragged "
+        "tongues of flame, taller than the ring is wide.", 92, "block", {"foot": [0.011, 0.295, 0.978, 0.705], "ring": True}),
     "fallen_log": (
         "A fallen rotten tree log lying on its side, dark wet grey-brown bark, dull moss, a broken "
         "stub of a branch.", 62, "block"),
@@ -974,7 +979,7 @@ LAND_TINT = {"hollowcrown": (1.07, 1.0, 0.86), "weepingwold": (1.0, 1.08, 0.86),
 LIFT_TO = 0.42                # a prop darker than this (mean value 0..1, fire left out) is lifted to it: worn, never black
 WATER = ((92, 106, 138), (62, 74, 108), (168, 184, 210))    # a puddle: shallow edge, deep middle, reflection (before the dusk tint)
 GROUND_SAT = 0.85             # a ground's target colour keeps this much colour (its brightness stays)
-LIGHT_RADIUS = {"portal": 90, "lamppost": 80, "campfire": 72, "smithy": 60, "waystone": 40, "mine_mouth": 36,
+LIGHT_RADIUS = {"portal": 90, "lamppost": 80, "campfire": 72, "hearth_fire": 140, "smithy": 60, "waystone": 40, "mine_mouth": 36,
                 "drowned_mere_lighthouse": 110, "drowned_mere_lantern_post": 60, "shadowgate_portal_arch": 100,
                 "shadowgate_rune_brazier": 72, "shadowgate_rune_brazier_2": 72, "shadowgate_rune_slab": 30, "shadowgate_rune_slab_2": 30,
                 "wintermarch_brazier": 64, "cinder_wastes_forge_temple": 90, "cinder_wastes_ash_shrine": 56,
@@ -1397,7 +1402,11 @@ def build_prop(name):
         pad = sh // 2
         canvas = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))
         shadow = Image.new("RGBA", (w, h + pad), (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).ellipse([(w - sw) // 2, h - sh // 2 - 1, (w + sw) // 2, h + pad - 1], fill=SHADOW)
+        if more.get("ring"):
+            shadow.paste(SHADOW, (0, 5), Image.fromarray((solid * 255).astype(np.uint8)))
+            shadow.paste((0, 0, 0, 0), (0, 0, w, h // 2))
+        else:
+            ImageDraw.Draw(shadow).ellipse([(w - sw) // 2, h - sh // 2 - 1, (w + sw) // 2, h + pad - 1], fill=SHADOW)
         canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(1.2)))
         canvas.alpha_composite(sprite)
         sprite = canvas
@@ -1406,6 +1415,8 @@ def build_prop(name):
     meta = {"name": name, "size": [w, h + pad], "placeholder": False, "keep": False,
             "front": round(h * more.get("front", 0)), "lights": lights_of(rgb, solid, name), "foot": foot,
             "anchor": [w // 2, h], "base": h}
+    if more.get("ring"):
+        meta["round"] = True
     with open(os.path.join(SET, "props", name + ".json"), "w") as f:
         json.dump(meta, f, indent=1)
     return meta

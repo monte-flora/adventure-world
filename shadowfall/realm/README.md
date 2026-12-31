@@ -30,6 +30,6 @@ kind (`RealmProps.LIGHTS`, default WINDOW):
 | WINDOW | cottage_a, cottage_b, tavern | 0.55 | `#f7c64a` | 0.08, 3 |
 | LAMP | lamppost | 0.8 | `#ffc56a` | 0.1, 5 |
 | FORGE | smithy | 0.9 | `#f0784a` | 0.2, 7 |
-| FIRE | campfire | 1.0 | `#f0784a` | 0.3, 10 |
+| FIRE | campfire, hearth_fire | 1.0 | `#f0784a` | 0.3, 10 |
 
 Screenshot a land at a gloom stage: `godot --path shadowfall --audio-driver Dummy -- --scene=overworld --shot=/abs/x.png --gloom=3 [--cell=c,r]`.
