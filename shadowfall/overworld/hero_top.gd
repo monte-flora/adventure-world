@@ -3,7 +3,7 @@ extends Entity
 ## The hooded wanderer on the map (top-down), docs/teen/gameplay §4 "Overworld": 8-way walk at
 ## 5.5 squares/s (0→max 5 f, stop 3 f), sword arc on R, roll on SHIFT once Wraithstep (dash) is owned.
 ## Collides square by square with WorldMap.walkable(), so ability gates open the moment Game has the
-## ability. Art: art/sheets/hero_top (AnimatedSprite2D, feet on the bottom of the box). B1 owns this file.
+## ability. Art: art/sheets/hero_map (AnimatedSprite2D, feet on the bottom of the box). B1 owns this file.
 ## The lantern: `light` (LanternLight.HERO, the strongest light in the realm) sits on the lantern in his
 ## hand and moves with his facing; `embers` are a few sparks drifting up from it.
 
@@ -37,15 +37,15 @@ var iframes := 0
 var lock_frames := 0
 var light: LanternLight
 var embers: CPUParticles2D
-## Where the lantern hangs, from the middle of the box, by facing (the side one is for facing right).
-const LANTERN_AT := {"_down": Vector2(9, 0), "_up": Vector2(-8, 0), "_side": Vector2(-5, 3)}
+const SHEET := "hero_map"
+var paces := 0.0                            # frames into his stride: it goes with the ground, not the clock
 
 
 func _ready() -> void:
 	gear_set = "tall"                                 # his sheet is taller: gear_tall_<item> (none drawn yet)
 	sprite = AnimatedSprite2D.new()
-	sprite.sprite_frames = ArtSheet.frames("hero_top")
-	sprite.offset = ArtSheet.offset("hero_top")
+	sprite.sprite_frames = ArtSheet.frames(SHEET)
+	sprite.offset = ArtSheet.offset(SHEET)
 	sprite.position = Vector2(0, HALF.y + 2)          # the feet, just below the box's middle
 	add_child(sprite)
 	sprite.play("idle_down")
@@ -85,9 +85,8 @@ func _make_embers() -> CPUParticles2D:
 
 
 func _place_lantern() -> void:
-	var at: Vector2 = LANTERN_AT[_dir()]
-	if facing.x < -0.01 and _dir() == "_side":
-		at.x = -at.x
+	var lamp: Array = ArtSheet.meta(SHEET)["lantern"][sprite.animation][sprite.frame]     # where this picture has it
+	var at := sprite.position + Vector2(-lamp[0] if sprite.flip_h else lamp[0], lamp[1])
 	light.position = at
 	embers.position = at
 
@@ -118,8 +117,13 @@ func _animate() -> void:
 	sprite.flip_h = facing.x < -0.01 and _dir() == "_side"
 	if sprite.animation != anim:
 		sprite.play(anim)
-	elif anim.begins_with("attack") and attack_frame == 0:
-		sprite.frame = 0
+	if anim.begins_with("attack"):
+		sprite.pause()
+		sprite.frame = HeroSide.swing_frame(attack_frame, ATTACK[0], ATTACK[1], ATTACK[2])
+	elif anim.begins_with("walk"):
+		paces = fposmod(paces + velocity.length() / 60.0 / ArtSheet.meta(SHEET)["travel"][anim], 8.0)
+		sprite.pause()
+		sprite.frame = int(paces)
 	sprite.visible = not (iframes > 0 and (iframes / 4) % 2 == 0)
 	_place_lantern()
 

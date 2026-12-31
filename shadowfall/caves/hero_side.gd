@@ -49,6 +49,8 @@ const CLIMB_SPEED := 4.0 * T
 const WALL_CLIMB_SPEED := 3.0 * T                # hold UP on a climbing wall (%) to climb it
 const LADDER_LAYER := 4                          # ladder tops (CaveScene.LADDER_LAYER): a climber passes them
 const SIZE := Vector2(20, 28)
+const SIZE_BIG := Vector2(24, 42)                # format 3: the 84 px Hero (the picture is half as big again)
+const STANDS := {"hero_small": 56.0, "hero_big": 84.0}    # how tall each sheet's Hero stands
 const DUST_SPEED := 8.0 * T                      # landing faster than this kicks up dust
 
 ## How the Hero moves, in one place. FEEL_2 is every old cave: the constants above. FEEL_3 is heavier and
@@ -70,19 +72,23 @@ const FEEL_3 := {
 	"wall_slide": 2.0 * T, "wall_out": 8.0 * T, "wall_up": 14.0 * T, "wall_climb": 2.5 * T,
 	"pogo": 14.5 * T, "startup": 3, "active": 5, "recovery": 9,
 	"climb_up": 3.5 * T, "climb_down": 4.5 * T, "climb_side": 2.5 * T,
-	"mantle": 14,                                  # frames to pull up onto a lip (0: can't)
+	"mantle": 24,                                  # frames to pull up onto a lip from a full hang (0: can't)
 	"land_from": 5.0, "land_far": 9.0,             # a fall of this many tiles is a heavy landing...
 	"land_frames": 8, "land_far_frames": 14,       # ...and you crouch this long (a buffered jump still fires)
 }
-const MANTLE_UNDER := 8.0                        # grab when the box's top is this far under a lip...
-const MANTLE_OVER := 12.0                        # ...to this far over it...
-const MANTLE_RISE := 2.0 * T                     # ...and you aren't rising faster than this
+const LIP_LOW := 16.0                            # grab a lip this far over your feet...
+const LIP_HIGH := 36.0                           # ...to this far, once you rise no faster than MANTLE_RISE...
+const LIP_HANDS := 92.0                          # ...or as soon as your hands get to it, if this jump would take you there
+const LIP_WET := 68.0                            # treading water: an edge level with it
+const MANTLE_RISE := 2.0 * T
+const HANG := 3                                  # frames you hang before you pull
 const MANTLE_CHANGE := 4                         # DOWN or away in the first frames lets go
 const RAISE_WAIT := 8                            # v3: hold tool this long, and the lantern goes up...
 const RAISE_GROW := 12                           # ...over this many frames
 const RAISE_LOWER := 6
 
 const TREAD_SINK := 2.0 * T
+const TREAD_DEEP := 38.0                         # his middle this far under the surface: head and shoulders out
 const TREAD_DRIFT := 1.5 * T                     # so 150 frames of treading take you 3.7 tiles: to the roots
 
 enum { NORMAL, CLIMB, ROPE, DASH, POUND, MANTLE }
@@ -109,9 +115,15 @@ var rope_grab_cool := 0
 var safe_spot := Vector2.ZERO                    # last safe ground (hazards put you back here)
 var was_rising_held := false
 var feel := FEEL_2
-var mantle_t := 0                                # frames into the pull-up
+var size := SIZE                                 # the body box; grow() makes it SIZE_BIG
+var sheet := "hero_small"
+var box: CollisionShape2D
+var paces := 0.0                                 # frames into the stride (or the climb): it goes with the ground, not the clock
+var mantle_t := 0                                # frames into the pull-up...
+var mantle_skip := 0                             # ...which started here (caught higher than a full hang)
 var mantle_from := Vector2.ZERO
 var mantle_to := Vector2.ZERO
+var mantle_lip := Vector2.ZERO                   # the edge your hands are on
 var fall_top := INF                              # the highest point since you left the ground
 var crouch := 0                                  # frames left of a heavy landing
 var tool_t := 0                                  # frames tool has been held
@@ -130,10 +142,8 @@ var sprite: AnimatedSprite2D
 
 
 func _ready() -> void:
-	var box := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = SIZE
-	box.shape = rect
+	box = CollisionShape2D.new()
+	box.shape = RectangleShape2D.new()
 	add_child(box)
 	collision_layer = 2
 	collision_mask = 1 | LADDER_LAYER
@@ -141,15 +151,43 @@ func _ready() -> void:
 	floor_constant_speed = true
 	safe_spot = position
 	sprite = AnimatedSprite2D.new()
-	sprite.sprite_frames = ArtSheet.frames("hero_side")
-	sprite.offset = ArtSheet.offset("hero_side")
-	sprite.position = Vector2(0, SIZE.y / 2.0)       # the sheet's feet on the bottom of the box
 	add_child(sprite)
+	_wear()
+
+
+## The Hero of `format: 3` caves: heavier, able to pull himself up, and half as big again.
+func grow() -> void:
+	feel = FEEL_3
+	size = SIZE_BIG
+	sheet = "hero_big"
+	_wear()
+
+
+func _wear() -> void:
+	(box.shape as RectangleShape2D).size = size
+	sprite.sprite_frames = ArtSheet.frames(sheet)
+	sprite.offset = ArtSheet.offset(sheet)
+	sprite.position = Vector2(0, size.y / 2.0)       # the sheet's feet on the bottom of the box
 	sprite.play("idle")
 
 
 func rect() -> Rect2:
-	return Rect2(position - SIZE / 2.0, SIZE)
+	return Rect2(position - size / 2.0, size)
+
+
+## Which of the 8 pictures of a swing: 2 of wind-up, 3 while it cuts, 3 of follow-through.
+static func swing_frame(t: int, startup: int, active: int, recovery: int) -> int:
+	if t < startup:
+		return t * 2 / startup
+	if t < startup + active:
+		return 2 + (t - startup) * 3 / active
+	return 5 + mini(2, (t - startup - active) * 3 / recovery)
+
+
+## Where the lantern's flame is now (it hangs from his belt; held up, it is in his hand), from the middle of the box.
+func lamp_at() -> Vector2:
+	var at: Array = ArtSheet.meta(sheet)["lantern"][sprite.animation][sprite.frame]
+	return sprite.position + Vector2(-at[0] if sprite.flip_h else at[0], at[1]).rotated(sprite.rotation)
 
 
 ## Picks the sheet animation for what the Hero is doing; flickers while hurt.
@@ -158,9 +196,11 @@ func _animate() -> void:
 		return
 	sprite.visible = iframes == 0 or (iframes / 4) % 2 == 1
 	sprite.flip_h = facing < 0
+	sprite.position = Vector2(0, size.y / 2.0)
+	sprite.rotation = 0.0
 	sprite.modulate = Color(2.0, 0.6, 0.6) if hurt_lock > HURT_LOCK - 4 else Color.WHITE   # hurt flash
 	var anim := "idle"
-	sprite.speed_scale = 1.0
+	var frame := -1                                  # -1: the sheet's own speed
 	if hurt_lock > 0:
 		anim = "hurt"
 	elif state == DASH:
@@ -168,35 +208,78 @@ func _animate() -> void:
 	elif state == POUND:
 		anim = "pogo"
 	elif state == MANTLE:
-		anim = "climb" if mantle_t < feel.mantle * 0.7 else "crawl"
+		anim = "mantle"
+		frame = _pull_frame()
+		var edge: Array = ArtSheet.meta(sheet)["lip"][frame]     # his hands stay on the edge of the rock
+		sprite.position = mantle_lip - position - Vector2(edge[0] * facing, edge[1])
 	elif crouch > 0 and is_on_floor():
-		anim = "crawl"
-		sprite.speed_scale = 0.0
-	elif state == CLIMB or state == ROPE:
-		anim = "climb"
-		sprite.speed_scale = 1.0 if velocity.length() > 1.0 or state == ROPE else 0.0
+		anim = "land"
+		frame = 0
+	elif state == CLIMB:                             # hand over hand, as fast as he moves; still when he is still
+		sprite.flip_h = false
+		var across := absf(velocity.x) > absf(velocity.y)
+		anim = "climb_side" if across or (sprite.animation == "climb_side" and velocity == Vector2.ZERO) else "climb"
+		frame = _pace(anim, velocity.x if across else -velocity.y)
+	elif state == ROPE:
+		anim = "hang"
+		if is_instance_valid(rope):
+			frame = 2 + clampi(roundi(rope.spin * 1.4 * facing), -2, 2)
+			sprite.rotation = -rope.angle
+			sprite.position = sprite.position.rotated(-rope.angle)
 	elif attack_t >= 0:
-		anim = "attack" if is_on_floor() else ("pogo" if attack_dir.y > 0 else "air_attack")
+		frame = swing_frame(attack_t, feel.startup, feel.active, feel.recovery)
+		if attack_dir.y > 0:
+			anim = "pogo"
+			frame = -1
+		elif attack_dir.y < 0:
+			anim = "attack_up"
+		else:
+			anim = "attack" if is_on_floor() else "air_attack"
 	elif wall_dir != 0:
 		anim = "wall_slide"
+	elif feel.mantle > 0 and cave and cave.has_method("deep") and cave.deep(self):
+		anim = "tread"
 	elif not is_on_floor():
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	elif low_ceiling():
 		anim = "crawl"
-		sprite.speed_scale = 1.0 if absf(velocity.x) > 10.0 else 0.0
+		frame = _pace(anim, absf(velocity.x))
+	elif raised > 0.0:
+		anim = "lantern_raise" if raised < 1.0 or absf(velocity.x) <= 10.0 else "raise_walk"
+		frame = mini(2, int(raised * 3.0)) if anim == "lantern_raise" else _pace(anim, absf(velocity.x))
 	elif absf(velocity.x) > 10.0:
-		anim = "run"
-	if attack_t >= 0 and anim in ["attack", "air_attack", "pogo"] and Forge.tier() >= Forge.SUNFANG_TIER:
+		anim = "run" if absf(velocity.x) > feel.run * 0.7 else "walk"
+		frame = _pace(anim, absf(velocity.x))
+	if attack_t >= 0 and anim in ["attack", "attack_up", "air_attack", "pogo"] and Forge.tier() >= Forge.SUNFANG_TIER:
 		anim += "_sunfang"                           # Sunfang's runes glow along the blade
 	if sprite.animation != anim:
 		sprite.play(anim)
 	if anim == "jump":                               # rise, apex, fall by speed
-		sprite.frame = 0 if velocity.y < -APEX_SPEED else 1
+		frame = 0 if velocity.y < -APEX_SPEED else (1 if velocity.y < -APEX_SPEED * 0.4 else 2)
+	if anim in ["jump", "fall"] and feel.mantle > 0 and cave and cave.has_method("solid"):
+		var room := _room()
+		if room < STANDS[sheet]:
+			anim = "tuck"
+			frame = 0 if room > 66.0 else 1
+			sprite.play(anim)
+	if frame >= 0:
+		sprite.pause()
+		sprite.frame = frame
+	elif not sprite.is_playing() and sprite.sprite_frames.get_animation_loop(anim):
+		sprite.play(anim)
+	if cave and cave.light and cave.light.lantern:
+		cave.light.lantern.position = lamp_at()
 
 
-## On the floor with solid rock within one tile above the hitbox: the Hero crawls (looks only).
+## The next picture of a stride (or a climb) at this speed: a boot on the ground stays on its spot.
+func _pace(anim: String, speed: float) -> int:
+	paces = fposmod(paces + speed / 60.0 / ArtSheet.meta(sheet)["travel"][anim], 8.0)
+	return int(paces)
+
+
+## On the floor with solid rock lower than his head: the Hero crawls (looks only).
 func low_ceiling() -> bool:
-	return is_on_floor() and test_move(global_transform, Vector2(0, -T))
+	return is_on_floor() and test_move(global_transform, Vector2(0, size.y - STANDS[sheet] + 1.0))
 
 
 func _read_input() -> void:
@@ -392,21 +475,32 @@ func _weigh_landing(was_on_floor: bool) -> void:
 
 ## v3: in the air, steering at rock whose lip is at your hands: pull up onto it.
 func _try_mantle(steer: float) -> bool:
-	if cave == null or raised > 0.0 or hurt_lock > 0 or absf(steer) < 0.3 or iy > 0.5 or velocity.y < -MANTLE_RISE:
+	if cave == null or raised > 0.0 or hurt_lock > 0 or absf(steer) < 0.3 or iy > 0.5 :
 		return false
 	var d := 1 if steer > 0.0 else -1
 	if not test_move(global_transform, Vector2(d * 3.0, 0)):
 		return false
-	var top := position.y - SIZE.y / 2.0
-	var lip := roundf((top + (MANTLE_OVER - MANTLE_UNDER) / 2.0) / T) * T
-	if top - lip > MANTLE_UNDER or lip - top > MANTLE_OVER:
-		return false
-	var x := position.x + d * (SIZE.x / 2.0 + 4.0)
-	if not cave.lip_at(cave.cell_of(Vector2(x, lip + 2.0))):
+	var feet := position.y + size.y / 2.0
+	var peak: float = feet - (velocity.y * velocity.y / (2.0 * feel.gravity) if velocity.y < 0.0 and jump_held else 0.0)
+	var x := position.x + d * (size.x / 2.0 + 4.0)
+	var lip := INF
+	for row in range(int(floorf((feet - LIP_LOW) / T)), int(ceilf((feet - LIP_HANDS) / T)) - 1, -1):
+		if cave.lip_at(cave.cell_of(Vector2(x, row * T + 2.0))):
+			lip = row * T
+			break
+	var soon := velocity.y < -MANTLE_RISE and peak - lip > 2.0 and peak - lip <= LIP_HIGH     # hands on it on the way up
+	var afloat: bool = cave.deep(self) and feet - lip <= LIP_WET
+	if lip == INF or feet - lip < LIP_LOW or not (soon or afloat or (velocity.y >= -MANTLE_RISE and feet - lip <= LIP_HIGH)):
 		return false
 	mantle_from = position
-	mantle_to = Vector2(roundf((position.x + d * SIZE.x / 2.0) / T) * T + d * (SIZE.x / 2.0 + 3.0), lip - SIZE.y / 2.0)
+	var wall := roundf((position.x + d * size.x / 2.0) / T) * T
+	mantle_lip = Vector2(wall, lip)
+	mantle_to = Vector2(wall + d * (size.x / 2.0 + 3.0), lip - size.y / 2.0)
 	mantle_t = 0
+	var ways: Array = ArtSheet.meta(sheet)["lip"]
+	while _pull_frame() < ways.size() - 1 and -float(ways[_pull_frame()][1]) > feet - lip + 4.0:
+		mantle_t += 1                                # already higher than a hang: start further into the pull
+	mantle_skip = mantle_t
 	state = MANTLE
 	facing = d
 	velocity = Vector2.ZERO
@@ -419,21 +513,41 @@ func _try_mantle(steer: float) -> bool:
 func _tread_step(steer: float) -> void:
 	var want := TREAD_SINK
 	if jump_held:
-		want = clampf((cave.surface(position) + 6.0 - position.y) * 8.0, -4.0 * T, TREAD_SINK)
+		want = clampf((cave.surface(position) + TREAD_DEEP - position.y) * 8.0, -4.0 * T, TREAD_SINK)
 	velocity = Vector2(move_toward(velocity.x, steer * TREAD_DRIFT, 16.0), move_toward(velocity.y, want, 60.0))
 	fall_top = position.y
 	buffer = 0
 	move_and_slide()
 
 
+## The picture of the pull-up now: a moment's hang, then evenly to standing.
+func _pull_frame() -> int:
+	var last: int = ArtSheet.meta(sheet)["lip"].size() - 1
+	return clampi((mantle_t - HANG) * (last + 1) / (feel.mantle - HANG), 0, last)
+
+
+## v3: pixels from his feet to the rock over him (no more than he is tall). The box is only as high as his chest, so
+## in a low jump he tucks his head and knees in.
+func _room() -> float:
+	var feet := position.y + size.y / 2.0
+	var up := size.y
+	while up < STANDS[sheet]:
+		for x in [-8.0, 8.0]:
+			if cave.solid(cave.letter_at(Vector2(position.x + x, feet - up))):
+				return up
+		up += 4.0
+	return STANDS[sheet]
+
+
 func _mantle_step(steer: float) -> void:
 	mantle_t += 1
-	if mantle_t <= MANTLE_CHANGE and (iy > 0.5 or (absf(steer) > 0.3 and signf(steer) != facing)):
+	if mantle_t - mantle_skip <= MANTLE_CHANGE and (iy > 0.5 or (absf(steer) > 0.3 and signf(steer) != facing)):
 		state = NORMAL
 		return
 	var k: float = float(mantle_t) / feel.mantle
+	var hang: float = -float(ArtSheet.meta(sheet)["lip"][_pull_frame()][1])      # how far his feet are under the edge now
 	position = Vector2(lerpf(mantle_from.x, mantle_to.x, smoothstep(0.6, 1.0, k)),
-		lerpf(mantle_from.y, mantle_to.y, smoothstep(0.1, 0.75, k)))
+		move_toward(position.y, mantle_lip.y + minf(hang, mantle_from.y + size.y / 2.0 - mantle_lip.y) - size.y / 2.0, 10.0))
 	if mantle_t >= feel.mantle:
 		position = mantle_to
 		state = NORMAL
@@ -544,11 +658,11 @@ func attack_rect() -> Rect2:
 	var r := ATTACK_REACH
 	match attack_dir:
 		Vector2i(0, 1):
-			return Rect2(position + Vector2(-SIZE.x * 0.75, SIZE.y / 2.0 - 4), Vector2(SIZE.x * 1.5, r))
+			return Rect2(position + Vector2(-size.x * 0.75, size.y / 2.0 - 4), Vector2(size.x * 1.5, r))
 		Vector2i(0, -1):
-			return Rect2(position + Vector2(-SIZE.x * 0.75, -SIZE.y / 2.0 - r), Vector2(SIZE.x * 1.5, r))
-	var x := position.x + SIZE.x / 2.0 if attack_dir.x > 0 else position.x - SIZE.x / 2.0 - r
-	return Rect2(Vector2(x, position.y - SIZE.y / 2.0), Vector2(r, SIZE.y))
+			return Rect2(position + Vector2(-size.x * 0.75, -size.y / 2.0 - r), Vector2(size.x * 1.5, r))
+	var x := position.x + size.x / 2.0 if attack_dir.x > 0 else position.x - size.x / 2.0 - r
+	return Rect2(Vector2(x, position.y - size.y / 2.0), Vector2(r, size.y))
 
 
 ## A down strike hit something: bounce, and get the air dash and double jump back.

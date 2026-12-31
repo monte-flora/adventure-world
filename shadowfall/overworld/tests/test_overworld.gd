@@ -322,7 +322,7 @@ func test_realm_art_per_land() -> void:
 				decor = true
 		var none: bool = "none" in w.lands[w.land(tree)].forest       # a dressed land places each tree itself (`prop:` lines)
 		check(decor != none, "and the overworld draws a decor tree there, unless the land says `forest: none`")
-	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_top"), "the hero uses the top-down sheet")
+	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_map"), "the hero uses the top-down sheet")
 	for m in ow.monsters:
 		check(MapMonster.KINDS.has(m.kind) and m.sprite.sprite_frames == ArtSheet.frames("monster_" + m.kind),
 			"monster %s has its sheet" % m.kind)

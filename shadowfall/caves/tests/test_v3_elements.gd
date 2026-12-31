@@ -19,7 +19,7 @@ func _cave() -> CaveV3:
 
 
 func _put(h: HeroSide, c: float, r: float) -> void:
-	h.position = Vector2(c * T + 16, (r + 1) * T - 14.2)
+	h.position = Vector2(c * T + 16, (r + 1) * T - h.size.y / 2.0 - 0.2)
 	h.velocity = Vector2.ZERO
 	h.fall_top = h.position.y
 
@@ -91,7 +91,7 @@ func test_bracket_sags_54_frames_then_tips_and_comes_back() -> void:
 	_put(h, 3.5, 2)
 	await physics_frames(40)
 	check(h.is_on_floor() and _cave().cell_of(h.position).y == 2, "it holds a while")
-	check(h.position.y > 3 * T - 14.0 + 2.0, "and sags under you")
+	check(h.position.y > 3 * T - h.size.y / 2.0 + 2.0, "and sags under you")
 	await physics_frames(30)
 	check(_cave().cell_of(h.position).y > 2, "then tips you off (%s, load %.0f, gone %d, floor %s)" % [h.position / T, _cave().brackets[0].load_t, _cave().brackets[0].gone_t, h.is_on_floor()])
 	check_eq(_l(3, 3), ".", "gone")
@@ -146,7 +146,7 @@ func test_a_falling_stone_kills_a_zombie_and_wakes_its_neighbour() -> void:
 
 
 func test_root_tangle_climbs_any_shape_at_3_and_a_half() -> void:
-	var h := await _open("##########\n#........#\n#..HHH...#\n#..HHH...#\n#....H...#\n#....H...#\n#.S..H...#\n##########")
+	var h := await _open("#........#\n#........#\n#..HHH...#\n#..HHH...#\n#....H...#\n#....H...#\n#.S..H...#\n##########")
 	_put(h, 5, 6)
 	h.iy = -1.0
 	await physics_frames(20)
@@ -166,8 +166,8 @@ func test_root_tangle_climbs_any_shape_at_3_and_a_half() -> void:
 
 
 func test_hanging_root_swings_gives_and_can_be_climbed() -> void:
-	var h := await _open("##########\n#...R....#\n#...R....#\n#...R....#\n#........#\n#........#\n#.S......#\n##########")
-	h.position = Vector2(4 * T + 16, 2.5 * T)
+	var h := await _open("##########\n#...R....#\n#...R....#\n#...R....#\n#...R....#\n#...R....#\n#........#\n#........#\n#........#\n#.S......#\n##########")
+	h.position = Vector2(4 * T + 16, 4.5 * T)
 	await physics_frames(12)
 	check(h.state == HeroSide.ROPE, "you catch it")
 	var rope = h.rope
@@ -207,7 +207,7 @@ func _strike(h: HeroSide) -> void:
 
 
 func test_log_floats_up_and_carries_you() -> void:
-	var h := await _open("############\n#.S........#\n#####,,,####\n#####...####\n#####...####\n#####LL.####\n############")
+	var h := await _open("#..........#\n#.S........#\n#####,,,####\n#####...####\n#####...####\n#####LL.####\n############")
 	var l = _cave().logs[0]
 	check(absf(l.position.y - (6 * T - 20.0)) < 1.0, "it lies on the dry bed")
 	_put(h, 5.5, 4)
@@ -223,7 +223,7 @@ func test_log_floats_up_and_carries_you() -> void:
 
 
 func test_wading_is_slow_and_jumps_low() -> void:
-	var h := await _open("####################\n#..................#\n#..................#\n#.S.wwwwwwwwwwwwwww#\n####################")
+	var h := await _open("#..................#\n#..................#\n#..................#\n#.S.wwwwwwwwwwwwwww#\n####################")
 	_put(h, 5, 3)
 	h.ix = 1.0
 	await physics_frames(20)
@@ -246,7 +246,7 @@ func test_deep_water_150_frames_then_a_heart() -> void:
 	_put(h, 6, 2)
 	h.jump_held = true
 	await physics_frames(100)
-	check(absf(h.position.y - (2 * T + 6)) < 14.0, "hold jump: you tread at the top (%.1f)" % (h.position.y - 2 * T))
+	check(absf(h.position.y - (2 * T + HeroSide.TREAD_DEEP)) < 14.0, "hold jump: you tread at the top (%.1f)" % (h.position.y - 2 * T))
 	check_eq(Game.hearts, Game.max_hearts, "nothing lost yet")
 	await physics_frames(70)
 	check_eq(Game.hearts, Game.max_hearts - 1, "one heart")
@@ -255,7 +255,7 @@ func test_deep_water_150_frames_then_a_heart() -> void:
 
 
 func test_the_dim_and_the_lantern() -> void:
-	var h := await _open("########\n#.S....#\n########")
+	var h := await _open("########\n#......#\n#......#\n#.S....#\n########")
 	check_eq(_cave().light.darkness(), 0.30, "every new cave is dim")
 	check_eq(_cave().light.lantern.radius, 150.0, "the lantern at your side")
 	h.tool_held = true
@@ -264,7 +264,7 @@ func test_the_dim_and_the_lantern() -> void:
 
 
 func test_pack_ore_and_lode_and_the_way_out() -> void:
-	var h := await _open("replaces: caves/01_the_easy_moss_cave.txt\n############\n#.S.$T.*..E#\n############")
+	var h := await _open("replaces: caves/01_the_easy_moss_cave.txt\n############\n#..........#\n#..........#\n#.S.$T.*..E#\n############")
 	Game.gold = 0
 	Game.flags.erase("cave_done:caves/01_the_easy_moss_cave.txt")
 	h.ix = 1.0

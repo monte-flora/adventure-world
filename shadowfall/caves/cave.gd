@@ -135,7 +135,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	add_child(monsters)
 	hero = HeroSide.new()
 	hero.cave = self
-	checkpoint = Vector2(lf.start()) * TILE + Vector2(TILE / 2.0, TILE - HeroSide.SIZE.y / 2.0)
+	checkpoint = Vector2(lf.start()) * TILE + Vector2(TILE / 2.0, TILE - hero.size.y / 2.0)
 	hero.position = checkpoint
 	add_child(hero)
 	_spawn_monsters()
@@ -279,20 +279,20 @@ func ladder_top(cell: Vector2i) -> bool:
 # ---------------------------------------------------------------- what the Hero asks
 
 func floor_letter(h: HeroSide) -> String:
-	return letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 + 2))
+	return letter_at(h.position + Vector2(0, h.size.y / 2.0 + 2))
 
 
 func wall_letter(h: HeroSide, d: int) -> String:
-	return letter_at(h.position + Vector2(d * (HeroSide.SIZE.x / 2.0 + 2), 0))
+	return letter_at(h.position + Vector2(d * (h.size.x / 2.0 + 2), 0))
 
 
 func ladder_at(h: HeroSide) -> bool:
-	return letter_at(h.position) in CaveTiles.CLIMB or letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 2)) in CaveTiles.CLIMB
+	return letter_at(h.position) in CaveTiles.CLIMB or letter_at(h.position + Vector2(0, h.size.y / 2.0 - 2)) in CaveTiles.CLIMB
 
 
 ## Standing on the top of a ladder: DOWN climbs down it.
 func ladder_below(h: HeroSide) -> bool:
-	return letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 + 4)) in CaveTiles.CLIMB
+	return letter_at(h.position + Vector2(0, h.size.y / 2.0 + 4)) in CaveTiles.CLIMB
 
 
 ## The middle of the ladder the Hero is on (hands on the middle, like pygame).
@@ -301,8 +301,8 @@ func ladder_x(h: HeroSide) -> float:
 
 
 func is_safe_ground(h: HeroSide) -> bool:
-	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x + HeroSide.SIZE.x / 2.0]:
+	var y := h.position.y + h.size.y / 2.0 + 2
+	for x in [h.position.x - h.size.x / 2.0, h.position.x + h.size.x / 2.0]:
 		var under := letter_at(Vector2(x, y))
 		if not solid(under) and under != "=" and under not in CaveTiles.CLIMB:
 			return false
@@ -321,8 +321,8 @@ func rope_at(h: HeroSide):
 
 ## The Hero stands on something: mushrooms bounce, geysers throw, crumbly ledges start to shake.
 func landed_on(h: HeroSide) -> void:
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0 + 1, h.position.x + HeroSide.SIZE.x / 2.0 - 1]:
-		var cell := cell_of(Vector2(x, h.position.y + HeroSide.SIZE.y / 2.0 + 2))
+	for x in [h.position.x - h.size.x / 2.0 + 1, h.position.x + h.size.x / 2.0 - 1]:
+		var cell := cell_of(Vector2(x, h.position.y + h.size.y / 2.0 + 2))
 		match letter(cell):
 			"o":
 				h.velocity.y = -sqrt(2.0 * HeroSide.GRAVITY * MUSHROOM_HEIGHT * TILE)
@@ -339,14 +339,14 @@ func landed_on(h: HeroSide) -> void:
 
 ## A hard landing: dust at the Hero's feet.
 func landed_hard(h: HeroSide) -> void:
-	juice.dust(h.position + Vector2(0, HeroSide.SIZE.y / 2.0))
+	juice.dust(h.position + Vector2(0, h.size.y / 2.0))
 
 
 ## Kingsfall landed: break the cracked rock under the Hero.
 func pounded(h: HeroSide) -> void:
-	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
+	var y := h.position.y + h.size.y / 2.0 + 2
 	juice.slam(Vector2(h.position.x, y - 2))
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x, h.position.x + HeroSide.SIZE.x / 2.0]:
+	for x in [h.position.x - h.size.x / 2.0, h.position.x, h.position.x + h.size.x / 2.0]:
 		var cell := cell_of(Vector2(x, y))
 		if letter(cell) == "B":
 			set_letter(cell, ".")
@@ -498,7 +498,7 @@ func _touch() -> void:
 
 
 func _cell_spot(cell: Vector2i) -> Vector2:
-	return Vector2(cell) * TILE + Vector2(TILE / 2.0, TILE - HeroSide.SIZE.y / 2.0)
+	return Vector2(cell) * TILE + Vector2(TILE / 2.0, TILE - hero.size.y / 2.0)
 
 
 ## Spikes, fire, lava, pits: lose a heart and go back to the last safe ground.
@@ -637,9 +637,9 @@ func pull_lever() -> void:
 ## G (interact): dig the cracked rock in front of you or under you, or pull a lever.
 func dig() -> void:
 	var p := hero.position
-	for spot in [p + Vector2(hero.facing * (HeroSide.SIZE.x / 2.0 + 8), 0),
-			p + Vector2(hero.facing * (HeroSide.SIZE.x / 2.0 + 8), HeroSide.SIZE.y / 2.0 - 4),
-			p + Vector2(0, HeroSide.SIZE.y / 2.0 + 8)]:
+	for spot in [p + Vector2(hero.facing * (hero.size.x / 2.0 + 8), 0),
+			p + Vector2(hero.facing * (hero.size.x / 2.0 + 8), hero.size.y / 2.0 - 4),
+			p + Vector2(0, hero.size.y / 2.0 + 8)]:
 		var cell := cell_of(spot)
 		if letter(cell) in "B*s":
 			_break(cell)

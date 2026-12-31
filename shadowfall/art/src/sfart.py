@@ -202,7 +202,8 @@ class Sheet:
             m = meta[name]
             for i, f in enumerate(frames):
                 img.blit(f, ((m["col"] + i) * self.w, m["row"] * self.h))
-        check_palette(img, self.name)
+        if getattr(self, "checked", True):   # not the painted hero (tools/hero_paint.py)
+            check_palette(img, self.name)
         d = os.path.join(ART, folder)
         os.makedirs(d, exist_ok=True)
         pygame.image.save(img, os.path.join(d, self.name + ".png"))

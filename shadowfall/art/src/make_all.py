@@ -7,6 +7,7 @@ import make_hero
 import make_king
 import make_monsters
 import make_people
+import make_rig
 import make_tiles
 from sfart import ART, HEX, NAMES, P, gloom_lut, px, save_png, surf
 
@@ -31,6 +32,7 @@ def palette():
 def main():
     palette()
     make_hero.main()
+    make_rig.main()
     make_king.main()
     make_monsters.main()
     make_people.main()
