@@ -3,6 +3,8 @@ extends Node
 ## R attacks everywhere. Actions are made in code so tests and the remap screen (ui/) share one list.
 ## Owned by core (B0).
 
+signal touched                                   # the pad was picked up or put down: what screens say to press changes
+
 const DEADZONE := 0.25
 
 ## action -> [keys], [gamepad buttons], [gamepad axis, direction]
@@ -13,7 +15,8 @@ const BINDINGS := {
 	"move_down": [[KEY_DOWN, KEY_S], [JOY_BUTTON_DPAD_DOWN], [JOY_AXIS_LEFT_Y, 1.0]],
 	"jump": [[KEY_SPACE], [JOY_BUTTON_A], []],
 	"attack": [[KEY_R], [JOY_BUTTON_X], []],
-	"dash": [[KEY_SHIFT], [JOY_BUTTON_RIGHT_SHOULDER], [JOY_AXIS_TRIGGER_RIGHT, 1.0]],
+	"dash": [[KEY_SHIFT], [JOY_BUTTON_RIGHT_SHOULDER], []],
+	"use": [[KEY_T], [], [JOY_AXIS_TRIGGER_RIGHT, 1.0]],            # the tonic or oil set in the pack
 	"shoot": [[KEY_F], [JOY_BUTTON_Y], []],
 	"interact": [[KEY_G], [JOY_BUTTON_B], []],
 	"heal": [[KEY_Q], [JOY_BUTTON_LEFT_SHOULDER], []],
@@ -118,6 +121,7 @@ func _touched(by_pad: bool, device := 0) -> void:
 	sony = is_sony
 	for l in get_tree().get_nodes_in_group(WORDS):
 		l.text = words(l.get_meta(WORDS))
+	touched.emit()
 
 
 ## The key or button for an action, as it is now ("SPACE", "RB", or the picture of a PlayStation button).

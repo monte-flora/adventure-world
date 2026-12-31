@@ -1,11 +1,11 @@
 extends CanvasLayer
 ## The pause screen, opened by Scenes.pause() (ESC / Start; ESC again resumes).
-## Tabs: JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SETTINGS (volumes, screen shake, window size) · CONTROLS (remap).
+## Tabs: PACK (gold, hearts, what he carries and can use: pack_page.gd) · JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SETTINGS (volumes, screen shake, window size) · CONTROLS (remap).
 ## Q / E (LB / LT) change tab, UP/DOWN choose, LEFT/RIGHT change a value, SPACE / G confirm.
 ## TAB opens straight on the map. Quests come from Quests.log_entries(), sigils from Sigils
 ## (rules/), the map from Game.flags ("map_screen": [x, y], "map_seen": [[x, y], ...]).
 
-const TABS := ["JOURNEY", "MAP", "SIGILS", "SETTINGS", "CONTROLS"]
+const TABS := ["PACK", "JOURNEY", "MAP", "SIGILS", "SETTINGS", "CONTROLS"]
 const BOX := Rect2(80, 40, 800, 460)
 const GRID := Vector2i(6, 5)          # the realm's screen grid (B1)
 const CELL := Vector2(56, 40)
@@ -16,6 +16,7 @@ const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer, on the 
 var tab := 0
 var cursor := 0
 var rows: Array = []                  # [{text, ok: Callable, change: Callable}] for this tab
+var pack: PackPage                    # the PACK tab
 var memories := false                 # the JOURNEY tab shows the Memories page
 var remapping := ""                   # action waiting for a key, or ""
 var _content: VBoxContainer
@@ -64,7 +65,7 @@ func show_tab(i: int) -> void:
 	cursor = 0
 	remapping = ""
 	memories = false
-	_portrait.visible = tab == 0
+	_portrait.visible = TABS[tab] == "JOURNEY"
 	_build()
 
 
@@ -77,6 +78,7 @@ func _build() -> void:
 		_content.remove_child(c)
 		c.queue_free()
 	rows = []
+	pack = null
 	call("_tab_" + TABS[tab].to_lower())
 	_draw_rows()
 
@@ -117,6 +119,11 @@ func _draw_rows() -> void:
 
 
 # --- tabs ----------------------------------------------------------------------------------
+
+func _tab_pack() -> void:
+	pack = PackPage.new()
+	_content.add_child(pack)
+
 
 func _tab_journey() -> void:
 	if memories:
@@ -322,7 +329,6 @@ func capture(event: InputEvent) -> bool:
 	UiSettings.save()
 	var keep := cursor
 	remapping = ""
-	_portrait.visible = tab == 0
 	_build()
 	cursor = keep
 	_draw_rows()
@@ -360,7 +366,16 @@ func save_and_quit() -> void:
 
 
 func press(action: String) -> void:
+	if pack and action.begins_with("move_"):
+		pack.move(action)
+		return
+	if pack and action in ["jump", "interact"]:
+		pack.use()
+		return
 	match action:
+		"attack":
+			if pack:
+				pack.put_on_quick()
 		"heal":
 			show_tab(tab - 1)
 		"tool", "dash":
@@ -393,7 +408,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			Scenes.resume()
 		return
-	for a in ["heal", "tool", "dash", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact"]:
+	for a in ["heal", "tool", "dash", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact", "attack"]:
 		if event.is_action_pressed(a):
 			press(a)
 			get_viewport().set_input_as_handled()

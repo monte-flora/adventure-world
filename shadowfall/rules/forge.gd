@@ -28,9 +28,9 @@ static func blade_name() -> String:
 	return TIER_NAME[tier()]
 
 
-## Sword damage now: the tier, plus the Keen Edge sigil.
+## Sword damage now: the tier, plus the Keen Edge sigil and Blade Oil.
 static func sword_damage() -> int:
-	return DAMAGE[tier()] + Sigils.sword_bonus()
+	return DAMAGE[tier()] + Sigils.sword_bonus() + Pack.oil_bonus()
 
 
 ## A strike on the timing bar. pos is where the marker stopped, 0..1 (0.5 is the centre).

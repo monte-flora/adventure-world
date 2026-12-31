@@ -33,7 +33,7 @@
         {"text": "Stand at the waystone in the Weepingwold and look on the wold", "goal": "lookout:woods", "to": "lookout:woods"},
         {"text": "Return to Old Mother Wenna", "to": "person:wenna"}
       ],
-      "reward": {"gold": 25, "arrows": 5}
+      "reward": {"gold": 25, "tonic": 2}
     },
     "main_ruins": {
       "title": "The Crown of Ash", "main": true, "giver": "aldric", "relic": "crown", "next": "main_lake",
@@ -42,7 +42,7 @@
         {"text": "Lay 3 of the risen bonewalkers of Hollowcrown back to rest", "goal": "defeat:ruins:barrow_wight:3", "to": "land:ruins"},
         {"text": "Return to Ser Aldric", "to": "person:aldric"}
       ],
-      "reward": {"gold": 30, "arrows": 10}
+      "reward": {"gold": 30, "oil": 2}
     },
     "main_lake": {
       "title": "The Drowned Pearl", "main": true, "giver": "corran", "relic": "tide", "next": "main_frost",

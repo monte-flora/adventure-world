@@ -8,7 +8,7 @@ const BOSS_HIT := 2                # a boss hit takes 2 hearts, anything else 1
 const LUMEN_MAX := 3.0             # the meter holds 3 heal charges
 const LUMEN_PER_SWORD_HIT := 1.0 / 3.0   # 3 sword hits fill 1 charge
 const LUMEN_PER_ARROW_HIT := 1.0 / 9.0   # an arrow hit fills a third of a sword hit
-const ITEMS := ["arrows", "sun_ore", "shard"]
+const ITEMS := ["arrows", "sun_ore", "shard", "tonic", "oil"]
 const KEEP_GOLD := true            # a knockout keeps your gold (no Lost Light) unless Assist turns it off (playtest 2026-12-18)
 
 
@@ -26,18 +26,18 @@ static func count(item: String) -> int:
 
 
 ## Gives n of a thing. Heart shards grow your hearts; gold goes to Game.gold; "hearts" mends
-## that many now and "lumen" fills that many heal charges (shop tonics and phials).
+## that many now and "lumen" fills that many heal charges (phials). "tonic" and "oil" are carried (Pack).
 static func give(item: String, n: int) -> void:
 	if n <= 0:
 		return
 	if item == "gold":
 		Game.gold += n
-	elif item == "hearts":                    # a tonic: mends n hearts now
+	elif item == "hearts":
 		Game.hearts = mini(Game.max_hearts, Game.hearts + n)
 	elif item == "lumen":                     # a phial: n heal charges into the lantern
 		_set_lumen(lumen() + n)
 	elif item in ITEMS:
-		_items()[item] = count(item) + n
+		_items()[item] = count(item) + n if item not in Pack.USABLE else mini(Pack.CARRY, count(item) + n)
 		if item == "shard":
 			var before := Game.max_hearts
 			refresh_max_hearts()

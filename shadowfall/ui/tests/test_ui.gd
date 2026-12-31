@@ -236,7 +236,7 @@ func test_pause_opens_every_tab() -> void:
 		await frames(1)
 		check(p._content.get_child_count() > 0, p.TABS[i] + " has content")
 		_fits(p, "pause " + p.TABS[i])
-	p.show_tab(0)
+	p.show_tab(p.TABS.find("JOURNEY"))
 	var log: Array = p.quest_entries()
 	check_eq(log.size(), 1, "quest log lists the main quest")
 	if log.size() == 1:

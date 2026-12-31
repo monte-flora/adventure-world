@@ -253,6 +253,7 @@ func test_back_to_the_last_niche() -> void:
 	_put(h, 12, 4)
 	Scenes.pause()
 	var p = Scenes._pause
+	p.show_tab(p.TABS.find("JOURNEY"))
 	var i: int = p.rows.map(func(r): return r.text).find("Back to the last niche")
 	check(i >= 0, "a row in the pause menu")
 	p.rows[i].ok.call()
@@ -270,6 +271,7 @@ func test_the_pause_menu_of_an_old_cave_has_no_such_row() -> void:
 	Scenes.goto("cave", {"file": "caves/04_the_old_stone_cave.txt"})
 	await physics_frames(2)
 	Scenes.pause()
+	Scenes._pause.show_tab(Scenes._pause.TABS.find("JOURNEY"))
 	check(Scenes._pause.rows.all(func(r): return r.text != "Back to the last niche"), "old caves are as they were")
 	Scenes.resume()
 

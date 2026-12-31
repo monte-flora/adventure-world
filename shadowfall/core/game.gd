@@ -68,6 +68,7 @@ func _process(delta: float) -> void:
 ## Moves the clock on: play time and gloom. Tests call this directly.
 func tick(seconds: float) -> void:
 	play_seconds += seconds
+	Pack.tick(seconds)
 	gloom = minf(gloom_cap(), gloom + seconds / (GLOOM_MINUTES * 60.0))
 
 

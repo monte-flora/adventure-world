@@ -238,7 +238,10 @@ func _open_chest() -> void:
 	var got := Vitals.pick_up_gold(CHEST_PAYS * int(MapChest.GOLD.get(level.setting("land"), 10)))
 	Audio.play_sfx("coin")
 	Juice.burst(self, cell_rect(cell).get_center(), Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
-	look.say("%d gold" % got)
+	var tonic: bool = level.find("C").find(cell) == 0 and Pack.room("tonic")      # each cave's first chest holds one
+	if tonic:
+		Vitals.give("tonic", 1)
+	look.say("%d gold%s" % [got, ", and a Bitter Tonic" if tonic else ""])
 	Game.save()
 	Game.changed.emit()
 

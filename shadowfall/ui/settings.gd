@@ -11,7 +11,7 @@ const DEFAULT_VOLUME := {"Master": 1.0, "Music": 0.35, "SFX": 0.8}
 const REMAPPABLE := {
 	"move_left": "Move left", "move_right": "Move right", "move_up": "Move up", "move_down": "Move down",
 	"jump": "Jump", "attack": "Attack", "dash": "Dash", "shoot": "Shoot", "interact": "Interact",
-	"heal": "Heal", "tool": "Tool", "map": "Map",
+	"heal": "Heal", "use": "Use an item", "tool": "Tool", "map": "Map",
 }
 
 static var volume := DEFAULT_VOLUME.duplicate()

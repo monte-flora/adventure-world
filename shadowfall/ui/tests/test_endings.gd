@@ -222,6 +222,7 @@ func test_return_to_the_throne() -> void:
 	Scenes.pause()
 	await frames(2)
 	var p = Scenes._pause
+	p.show_tab(p.TABS.find("JOURNEY"))
 	p.show_memories(true)
 	await frames(2)
 	for i in p.rows.size():

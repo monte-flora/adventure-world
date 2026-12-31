@@ -74,10 +74,10 @@ func test_robot_walks_to_the_pedlar_buys_and_takes_the_smiths_quest() -> void:
 	await _talk_through(ow, [0])                          # "Show me your wares."
 	check(ow.screen is ShopScreen, "her shop opens")
 	if ow.screen is ShopScreen:
-		check_eq(ow.screen.rows()[ow.screen.cursor].id, "arrows", "arrows first")
+		check_eq(ow.screen.rows()[ow.screen.cursor].id, "tonic", "tonics first")
 		await _press("jump")
-		check_eq(Game.gold, 44, "bought arrows for 6 gold")
-		check_eq(Vitals.count("arrows"), 5, "+5 arrows")
+		check_eq(Game.gold, 42, "bought a tonic for 8 gold")
+		check_eq(Vitals.count("tonic"), 1, "in the pack")
 		await _press("pause")
 	check(not ow.talking and ow.screen == null, "ESC leaves the shop and the walk goes on")
 	check(not Scenes.is_paused(), "ESC in the shop doesn't pause")
