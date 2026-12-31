@@ -267,9 +267,15 @@ func open_way() -> bool:
 		if await _go([push.from]):
 			await _push(push)
 		return true
-	if await _by_a_cap(near):
+	var closed := _nearest_roots(ways)
+	var first := 999                                 # how far to the nearest roots a lantern opens
+	for r in closed:
+		if r.open <= 0.0 and not V3Light.is_floor(r.cells):
+			first = _far(ways, _quiet(_spots(r.cells)))
+			break
+	if await _by_a_cap(near, ways, first):
 		return true
-	for r in _nearest_roots(ways):
+	for r in closed:
 		if r.open <= 0.0 and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
 			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
@@ -348,14 +354,20 @@ func _quiet(spots: Array) -> Array:
 func _nearest_roots(ways: Dictionary) -> Array:
 	var far := {}
 	for r in cave.roots:
-		far[r.cells[0]] = _quiet(_spots(r.cells)).map(func(c): return ways.get(c, 999)).reduce(func(a, b): return mini(a, b), 999)
+		far[r.cells[0]] = _far(ways, _quiet(_spots(r.cells)))
 	var out: Array = cave.roots.duplicate()
 	out.sort_custom(func(a, b): return far[a.cells[0]] < far[b.cells[0]])
 	return out
 
 
-## Roots no quiet spot reaches, but a glow cap does: light the cap, lower the lantern, and go.
-func _by_a_cap(near: Callable) -> bool:
+## How many moves to the nearest of these squares (999: no way).
+func _far(ways: Dictionary, spots: Array) -> int:
+	return spots.map(func(c): return ways.get(c, 999)).reduce(func(a, b): return mini(a, b), 999)
+
+
+## Roots no quiet spot reaches, but a glow cap does: light the cap, lower the lantern, and go. Not when other closed
+## roots are nearer (`first`): those are the way he is going.
+func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
 	for r in cave.roots:
 		if r.open > 0.0 or V3Light.is_floor(r.cells):
 			continue
@@ -364,7 +376,7 @@ func _by_a_cap(near: Callable) -> bool:
 			if not r.cells.any(func(q): return from.distance_to(cave.cell_rect(q).get_center()) <= V3Light.Cap.REACH * T and cave.clear_line(from, cave.cell_rect(q).get_center())):
 				continue
 			var spots := _quiet(_spots([c.cell]))
-			if not near.call(spots) or near.call(_quiet(_spots(r.cells))):
+			if not near.call(spots) or near.call(_quiet(_spots(r.cells))) or _far(ways, spots) > first:
 				continue
 			bot.log.append("light the cap %s" % str(c.cell))
 			if await _go(spots):
