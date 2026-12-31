@@ -303,19 +303,46 @@ func test_the_dim_and_the_lantern() -> void:
 	check(absf(_cave().light.lantern.radius - 240.0) < 1.0, "held up")
 
 
-func test_pack_ore_and_lode_and_the_way_out() -> void:
-	var h := await _open("replaces: caves/01_the_easy_moss_cave.txt\n############\n#..........#\n#..........#\n#.S.$T.*..E#\n############")
+func test_pack_and_lode_and_the_way_out() -> void:
+	var h := await _open("replaces: caves/01_the_easy_moss_cave.txt\n############\n#..........#\n#..........#\n#.S..T.*..E#\n############")
 	Game.gold = 0
 	Game.flags.erase("cave_done:caves/01_the_easy_moss_cave.txt")
 	h.ix = 1.0
 	await physics_frames(60)
-	check_eq(Game.gold, 1 + 10 + 25, "ore 1, pack 10, lode 25")
+	check_eq(Game.gold, 10 + 25, "pack 10, lode 25")
 	check(Game.flags.get("cave_done:caves/01_the_easy_moss_cave.txt", false), "the old cave counts as done")
 	Game.flags.erase("cave_done:caves/01_the_easy_moss_cave.txt")
 	var left := [false]
 	_cave().left_cave.connect(func(_f): left[0] = true)
 	await physics_frames(60)
 	check(left[0], "E is the way out")
+
+
+func test_a_chest_opens_once_for_good() -> void:
+	const ROOM := "########\n#......#\n#......#\n#.S.C..#\n########"
+	var h := await _open(ROOM)
+	var c := _cave()
+	var chest := Vector2i(4, 3)
+	Game.flags.erase(c._chest_flag(chest))
+	c.chests[chest] = false
+	Game.gold = 0
+	h.interact_pressed = true
+	await physics_frames(2)
+	check_eq(Game.gold, 0, "too far away")
+	h.position.x = c.cell_rect(chest).get_center().x - 20.0
+	await physics_frames(V3Hints.WAIT + 5)
+	check(c.hints.now == "chest" and c.hints.label.visible, "beside it: what to press")
+	check_eq(Game.gold, 0, "touching it takes nothing")
+	h.interact_pressed = true
+	await physics_frames(2)
+	check_eq(Game.gold, 20, "opened: twice a map chest of the first land")
+	h.interact_pressed = true
+	await physics_frames(2)
+	check_eq(Game.gold, 20, "once")
+	check(c.hints.now != "chest", "and nothing more to press")
+	await _open(ROOM)
+	check(_cave().chests[chest], "still open when you come back")
+	Game.flags.erase(_cave()._chest_flag(chest))
 
 
 func test_the_new_cave_waits_for_its_flag() -> void:
@@ -329,12 +356,12 @@ func test_the_new_cave_waits_for_its_flag() -> void:
 		check_eq(CaveV3.swap({"file": f}).file, f, "another land's cave stays the old one")
 
 
-func test_each_pack_has_its_own_words_and_ore_in_a_pool_is_wet() -> void:
+func test_each_pack_has_its_own_words_and_a_chest_in_a_pool_is_wet() -> void:
 	Game.hearts = Game.max_hearts
-	Scenes.goto("cave", {"text": HEAD + "pack: one\npack 2: two\n\n##########\n#........#\n#........#\n#S.T..T..#\n####w$w###\n##########"})
+	Scenes.goto("cave", {"text": HEAD + "pack: one\npack 2: two\n\n##########\n#........#\n#........#\n#S.T..T..#\n####wCw###\n##########"})
 	await physics_frames(5)
 	var cave := _cave()
-	check(cave.water.has(Vector2i(5, 4)), "the ore lies under water")
+	check(cave.water.has(Vector2i(5, 4)), "the chest lies under water")
 	check_eq(cave.packs, [Vector2i(3, 3), Vector2i(6, 3)] as Array[Vector2i], "packs in reading order")
 	cave._take(Vector2i(6, 3), "T")
 	check_eq(cave.look._label.text, "two", "the second pack, though it is taken first")

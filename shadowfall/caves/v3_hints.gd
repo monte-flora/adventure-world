@@ -34,6 +34,7 @@ func words(what: String) -> String:
 		"lantern": return "Hold %s to raise your lantern" % Controls.key("tool")
 		"dive": return "%s to dive" % Controls.key("move_down")
 		"air": return "Air. Your breath comes back"
+		"chest": return "%s to open" % Controls.key("interact")
 		"dam": return "%s to strike it" % Controls.key("attack")
 	return ""
 
@@ -69,6 +70,8 @@ func step() -> void:
 
 
 func wanted() -> String:
+	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
+		return "chest"
 	if cave.deep(cave.hero):
 		if cave.hero.diving:
 			return ""

@@ -35,3 +35,13 @@ def test_no_piece_floats(cave):
     rows = [r for r in lines if len(r) == size[0]][-size[1]:]
     assert len(rows) == size[1]
     assert floating(rows, pieces) == []
+
+
+@pytest.mark.parametrize("cave", sorted(f[:-4] for f in os.listdir(V3) if f.endswith(".txt")))
+def test_chests_are_few_and_stand_on_rock(cave):
+    """Gold comes from a few chests to find (C), not from veins in the rock."""
+    lines = open(os.path.join(V3, cave + ".txt")).read().rstrip("\n").split("\n")
+    rows = lines[next(i for i, line in enumerate(lines) if line.startswith("####")):]
+    chests = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "C"]
+    assert len(chests) <= 5
+    assert [c for c in chests if rows[c[1] + 1][c[0]] not in SOLID] == []

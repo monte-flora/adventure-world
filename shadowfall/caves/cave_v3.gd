@@ -5,6 +5,7 @@ extends CaveScene
 ## loose stalactites, a silt dam with water behind it, a floating log. Letters: CaveTiles.V3.
 ## Old caves never come here: Scenes.goto("cave") picks this scene for a file that says `format: 3`.
 
+const CHEST_PAYS := 2                            # times what a chest on its land's map pays: these are hidden, and few
 const DIM := 0.30                                # ink over the whole cave, before the lights
 const LANTERN := 150.0
 const LANTERN_UP := 240.0
@@ -36,6 +37,7 @@ var filling: Array = []                          # rows still to fill, bottom fi
 var water_t := 0
 var stubs: Array[Vector2i] = []
 var breath: V3Breath
+var chests := {}                                 # cell: opened, for good (a flag in the save)
 var packs: Array[Vector2i] = []                  # every pack in reading order: the second says `pack 2:`
 var planks: Array = []
 var boulders: Array = []
@@ -189,11 +191,13 @@ func _find_things() -> void:
 				"G":
 					guardian = Guardian.make(self, cell)
 					set_letter(cell, ".")
+				"C":
+					chests[cell] = Game.flags.has(_chest_flag(cell))
 				"s":
 					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
 	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
-	for ch in "*$Hrs" + CaveTiles.MONSTER:
+	for ch in "*CHrs" + CaveTiles.MONSTER:
 		in_pools.append_array(level.find(ch))
 	var wetter := true
 	while wetter:
@@ -208,6 +212,33 @@ func _find_things() -> void:
 func _ore_flag(cell: Vector2i) -> String:
 	var n := level.find("s").find(cell)
 	return "ore_taken:" + file + (":%d" % (n + 1) if n > 0 else "")
+
+
+## A chest is opened once, like the chests on the map.
+func _chest_flag(cell: Vector2i) -> String:
+	return "chest_opened:%s:%d" % [file, level.find("C").find(cell) + 1]
+
+
+## The shut chest in the Hero's reach, or (-1, -1).
+func chest_near() -> Vector2i:
+	for cell: Vector2i in chests:
+		if not chests[cell] and cell_rect(cell).grow(12.0).intersects(hero.rect()):
+			return cell
+	return Vector2i(-1, -1)
+
+
+func _open_chest() -> void:
+	var cell := chest_near()
+	if cell.x < 0:
+		return
+	chests[cell] = true
+	Game.flags[_chest_flag(cell)] = true
+	var got := Vitals.pick_up_gold(CHEST_PAYS * int(MapChest.GOLD.get(level.setting("land"), 10)))
+	Audio.play_sfx("coin")
+	Juice.burst(self, cell_rect(cell).get_center(), Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
+	look.say("%d gold" % got)
+	Game.save()
+	Game.changed.emit()
 
 
 ## All squares of one letter that touch.
@@ -832,7 +863,7 @@ func _touch() -> void:
 				return
 			"N":
 				light_niche(cell)
-			"$", "T":
+			"T":
 				_take(cell, ch)
 			"u":
 				if Game.hearts < Game.max_hearts and not springs.has(cell):
@@ -866,7 +897,7 @@ func _take(cell: Vector2i, ch: String) -> void:
 	if ch == "*" and guardian:
 		guardian.stone_taken()
 	var at := cell_rect(cell).get_center()
-	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 8 if ch == "$" else 18, 50.0, 0.6, 2.0, 80.0)
+	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 18, 50.0, 0.6, 2.0, 80.0)
 	if ch == "T":
 		var n := packs.find(cell)
 		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))
@@ -910,8 +941,9 @@ func _strike(cell: Vector2i) -> bool:
 	return false
 
 
+## G: open the chest beside you.
 func dig() -> void:
-	pass
+	_open_chest()
 
 
 func flare() -> void:

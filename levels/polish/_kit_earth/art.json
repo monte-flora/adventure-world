@@ -133,45 +133,6 @@
     0.3
    ]
   },
-  "seam_1": {
-   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
-   "kind": "seam",
-   "w": 52,
-   "seed": 21,
-   "box": [
-    50,
-    146,
-    440,
-    470
-   ],
-   "lip": 156
-  },
-  "seam_2": {
-   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
-   "kind": "seam",
-   "w": 52,
-   "seed": 22,
-   "box": [
-    68,
-    100,
-    458,
-    424
-   ],
-   "lip": 113
-  },
-  "seam_3": {
-   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
-   "kind": "seam",
-   "w": 52,
-   "seed": 23,
-   "box": [
-    58,
-    112,
-    448,
-    424
-   ],
-   "lip": 128
-  },
   "lode": {
    "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
    "w": 46,
