@@ -140,7 +140,7 @@ func _near(cells: Array, what: String) -> bool:
 	var at: Vector2 = cave.hero.position
 	return cells.any(func(c):
 		var to: Vector2 = cave.cell_rect(c).get_center()
-		return at.distance_to(to) <= NEAR[what] * 32.0 and cave.clear_line(at, to))
+		return at.distance_to(to) <= NEAR[what] * 32.0 and cave.clear_line(at, to + (at - to).limit_length(24.0)))      # to its near side: it may be solid
 
 
 ## The squares of root round the Hero.

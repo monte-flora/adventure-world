@@ -89,3 +89,38 @@ func test_it_draws_once_a_frame_and_only_what_is_seen() -> void:
 	check(n[0] <= 3, "then at most one drawing a frame (%d)" % n[0])
 	check_eq(n[1], 0, "the roots that never move are not drawn again")
 	check(look.view.size.x > 0.0 and not look.seen(look.view.end + Vector2(400, 0)), "what is off the screen is left out")
+
+
+func test_rubble_says_strike_until_it_is_struck() -> void:
+	var c := await _open("##########\n#....B...#\n#.S..B...#\n##########")
+	c.hero.position = c._cell_spot(Vector2i(4, 2))
+	await physics_frames(30)
+	check(c.hints.now == "strike" and c.hints.label.text.ends_with("to strike it"), "beside it (%s)" % c.hints.label.text)
+	c.hero.facing = 1
+	c.hero.attack_pressed = true
+	await physics_frames(24)
+	check(V3Hints.learned("strike") and not c.hints.label.visible, "learned")
+
+
+func test_a_boulder_says_lean_until_it_has_rolled_and_stuck_at_the_wall() -> void:
+	var c := await _open("###########\n#.........#\n#.S...O...#\n###########")
+	check_eq(c.hints.now, "", "nothing far from it")
+	c.hero.position = c._cell_spot(Vector2i(5, 2))
+	await physics_frames(30)
+	check_eq(c.hints.label.text, "Lean on it to roll it", "beside it")
+	c.hero.ix = 1.0
+	await physics_frames(50)
+	check(V3Hints.learned("push") and c.hints.now == "", "it rolls: learned")
+	await physics_frames(220)
+	check(c.hints.now == "stuck" and c.hints.label.visible, "against the rock: what to do (%s)" % c.hints.now)
+
+
+func test_a_deep_drop_says_look_down_to_one_who_stands_still() -> void:
+	var c := await _open("#".repeat(40) + ("\n#" + ".".repeat(38) + "#\n#S" + ".".repeat(37) + "#") + ("\n####" + ".".repeat(35) + "#").repeat(9) + "\n" + "#".repeat(40))
+	check_eq(c.hints.now, "", "not from here")
+	c.hero.position = c._cell_spot(Vector2i(3, 2))
+	await physics_frames(30)
+	check(c.hints.label.visible and c.hints.label.text.ends_with("to look down"), "at the edge (%s)" % c.hints.label.text)
+	c.hero.iy = 1.0
+	await physics_frames(24)
+	check(V3Hints.learned("look"), "learned")

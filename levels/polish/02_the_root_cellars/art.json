@@ -410,6 +410,41 @@
     640,
     832
    ]
+  },
+  "far_last": {
+   "kind": "texture",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 167,
+   "words": "A wall of very old packed dark earth deep underground, filled edge to edge, the same from top to bottom: clay streaks, round stones of many sizes pressed into it, thin dead roots hanging down, a few hollows. Almost black, low contrast, no light, no floor, no border, no frame, no wood."
+  },
+  "tun": {
+   "words": "One huge old wooden wine cask lying on its side on a low cradle of two rough timbers, seen exactly from the side so its round end faces left, grey split staves, four rusted iron hoops, two staves fallen in and black inside, dust and cobwebs. Wider than tall.",
+   "w": 118,
+   "seed": 71,
+   "ramp": [
+    "timber",
+    0.5
+   ],
+   "size": [
+    960,
+    768
+   ]
+  },
+  "windlass": {
+   "words": "A fallen log drum of an old well winch lying on the ground, seen exactly from the side: one thick round horizontal log, bark gone, split, grey, a few close turns of rotten rope wound round its middle, one loose rope end trailing on the ground, its left end resting on a broken forked stump. Low and wide.",
+   "w": 84,
+   "seed": 179,
+   "ramp": [
+    "timber",
+    0.5
+   ],
+   "size": [
+    896,
+    576
+   ]
   }
  },
  "terrain": {
@@ -450,6 +485,34 @@
     "wobble": 0.6,
     "rim": 40,
     "strands": 0.05
+   },
+   {
+    "texture": "tex_fitted",
+    "ramp": "stone",
+    "grain": 256,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     8,
+     36,
+     48,
+     48
+    ],
+    "wobble": 0.6
+   },
+   {
+    "texture": "tex_fitted",
+    "ramp": "stone",
+    "grain": 256,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     22,
+     48,
+     38,
+     61
+    ],
+    "wobble": 0.5
    }
   ]
  },
@@ -507,6 +570,48 @@
    "light": 0.38,
    "edge": 80,
    "open": "lr"
+  },
+  {
+   "rect": [
+    28,
+    37,
+    38,
+    44
+   ],
+   "open": "lr",
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "edge": 70,
+   "light": 0.38
+  },
+  {
+   "rect": [
+    10,
+    39,
+    27,
+    47
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "edge": 70,
+   "light": 0.38,
+   "open": "l"
+  },
+  {
+   "rect": [
+    21,
+    49,
+    39,
+    65
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "light": 0.34,
+   "edge": 70,
+   "open": "lrb"
   }
  ],
  "back": [
@@ -518,40 +623,16 @@
     "1a100b",
     0.45
    ],
-   "light": 0.6
+   "light": 0.6,
+   "size": [
+    60,
+    36
+   ]
   },
   {
    "name": "mid",
    "scroll": 0.55,
    "pieces": [
-    {
-     "piece": "curtain",
-     "at": [
-      9,
-      24
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.6,
-     "flip": false
-    },
-    {
-     "piece": "curtain",
-     "at": [
-      48.5,
-      24
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.6,
-     "flip": false
-    },
     {
      "piece": "root_col_3",
      "at": [
@@ -648,6 +729,101 @@
       0.7
      ],
      "scale": 1.6,
+     "flip": true
+    }
+   ],
+   "size": [
+    60,
+    36
+   ]
+  },
+  {
+   "name": "far_last",
+   "scroll": 0.25,
+   "image": "far_last",
+   "view": [
+    32,
+    64
+   ],
+   "w": 1400,
+   "ramp": [
+    "earth",
+    0.75
+   ],
+   "tint": [
+    "120a08",
+    0.4
+   ],
+   "light": 0.4
+  },
+  {
+   "name": "far_hoist",
+   "scroll": 0.25,
+   "image": "far",
+   "tint": [
+    "0d0706",
+    0.5
+   ],
+   "light": 0.6
+  },
+  {
+   "name": "mid_low",
+   "scroll": 0.55,
+   "pieces": [
+    {
+     "piece": "root_col_3",
+     "at": [
+      22,
+      58
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.8,
+     "flip": false
+    },
+    {
+     "piece": "root_col_2",
+     "at": [
+      41,
+      58
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.9,
+     "flip": false
+    },
+    {
+     "piece": "root_col_2",
+     "at": [
+      52.5,
+      35
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.0,
+     "flip": false
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      53.5,
+      50
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.9,
      "flip": true
     }
    ]

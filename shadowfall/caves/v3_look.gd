@@ -699,7 +699,8 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			n += 1
 		var x0 := cell.x * T
 		var w: float = r[1] * T
-		var hung: bool = w > 2.0 * n * T and cave.solid(cave.letter(cell + Vector2i.UP))   # it comes out of the rock above: drawn behind its edge
+		var over_it: String = cave.letter(cell + Vector2i.UP)
+		var hung: bool = cave.solid(over_it) and (w > 2.0 * n * T or over_it != "r")   # it comes out of the rock above: drawn behind its edge
 		if hung_ones != hung:
 			continue
 		if w > 2.0 * n * T:
