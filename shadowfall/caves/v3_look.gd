@@ -441,19 +441,20 @@ func _tangles(ci: CanvasItem) -> void:
 ## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
 func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
 	var at := Vector2(cell) * T
-	for i in range(4, -1, -1):                       # 3 thick ones over 2 thin, tapering to their ends
+	for i in range(5, -1, -1):                       # from the middle outward, thinner and thinner; two on top, crossing
 		var key := Vector2i(cell.x + i * 5, cell.y)
-		var thick: float = [24.0, 19.0, 16.0, 9.0, 7.0][i]
-		var y: float = [11.0, 27.0, 41.0, 33.0, 52.0][i] * deep / 64.0
-		var in0 := 40.0 * rnd(key, 1) * i / 3.0
-		var in1 := 70.0 * rnd(key, 2) * i / 3.0
-		var steps := int(w / 12.0)
-		for half in 2:                                 # each half from its thick middle outward
-			var pts := PackedVector2Array()
-			for k in steps / 2 + 1:
-				var t := 0.5 + (float(k) / steps) * (1.0 if half == 0 else -1.0)
-				pts.append(at + Vector2(lerpf(in0 - 12.0, w + 12.0 - in1, t), y + sin(t * (5.0 + 3.0 * rnd(key, 3)) + rnd(key, 4) * TAU) * (1.5 if i == 0 else 7.0)))
-			strip(ci, pts, thick, thick * (0.75 if i == 0 else 0.4), _wood(0.8 - 0.12 * i), "bark", rnd(key, 5) * 90.0)
+		var out := 1.0 if i % 2 == 0 else -1.0
+		var thick: float = [26.0, 23.0, 19.0, 17.0, 12.0, 10.0][i]
+		var top: float = [0.0, 1.0, 17.0, 20.0, 36.0, 40.0][i] * deep / 64.0
+		var from := w * (0.5 - out * (0.14 + 0.1 * rnd(key, 1)))
+		var to := (w + 14.0 if out > 0.0 else -14.0) - out * (0.0 if i < 2 else 70.0 * rnd(key, 2))
+		var pts := PackedVector2Array()
+		for k in 25:
+			var t := k / 24.0
+			var half := lerpf(thick, thick * 0.38, t) / 2.0
+			var wave := sin(t * 11.0 + rnd(key, 3) * TAU) * (2.0 if i < 2 else 6.0) + sin(t * 27.0 + i) * 1.2
+			pts.append(at + Vector2(lerpf(from, to, t), top + half + maxf(wave, -1.0 if i < 2 else -6.0) + 10.0 * smoothstep(0.93, 1.0, t)))
+		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0)
 	for i in int(w / 22.0):                          # rootlets that hang out of them
 		var key := Vector2i(cell.x + i, cell.y + 9)
 		var p := at + Vector2(i * 22.0 + 14.0 * rnd(key), deep * 0.6)
@@ -604,8 +605,8 @@ func _logs() -> void:
 	for l in cave.logs:
 		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
 		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
-		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll}):
-			front.draw_set_transform(at, roll)
+		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll, "scale": l.width / 64.0, "squash": 64.0 / l.width}):
+			front.draw_set_transform(at, roll, Vector2(l.width / 64.0, 1.0))
 			front.draw_rect(Rect2(-32, 0, 64, 20), ramp[2])
 			front.draw_rect(Rect2(-32, 0, 64, 4), ramp[4])
 			front.draw_circle(Vector2(31, 10), 9.0, ramp[3])

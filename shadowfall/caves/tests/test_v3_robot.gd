@@ -86,8 +86,8 @@ func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
 ## Dry, you can climb about in the hollow, but the east shelf is out of reach: not from the island, not from the
 ## step under it, not even with the last coyote frame, the well rope or a pull-up at the far lip.
 func test_the_dry_hollow_is_too_wide() -> void:
-	for from: Vector2i in [Vector2i(66, 15), Vector2i(69, 18)]:
-		var edge := 69.0 if from.y == 15 else 71.0
+	for from: Vector2i in [Vector2i(65, 15), Vector2i(68, 18)]:
+		var edge := 68.0 if from.y == 15 else 70.0
 		for late in range(0, 8):
 			Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 			await physics_frames(3)
