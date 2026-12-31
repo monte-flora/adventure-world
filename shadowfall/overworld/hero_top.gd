@@ -178,7 +178,6 @@ func _physics_process(dt: float) -> void:
 		if attack_frame >= ATTACK[0] + ATTACK[1] + ATTACK[2]:
 			attack_frame = -1
 	_animate()
-	queue_redraw()
 
 
 func roll() -> bool:
@@ -249,12 +248,3 @@ func _fits(p: Vector2) -> bool:
 		if not world.walkable(Vector2i(floor(q.x / TILE), floor(q.y / TILE))):
 			return false
 	return not world.prop_blocks(Rect2(p - HALF, HALF * 2.0))
-
-
-func _draw() -> void:
-	if attack_frame > ATTACK[0] and attack_frame <= ATTACK[0] + ATTACK[1]:   # the blade's arc
-		var a := facing.angle()
-		var t := float(attack_frame - ATTACK[0]) / ATTACK[1]
-		var sweep := lerpf(-ARC / 2.0, ARC / 2.0, t)
-		draw_arc(Vector2.ZERO, REACH, a - ARC / 2.0, a + sweep, 12, Color("f4f1ea"), 3.0)
-		draw_arc(Vector2.ZERO, REACH - 4, a - ARC / 2.0, a + sweep, 12, Color("9c93b0"), 2.0)
