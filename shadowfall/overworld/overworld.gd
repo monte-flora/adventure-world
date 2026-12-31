@@ -186,6 +186,7 @@ func build(w: WorldMap) -> void:
 	banner_line.position.y = UiStyle.BODY * 3 + 12
 	banner_line.size.x = 960
 	banner_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	banner_line.add_theme_font_override("font", UiStyle.font("body"))
 	banner_line.add_theme_font_size_override("font_size", UiStyle.BODY)
 	banner_line.add_theme_color_override("font_color", UiStyle.INK7)
@@ -236,7 +237,7 @@ func _arrive(c: Vector2i, starting := false) -> void:
 		"L":
 			light_waystone(c)
 		"M", "S":
-			if world.cave_of.has(c):
+			if world.cave_of.has(c) and not _shut(c):
 				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c,
 						"land": WorldMap.names_id(id)})
 		"C":
@@ -247,6 +248,25 @@ func _arrive(c: Vector2i, starting := false) -> void:
 				Scenes.goto("overworld", {"realm": "light", "at": _portal_in_light()})
 			elif Game.stones.size() >= Game.STONES.size():
 				_cross()
+
+
+## A Mine that waits for others (CaveV3.shut_by): the words over the map say why, and where to go. True: it stays shut.
+func _shut(c: Vector2i) -> bool:
+	var need := CaveV3.shut_by(world.cave_of[c])
+	if need.is_empty():
+		return false
+	var where := []
+	for f in need:
+		var new := LevelFile.load_file(Paths.level(CaveV3.swap({"file": f})["file"]))
+		var at = world.cave_of.find_key(f)
+		where.append(new.setting("name") + (" (%s)" % _compass(Vector2(at - c)) if at != null else ""))
+	var door := LevelFile.load_file(Paths.level(CaveV3.swap({"file": world.cave_of[c]})["file"]))
+	show_banner(door.setting("name"), "%s %s." % [door.setting("shut", "The way in is shut. First:"), " and ".join(where)])
+	return true
+
+
+static func _compass(v: Vector2) -> String:
+	return ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"][posmod(roundi(v.angle() / (PI / 4.0)), 8)]
 
 
 ## Through the Shadowgate. The first time, a night in front of it comes first.

@@ -8,7 +8,8 @@ extends Node
 ## and `rim` over the dark, so what hurts, what helps and foes are always seen.
 
 const T := 32.0
-const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"]}
+const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
+	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
 const BONE := Color("cfc3a4")
 const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
 const EMBER := Color("e8a04a")
@@ -136,15 +137,22 @@ func step() -> void:
 
 func pics(n: String) -> Array:
 	if not _tex.has(n):
-		var out := []
-		for f in [n + ".webp"] + range(1, 7).map(func(i): return "%s_%d.webp" % [n, i]):
-			var p := _dir.path_join(f)
-			if FileAccess.file_exists(p):
-				var img := Image.new()
-				if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
-					out.append(ImageTexture.create_from_image(img))
+		var out := _load(_dir, n)
+		if out.is_empty():                             # the kits share what looks the same in all (bark, planks, ore)
+			out = _load(_dir.get_base_dir().get_base_dir().path_join("_kit_earth/pieces"), n)
 		_tex[n] = out
 	return _tex[n]
+
+
+func _load(dir: String, n: String) -> Array:
+	var out := []
+	for f in [n + ".webp"] + range(1, 7).map(func(i): return "%s_%d.webp" % [n, i]):
+		var p := dir.path_join(f)
+		if FileAccess.file_exists(p):
+			var img := Image.new()
+			if img.load_webp_from_buffer(FileAccess.get_file_as_bytes(p)) == OK:
+				out.append(ImageTexture.create_from_image(img))
+	return out
 
 
 ## 0..1, always the same for a square: it picks a variant, a flip, a small shift.
@@ -230,7 +238,13 @@ func _draw_behind() -> void:
 	_weights()
 	_tangles(behind)
 	for i in cave.roots.size():
-		_pale(cave.roots[i], _curls[i])
+		if V3Light.is_floor(cave.roots[i].cells):
+			V3Light.draw_root_floor(self, cave.roots[i])
+		else:
+			_pale(cave.roots[i], _curls[i])
+	for b in cave.roosts:
+		if b.state != V3Light.Roost.FLY:
+			V3Light.draw_roost(self, behind, b, 1.0)
 	for s in cave.stones:
 		_stone(behind, s, Color.WHITE)
 	_water(behind, 0.62, false)
@@ -459,6 +473,11 @@ func _dam(d: Dictionary) -> void:
 
 func _niche(cell: Vector2i) -> void:
 	var at := _floor(cell)
+	var words: bool = cave.level.setting("says %d" % (cave.niche_number(cell))) != ""
+	if words and stamp(behind, "niche_carved", at + Vector2(0, 5), cell, {"flip": false}):      # a carved lamp someone burnt for years
+		if cave.niches[cell]:
+			_flame(behind, at + Vector2(0, -24))
+		return
 	if not stamp(behind, "niche", at + Vector2(0, 4), cell, {"flip": false}):
 		_blob(behind, at + Vector2(0, -26), Vector2(17, 22), ramp[0])
 		_blob(behind, at + Vector2(0, -8), Vector2(15, 5), ramp[3])
@@ -584,6 +603,8 @@ func _draw_over() -> void:
 			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
 	for r in runs("*"):
 		_lode(over, r[0], 1.0)
+	for c in cave.caps:
+		V3Light.draw_cap(self, over, c, 1.0)
 	for b in cave.boulders:
 		_boulder(b)
 	for r in runs("s"):
@@ -686,6 +707,12 @@ func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
 		ci.draw_circle(at + Vector2(0, -14), 110.0 - g * 14.0, Color(0.78, 0.86, 0.9, 0.014 * glow * alpha))
 	for g in 6:
 		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
+	if cave.stone_id() != "":                       # a Light Stone, in a knot of bramble
+		if not stamp(ci, "stone", at + Vector2(0, 5), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
+			_blob(ci, at + Vector2(0, -3), Vector2(17, 7), Color(ramp[1], alpha))
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-9, -8), at + Vector2(-5, -20), at + Vector2(4, -23), at + Vector2(10, -13), at + Vector2(5, -5), at + Vector2(-5, -5)]), Color(Color("dfe8ec"), alpha))
+			ci.draw_line(at + Vector2(-5, -20), at + Vector2(1, -9), Color(Color("a9bccb"), alpha), 1.5)
+		return
 	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
 		for i in 5:
 			var a := -PI / 2.0 + (i - 2) * 0.42
@@ -720,6 +747,9 @@ func _plain_rock() -> void:
 
 func _draw_front() -> void:
 	_logs()
+	for b in cave.roosts:
+		if b.state == V3Light.Roost.FLY:
+			V3Light.draw_roost(self, front, b, 1.0)
 	_water(front, 0.22, true)
 	_spill()
 
@@ -864,6 +894,14 @@ func _draw_rim() -> void:
 		var a := RIM * GloomLight.dark_share(xf * _floor(r[0]), pools)
 		if a > 0.02:
 			_sun_ore(rim, r[0], a * 0.7)
+	for c in cave.caps:
+		var a := RIM * GloomLight.dark_share(xf * _floor(c.cell), pools)
+		if a > 0.02:
+			V3Light.draw_cap(self, rim, c, a * 0.6)
+	for b in cave.roosts:
+		var a := RIM * GloomLight.dark_share(xf * (b.pos if b.state == V3Light.Roost.FLY else b.at()), pools)
+		if a > 0.02:
+			V3Light.draw_roost(self, rim, b, a * 0.6)
 	for s in cave.stones:
 		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
 		if a > 0.02:

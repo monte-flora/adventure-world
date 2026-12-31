@@ -1,0 +1,157 @@
+{
+ "_": "The workings kit (docs/teen/redesign/caves_v3.md 6.2): old cut stone, timber and bone. cave_layers.py paint / cut _kit_workings. What it lacks, v3_look.gd takes from _kit_earth.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "paint": {
+  "shard_1": {
+   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
+   "w": 34,
+   "seed": 111,
+   "ramp": [
+    "bone",
+    0.6
+   ]
+  },
+  "shard_2": {
+   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
+   "w": 34,
+   "seed": 112,
+   "ramp": [
+    "bone",
+    0.6
+   ]
+  },
+  "shard_3": {
+   "words": "Four or five short splintered ends of old broken timber pit posts sticking up out of a low heap of sharp grey stone chips, all leaning the same way side by side, never crossing, uneven heights, long pale jagged tips. Wood and stone only.",
+   "w": 34,
+   "seed": 113,
+   "ramp": [
+    "bone",
+    0.6
+   ]
+  },
+  "niche": {
+   "words": "A crooked upright outcrop of wet grey limestone, wide at its foot, with a deep dark hollow worn into its middle; old pale wax has run down out of the hollow in thick drips, a short melted candle stub inside the hollow, unlit, black soot on the stone above the hollow. Natural rough rock, not a block, not built.",
+   "w": 50,
+   "seed": 151,
+   "ramp": [
+    "stone",
+    0.45
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "pack": {
+   "words": "An old soldier's leather satchel slumped on the ground, buckled strap, a short iron chisel and a wooden mallet lying beside it, dusty, long abandoned.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "timber",
+    0.35
+   ]
+  },
+  "cap_1": {
+   "words": "A small cluster of five or six pale cave mushrooms of different heights growing out of a lump of wet stone, thin crooked stems, small domed caps, dull grey-ivory.",
+   "w": 34,
+   "seed": 21
+  },
+  "cap_2": {
+   "words": "A small cluster of five or six pale cave mushrooms of different heights growing out of a lump of wet stone, thin crooked stems, small domed caps, dull grey-ivory.",
+   "w": 34,
+   "seed": 22
+  },
+  "cap_3": {
+   "words": "A small cluster of five or six pale cave mushrooms of different heights growing out of a lump of wet stone, thin crooked stems, small domed caps, dull grey-ivory.",
+   "w": 34,
+   "seed": 23
+  },
+  "roost_1": {
+   "words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.",
+   "w": 68,
+   "seed": 31,
+   "ramp": [
+    "timber",
+    0.4
+   ],
+   "size": [
+    960,
+    512
+   ]
+  },
+  "roost_2": {
+   "words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.",
+   "w": 68,
+   "seed": 32,
+   "ramp": [
+    "timber",
+    0.4
+   ],
+   "size": [
+    960,
+    512
+   ]
+  },
+  "niche_carved": {
+   "words": "A dead cold stone carving of an old hand lantern: a ring handle at the top, a pointed roof, a plain rounded body with one deep empty black flame-shaped hollow. The top half is stained black with old soot, and thick pale dry wax has run down over the front from the hollow. Grey stone, no fire, no light. Taller than wide.",
+   "w": 58,
+   "seed": 165,
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "size": [
+    512,
+    768
+   ]
+  },
+  "stone": {
+   "words": "One rough uncut lump of pale milky crystal, jagged broken facets, cloudy white and cold grey-blue, held in a knot of dry black bramble stems on a low lump of grey rock. No marks on it.",
+   "w": 48,
+   "seed": 141
+  }
+ }
+}

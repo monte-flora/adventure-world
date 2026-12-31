@@ -199,15 +199,16 @@ func _go(goals: Array) -> bool:
 	return false
 
 
-## Every square there is a way to now.
+## Every square there is a way to now: how many moves away.
 func _reachable() -> Dictionary:
 	_lands.clear()
-	var seen := {bot.here(): true}
+	var seen := {bot.here(): 0}
 	var q := [bot.here()]
 	while not q.is_empty():
-		for m in moves(q.pop_back()):
+		var c: Vector2i = q.pop_front()
+		for m in moves(c):
 			if not seen.has(m[1]):
-				seen[m[1]] = true
+				seen[m[1]] = seen[c] + 1
 				q.append(m[1])
 	return seen
 
@@ -277,9 +278,17 @@ func open_way() -> bool:
 		if await _go([push.from]):
 			await _push(push)
 		return true
-	for r in cave.roots:
-		if r.open <= 0.0:
-			var spots := _spots(r.cells)
+	var closed := _nearest_roots(ways)
+	var first := 999                                 # how far to the nearest roots a lantern opens
+	for r in closed:
+		if r.open <= 0.0 and not V3Light.is_floor(r.cells):
+			first = _far(ways, _quiet(_spots(r.cells)))
+			break
+	if await _by_a_cap(near, ways, first):
+		return true
+	for r in closed:
+		if r.open <= 0.0 and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
+			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
 				bot.log.append("light the roots %s" % str(r.cells[0]))
 				if await _go(spots):
@@ -377,6 +386,58 @@ func _spots(cells: Array) -> Array:
 	return out
 
 
+## The spots where a raised lantern wakes no bats.
+func _quiet(spots: Array) -> Array:
+	return spots.filter(func(c): return not cave.roosts.any(func(b):
+		var eye: Vector2 = cave._cell_spot(c)
+		return eye.distance_to(b.at()) < V3Light.Roost.NEAR * T + 8.0 and cave.clear_line(eye, b.at())))
+
+
+## The closed roots in reach of a lantern or a cap, the shortest walk first: those behind you close again as you go.
+func _nearest_roots(ways: Dictionary) -> Array:
+	var far := {}
+	for r in cave.roots:
+		far[r.cells[0]] = _far(ways, _quiet(_spots(r.cells)))
+	var out: Array = cave.roots.duplicate()
+	out.sort_custom(func(a, b): return far[a.cells[0]] < far[b.cells[0]])
+	return out
+
+
+## How many moves to the nearest of these squares (999: no way).
+func _far(ways: Dictionary, spots: Array) -> int:
+	return spots.map(func(c): return ways.get(c, 999)).reduce(func(a, b): return mini(a, b), 999)
+
+
+## Roots no quiet spot reaches, but a glow cap does: light the cap, lower the lantern, and go. Not when other closed
+## roots are nearer (`first`): those are the way he is going.
+func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
+	for r in cave.roots:
+		if r.open > 0.0 or V3Light.is_floor(r.cells):
+			continue
+		for c in cave.caps:
+			var from := cave.cell_rect(c.cell).get_center()
+			if not r.cells.any(func(q): return from.distance_to(cave.cell_rect(q).get_center()) <= V3Light.Cap.REACH * T and cave.clear_line(from, cave.cell_rect(q).get_center())):
+				continue
+			var spots := _quiet(_spots([c.cell]))
+			if not near.call(spots) or near.call(_quiet(_spots(r.cells))) or _far(ways, spots) > first:
+				continue
+			bot.log.append("light the cap %s" % str(c.cell))
+			if await _go(spots):
+				await bot._center_on(bot.here())
+				h.tool_held = true
+				for i in 60:
+					await bot._frames()
+					if bot._done() or c.left > 0:
+						break
+				h.tool_held = false
+				for i in 60:                             # it opens them alone
+					await bot._frames()
+					if bot._done() or (r.open >= 1.0 and h.raised == 0.0):
+						break
+			return true
+	return false
+
+
 ## Hold the lantern up until they draw back, and keep it up until you are past them.
 func _light_through(r: Dictionary) -> void:
 	await bot._center_on(bot.here())
@@ -387,10 +448,20 @@ func _light_through(r: Dictionary) -> void:
 		await bot._frames()
 		if bot._done() or r.open >= 1.0:
 			break
+	_lands.clear()
+	var beyond := Vector2i(int(past) + side, bot.here().y)
+	while beyond.x != bot.here().x and not bot._walkable(bot.here(), beyond):      # a pit or a step behind them: to its edge
+		beyond.x -= side
+	if beyond == bot.here():                         # not on this level: the way is planned anew while they are open
+		h.tool_held = false
+		await bot._frames(2)
+		return
+	if _quiet([beyond]).is_empty():
+		h.tool_held = false                          # bats on the far side: lower it, and through while they are open
 	for i in 240:
 		if bot._done():
 			return
-		var dx := (past + side) * T + T / 2.0 - h.position.x
+		var dx := bot._cx(beyond) - h.position.x
 		if absf(dx) < 5.0 or r.open <= 0.0:
 			break
 		h.ix = clampf(dx / 8.0, -1.0, 1.0)

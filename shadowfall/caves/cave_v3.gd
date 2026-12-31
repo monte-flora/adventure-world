@@ -42,6 +42,8 @@ var planks: Array = []
 var boulders: Array = []
 var thin: Array = []                             # patches of thin floor (t)
 var rubble: Array = []                           # {cells, hits}
+var caps: Array = []                             # glow caps (g) and sleeping bats (b): v3_light.gd
+var roosts: Array = []
 var look: V3Look
 var down_t := 0
 var ahead := 0.0
@@ -64,6 +66,22 @@ static func swap(a: Dictionary) -> Dictionary:
 			b["file"] = f
 			return b
 	return a
+
+
+## Which caves must be done before this Mine opens: the files (as the map knows them) that are not. The new file says
+## so (`opens after:`); whoever has finished it already keeps it open. Nothing is shut while `caves_v3` is off.
+static func shut_by(old_file: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	var f: String = swap({"file": old_file})["file"]
+	if f == old_file or Game.flags.get("cave_done:" + old_file, false):
+		return out
+	var lf := LevelFile.load_file(Paths.level(f))
+	if lf.setting("stone") != "" and lf.setting("stone") in Game.stones:
+		return out
+	for need in lf.setting("opens after").split(",", false):
+		if not Game.flags.get("cave_done:" + need.strip_edges(), false):
+			out.append(need.strip_edges())
+	return out
 
 
 func build(lf: LevelFile, from_file := "") -> void:
@@ -145,12 +163,22 @@ func _find_things() -> void:
 					rubble.append({"cells": _patch(cell, "B", seen), "hits": 0})
 				"O":
 					_add_boulder(cell)
+				"g":
+					caps.append(V3Light.Cap.new(self, cell))
+				"b":
+					roosts.append(V3Light.Roost.new(self, cell))
 				"s":
-					if Game.flags.has("ore_taken:" + file):      # one piece a cave, however often you come
+					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
 	for cell in level.find("*") + level.find("$") + level.find("H"):      # what lies or hangs in a pool is under water too
 		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
 			water[cell] = true
+
+
+## Each piece of sun ore is taken once: the first of a cave, the second, ...
+func _ore_flag(cell: Vector2i) -> String:
+	var n := level.find("s").find(cell)
+	return "ore_taken:" + file + (":%d" % (n + 1) if n > 0 else "")
 
 
 ## All squares of one letter that touch.
@@ -281,6 +309,9 @@ func is_safe_ground(h: HeroSide) -> bool:
 	for cell in cells_in(h.rect().grow(TILE)):
 		if letter(cell) == "^" or water.has(cell):
 			return false
+	for cell in cells_in(h.rect()):                 # where roots grow: they would close over him
+		if level.at(cell.x, cell.y) == "r":
+			return false
 	return true
 
 
@@ -334,6 +365,11 @@ func deep(h: HeroSide) -> bool:
 
 ## Everything that throws light now: [point, reach in tiles].
 func lights() -> Array:
+	return lamps() + caps.filter(func(c): return c.burning()).map(func(c): return [cell_rect(c.cell).get_center(), V3Light.Cap.REACH])
+
+
+## What the Hero lit himself: his lantern held up, and the niches. (A glow cap doesn't light another.)
+func lamps() -> Array:
 	var out := []
 	for n in niches:
 		if niches[n]:
@@ -344,8 +380,12 @@ func lights() -> Array:
 
 
 func lit(cell: Vector2i) -> bool:
+	return lit_by(cell, lights())
+
+
+func lit_by(cell: Vector2i, from: Array) -> bool:
 	var to := cell_rect(cell).get_center()
-	for l in lights():
+	for l in from:
 		if to.distance_to(l[0]) <= l[1] * TILE and clear_line(l[0], to):
 			return true
 	return false
@@ -363,7 +403,7 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 
 func _tick_roots() -> void:
 	for r in roots:
-		if r.cells.any(lit):
+		if r.cells.any(func(c): return lit(c + Vector2i.UP if V3Light.is_floor(r.cells) else c)):      # a floor: light along its top
 			r.dark = 0
 			r.open = minf(1.0, r.open + 1.0 / ROOT_OPEN)
 			if r.open >= 1.0:
@@ -414,6 +454,9 @@ func loud(at: Vector2, tiles: float) -> void:
 	for p in planks:
 		if p.position.distance_to(at) <= tiles * TILE:
 			p.shaken()
+	for b in roosts:
+		if b.at().distance_to(at) <= V3Light.Roost.HEARS * TILE:
+			b.wake()
 
 
 func stone_landed(s: V3Props.Stone, cell: Vector2i) -> void:
@@ -634,6 +677,8 @@ func rewind() -> void:
 			set_letter(c, "t")
 	for b in brackets:
 		b.mend()
+	for b in roosts:
+		b.sleep()
 	for r in level.height:
 		for c in level.width:
 			var cell := Vector2i(c, r)
@@ -665,11 +710,16 @@ func rewind() -> void:
 	cam.reset_smoothing()
 
 
-## Words cut in the rock by niche N (`says N:`, counted from the left): shown once, when it is lit.
-func _carved(cell: Vector2i) -> void:
+## 1, 2, ... from the left.
+func niche_number(cell: Vector2i) -> int:
 	var order := niches.keys()
 	order.sort()
-	var words := level.setting("says %d" % (order.find(cell) + 1))
+	return order.find(cell) + 1
+
+
+## Words cut in the rock by niche N (`says N:`, counted from the left): shown once, when it is lit.
+func _carved(cell: Vector2i) -> void:
+	var words := level.setting("says %d" % niche_number(cell))
 	if words != "":
 		look.say(words)
 
@@ -681,7 +731,7 @@ func _physics_process(dt: float) -> void:
 	if hero == null or leaving:
 		return
 	if not juice.stopped():
-		for s in brackets + logs + planks + boulders + stones.duplicate():
+		for s in brackets + logs + planks + boulders + stones.duplicate() + caps + roosts:
 			s.tick()
 		_tick_roots()
 		_tick_water()
@@ -753,7 +803,7 @@ func _take(cell: Vector2i, ch: String) -> void:
 			look.say(words)
 	if ch == "s":
 		Vitals.give("sun_ore", 1)                    # what the forge counts
-		Game.flags["ore_taken:" + file] = true
+		Game.flags[_ore_flag(cell)] = true
 		Game.save()
 
 
@@ -785,4 +835,9 @@ func flare() -> void:
 
 
 func _draw_overlay() -> void:
+	pass
+
+
+## What is seen through the dark: v3_look.gd's rim draws it here, not the old tiles.
+func _draw_dark_show() -> void:
 	pass
