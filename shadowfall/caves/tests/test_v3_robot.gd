@@ -1,6 +1,6 @@
 extends TestCase
-## The robot takes the lode of every `format: 3` cave and gets out, on real physics, foes left out, with no
-## heart lost. And each mechanic of The Taproot is needed: take one away and it stops at that beat.
+## Every file in levels/v3 can be finished, on real physics, by buttons alone: a cave with foes left out and no heart lost,
+## then again with its foes in; a guardian's hall by winning the fight. A new file is picked up by itself. And each mechanic of The Taproot is needed: take one away and it stops at that beat.
 
 const TAPROOT := "v3/01_the_taproot.txt"
 
@@ -23,18 +23,57 @@ func _log(bot: CaveRobot) -> String:
 	return "\n".join(bot.log.slice(maxi(0, bot.log.size() - 25)))
 
 
-func test_every_v3_cave_beaten_twice_without_a_scratch() -> void:
-	for f in Paths.level_files("v3"):
-		if "guardian_" in f:                           # a fight: GuardianBot's (test_guardian_vargoth.gd)
+func test_every_v3_file_can_be_finished() -> void:
+	var files := Paths.level_files("v3")
+	check(files.size() >= 4, "the caves are found (%d)" % files.size())
+	for f in files:
+		Game.reset()
+		Game.max_hearts = 5
+		Game.hearts = 5
+		if "guardian_" in f:
+			await _finish_hall(f)
 			continue
-		for i in 2:                                    # the same every time (5 of 5 on 2026-12-31): twice shows a second visit works
-			var t := Engine.get_physics_frames()
-			var bot := await _run({"file": f})
-			printerr("    %s run %d: %s, %.0f s, %d hearts" % [f, i + 1, bot.beaten, (Engine.get_physics_frames() - t) / 60.0, Game.hearts])
-			check(bot.beaten, "%s: the lode and out\n%s" % [f, _log(bot)])
-			check_eq(Game.hearts, 5, "%s: no heart lost" % f)
-			if not bot.beaten:
-				break
+		var t := Engine.get_physics_frames()
+		var bot := await _run({"file": f})
+		printerr("    %s: %s, %.0f s, %d hearts, longest wait %.0f s" % [f, bot.beaten, (Engine.get_physics_frames() - t) / 60.0, Game.hearts, bot.longest_wait / 60.0])
+		check(bot.beaten, "%s: the lode and out\n%s" % [f, _log(bot)])
+		check_eq(Game.hearts, 5, "%s: no heart lost" % f)
+		if bot.beaten:
+			await _finish_with_foes(f)
+
+
+## A second visit, its foes in, hearts to spare: can he fight his way through?
+func _finish_with_foes(f: String) -> void:
+	Game.max_hearts = 99
+	Game.hearts = 99
+	Scenes.goto("cave", {"file": f, "guardian": false})
+	await physics_frames(2)
+	var t := Engine.get_physics_frames()
+	var bot := PlayRobot.new(Scenes.screen, KidHands.new("route", 1))
+	var ok := await bot.run(self, 600)
+	printerr("    %s, foes in: %s, %.0f s, %d hearts lost, longest wait %.0f s" % [f, ok, (Engine.get_physics_frames() - t) / 60.0, 99 - Game.hearts, bot.longest_wait / 60.0])
+	check(ok, "%s: the lode and out, foes in\n%s" % [f, _log(bot)])
+
+
+func _finish_hall(f: String) -> void:
+	Scenes.goto("cave", {"file": f})
+	await physics_frames(2)
+	var bot := GuardianBot.new(Scenes.screen, {"site": "east"})
+	check(await bot.run(self), "%s: he is beaten and the Stone taken (his strength %d)" % [f, bot.g.hp])
+
+
+## Nowhere to go: it gives up after a minute, not after ten.
+func test_the_robot_gives_up_when_nothing_is_new() -> void:
+	Scenes.goto("cave", {"text": "theme: stone\n##########\n#........#\n#S......E#\n##########"})
+	await physics_frames(2)
+	var bot := CaveRobot.new(Scenes.screen)
+	bot._tc = self
+	var n := 0
+	while not bot._done() and n < 5000:
+		await bot._frames()
+		n += 1
+	check(bot.stalled and absi(n - CaveRobot.PATIENCE) < 60, "gave up after %d frames" % n)
+	check(not await bot.run(self), "and that is no win")
 
 
 ## The Taproot's text with one square written over ("at"), or every `from` made `to`.

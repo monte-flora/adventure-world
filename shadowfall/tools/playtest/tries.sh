@@ -6,7 +6,7 @@
 # MINUTES: the time limit per place (default 4). HEAVY (optional) wraps each job, e.g. HEAVY=~/local-art-test/tools/heavy.sh
 here=$(cd "$(dirname "$0")/../.." && pwd)
 skill=$1; seeds=$2; shift 2
-[ $# -gt 0 ] || set -- $(cd "$here/../levels" && ls caves/*.txt secret/*.txt stone/*.txt shadow/*.txt | sed 's/\.txt$//') castle1 castle2 castle3 castle4 castle5 throne
+[ $# -gt 0 ] || set -- $(cd "$here/../levels" && ls caves/*.txt secret/*.txt stone/*.txt shadow/*.txt v3/*.txt | sed 's/\.txt$//') castle1 castle2 castle3 castle4 castle5 throne
 for place in "$@"; do
   for s in $seeds; do
     ${HEAVY:-} "${GODOT:-godot}" --headless --fixed-fps 60 --audio-driver Dummy --path "$here" \

@@ -139,9 +139,7 @@ func _story_cards() -> void:
 func _all_cave_files() -> PackedStringArray:
 	var out := PackedStringArray()
 	for d in ["stone", "caves", "secret", "shadow", "castle", "v3"]:
-		for f in Paths.level_files(d):
-			if "guardian_" not in f:              # a fight, not a cave: GuardianBot plays it
-				out.append(f)
+		out.append_array(Paths.level_files(d))
 	return out
 
 
@@ -314,7 +312,45 @@ func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 		await physics_frames(2)
 	var cave: CaveScene = Scenes.screen
 	var r := _new_area(file, land, file.get_slice("/", 0))
+	if cave is CaveV3 and cave.guardian:
+		return await _play_guardian(cave, r)
 	return await _play_level(cave, r, false, null)
+
+
+## A guardian's hall: GuardianBot fights him until the Stone is in hand, the hands' knockouts run out, or 60 s go by
+## without a blow. Odd seeds fight from the east side of the hall, even ones from the west.
+func _play_guardian(cave: CaveV3, r: Dictionary) -> Dictionary:
+	Game.hearts = Game.max_hearts
+	hands.deaths = 0
+	var bot := GuardianBot.new(cave, {"site": "east" if seed_value % 2 else "west", "hands": hands})
+	PlayWatch.pair(cave, cave, r, seen, func(kind, d): _on_area_event(kind, d))
+	_entry_shot.call_deferred()
+	var start := frame
+	var fighting := [true]
+	var keeper := func() -> void:
+		while fighting[0] and skill == "route":
+			Game.hearts = Game.max_hearts
+			await get_tree().physics_frame
+	keeper.call()
+	var losses: int = bot.g.losses()
+	var won := false
+	while not won and r["why"] == "":
+		won = await bot.run(self, int(area_minutes * 3600))
+		if won:
+			break
+		hands.deaths = bot.g.losses() - losses if is_instance_valid(bot.g) else hands.deaths
+		if bot.stalled:
+			r["why"] = "robot: no blow for %d s" % (bot.patience / 60)
+		elif bot.frames >= int(area_minutes * 3600):
+			r["why"] = "over %d minutes" % int(area_minutes)
+		elif not is_instance_valid(cave) or cave.leaving:
+			r["why"] = "robot: left the hall"
+		elif hands.deaths >= hands.give_up_after():
+			r["why"] = "%d knockouts" % hands.deaths
+	fighting[0] = false
+	r["completed"] = won
+	r["gave_up"] = not won
+	return await _close_level(r, start, PackedStringArray(), false)
 
 
 ## Plays a cave scene with the robot, watched. castle: the boss screen's level (key, door).
@@ -345,10 +381,15 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	r["gave_up"] = bot.gave_up
 	if not ok and r["why"] == "":
 		r["why"] = "robot: " + (bot.log[-1] if bot.log.size() > 0 else "no route")
-	r["outcome"] = outcome(r)
-	r["robot_log"] = Array(bot.log.slice(maxi(0, bot.log.size() - 8)))
-	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	bot.gave_up = true                           # stops the keeper
+	return await _close_level(r, start, bot.log, castle)
+
+
+## The place is over: what came of it, back to the map, and its line.
+func _close_level(r: Dictionary, start: int, log: PackedStringArray, castle: bool) -> Dictionary:
+	r["outcome"] = outcome(r)
+	r["robot_log"] = Array(log.slice(maxi(0, log.size() - 8)))
+	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	await physics_frames(2)
 	if not castle and Scenes.current == "cave":    # didn't walk out: back to the map by hand
 		var back := {}
@@ -361,7 +402,7 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
 		r["hits"].size(), r["knockouts"].size(), r["seconds"], "" if r["completed"] else "[%s] %s" % [r["outcome"], r["why"]]])
 	if OS.has_environment("ROBOT_LOG") and not r["completed"]:
-		print("    log " + " | ".join(bot.log.slice(maxi(0, bot.log.size() - 25))))
+		print("    log " + " | ".join(log.slice(maxi(0, log.size() - 25))))
 	return r
 
 
