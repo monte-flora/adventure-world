@@ -146,6 +146,25 @@ func test_dialogue_box_three_lines_and_pages() -> void:
 	box.queue_free()
 
 
+func test_dialogue_says_what_goes_on_once_the_page_is_all_there() -> void:
+	var box = load("res://ui/dialogue_box.tscn").instantiate()
+	add_child(box)
+	box.say("Warden Maera", "Keep your lantern lit, and stay on the road until the last of the lamps is behind you.")
+	await frames(2)
+	check_eq(box.more.modulate.a, 0.0, "not while the words type")
+	box.advance()
+	await frames(2)
+	check_eq(box.more.modulate.a, 1.0, "once the page is all there")
+	check_eq(box.more.text, "Press %s to continue" % Controls.key("jump"), "with the key that does it")
+	var r: Rect2 = box.more.get_global_rect()
+	check(r.position.y >= box.text.get_global_rect().end.y and box._panel.get_global_rect().encloses(r), "under the words, inside the box")
+	box.ask("Warden Maera", PackedStringArray(["Yes", "No"]))
+	await frames(2)
+	check_eq(box.more.modulate.a, 0.0, "not over a choice")
+	box._pick(0)
+	box.queue_free()
+
+
 func test_dialogue_face_beside_the_box() -> void:
 	var box = load("res://ui/dialogue_box.tscn").instantiate()
 	add_child(box)

@@ -26,6 +26,7 @@ var pages: PackedStringArray = []      # each page: up to 3 lines joined by "\n"
 var page := 0
 var speaker_label: Label
 var text: RichTextLabel
+var more: Label                        # "Press X to continue", bottom right, once the page is all there
 var _panel: PanelContainer
 var face_panel: PanelContainer         # the speaker's face, left of the box (hidden when they have none)
 var face_rect: TextureRect
@@ -45,7 +46,7 @@ func _ready() -> void:
 	_panel.theme = UiStyle.theme()
 	_panel.add_theme_stylebox_override("panel", UiStyle.frame(12))
 	_panel.position = Vector2((UiStyle.VIEW.x - WIDTH - 24) / 2, UiStyle.VIEW.y - 24 - (LINES + 1) * UiStyle.BODY - 24)
-	_panel.custom_minimum_size = Vector2(WIDTH + 24, (LINES + 1) * UiStyle.BODY + 24)
+	_panel.custom_minimum_size = Vector2(WIDTH + 24, (LINES + 1) * UiStyle.BODY + UiStyle.SMALL + 24)
 	add_child(_panel)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
@@ -61,6 +62,10 @@ func _ready() -> void:
 	text.add_theme_font_size_override("normal_font_size", UiStyle.BODY)
 	text.add_theme_constant_override("line_separation", 0)
 	col.add_child(text)
+	more = Controls.show_words(UiStyle.label("", "small", UiStyle.INK6), "Press {jump} to continue")
+	more.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	more.modulate.a = 0.0                   # see-through, not hidden: its line keeps its room
+	col.add_child(more)
 	face_panel = PanelContainer.new()
 	face_panel.add_theme_stylebox_override("panel", UiStyle.frame(12))
 	face_panel.visible = false
@@ -69,8 +74,8 @@ func _ready() -> void:
 	face_rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	face_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	var inner := _panel.custom_minimum_size.y - 24
-	face_rect.custom_minimum_size = Vector2(inner, inner)
+	var inner := (LINES + 1.0) * UiStyle.BODY
+	face_rect.custom_minimum_size = Vector2(inner, inner + UiStyle.SMALL)     # as tall as the box, the face no bigger
 	face_panel.add_child(face_rect)
 	visible = false
 
@@ -203,6 +208,7 @@ func _process(delta: float) -> void:
 		text.visible_characters = int(_shown_chars)
 		if text.visible_characters >= text.get_total_character_count():
 			text.visible_characters = -1
+	more.modulate.a = 1.0 if visible and choices.is_empty() and text.visible_characters < 0 else 0.0
 	_animate_face(delta)
 
 

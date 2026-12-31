@@ -75,7 +75,7 @@ func move_vector() -> Vector2:
 ## A gamepad's buttons by name. PlayStation pads have their own.
 const BUTTONS := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
 	JOY_BUTTON_START: "START", JOY_BUTTON_BACK: "BACK", JOY_BUTTON_DPAD_UP: "UP", JOY_BUTTON_DPAD_DOWN: "DOWN", JOY_BUTTON_DPAD_LEFT: "LEFT", JOY_BUTTON_DPAD_RIGHT: "RIGHT"}
-const SONY := {JOY_BUTTON_A: "CROSS", JOY_BUTTON_B: "CIRCLE", JOY_BUTTON_X: "SQUARE", JOY_BUTTON_Y: "TRIANGLE", JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1",
+const SONY := {JOY_BUTTON_A: "X", JOY_BUTTON_B: "CIRCLE", JOY_BUTTON_X: "SQUARE", JOY_BUTTON_Y: "TRIANGLE", JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1",
 	JOY_BUTTON_START: "OPTIONS", JOY_BUTTON_BACK: "CREATE"}
 const PRESS := 0.5                               # a stick this far over is a press for menus...
 const LET_GO := 0.35                             # ...until it is back here
@@ -116,7 +116,7 @@ func _touched(by_pad: bool, device := 0) -> void:
 		l.text = words(l.get_meta(WORDS))
 
 
-## The key or button for an action, as it is now ("SPACE", "CROSS").
+## The key or button for an action, as it is now ("SPACE", "X").
 func key(action: String) -> String:
 	for e in InputMap.action_get_events(action):
 		if pad and e is InputEventJoypadButton:
