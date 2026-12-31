@@ -152,6 +152,45 @@
    "words": "One rough uncut lump of pale milky crystal, jagged broken facets, cloudy white and cold grey-blue, held in a knot of dry black bramble stems on a low lump of grey rock. No marks on it.",
    "w": 48,
    "seed": 141
+  },
+  "thorns_1": {
+   "words": "One tall clump of three black thorn stems bursting straight up out of a crack in broken grey stone, bent, sharp long thorns, pale tips, taller than wide.",
+   "w": 30,
+   "seed": 311,
+   "ramp": [
+    "thorn",
+    0.35
+   ],
+   "size": [
+    448,
+    768
+   ]
+  },
+  "thorns_2": {
+   "words": "One tall clump of three black thorn stems bursting straight up out of a crack in broken grey stone, bent, sharp long thorns, pale tips, taller than wide.",
+   "w": 30,
+   "seed": 312,
+   "ramp": [
+    "thorn",
+    0.35
+   ],
+   "size": [
+    448,
+    768
+   ]
+  },
+  "thorns_3": {
+   "words": "One tall clump of three black thorn stems bursting straight up out of a crack in broken grey stone, bent, sharp long thorns, pale tips, taller than wide.",
+   "w": 30,
+   "seed": 313,
+   "ramp": [
+    "thorn",
+    0.35
+   ],
+   "size": [
+    448,
+    768
+   ]
   }
  }
 }

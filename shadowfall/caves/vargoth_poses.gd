@@ -5,15 +5,15 @@ class_name VargothPoses
 const LEGS := ["near_hind", "near_fore", "far_hind", "far_fore"]
 const LATE := {"near_hind": 0.0, "near_fore": 0.25, "far_hind": 0.5, "far_fore": 0.75}      # a walk: four beats
 const BOUND := {"near_hind": 0.0, "far_hind": 0.08, "near_fore": 0.45, "far_fore": 0.55}   # a rush: hind legs, then forelegs
-const UNDER := {"near_hind": 9.0, "near_fore": -11.0, "far_hind": 0.0, "far_fore": -2.0}   # from where a foot is in the painting to under its joint
-const STRIDE := 84.0                             # px of ground in a full step of all four...
+const UNDER := {"near_hind": 10.0, "near_fore": -13.0, "far_hind": -1.0, "far_fore": -3.0}   # from where a foot is in the painting to under its joint
+const STRIDE := 76.0                             # px of ground in a full step of all four...
 const LEAP := 190.0                              # ...and in a bound
 const TOPPLED := 62.0
 
-const MOUND := {"y": 41.0, "turn": -1.0, "neck": -52.0, "skull": 12.0, "near_fore:x": -20.0, "near_fore:y": 5.0, "near_fore:pitch": -70.0, "far_fore:x": -8.0, "far_fore:y": 5.0, "far_fore:pitch": -70.0,
+const MOUND := {"y": 41.0, "turn": -1.0, "neck": -52.0, "skull": 12.0, "near_fore:x": -20.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -8.0, "far_fore:y": 5.0, "far_fore:pitch": -125.0,
 	"near_hind:x": 34.0, "near_hind:y": 4.0, "near_hind:pitch": -20.0, "far_hind:x": 22.0, "far_hind:y": 0.0, "far_hind:pitch": -20.0}
-const HIND_UP := {"y": 25.0, "x": 3.0, "turn": -19.0, "neck": -20.0, "skull": 18.0, "near_fore:x": -26.0, "near_fore:y": 5.0, "near_fore:pitch": -75.0, "far_fore:x": -12.0, "far_fore:y": 5.0, "far_fore:pitch": -75.0}
-const KNEEL := {"y": 26.0, "x": 2.0, "turn": -17.0, "neck": -30.0, "skull": 2.0, "near_fore:x": -28.0, "near_fore:y": 5.0, "near_fore:pitch": -75.0, "far_fore:x": -14.0, "far_fore:y": 5.0, "far_fore:pitch": -75.0,
+const HIND_UP := {"y": 25.0, "x": 3.0, "turn": -19.0, "neck": -20.0, "skull": 18.0, "near_fore:x": -26.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -12.0, "far_fore:y": 4.0, "far_fore:pitch": -125.0}
+const KNEEL := {"y": 26.0, "x": 2.0, "turn": -17.0, "neck": -30.0, "skull": 2.0, "near_fore:x": -28.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -14.0, "far_fore:y": 4.0, "far_fore:pitch": -125.0,
 	"near_hind:x": 4.0}
 const RISEN := {"y": -1.0, "neck": 16.0, "skull": -8.0}
 const LOW := {"y": 4.0, "x": -7.0, "turn": -4.0, "neck": -34.0, "skull": -46.0}
@@ -26,7 +26,7 @@ const BELLOWS := {"y": 1.0, "x": -3.0, "turn": 5.0, "neck": 30.0, "skull": 44.0}
 const REELS := {"y": 3.0, "x": -9.0, "turn": 7.0, "neck": 24.0, "skull": 20.0, "near_fore:x": 4.0, "near_fore:y": -9.0, "near_fore:pitch": -20.0, "far_fore:x": -4.0}
 const TREE := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -14.0, "skull": -38.0, "near_fore:x": -36.0, "near_fore:y": -66.0, "near_fore:pitch": -60.0, "far_fore:x": -26.0, "far_fore:y": -60.0, "far_fore:pitch": -60.0,
 	"near_hind:x": 4.0, "far_hind:x": -8.0}
-const FALLEN := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -34.0, "skull": -10.0, "near_fore:x": -22.0, "near_fore:y": -84.0, "near_fore:pitch": -50.0, "far_fore:x": -40.0, "far_fore:y": -70.0, "far_fore:pitch": -50.0,
+const FALLEN := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -34.0, "skull": -10.0, "near_fore:x": 2.0, "near_fore:y": -88.0, "near_fore:pitch": -65.0, "far_fore:x": -18.0, "far_fore:y": -84.0, "far_fore:pitch": -65.0,
 	"near_hind:x": 4.0, "far_hind:x": -8.0}
 
 
@@ -43,7 +43,7 @@ static func of(g: Vargoth) -> Array:
 		"rush_tell":
 			return ["paw", _paw(t), 16]
 		"rush":
-			return ["rush", _gallop(g.gone), 5]
+			return ["rush", _gallop(g.gone / g.rig.grow), 5]
 		"spent":
 			return ["spent", _breath(SPENT, g, 3.2), 9]
 		"thorn_tell":
@@ -55,7 +55,7 @@ static func of(g: Vargoth) -> Array:
 		"turn":
 			return ["turn", _step_round(t), 10]
 		"home":
-			return ["walk", _walk(g.gone, -8.0 if g.phase < 3 else -30.0), 8]
+			return ["walk", _walk(g.gone / g.rig.grow, 1.0 if g.x > 6.0 and g.x < 16.0 else (0.0 if g.phase < 3 else 0.6)), 8]
 		"sweep_tell":
 			return ["away", AWAY, 22]
 		"sweep":
@@ -97,7 +97,7 @@ static func _paw(t: int) -> Dictionary:
 	return p
 
 
-static func _foot(p: Dictionary, leg: String, k: float, down: float, reach: float, lift: float) -> void:
+static func _foot(p: Dictionary, leg: String, k: float, down: float, reach: float, lift: float, fling := 3.0) -> void:
 	var x := 0.0
 	if k < down:                                  # on the ground: it stays on its spot while he passes over it
 		x = lerpf(reach, -reach, k / down)
@@ -105,15 +105,16 @@ static func _foot(p: Dictionary, leg: String, k: float, down: float, reach: floa
 		p[leg + ":y"] = -3.0 * smoothstep(0.75, 1.0, k / down)
 	else:
 		var s := (k - down) / (1.0 - down)
-		x = lerpf(-reach, reach, smoothstep(0.0, 1.0, s))
+		x = lerpf(-reach, reach, smoothstep(0.0, 1.0, s)) - fling * sin(s * TAU)
 		p[leg + ":y"] = -3.0 * (1.0 - s) - lift * sin(s * PI)
 		p[leg + ":pitch"] = lerpf(-22.0, 0.0, s) - 34.0 * sin(s * PI)
 	p[leg + ":x"] = UNDER[leg] + x
 
 
-static func _walk(gone: float, neck: float) -> Dictionary:
+## low: 0 he looks ahead .. 1 his head is down (under the fallen rib, and when he is beaten).
+static func _walk(gone: float, low: float) -> Dictionary:
 	var k := gone / STRIDE
-	var p := {"y": 4.5 + 1.0 * sin(k * TAU * 2.0), "turn": 1.0 * sin(k * TAU * 2.0 + 1.0), "neck": neck + 3.0 * sin(k * TAU * 2.0 + 2.0), "skull": -4.0}
+	var p := {"y": 1.3 + 0.8 * sin(k * TAU * 2.0), "turn": 1.0 * sin(k * TAU * 2.0 + 1.0), "neck": lerpf(-6.0, -44.0, low) + 3.0 * sin(k * TAU * 2.0 + 2.0), "skull": lerpf(-4.0, 8.0, low)}
 	for leg in LEGS:
 		_foot(p, leg, fposmod(k + LATE[leg], 1.0), 0.64, STRIDE * 0.64 / 2.0, 9.0)
 	return p
@@ -121,9 +122,9 @@ static func _walk(gone: float, neck: float) -> Dictionary:
 
 static func _gallop(gone: float) -> Dictionary:
 	var k := gone / LEAP
-	var p := {"y": 5.0 - 4.0 * sin(k * TAU), "turn": 5.0 * sin(k * TAU + 1.2), "neck": -36.0 - 4.0 * sin(k * TAU), "skull": -44.0}
+	var p := {"y": 3.0 - 4.0 * sin(k * TAU), "turn": 5.0 * sin(k * TAU + 1.2), "neck": -36.0 - 4.0 * sin(k * TAU), "skull": -44.0}
 	for leg in LEGS:
-		_foot(p, leg, fposmod(k + BOUND[leg], 1.0), 0.3, LEAP * 0.3 / 2.0, 17.0)
+		_foot(p, leg, fposmod(k + BOUND[leg], 1.0), 0.3, LEAP * 0.3 / 2.0, 17.0, 13.0)
 	return p
 
 

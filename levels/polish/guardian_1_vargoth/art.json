@@ -1,0 +1,981 @@
+{
+ "_": "What to paint for the Thornwarden's Hall: cave_layers.py paint / build guardian_1_vargoth. Most pieces are the Crumbling Vigil's own.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "sky": "060608",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "terrain": {
+  "texture": "tex_cut",
+  "ramp": "stone",
+  "grain": 832,
+  "rim": 40,
+  "deep": 0.15,
+  "wobble": 0.4,
+  "strands": 0.05,
+  "strand_len": 16,
+  "strand_ramp": "earth",
+  "regions": [
+   {
+    "rect": [
+     0,
+     13,
+     30,
+     17
+    ],
+    "texture": "tex_rock",
+    "ramp": "stone",
+    "grain": 256,
+    "wobble": 0.5,
+    "rim": 40,
+    "strands": 0.0
+   }
+  ]
+ },
+ "walls": [
+  {
+   "rect": [
+    2,
+    3,
+    26,
+    13
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.36,
+   "edge": 70,
+   "open": ""
+  }
+ ],
+ "paint": {
+  "tex_rock": {
+   "kind": "texture",
+   "words": "The raw broken wall of a natural limestone cave, rough lumpy grey stone, irregular cracks running every way, small pits and pebbles. Not a built wall, no blocks, no bricks, no straight lines.",
+   "seed": 205
+  },
+  "tex_cut": {
+   "kind": "texture",
+   "size": [
+    1024,
+    1024
+   ],
+   "words": "A great very old wall of worn dressed limestone blocks seen straight on, many small courses of different heights, some blocks very long and some short, joints never lined up, rounded corners, faint chisel marks, thin black gaps, a few cracks, damp stains.",
+   "seed": 382
+  },
+  "far": {
+   "kind": "wide",
+   "words": "The inside of a vast ancient stone hall deep underground, enormous broken pillars going up out of sight into darkness, one behind another, a deep black chasm between them, tree roots coming down through the cracked ceiling. Almost black, cold grey, no light source, no windows, no doors, very low contrast.",
+   "seed": 92
+  },
+  "lamp_1": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 40,
+   "seed": 61,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "lamp_2": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 38,
+   "seed": 62,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "lamp_3": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 42,
+   "seed": 63,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "column_1": {
+   "words": "One enormous broken round stone pillar of an ancient hall, plain smooth drums of grey limestone stacked, cracked, its top snapped off ragged, standing upright in the middle of the picture with wide empty space on both sides, much taller than wide.",
+   "w": 130,
+   "seed": 271,
+   "ramp": [
+    "stone",
+    0.7
+   ],
+   "size": [
+    512,
+    1088
+   ]
+  },
+  "bramble": {
+   "words": "A low tangled heap of dry black bramble with long thorns, a few old bones caught in it, wide and low.",
+   "w": 96,
+   "seed": 76,
+   "ramp": [
+    "thorn",
+    0.5
+   ],
+   "size": [
+    896,
+    448
+   ]
+  },
+  "bones": {
+   "words": "A few old pale animal bones and a long deer skull with broken antlers half buried in grey dust and stone chips, wide and low.",
+   "w": 62,
+   "seed": 79,
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "size": [
+    832,
+    448
+   ]
+  },
+  "blocks": {
+   "words": "Three huge fallen cut limestone blocks lying at different angles, one cracked in two, grey dust and small chips around them, wider than tall.",
+   "w": 92,
+   "seed": 80,
+   "ramp": [
+    "stone",
+    0.6
+   ],
+   "size": [
+    832,
+    512
+   ]
+  },
+  "stones": {
+   "words": "A few fallen rocks of different sizes in a low heap, damp, grey dust between them.",
+   "w": 64,
+   "seed": 5,
+   "ramp": [
+    "stone",
+    0.6
+   ],
+   "size": [
+    768,
+    448
+   ]
+  },
+  "candles": {
+   "words": "Several stubs of old melted yellow-grey wax candles in a puddle of hard wax on a flat stone, unlit.",
+   "w": 26,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.25
+   ]
+  },
+  "curtain": {
+   "words": "One narrow clump of old hanging tree roots in the middle of the picture, all growing straight down from the top edge side by side, a few thick as an arm, many thin as thread, wavy, forking near the ragged ends, clods of soil caught at the top. Wide empty background on the left and on the right, nothing touches the left or right side.",
+   "w": 44,
+   "seed": 71,
+   "ramp": [
+    "earth",
+    0.6
+   ],
+   "size": [
+    576,
+    896
+   ]
+  },
+  "rootlets_1": {
+   "words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.",
+   "w": 46,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "size": [
+    448,
+    768
+   ]
+  },
+  "rootlets_2": {
+   "words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.",
+   "w": 40,
+   "seed": 14,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "size": [
+    384,
+    832
+   ]
+  },
+  "door": {
+   "words": "A broken old stone doorway of a hall, two leaning grey stone posts and a cracked lintel, one rotten plank door hanging from it, dark inside, roots grown over it, taller than wide.",
+   "w": 104,
+   "seed": 77,
+   "ramp": [
+    "stone",
+    0.5
+   ],
+   "size": [
+    640,
+    832
+   ]
+  },
+  "thicket": {
+   "words": "A tall dense wall of old black bramble, stems as thick as tree trunks wound tightly together, long thorns, grown through with old pale deer antlers and long bones, no gap, no way through, much taller than wide, ragged left edge.",
+   "w": 176,
+   "seed": 301,
+   "ramp": [
+    "thorn",
+    0.4
+   ],
+   "size": [
+    640,
+    1024
+   ]
+  },
+  "rib": {
+   "words": "One massive broken block of a fallen stone vault, a rough upright slab of worn grey limestone blocks hanging from above, wrapped and held up by a net of thick old tree roots, its underside broken off flat, taller than wide.",
+   "w": 150,
+   "seed": 302,
+   "ramp": [
+    "stone",
+    0.45
+   ],
+   "size": [
+    704,
+    960
+   ]
+  }
+ },
+ "back": [
+  {
+   "name": "far",
+   "scroll": 0.25,
+   "image": "far",
+   "tint": [
+    "0a0a0d",
+    0.12
+   ],
+   "light": 1.0
+  },
+  {
+   "name": "lamps",
+   "scroll": 1.0,
+   "pieces": [
+    {
+     "piece": "lamp_2",
+     "at": [
+      2.88,
+      4.92
+     ],
+     "scale": 0.73,
+     "tint": [
+      "0e0e11",
+      0.65
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      4.53,
+      4.89
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      14.11,
+      4.91
+     ],
+     "scale": 0.62,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      15.55,
+      4.92
+     ],
+     "scale": 0.79,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      16.98,
+      4.73
+     ],
+     "scale": 0.65,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      18.27,
+      4.97
+     ],
+     "scale": 0.73,
+     "tint": [
+      "0e0e11",
+      0.66
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      19.86,
+      4.95
+     ],
+     "scale": 0.7,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      21.44,
+      5.07
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      23.04,
+      4.92
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.64
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      3.64,
+      6.66
+     ],
+     "scale": 0.68,
+     "tint": [
+      "0e0e11",
+      0.63
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      5.32,
+      6.85
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      13.45,
+      6.55
+     ],
+     "scale": 0.65,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      14.95,
+      6.59
+     ],
+     "scale": 0.67,
+     "tint": [
+      "0e0e11",
+      0.6
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      16.67,
+      6.88
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      18.27,
+      6.6
+     ],
+     "scale": 0.68,
+     "tint": [
+      "0e0e11",
+      0.61
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      19.8,
+      6.57
+     ],
+     "scale": 0.65,
+     "tint": [
+      "0e0e11",
+      0.58
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      21.62,
+      6.53
+     ],
+     "scale": 0.8,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      23.0,
+      6.52
+     ],
+     "scale": 0.76,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      3.1,
+      8.79
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      4.75,
+      8.59
+     ],
+     "scale": 0.85,
+     "tint": [
+      "0e0e11",
+      0.5
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      6.18,
+      8.69
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.55
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      14.64,
+      8.65
+     ],
+     "scale": 0.62,
+     "tint": [
+      "0e0e11",
+      0.51
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      15.85,
+      8.5
+     ],
+     "scale": 0.71,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      17.64,
+      8.74
+     ],
+     "scale": 0.63,
+     "tint": [
+      "0e0e11",
+      0.56
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      19.13,
+      8.68
+     ],
+     "scale": 0.78,
+     "tint": [
+      "0e0e11",
+      0.55
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      20.95,
+      8.46
+     ],
+     "scale": 0.66,
+     "tint": [
+      "0e0e11",
+      0.59
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      22.66,
+      8.76
+     ],
+     "scale": 0.68,
+     "tint": [
+      "0e0e11",
+      0.56
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      24.53,
+      8.48
+     ],
+     "scale": 0.76,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      3.7,
+      10.73
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      5.24,
+      10.59
+     ],
+     "scale": 0.71,
+     "tint": [
+      "0e0e11",
+      0.52
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      7.21,
+      10.74
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.47
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      8.62,
+      10.68
+     ],
+     "scale": 0.78,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      10.46,
+      10.48
+     ],
+     "scale": 0.68,
+     "tint": [
+      "0e0e11",
+      0.48
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      11.99,
+      10.58
+     ],
+     "scale": 0.77,
+     "tint": [
+      "0e0e11",
+      0.51
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      13.2,
+      10.73
+     ],
+     "scale": 0.62,
+     "tint": [
+      "0e0e11",
+      0.52
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      14.88,
+      10.51
+     ],
+     "scale": 0.85,
+     "tint": [
+      "0e0e11",
+      0.52
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      16.67,
+      10.74
+     ],
+     "scale": 0.64,
+     "tint": [
+      "0e0e11",
+      0.56
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      18.34,
+      10.58
+     ],
+     "scale": 0.71,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      20.43,
+      10.78
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.48
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      22.17,
+      10.77
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      23.83,
+      10.72
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.5
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      2.87,
+      12.52
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.46
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      4.61,
+      12.31
+     ],
+     "scale": 0.81,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      6.11,
+      12.59
+     ],
+     "scale": 0.73,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      7.83,
+      12.6
+     ],
+     "scale": 0.69,
+     "tint": [
+      "0e0e11",
+      0.51
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      9.41,
+      12.64
+     ],
+     "scale": 0.78,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      11.2,
+      12.42
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.5
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      12.64,
+      12.5
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.44
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      14.41,
+      12.7
+     ],
+     "scale": 0.79,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      15.96,
+      12.68
+     ],
+     "scale": 0.68,
+     "tint": [
+      "0e0e11",
+      0.49
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      17.74,
+      12.67
+     ],
+     "scale": 0.7,
+     "tint": [
+      "0e0e11",
+      0.46
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      19.4,
+      12.35
+     ],
+     "scale": 0.63,
+     "tint": [
+      "0e0e11",
+      0.46
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      20.48,
+      12.59
+     ],
+     "scale": 0.65,
+     "tint": [
+      "0e0e11",
+      0.51
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      22.05,
+      12.4
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.44
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      23.86,
+      12.55
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.46
+     ]
+    }
+   ]
+  }
+ ]
+}

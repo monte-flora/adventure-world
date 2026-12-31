@@ -369,7 +369,7 @@ func stone_at() -> Vector2:
 const EMBER := Color("e8a04a")
 const WHITE_GOLD := Color("fff4d6")
 const GLOW := Color(0.80, 0.88, 0.92)            # the Stone in him
-const BANDS := [[472, 300, 480, 640], [560, 300, 590, 655], [640, 312, 668, 660], [730, 292, 742, 640], [815, 276, 800, 610]]      # roots round his trunk: from, to
+const BANDS := [[455, 318, 505, 640], [600, 322, 560, 648], [625, 322, 700, 652], [765, 292, 690, 648], [790, 290, 850, 600]]      # roots round his trunk: from, to
 
 
 func _look() -> void:
@@ -396,6 +396,10 @@ func _look() -> void:
 	rig.show_pose(p[0], p[1], p[2])
 
 
+## Bone shows through the dark, bramble hardly.
+const SHOWS := {"antlers": 0.5, "skull": 0.6, "trunk": 0.3, "trunk_open": 0.4}
+
+
 func strength() -> float:
 	return float(hp) / full
 
@@ -407,8 +411,8 @@ func draw_on(ci: Node2D) -> void:
 	if not _stone_out():
 		var mid := rig.shown("trunk", rig.point(rig.data["hollow"]))
 		var wide := lerpf(26.0, 10.0, strength())
-		for i in 6:
-			ci.draw_circle(mid, wide * (1.7 - i * 0.26), Color(GLOW, (0.05 + 0.05 * k) * (1.0 + 0.2 * sin(rig.clock * 0.05))))
+		for i in 12:
+			ci.draw_circle(mid, wide * 1.5 * (1.0 - i / 12.0), Color(GLOW, (0.018 + 0.03 * k) * (1.0 + 0.2 * sin(rig.clock * 0.05))))
 	if done:
 		return
 	for i in BANDS.size():
@@ -421,18 +425,18 @@ func draw_on(ci: Node2D) -> void:
 			var to := z if side == 0 else a
 			for j in 8:
 				var u := j / 7.0 * lerpf(0.52, 0.16, k)
-				var q := from.lerp(to, u) + Vector2(5.0 * sin(u * 9.0 + i * 2.0), 0)
+				var q := from.lerp(to, u) + Vector2(2.6 * sin(u * 7.0 + i * 2.0), 0)
 				q += Vector2(6.0 * k * sin(j * 0.9 + i), (-7.0 if side == 0 else 7.0) * k * sin(j / 7.0 * PI))
 				pts.append(rig.shown("trunk", q))
-			cave.look.strip(ci, pts, 4.0, 2.0, V3Look.PALE.lightened(0.15 * k), "pale", i * 23.0)
+			cave.look.strip(ci, pts, 2.6, 1.3, V3Look.PALE.darkened(0.34 * (1.0 - k)), "pale", i * 23.0)
 	for i in rig.strands:
-		var top := rig.shown("trunk", rig.point([[600, 655], [770, 625], [935, 590]][i]))
-		var end := Vector2(top.x + (10.0 + 6.0 * i) * -f + 2.0 * sin(rig.clock * 0.04 + i), -1.0)
+		var top := rig.shown("trunk", rig.point([[610, 630], [745, 600], [830, 590]][i]))
+		var bend := Vector2(top.x - (5.0 + 3.0 * i) * f, -2.0)              # down to the floor, and dragged along it
 		var pts := PackedVector2Array()
-		for j in 8:
-			var u := j / 7.0
-			pts.append(top.lerp(end, u) + Vector2(4.0 * sin(u * 5.0 + i * 2.0 + rig.clock * 0.03), 0))
-		cave.look.strip(ci, pts, 5.0, 1.5, V3Look.PALE.lightened(0.3 * _begs()), "pale", i * 31.0)
+		for j in 12:
+			var u := minf(1.0, j / 7.0)
+			pts.append(top.lerp(bend, u) + Vector2(2.5 * sin(u * 6.0 + i * 2.0 + rig.clock * 0.03) - f * maxf(0.0, j - 7.0) * (4.0 + i), -1.5 * sin(j * 1.3) * float(j > 7)))
+		cave.look.strip(ci, pts, 2.0, 0.7, V3Look.PALE.darkened(0.4).lerp(Color.WHITE, 0.6 * _begs()), "pale", i * 31.0)
 
 
 ## At the kneel, after a while: his last roots show pale.
@@ -457,6 +461,13 @@ func _eye() -> float:
 func draw_rim(ci: CanvasItem, dark: float) -> void:
 	var base := global_position
 	if not rig.at.is_empty():
+		if dark > 0.02:
+			var here := Transform2D(0.0, base)
+			for n in rig.order:
+				var a: float = SHOWS.get(n, 0.26) * dark * (rig.open if n == "trunk_open" else 1.0)
+				if a > 0.0:
+					rig.draw_part(ci, n, Color(1, 1, 1, a), here)
+			ci.draw_set_transform_matrix(Transform2D.IDENTITY)
 		var at := base + rig.shown("skull", rig.point(rig.data["eye"]))
 		var hot := clampf((t - 24) / 20.0, 0.0, 1.0) if state == "rush_tell" else (1.0 if state == "rush" else 0.0)
 		var col := EMBER.lerp(WHITE_GOLD, hot)
@@ -480,10 +491,14 @@ func draw_rim(ci: CanvasItem, dark: float) -> void:
 		ci.draw_rect(Rect2(281, 41, 398.0 * strength(), 6), Color("a89c84"))
 
 
+const STONE := [["8fa1ae", [[-11, 1], [-7, -9], [0, -13], [8, -9], [11, 1], [7, 9], [-3, 11]]], ["dfe8ec", [[-11, 1], [-7, -9], [0, -13], [-2, -2]]], ["c3d0d8", [[0, -13], [8, -9], [5, 0], [-2, -2]]],
+	["aebdc8", [[-11, 1], [-2, -2], [1, 8], [-3, 11]]], ["f4f8f8", [[-7, -8], [-1, -11], [-3, -4]]]]
+
+
 ## Pale cracks under you, then black thorn as high as your chest.
 func _draw_thorns(ci: CanvasItem) -> void:
 	var x0 := (thorns - THORN_BOX[0]) * T
-	var n := 13
+	var n := 9
 	if state == "thorn_tell":
 		var grown := clampf(t / 24.0, 0.0, 1.0)
 		for i in n:
@@ -500,7 +515,7 @@ func _draw_thorns(ci: CanvasItem) -> void:
 		var key := Vector2i(i, 7)
 		var q := Vector2(x0 + (i + 0.5) * 128.0 / n, feet + 3.0)
 		var tall := (42.0 + 16.0 * V3Look.rnd(key)) * up
-		if cave.look.stamp(ci, "thorns", q, key, {"scale": 1.0, "squash": up}):
+		if cave.look.stamp(ci, "thorns", q, key, {"scale": 1.0 + 0.25 * V3Look.rnd(key), "squash": up, "tint": Color(1.7, 1.55, 1.5)}):
 			continue
 		var lean := (V3Look.rnd(key, 1) - 0.5) * 22.0
 		var bow := (V3Look.rnd(key, 2) - 0.5) * 14.0
@@ -520,11 +535,11 @@ func _draw_stone(ci: CanvasItem) -> void:
 	for i in 7:
 		ci.draw_circle(at, 54.0 - i * 7.0, Color(GLOW, 0.03))
 	var turned := (at.x - STONE_FROM * T) / 11.0
-	var pts := PackedVector2Array()
-	for q in [Vector2(-9, 2), Vector2(-5, -9), Vector2(4, -11), Vector2(10, -2), Vector2(6, 8), Vector2(-4, 9)]:
-		pts.append(at + q.rotated(turned))
-	ci.draw_colored_polygon(pts, Color("dfe8ec"))
-	ci.draw_line(pts[1], pts[4], Color("a9bccb"), 1.5)
+	for face in STONE:                                 # a rough lump of milky crystal
+		var pts := PackedVector2Array()
+		for q in face[1]:
+			pts.append(at + Vector2(q[0], q[1]).rotated(turned))
+		ci.draw_colored_polygon(pts, Color(face[0]))
 
 
 ## The key that lifts the lantern, over his head: he has knelt a long time.

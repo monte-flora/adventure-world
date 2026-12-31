@@ -7,7 +7,7 @@ extends Node2D
 ## Units: game pixels, x forward, y down, (0, 0) the floor under his middle. The guardian picks the poses (pose_of).
 
 const DIR := "res://art/guardians/"
-const FAR := 0.80                                # the far legs' brightness
+const FAR := 1.35                                # the far legs are painted dark: enough light to count them by
 
 var data := {}
 var tex: Texture2D
@@ -28,6 +28,7 @@ var at := {}                                     # where every part is now
 var clock := 0
 var strands := 3                                  # pale roots he still drags
 var tint := Color.WHITE
+var grow := 1.0                                  # how much bigger than its units it is shown
 
 
 func setup(who: String, c) -> void:
@@ -35,6 +36,7 @@ func setup(who: String, c) -> void:
 	data = JSON.parse_string(FileAccess.get_file_as_string(DIR + who + ".json"))
 	tex = load(DIR + str(data["image"]))
 	order = data["order"]
+	grow = data["grow"]
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	material = c.light.painted_material
 	for n in order:
@@ -80,30 +82,32 @@ static func about(p: Vector2, deg: float) -> Transform2D:
 func _solve() -> void:
 	at.clear()
 	var body := Transform2D(0.0, Vector2(now.get("x", 0.0), now.get("y", 0.0))) * about(parts["trunk"].a, now.get("turn", 0.0))
+	var fall := about(foot, -topple)
+	body = fall * body
 	for n in order:
 		var p: Dictionary = parts[n]
 		if p.on == "":
 			at[n] = body
 	for n in order:
 		if parts[n].on == "trunk" and n.ends_with("_upper"):
-			_leg(n.trim_suffix("_upper"), body)
+			_leg(n.trim_suffix("_upper"), body, fall)
 	for n in ["neck", "skull", "antlers", "shroud"]:
 		if parts.has(n):
 			at[n] = at[parts[n].on] * about(parts[n].a, now.get(n, 0.0))
-	if topple != 0.0:
-		var fall := about(foot, -topple)
-		for n in at:
-			at[n] = fall * at[n]
 
 
-## Two bones from the shoulder (or hip) to a foot on the ground. The knee keeps to the side it has in the picture.
-func _leg(leg: String, body: Transform2D) -> void:
+## Two bones from the shoulder (or hip) to a foot on the ground. The knee keeps to the side it has in the picture,
+## unless the floor is there; no foot goes under the floor when he topples.
+func _leg(leg: String, body: Transform2D, fall: Transform2D) -> void:
 	var up: Dictionary = parts[leg + "_upper"]
 	var low: Dictionary = parts[leg + "_lower"]
 	var hoof: Dictionary = parts[leg + "_hoof"]
 	var a: Vector2 = body * up.at
 	var stand: Vector2 = low.b
 	var aim := stand + Vector2(now.get(leg + ":x", 0.0), now.get(leg + ":y", 0.0))
+	if topple != 0.0:
+		aim = fall * aim
+		aim.y = minf(aim.y, stand.y)
 	var l1: float = up.a.distance_to(up.b)
 	var l2: float = low.a.distance_to(low.b)
 	var to := aim - a
@@ -112,10 +116,13 @@ func _leg(leg: String, body: Transform2D) -> void:
 	var bend := acos(clampf((l1 * l1 + d * d - l2 * l2) / (2.0 * l1 * d), -1.0, 1.0))
 	var way := to.angle() - side * bend
 	var knee := a + Vector2.from_angle(way) * l1
+	if topple != 0.0 and knee.y > stand.y:
+		way = to.angle() + side * bend
+		knee = a + Vector2.from_angle(way) * l1
 	var ankle := a + to.normalized() * d
 	at[leg + "_upper"] = _lay(up, a, way - (up.b - up.a).angle())
 	at[leg + "_lower"] = _lay(low, knee, (ankle - knee).angle() - (low.b - low.a).angle())
-	at[leg + "_hoof"] = _lay(hoof, ankle, deg_to_rad(-now.get(leg + ":pitch", 0.0)))
+	at[leg + "_hoof"] = _lay(hoof, ankle, deg_to_rad(topple - now.get(leg + ":pitch", 0.0)))
 
 
 func _lay(p: Dictionary, where: Vector2, turn: float) -> Transform2D:
@@ -131,11 +138,11 @@ func now_at(part: String, p: Vector2) -> Vector2:
 ## ...and as it is drawn: from his place on the floor.
 func shown(part: String, p: Vector2) -> Vector2:
 	var q := now_at(part, p)
-	return Vector2(q.x * flip * squeeze, q.y)
+	return Vector2(q.x * flip * squeeze, q.y) * grow
 
 
 func _frame() -> Transform2D:
-	return Transform2D(Vector2(flip * squeeze, 0), Vector2(0, 1), Vector2.ZERO)
+	return Transform2D(Vector2(flip * squeeze * grow, 0), Vector2(0, grow), Vector2.ZERO)
 
 
 func _draw() -> void:

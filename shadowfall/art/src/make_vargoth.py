@@ -17,14 +17,17 @@ from sfart import P  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "guardians")
 UNIT = 5.8                       # picture pixels in a game pixel
-FINE = 2                         # the sheet has this many pixels in a game pixel (the window shows two)
+FINE = 2.2                       # sheet pixels in one of those
+GROW = 1.1                       # he is shown this much bigger: then a sheet pixel is a pixel of the window
 ORIGIN = (680, 950)              # under the middle of his trunk, on the ground
 BODY = [(352, 345), (385, 318), (430, 300), (480, 282), (545, 285), (600, 312), (680, 302), (790, 268), (890, 280), (965, 330), (1003, 372), (1012, 450), (992, 475), (996, 515),
         (972, 560), (950, 610), (900, 625), (850, 605), (790, 618), (745, 645), (680, 668), (560, 662), (500, 660), (455, 668), (400, 645), (372, 600), (350, 560), (345, 450)]
-SHOULDER = [(452, 560), (462, 500), (480, 455), (520, 440), (556, 470), (566, 540), (562, 610), (552, 690), (522, 705), (500, 745), (486, 790), (440, 792), (424, 762), (436, 725), (458, 700), (452, 650)]
+HOLE = [(560, 548), (570, 490), (574, 440), (580, 408), (598, 383), (622, 360), (650, 352), (700, 352), (750, 357), (800, 356), (850, 375), (872, 400), (876, 430), (866, 455), (850, 480),
+        (835, 498), (818, 530), (790, 548), (745, 568), (700, 588), (640, 597), (600, 588), (578, 570)]          # his bare ribs, once the bramble has drawn back
+SHOULDER = [(452, 560), (462, 500), (480, 455), (520, 440), (556, 470), (566, 540), (562, 610), (552, 690), (522, 705), (496, 738), (486, 764), (470, 778), (450, 780), (433, 768), (427, 748), (436, 725), (458, 700), (452, 650)]
 # name: outline, pivot, the next joint (or None), what it hangs on, where on it (None: at the pivot), copied from, shade
 PARTS = {
-    "far_hind_upper": ([(745, 610), (752, 480), (790, 440), (840, 460), (850, 640), (884, 690), (882, 730), (850, 752), (812, 748), (803, 692), (768, 645)], (800, 500), (852, 712), "trunk", None, None, 1.0),
+    "far_hind_upper": ([(745, 610), (752, 480), (790, 440), (840, 460), (850, 640), (882, 688), (882, 722), (862, 742), (838, 742), (818, 728), (803, 692), (768, 645)], (800, 500), (852, 712), "trunk", None, None, 1.0),
     "far_hind_lower": ([(808, 742), (815, 700), (848, 682), (884, 698), (876, 752), (852, 800), (852, 888), (806, 890), (772, 872), (793, 822), (812, 770)], (852, 712), (802, 862), "far_hind_upper", None, None, 1.0),
     "far_hind_hoof": ([(700, 902), (738, 868), (778, 846), (818, 850), (822, 900), (782, 914), (738, 912)], (802, 862), None, "far_hind_lower", None, None, 1.0),
     "far_fore_upper": (SHOULDER, (508, 480), (458, 748), "trunk", (545, 482), None, 0.55),
@@ -32,8 +35,8 @@ PARTS = {
     "far_fore_hoof": ([(464, 927), (483, 890), (515, 868), (555, 890), (560, 912), (542, 932), (480, 932)], (522, 878), None, "far_fore_lower", None, None, 1.0),
     "neck": ([(300, 340), (322, 312), (350, 305), (390, 312), (440, 305), (500, 330), (510, 540), (450, 610), (400, 600), (360, 575), (318, 545), (303, 470)], (450, 440), (320, 352), "trunk", None, None, 1.0),
     "trunk": (BODY, (690, 470), None, "", None, None, 1.0),
-    "trunk_open": (BODY, (690, 470), None, "", None, "open", 1.0),
-    "near_hind_upper": ([(838, 560), (842, 480), (868, 425), (925, 392), (966, 430), (972, 520), (958, 600), (966, 640), (988, 672), (1000, 700), (998, 748), (955, 748), (924, 702), (878, 662), (848, 612)], (905, 480), (970, 708), "trunk", None, None, 1.0),
+    "trunk_open": (HOLE, (690, 470), None, "", None, "open", 1.0),
+    "near_hind_upper": ([(838, 560), (842, 480), (868, 425), (925, 392), (966, 430), (972, 520), (958, 600), (966, 640), (988, 672), (1001, 695), (999, 722), (984, 738), (962, 738), (944, 722), (924, 702), (878, 662), (848, 612)], (905, 480), (970, 708), "trunk", None, None, 1.0),
     "near_hind_lower": ([(934, 692), (960, 668), (1002, 690), (1002, 750), (1002, 800), (1026, 860), (1028, 905), (1000, 912), (948, 908), (952, 870), (968, 830), (960, 762), (938, 727)], (970, 708), (985, 885), "near_hind_upper", None, None, 1.0),
     "near_hind_hoof": ([(918, 953), (922, 910), (948, 883), (992, 876), (1022, 898), (1022, 942), (992, 955)], (985, 885), None, "near_hind_lower", None, None, 1.0),
     "near_fore_upper": (SHOULDER, (508, 480), (458, 748), "trunk", None, None, 1.0),
@@ -67,7 +70,7 @@ def meta():
     parts = {}
     for n, (pts, a, b, on, at, _src, _shade) in PARTS.items():
         parts[n] = {"rect": list(rects[n]), "corner": [min(p[0] for p in pts), min(p[1] for p in pts)], "a": a, "b": b or a, "on": on, "at": at or a}
-    return {"image": "vargoth.png", "unit": UNIT, "fine": FINE, "origin": ORIGIN, "eye": EYE, "hollow": HOLLOW, "order": list(PARTS), "parts": parts}
+    return {"image": "vargoth.png", "unit": UNIT, "fine": FINE, "grow": GROW, "origin": ORIGIN, "eye": EYE, "hollow": HOLLOW, "order": list(PARTS), "parts": parts}
 
 
 def write(cut, folder, both=True):
@@ -120,9 +123,9 @@ def drawn(n, pts, src, shade, size):
     elif n.endswith("hoof"):
         pygame.draw.line(top, stem, (0, h * 0.3), (w, h * 0.3), 3)
     elif n == "trunk_open":
-        pygame.draw.polygon(top, P["ink0"], [at(p) for p in ((560, 370), (700, 340), (830, 380), (845, 520), (780, 600), (580, 610), (545, 480))])
+        top.fill(P["ink0"])
         for i in range(8):
-            pygame.draw.arc(top, bone, (*at((540 + i * 36, 345)), 56 * k, 260 * k), -1.5, 1.5, 4)
+            pygame.draw.arc(top, bone, (*at((540 + i * 36, 345)), 56 * k, 250 * k), -1.5, 1.5, 4)
     else:
         for i in range(int(w * h / 90)):
             a = (rnd.random() * w, rnd.random() * h)
