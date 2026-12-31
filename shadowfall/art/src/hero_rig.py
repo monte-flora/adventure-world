@@ -179,24 +179,6 @@ def sword(cv, hand, ang, gold=False, length=BLADE):
     return at(length)
 
 
-def trail(cv, out, hand, ang, back, gold, palette):
-    """The path the blade just swept, in broken pixels on the finished cell: at the blade as wide as a third of it, then
-    thinner and thinner until it is gone, `back` degrees behind. Duller than the blade, and never over him."""
-    col = (P["light0"] if gold else P["ink5"]) if palette else ((214, 150, 46) if gold else (150, 164, 182))
-    dots = ((0, 8, 2, 10), (12, 4, 14, 6), (3, 11, 1, 9), (15, 7, 13, 5))
-    hx, hy = (v / SS for v in cv.at(hand))
-    for y in range(cv.cell[1]):
-        for x in range(cv.cell[0]):
-            dx, dy = (x + 0.5 - hx) / cv.scale, (y + 0.5 - hy) / cv.scale
-            r = math.hypot(dx, dy)
-            if r > BLADE - 0.5 or r < BLADE * 0.6 or out.get_at((x, y))[3]:
-                continue
-            t = (math.degrees(math.atan2(dx, dy)) - ang + 180) % 360 - 180
-            t = t / back if back else -1
-            if 0 <= t < 1 and r > BLADE - 12.0 * (1 - t) ** 0.8 and dots[y % 4][x % 4] < 16 * (1 - t) ** 1.2:
-                out.set_at((x, y), col)
-
-
 # ---------------------------------------------------------------- the figure from the side
 
 REST = {"hip": HIP, "lean": 0.0, "head": 0.0, "near": (-3.0, 0.0, 0.0), "far": (4.5, -0.5, 0.0), "arm": (-4.0, 12.0),
