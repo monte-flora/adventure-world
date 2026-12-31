@@ -8,6 +8,7 @@ extends RefCounted
 
 const T := 32.0
 const AVOID := "^~!nAJ"
+const PATIENCE := 3600                           # frames (60 s) with nothing new: no square he had not been on, nothing taken, dug or opened
 
 var cave: CaveScene
 var h: HeroSide
@@ -17,6 +18,11 @@ var beaten := false                              # the last run got the lode and
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
 var _left := false                               # it walked out through E
 var v3: V3Moves                                  # what it knows about `format: 3` caves, or null
+var stalled := false                             # it gave up: PATIENCE ran out
+var longest_wait := 0                            # the most frames it ever went with nothing new
+var _seen := {}                                  # squares he has been on since the cave last changed
+var _fewest := 1 << 30                           # letters left in the cave, at the fewest
+var _waited := 0
 var _star_left := true                           # the diamond was still there when it left
 
 
@@ -282,6 +288,31 @@ func route(goals: Array) -> Array:
 
 func _frames(n := 1) -> void:
 	await _tc.physics_frames(n)
+	if not _done():
+		_watch(n)
+
+
+## Is it getting anywhere? Something gone from the cave for good (the lode, a gate, dug rock) starts the squares afresh:
+## the way back out is new too. Crumbled ledges come back, so they don't count.
+func _watch(n: int) -> void:
+	_waited += n
+	var at := cave.cell_of(h.position)
+	var fresh := not _seen.has(at)
+	_seen[at] = true
+	if fresh or _waited % 30 < n:
+		var left := 0
+		for row in cave.grid:
+			left += row.length() - row.count(".") - row.count("-")
+		if left < _fewest:
+			_fewest = left
+			_seen = {at: true}
+			fresh = true
+	longest_wait = maxi(longest_wait, _waited)
+	if fresh:
+		_waited = 0
+	elif _waited >= PATIENCE:
+		stalled = true
+		log.append("gave up at %s: nothing new for %d s" % [at, PATIENCE / 60])
 
 
 func _cx(c: Vector2i) -> float:
@@ -289,7 +320,7 @@ func _cx(c: Vector2i) -> float:
 
 
 func _done() -> bool:
-	return _left or not is_instance_valid(cave) or not is_instance_valid(h) or cave.leaving
+	return _left or stalled or not is_instance_valid(cave) or not is_instance_valid(h) or cave.leaving
 
 
 func _wait_trap_safe() -> void:

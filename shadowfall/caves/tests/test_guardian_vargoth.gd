@@ -60,7 +60,7 @@ func test_the_lantern_alone_is_enough() -> void:
 
 
 func test_no_light_no_harm_to_him() -> void:
-	var bot := await _fight({"site": "west", "light": "none"}, 90 * 60)
+	var bot := await _fight({"site": "west", "light": "none", "patience": 90 * 60}, 90 * 60)
 	check_eq(bot.g.hp, 36, "90 s of sword alone does nothing")
 
 

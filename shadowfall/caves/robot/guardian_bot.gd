@@ -4,6 +4,7 @@ extends RefCounted
 ## is, which caps burn. This half is every guardian's; `think` is the plan against Vargoth.
 ##   var bot := GuardianBot.new(cave, {"site": "east"}); var won: bool = await bot.run(test_case)
 ## site: west (the roots) | east (the brackets).  light: cap | lantern | none (never lights anything).
+## patience: it gives up after this many frames with no blow given (3600, 60 s).
 ## hands: a KidHands: it then sees everything a quarter second late, and presses late and wobbly.
 
 const T := 32.0
@@ -17,6 +18,8 @@ var hands: KidHands
 var seen: Array = []                             # what he did in the last frames, newest last
 var late := 0
 var frames := 0
+var patience := 3600
+var stalled := false
 var hits := 0                                    # what the bot took and gave
 var given := 0
 var rushes := 0
@@ -35,6 +38,7 @@ func _init(c: CaveV3, how := {}) -> void:
 	site = how.get("site", "west")
 	light = how.get("light", "cap")
 	hands = how.get("hands", null)
+	patience = how.get("patience", patience)
 	if hands and hands.is_kid():
 		hands.attach(h, c)
 		late = 15
@@ -44,6 +48,8 @@ func _init(c: CaveV3, how := {}) -> void:
 func run(tc, longest := 18000) -> bool:
 	_hearts = Game.hearts
 	_hp = g.hp
+	var blow := frames
+	var blows := given
 	while frames < longest:
 		if not is_instance_valid(cave) or cave.leaving:
 			return false
@@ -53,6 +59,12 @@ func run(tc, longest := 18000) -> bool:
 		if watch():
 			_still()
 			return false
+		if given > blows:
+			blow = frames
+			blows = given
+		elif frames - blow >= patience:
+			stalled = true
+			break
 		think()
 		await tc.physics_frames(1)
 	_still()
