@@ -310,3 +310,78 @@ func test_the_taproot_fills_the_village_well() -> void:
 	check(not Game.flags.has(RealmProps.WELL_FILLS), "dry before")
 	_cave()._take(_cave().level.find("*")[0], "*")
 	check(Game.flags.get(RealmProps.WELL_FILLS, false), "the lode taken: the flag the well and the people look at")
+
+
+# ---------------------------------------------------------------- The Taproot's two swings: no robot does these
+
+## From a stand at (from): a run and a jump at the hanging root, swing with it, let go on the way out to `dir`.
+## The squares he landed on after each try, until he lands on one of `on`.
+func _swing(h: HeroSide, from: Vector2, dir: int, on: Array) -> Array:
+	var landed := []
+	for let_go in [0.45, 0.6, 0.75, 0.9]:
+		_put(h, from.x, from.y)
+		h.state = HeroSide.NORMAL
+		await physics_frames(20)
+		h.ix = signf(34.0 - from.x if from.x < 50.0 else 72.0 - from.x)
+		await physics_frames(5)
+		h.jump_pressed = true
+		h.jump_held = true
+		for i in 60:
+			await physics_frames(1)
+			if h.state == HeroSide.ROPE or (i > 10 and h.is_on_floor()):
+				break
+		h.jump_held = false
+		if h.state != HeroSide.ROPE:
+			landed.append("missed the root")
+			continue
+		for i in 600:
+			h.ix = signf(h.rope.spin) if absf(h.rope.spin) > 0.05 else float(dir)
+			await physics_frames(1)
+			if h.rope.angle * dir > let_go and h.rope.spin * dir > 0.0:
+				break
+		h.ix = float(dir)
+		h.jump_pressed = true
+		h.jump_held = true
+		for i in 90:
+			await physics_frames(1)
+			if h.is_on_floor():
+				break
+		h.jump_held = false
+		h.ix = 0.0
+		landed.append(_cave().cell_of(h.position))
+		if landed[-1] in on:
+			break
+	return landed
+
+
+func test_the_swing_to_the_first_pack() -> void:
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
+	await physics_frames(20)
+	var h: HeroSide = Scenes.screen.hero
+	h.set_meta("test", true)
+	var landed := await _swing(h, Vector2(37, 6), -1, range(28, 32).map(func(x): return Vector2i(x, 7)))      # 31: his heels over the lip
+	print("  the pack's swing: ", landed)
+	check(landed[-1] is Vector2i and landed[-1].y == 7 and landed[-1].x < 32, "into the alcove: %s" % [landed])
+
+
+func test_the_swing_on_the_well_rope() -> void:
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
+	await physics_frames(20)
+	var h: HeroSide = Scenes.screen.hero
+	h.set_meta("test", true)
+	h.jump_held = false
+	_put(h, 53, 13)
+	h.facing = -1
+	await _break_dam(h)
+	var logs: Array = _cave().logs
+	print("  the logs: ", logs.map(func(l): return _cave().cell_of(l.position)))
+	var landed := await _swing(h, Vector2(70, 14), 1, range(76, 82).map(func(x): return Vector2i(x, 15)))
+	print("  the well rope's swing: ", landed)
+	check(landed[-1] is Vector2i and landed[-1].y == 15 and landed[-1].x > 75, "onto the east shelf: %s" % [landed])
+
+
+func _break_dam(h: HeroSide) -> void:
+	for i in 3:
+		h.attack_pressed = true
+		await physics_frames(25)
+	await physics_frames(400)
