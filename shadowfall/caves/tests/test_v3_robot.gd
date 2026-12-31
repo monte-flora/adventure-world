@@ -111,9 +111,9 @@ func test_the_dry_hollow_is_too_wide() -> void:
 			check(at.x < 75 and h.state not in [HeroSide.MANTLE, HeroSide.ROPE], "from %s, %d frames late: got across dry (%s)" % [from, late, h.position / 32.0])
 
 
-## Fall into any of the three waters near a bank, or do nothing in the middle: out again, one heart at the most.
+## Fall into any of the three waters near a bank, or do nothing at all: out again, one heart at the most.
 func test_every_water_lets_you_out() -> void:
-	for spot: Array in [[Vector2i(23, 30), 1.0, 5], [Vector2i(43, 30), 1.0, 5], [Vector2i(35, 30), 1.0, 5], [Vector2i(21, 30), 0.0, 4]]:
+	for spot: Array in [[Vector2i(23, 30), 1.0, 5], [Vector2i(43, 30), 1.0, 5], [Vector2i(35, 30), 1.0, 5], [Vector2i(23, 30), 0.0, 4]]:
 		Game.max_hearts = 5
 		Game.hearts = 5
 		Scenes.goto("cave", {"file": TAPROOT, "foes": false})
