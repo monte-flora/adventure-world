@@ -23,9 +23,9 @@ class Shelf extends AnimatableBody2D:
 		add_child(s)
 
 	func holds(h: HeroSide) -> bool:
-		var feet := h.position.y + HeroSide.SIZE.y / 2.0
+		var feet := h.position.y + h.size.y / 2.0
 		return h.is_on_floor() and absf(feet - position.y) < 5.0 \
-			and h.position.x + HeroSide.SIZE.x / 2.0 > position.x and h.position.x - HeroSide.SIZE.x / 2.0 < position.x + width
+			and h.position.x + h.size.x / 2.0 > position.x and h.position.x - h.size.x / 2.0 < position.x + width
 
 
 ## A run of `-`: a fungus bracket. Loaded it sags for SAG frames, then tips you off; after a while it is back.
@@ -188,17 +188,18 @@ class Stone extends Node2D:
 class Root extends CaveProps.Rope:
 	const GIVE := 8.0
 	const ALONG := 2.5 * 32.0
+	const HANDS := 68.0                            # his fists are this far over his middle: they stay on the root
 	var give := 0.0
 	var base := 0.0
 
 	func grab(h: Node2D) -> void:
 		super(h)
-		base = grip
+		base = maxf(grip, HANDS)
 
 	func _physics_process(dt: float) -> void:
 		give = move_toward(give, GIVE if hero else 0.0, GIVE / 10.0)
 		if hero and is_instance_valid(hero):
-			base = clampf(base + hero.iy * ALONG * dt, 24.0, length)
+			base = clampf(base + hero.iy * ALONG * dt, HANDS, length)
 			grip = base + give
 		super(dt)
 

@@ -40,9 +40,9 @@ func test_light_follows_the_lantern_and_the_dusk() -> void:
 	hero.light.dusk.free()
 
 
-func test_sunfang_runes_show_while_walking() -> void:
-	for a in ["idle_down", "walk_side", "attack_up"]:
-		check(ArtSheet.frames("hero_top").has_animation(a + "_sunfang"), "hero_top has %s_sunfang" % a)
+func test_sunfang_shows_in_every_swing() -> void:             # the sword is in its sheath while he walks
+	for a in ["attack_down", "attack_side", "attack_up"]:
+		check(ArtSheet.frames("hero_map").has_animation(a + "_sunfang"), "hero_map has %s_sunfang" % a)
 
 
 func _person(ow, id: String) -> Person:

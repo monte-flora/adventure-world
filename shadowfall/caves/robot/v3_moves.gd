@@ -58,7 +58,7 @@ func lands(c: Vector2i) -> bool:
 
 ## On the roots: the square of them that holds you (your middle, or your hands).
 func hanging() -> Vector2i:
-	for dy in [0.0, -HeroSide.SIZE.y / 2.0 + 3.0, HeroSide.SIZE.y / 2.0 - 2.0]:
+	for dy in [0.0, -h.size.y / 2.0 + 3.0, h.size.y / 2.0 - 2.0]:
 		var c := cave.cell_of(h.position + Vector2(0, dy))
 		if _root(c):
 			return c

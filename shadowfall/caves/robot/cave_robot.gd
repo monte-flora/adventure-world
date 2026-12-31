@@ -80,7 +80,7 @@ func _landable(c: Vector2i) -> bool:
 func here() -> Vector2i:
 	if v3 and h.state == HeroSide.CLIMB:
 		return v3.hanging()
-	return cave.cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4))
+	return cave.cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4))
 
 
 # ------------------------------------------------------------------ moves
@@ -392,7 +392,7 @@ func do_move(kind: String, t: Vector2i) -> void:
 			var lift := _lift_beside(from)
 			var mid := lift.a.x + lift.size.x / 2.0
 			var side := signf(mid - h.position.x)
-			var brink := (lift.a.x if side > 0.0 else lift.a.x + lift.size.x) - side * (HeroSide.SIZE.x / 2.0 + 1.0)
+			var brink := (lift.a.x if side > 0.0 else lift.a.x + lift.size.x) - side * (h.size.x / 2.0 + 1.0)
 			for i in 900:                                 # at the brink, wait until it is about level, then hop on (a lift 1 px up is a wall)
 				var gap := lift.position.y - (from.y + 1) * T
 				var off := brink - h.position.x
@@ -434,7 +434,7 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done():
 					break
-				var bottom := h.position.y + HeroSide.SIZE.y / 2.0
+				var bottom := h.position.y + h.size.y / 2.0
 				if wide or bottom < floor_y - 4.0 or h.velocity.y > 0.0:
 					var dx := tx - h.position.x
 					h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
