@@ -63,7 +63,10 @@ static func swap(a: Dictionary) -> Dictionary:
 
 func build(lf: LevelFile, from_file := "") -> void:
 	super(lf, from_file)
-	hero.feel = HeroSide.FEEL_3
+	hero.grow()
+	checkpoint = _cell_spot(lf.start())
+	hero.position = checkpoint
+	hero.safe_spot = checkpoint
 	light.dim = DIM
 	light.lantern.radius = LANTERN
 	min_tell = 30
@@ -229,7 +232,7 @@ func ladder_at(h: HeroSide) -> bool:
 
 
 func _holds(h: HeroSide, p: Vector2) -> bool:
-	for dy in [-HeroSide.SIZE.y / 2.0 + 3.0, 0.0, HeroSide.SIZE.y / 2.0 - 2.0]:
+	for dy in [-h.size.y / 2.0 + 3.0, 0.0, h.size.y / 2.0 - 2.0]:
 		if letter_at(p + Vector2(0, dy)) == "H":
 			return true
 	return false
@@ -247,8 +250,8 @@ func climb_limit(h: HeroSide, v: Vector2) -> Vector2:
 
 
 func is_safe_ground(h: HeroSide) -> bool:
-	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x + HeroSide.SIZE.x / 2.0]:
+	var y := h.position.y + h.size.y / 2.0 + 2
+	for x in [h.position.x - h.size.x / 2.0, h.position.x + h.size.x / 2.0]:
 		var under := letter_at(Vector2(x, y))
 		if under != "H" and (not solid(under) or under == "r"):
 			return false
@@ -263,7 +266,7 @@ func landed_on(_h: HeroSide) -> void:
 
 
 func heavy_landing(h: HeroSide, fell: float) -> void:
-	juice.dust(h.position + Vector2(0, HeroSide.SIZE.y / 2.0), 10 if fell < 9.0 else 16)
+	juice.dust(h.position + Vector2(0, h.size.y / 2.0), 10 if fell < 9.0 else 16)
 	juice.shake.add(3, 6)
 
 
@@ -285,7 +288,7 @@ func surface(p: Vector2) -> float:
 
 ## Feet in the water and chest out.
 func _wading(h: HeroSide) -> bool:
-	return water.has(cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4)))
+	return water.has(cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4)))
 
 
 func wade(h: HeroSide) -> float:
@@ -298,7 +301,7 @@ func wade_jump(h: HeroSide) -> float:
 
 ## Over your head: two squares of water or more, and you are in it.
 func deep(h: HeroSide) -> bool:
-	if h.is_on_floor() and h.position.y + HeroSide.SIZE.y / 2.0 - surface(h.position) < TILE + 2.0:
+	if h.is_on_floor() and h.position.y + h.size.y / 2.0 - surface(h.position) < TILE + 2.0:
 		return false                                  # standing in the shallows, or on the log
 	var cell := cell_of(h.position + Vector2(0, 8))
 	return water.has(cell) and (water.has(cell + Vector2i.DOWN) or water.has(cell + Vector2i.UP))
@@ -396,7 +399,7 @@ func stone_landed(s: V3Props.Stone, cell: Vector2i) -> void:
 		var side := 1.0 if hero.position.x >= r.get_center().x else -1.0
 		if solid(letter(cell + Vector2i(int(side), 0))):
 			side = -side
-		hero.position.x = r.get_center().x + side * (TILE / 2.0 + HeroSide.SIZE.x / 2.0 + 1.0)
+		hero.position.x = r.get_center().x + side * (TILE / 2.0 + hero.size.x / 2.0 + 1.0)
 	juice.chips(Vector2(r.get_center().x, r.position.y + 8), Color("8f7350"))
 	juice.dust(Vector2(r.get_center().x, r.end.y), 14)
 	juice.shake.add(4, 8)

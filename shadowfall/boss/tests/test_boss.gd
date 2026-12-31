@@ -240,7 +240,7 @@ func test_throne_art_in_place() -> void:
 	await physics_frames(2)
 	var screen = Scenes.screen
 	screen.set_meta("test", true)
-	check(screen.hero_spr.sprite_frames == ArtSheet.frames("hero_side"), "the hero uses the side sheet")
+	check(screen.hero_spr.sprite_frames == ArtSheet.frames("hero_small"), "the hero uses the side sheet")
 	check(screen.king_spr.sprite_frames == ArtSheet.frames("shadow_king"), "the king uses his sheet")
 	check(screen.light is GloomLight and screen.stage.material == screen.light.world_material,
 		"GloomLight darkens the hall with the gloom")

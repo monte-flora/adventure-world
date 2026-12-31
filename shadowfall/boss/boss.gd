@@ -228,8 +228,8 @@ func _start_throne() -> void:
 	king_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(king_spr)
 	hero_spr = AnimatedSprite2D.new()
-	hero_spr.sprite_frames = ArtSheet.frames("hero_side")
-	hero_spr.offset = ArtSheet.offset("hero_side")
+	hero_spr.sprite_frames = ArtSheet.frames("hero_small")
+	hero_spr.offset = ArtSheet.offset("hero_small")
 	hero_spr.play("idle")
 	add_child(hero_spr)
 	light = GloomLight.new()
