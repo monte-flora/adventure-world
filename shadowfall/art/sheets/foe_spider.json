@@ -1,0 +1,90 @@
+{
+ "image": "foe_spider.png",
+ "kind": "sprite",
+ "cell": [
+  128,
+  100
+ ],
+ "origin": [
+  64,
+  72
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "col": 0,
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "move": {
+   "row": 1,
+   "col": 0,
+   "frames": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "hang": {
+   "row": 2,
+   "col": 0,
+   "frames": 8,
+   "fps": 6,
+   "loop": true
+  },
+  "tell": {
+   "row": 3,
+   "col": 0,
+   "frames": 7,
+   "fps": 14,
+   "loop": false
+  },
+  "drop": {
+   "row": 4,
+   "col": 0,
+   "frames": 2,
+   "fps": 14,
+   "loop": true
+  },
+  "land": {
+   "row": 5,
+   "col": 0,
+   "frames": 4,
+   "fps": 14,
+   "loop": false
+  },
+  "climb": {
+   "row": 6,
+   "col": 0,
+   "frames": 8,
+   "fps": 14,
+   "loop": true
+  },
+  "hurt": {
+   "row": 7,
+   "col": 0,
+   "frames": 2,
+   "fps": 12,
+   "loop": false
+  },
+  "hurt_roof": {
+   "row": 8,
+   "col": 0,
+   "frames": 2,
+   "fps": 12,
+   "loop": false
+  },
+  "poof": {
+   "row": 9,
+   "col": 0,
+   "frames": 13,
+   "fps": 13,
+   "loop": false
+  }
+ },
+ "travel": {
+  "move": 24.0
+ },
+ "hold": {
+  "tell": 2
+ }
+}
