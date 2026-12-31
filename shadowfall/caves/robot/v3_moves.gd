@@ -120,6 +120,8 @@ func moves(c: Vector2i) -> Array:
 			var t := c + Vector2i(dx, -dy)
 			if dx == 0 or (absi(dx) == 1 and dy == 0) or (dy == 0 and bot._walkable(c, t)):
 				continue
+			if dy <= 0 and range(1, absi(dx)).any(func(k): return cave.solid(cave.letter(c + Vector2i(k * signi(dx), -2)))):    # the lintel of a low door: walk in
+				continue
 			if lands(t) and _clear(c, t, maxi(dy, 0)):
 				out.append(["jump", t])
 	if stands and h.feel.mantle > 0:                # a lip 3 up, right beside you
