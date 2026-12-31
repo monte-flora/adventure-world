@@ -1,23 +1,28 @@
 {
  "name": "umbral_reach_weeping_throne",
  "size": [
-  160,
-  133
+  150,
+  183
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   80,
-   80,
-   110
+   72,
+   64,
+   100
   ]
  ],
- "foot": [],
- "anchor": [
-  80,
-  133
+ "foot": [
+  12,
+  87,
+  126,
+  87
  ],
- "base": 133
+ "anchor": [
+  75,
+  174
+ ],
+ "base": 174
 }

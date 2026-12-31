@@ -1,0 +1,17 @@
+{
+ "name": "mushrooms",
+ "size": [
+  30,
+  33
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  33
+ ],
+ "base": 33
+}

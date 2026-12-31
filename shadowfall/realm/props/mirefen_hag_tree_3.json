@@ -1,0 +1,22 @@
+{
+ "name": "mirefen_hag_tree_3",
+ "size": [
+  62,
+  85
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  24,
+  68,
+  14,
+  12
+ ],
+ "anchor": [
+  31,
+  80
+ ],
+ "base": 80
+}

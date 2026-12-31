@@ -1,22 +1,22 @@
 {
  "name": "umbral_reach_king_banner",
  "size": [
-  36,
-  112
+  94,
+  78
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  13,
-  101,
-  11,
-  11
+  41,
+  65,
+  12,
+  10
  ],
  "anchor": [
-  18,
-  112
+  47,
+  75
  ],
- "base": 112
+ "base": 75
 }

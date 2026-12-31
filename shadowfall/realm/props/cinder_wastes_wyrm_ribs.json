@@ -1,17 +1,22 @@
 {
  "name": "cinder_wastes_wyrm_ribs",
  "size": [
-  224,
-  82
+  186,
+  73
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  112,
-  82
+ "foot": [
+  4,
+  38,
+  56,
+  24
  ],
- "base": 82
+ "anchor": [
+  93,
+  64
+ ],
+ "base": 64
 }

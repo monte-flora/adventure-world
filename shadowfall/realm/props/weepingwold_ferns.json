@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_ferns",
+ "size": [
+  36,
+  31
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  18,
+  31
+ ],
+ "base": 31
+}

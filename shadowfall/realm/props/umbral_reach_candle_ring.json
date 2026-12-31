@@ -1,0 +1,23 @@
+{
+ "name": "umbral_reach_candle_ring",
+ "size": [
+  34,
+  35
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   26,
+   8,
+   36
+  ]
+ ],
+ "foot": [],
+ "anchor": [
+  17,
+  35
+ ],
+ "base": 35
+}

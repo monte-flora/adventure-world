@@ -1,0 +1,22 @@
+{
+ "name": "umbral_reach_statue",
+ "size": [
+  42,
+  81
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  37,
+  36,
+  38
+ ],
+ "anchor": [
+  21,
+  75
+ ],
+ "base": 75
+}

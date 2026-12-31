@@ -98,13 +98,15 @@ func ground(p: Vector2i) -> String:
 ## What stands on square p now (empty = nothing).
 func object(p: Vector2i) -> String:
 	var ch := world.at(p)
-	if ch in "XYOK" and painted(p):           # painted lands: crags and gates are props (RealmProps.scatter)
+	if ch in "BXYOK" and painted(p):          # painted lands: reeds, crags and gates are props (RealmProps.scatter)
+		return ""
+	if painted(p) and RealmProps.landmark(ch) != "":       # so are its Portal, signs, chests, vents and waystones
 		return ""
 	if world.gates.has(p):
 		return "" if world.gate_open(p) else "rock"
 	if GATE.has(ch):
 		return "" if world.walkable(p) else GATE[ch]
-	if world.prop_cover.has(p) and ch in "FHMS":  # a prop stands here or hides it (G1): it is the art
+	if world.prop_cover.has(p) and ch in "FHMSC":  # a prop stands here or hides it (G1): it is the art
 		return ""
 	if ch == "F" and painted(p):              # painted lands get their trees from props
 		return ""
@@ -147,6 +149,7 @@ func paint(ground_layer: TileMapLayer, objects: TileMapLayer, canopy: TileMapLay
 
 ## Redraws the squares that change with Game: gates and waystones (lit is set by the caller).
 func refresh(objects: TileMapLayer, lit: Callable) -> void:
+	RealmProps.refresh_waystones(world, lit)
 	for p in world.cells:
 		var ch: String = world.cells[p]
 		if world.gates.has(p) or GATE.has(ch):
@@ -155,5 +158,5 @@ func refresh(objects: TileMapLayer, lit: Callable) -> void:
 				objects.erase_cell(p)
 			else:
 				_put(objects, p, o)
-		elif ch == "L":
+		elif ch == "L" and object(p) != "":
 			_put(objects, p, "waystone_lit" if lit.call(p) else "waystone")

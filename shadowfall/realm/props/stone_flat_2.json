@@ -1,0 +1,17 @@
+{
+ "name": "stone_flat_2",
+ "size": [
+  30,
+  27
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  27
+ ],
+ "base": 27
+}

@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_rusted_helm",
+ "size": [
+  22,
+  29
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  11,
+  29
+ ],
+ "base": 29
+}

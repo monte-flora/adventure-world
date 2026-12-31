@@ -1,0 +1,22 @@
+{
+ "name": "mirefen_fish_trap",
+ "size": [
+  38,
+  39
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  17,
+  32,
+  16
+ ],
+ "anchor": [
+  19,
+  33
+ ],
+ "base": 33
+}

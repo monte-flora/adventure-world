@@ -1,0 +1,17 @@
+{
+ "name": "thistles",
+ "size": [
+  26,
+  40
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  13,
+  40
+ ],
+ "base": 40
+}

@@ -1,22 +1,28 @@
 {
  "name": "waystone",
  "size": [
-  26,
-  72
+  32,
+  70
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
- "lights": [],
+ "lights": [
+  [
+   15,
+   27,
+   40
+  ]
+ ],
  "foot": [
   3,
-  58,
-  21,
-  14
+  33,
+  26,
+  32
  ],
  "anchor": [
-  13,
-  72
+  16,
+  65
  ],
- "base": 72
+ "base": 65
 }

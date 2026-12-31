@@ -1,0 +1,22 @@
+{
+ "name": "mirefen_bog_log_2",
+ "size": [
+  56,
+  68
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  30,
+  48,
+  30
+ ],
+ "anchor": [
+  28,
+  60
+ ],
+ "base": 60
+}

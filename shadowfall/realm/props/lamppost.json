@@ -1,28 +1,28 @@
 {
  "name": "lamppost",
  "size": [
-  17,
-  80
+  20,
+  82
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   9,
    10,
-   96
+   12,
+   80
   ]
  ],
  "foot": [
-  3,
-  72,
-  10,
-  8
+  0,
+  68,
+  20,
+  10
  ],
  "anchor": [
-  8,
-  80
+  10,
+  78
  ],
- "base": 80
+ "base": 78
 }

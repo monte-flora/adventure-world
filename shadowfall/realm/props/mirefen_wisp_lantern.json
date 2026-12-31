@@ -1,28 +1,28 @@
 {
  "name": "mirefen_wisp_lantern",
  "size": [
-  24,
-  72
+  46,
+  104
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   12,
-   14,
-   96
+   37,
+   27,
+   70
   ]
  ],
  "foot": [
-  5,
-  65,
-  14,
-  7
+  13,
+  90,
+  19,
+  10
  ],
  "anchor": [
-  12,
-  72
+  23,
+  100
  ],
- "base": 72
+ "base": 100
 }

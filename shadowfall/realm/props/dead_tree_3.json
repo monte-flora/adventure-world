@@ -1,0 +1,22 @@
+{
+ "name": "dead_tree_3",
+ "size": [
+  50,
+  106
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  19,
+  90,
+  12,
+  12
+ ],
+ "anchor": [
+  25,
+  102
+ ],
+ "base": 102
+}

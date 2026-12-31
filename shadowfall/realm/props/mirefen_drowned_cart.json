@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_drowned_cart",
+ "size": [
+  80,
+  80
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  40,
+  80
+ ],
+ "base": 80
+}

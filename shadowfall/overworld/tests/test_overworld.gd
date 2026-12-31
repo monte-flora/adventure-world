@@ -42,11 +42,12 @@ func test_every_land_loads() -> void:
 	check_eq(w.lands.size(), files.size(), "every file is a land")
 	for id in w.lands:
 		check(w.land_name(id) != "", "land %s has a name" % id)
-	check(w.at(w.home) == "H", "home is on a house")
+	check(w.walkable(w.home) and w.at(w.home) == "R", "home is on the village square")
 	check(w.mines.size() >= 12, "the Mines are found (%d)" % w.mines.size())
 	for m in w.mines:
 		check(w.cave_of.has(m), "Mine %s plays a cave" % m)
-	check(WorldMap.screen_of(Vector2i(31, 18)) == Vector2i(1, 1), "squares map to screens of 30 × 17")
+	check(WorldMap.screen_of(Vector2i(39, 22)) == Vector2i(1, 1), "squares map to screens of 38 × 21")
+	check_eq(w.size, WorldMap.GRID * WorldMap.SCREEN, "6 × 5 screens: 228 × 105 squares")
 
 
 func test_overworld_opens_at_home() -> void:
@@ -204,6 +205,53 @@ func test_monster_hurts_and_sword_kills() -> void:
 	check(not is_instance_valid(m) or m.hp <= 0, "one sword hit kills a slime")
 
 
+## The map grew (2026-12-29): the lands still open in their order, on foot, with the props in the way.
+## Stone cave N opens with N - 1 Light Stones and not one sooner; with all 7 everything can be reached.
+func test_the_realm_opens_in_order() -> void:
+	Game.reset()
+	var w := WorldMap.load_realm()
+	var stone_mines := {}                          # 1..7 -> the Mine of stone cave N
+	for m in w.cave_of:
+		if w.cave_of[m].begins_with("stone/"):
+			stone_mines[int(w.cave_of[m].get_file().left(1))] = m
+	check_eq(stone_mines.size(), 7, "7 stone caves on the map")
+	for have in Game.STONES.size() + 1:
+		if have > 0:
+			Game.take_stone(Game.STONES[have - 1])
+		for n in stone_mines:
+			var open := not w.path(w.home, stone_mines[n]).is_empty()
+			check_eq(open, n <= have + 1, "stone cave %d with %d stones" % [n, have])
+	for p in w.cells:
+		if w.cells[p] in "MSLTP":
+			check(not w.path(w.home, p).is_empty(), "%s at %s can be reached with every ability" % [w.cells[p], p])
+	for g in w.gates:
+		check(not w.path(w.home, g).is_empty(), "the gate %s can be reached" % w.gates[g].name)
+	Game.reset()
+
+
+## A save from the smaller map (30 × 17 screens): a waystone lit at its old square lights the nearest
+## waystone to where that square went; a Lost Light left inside a wall waits at a waystone.
+func test_an_old_save_fits_the_bigger_map() -> void:
+	Game.reset()
+	var w := WorldMap.load_realm()
+	var beacon := Vector2i(-1, -1)                 # Emberhold's waystone
+	for p in w.waystones:
+		if w.waystones[p] == "emberhold":
+			beacon = p
+	var old := Vector2i(beacon.x * WorldMap.OLD_SCREEN.x / WorldMap.SCREEN.x, beacon.y * WorldMap.OLD_SCREEN.y / WorldMap.SCREEN.y)
+	check(w.at(old) != "L", "the old square is not a waystone now")
+	Game.flags["waystone_light_%d_%d" % [old.x, old.y]] = true
+	Game.flags["lost_light"] = {"gold": 5, "where": {"scene": "overworld", "realm": "light", "x": 0, "y": 0}}
+	var ow = await _open()
+	check(ow.waystone_lit(beacon), "the Ember Beacon is still lit")
+	check(not Game.flags.has("waystone_light_%d_%d" % [old.x, old.y]), "the old square's flag is gone")
+	check(ow.world.waystones.has(ow.lost_light_cell()), "the Lost Light waits at a waystone")
+	var kept := Game.flags.duplicate(true)
+	ow._fit_save()
+	check_eq(Game.flags, kept, "fitting twice changes nothing")
+	Game.reset()
+
+
 func test_nightfall_mirrors_the_centre() -> void:
 	var light := WorldMap.load_realm()
 	var night := WorldMap.load_nightfall()
@@ -272,7 +320,8 @@ func test_realm_art_per_land() -> void:
 		for s: Sprite2D in ow.decor.sprites:
 			if s.position.distance_to(at) < 20.0:
 				decor = true
-		check(decor, "and the overworld draws a decor tree there")
+		var none: bool = "none" in w.lands[w.land(tree)].forest       # a dressed land places each tree itself (`prop:` lines)
+		check(decor != none, "and the overworld draws a decor tree there, unless the land says `forest: none`")
 	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_top"), "the hero uses the top-down sheet")
 	for m in ow.monsters:
 		check(MapMonster.KINDS.has(m.kind) and m.sprite.sprite_frames == ArtSheet.frames("monster_" + m.kind),

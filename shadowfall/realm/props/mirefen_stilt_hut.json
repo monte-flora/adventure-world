@@ -2,27 +2,27 @@
  "name": "mirefen_stilt_hut",
  "size": [
   104,
-  110
+  134
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   52,
-   68,
+   70,
+   61,
    44
   ]
  ],
  "foot": [
-  6,
-  68,
-  92,
-  42
+  5,
+  73,
+  94,
+  52
  ],
  "anchor": [
   52,
-  110
+  125
  ],
- "base": 110
+ "base": 125
 }

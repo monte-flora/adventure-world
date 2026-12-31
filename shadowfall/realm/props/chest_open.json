@@ -1,0 +1,22 @@
+{
+ "name": "chest_open",
+ "size": [
+  34,
+  41
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  18,
+  28,
+  18
+ ],
+ "anchor": [
+  17,
+  36
+ ],
+ "base": 36
+}

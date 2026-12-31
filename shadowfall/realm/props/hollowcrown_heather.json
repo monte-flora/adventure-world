@@ -1,17 +1,17 @@
 {
  "name": "hollowcrown_heather",
  "size": [
-  44,
-  17
+  42,
+  32
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  22,
-  17
+  21,
+  32
  ],
- "base": 17
+ "base": 32
 }

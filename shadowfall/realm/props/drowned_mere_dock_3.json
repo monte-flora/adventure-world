@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_dock_3",
+ "size": [
+  56,
+  52
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  28,
+  52
+ ],
+ "base": 52
+}

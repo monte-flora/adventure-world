@@ -24,6 +24,7 @@ const OF_LAND := {
 }
 const GIVE_UP := 9.0                         # squares
 const TOUCH := 20.0                          # px
+const HOUND_GLOW := {"radius": 58.0, "energy": 1.1, "color": Color("9fb0ff")}
 const ROAM := 3                              # squares from home
 
 signal died(monster: MapMonster)
@@ -56,6 +57,8 @@ func setup(w: WorldMap, h: HeroTop, k: String, at_cell: Vector2i, seed_value: in
 	sprite.position = Vector2(0, ArtSheet.cell("monster_" + k).y * 0.3)
 	add_child(sprite)
 	sprite.play("move")
+	if k == "umbral_hound":                       # near-black on dark turf: a cold glow under it draws its outline
+		add_child(LanternLight.new(HOUND_GLOW))
 
 
 ## The kind for the i-th monster of a land.
