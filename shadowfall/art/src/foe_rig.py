@@ -105,7 +105,7 @@ class Canvas:
     def sink(self, d):
         """Down into the earth by d: nothing shows under the ground."""
         old, self.s = self.s, pygame.Surface(self.s.get_size(), pygame.SRCALPHA)
-        self.s.blit(old, (0, d * SS), (0, 0, old.get_width(), int(self.o[1] - d * SS)))
+        self.s.blit(old, (0, d * SS), (0, 0, old.get_width(), int(self.o[1] + (0.6 - d) * SS)))
 
     def small(self, palette=False):
         w, h = self.cell
@@ -204,11 +204,14 @@ def walker(cv, kit, which, **pose):
             bow(cv, far[4], near[4], p["bow"])
         draw_arm(near, "fore")
     if p["heap"] > 0:
-        cv.part(kit["heap"], (0.0, 2.0), 0.0, size=p["heap"])
+        img, (px, py) = kit["heap"]
+        if p["body"]:                                 # its skull is still on its neck: only the rubble under it
+            y = img.get_height() // 2
+            img, py = img.subsurface((0, y, img.get_width(), img.get_height() - y)), py - y
+        cv.part((img, (px, py)), (0.0, 2.0), 0.0, size=p["heap"])
     for x, y, r in p["clods"]:
         cv.poly((74, 60, 48), [(x - r, y), (x - r * 0.3, y - r), (x + r, y - r * 0.4), (x + r * 0.6, y + r * 0.8), (x - r * 0.5, y + r * 0.9)])
-    if p["sink"]:
-        cv.sink(p["sink"])
+    cv.sink(p["sink"])
 
 
 def bow(cv, grip, hand, drawn):
@@ -219,7 +222,7 @@ def bow(cv, grip, hand, drawn):
     cv.stroke(LINE, limb_, 3.4)
     cv.stroke((122, 86, 52), limb_, 2.0)
     nock = hand if drawn > 0.05 else (x - b - 1.0, y)
-    cv.stroke((206, 194, 164), [limb_[0], nock, limb_[-1]], 0.7)
+    cv.stroke((206, 194, 164), [limb_[0], nock, limb_[-1]], 1.15)
     if drawn >= 0:
         cv.stroke(LINE, [nock, (x + 9, y)], 2.4)
         cv.stroke((190, 170, 130), [nock, (x + 9, y)], 1.1)
@@ -228,18 +231,18 @@ def bow(cv, grip, hand, drawn):
 
 # ---------------------------------------------------------------- a thing on eight legs
 
-FEMUR, TIBIA = 23.0, 29.0
-SADDLE = (0.0, -19.0)                   # where its two halves meet
+FEMUR, TIBIA = 20.0, 28.0
+SADDLE = (0.0, -22.0)                   # where its two halves meet
 HOLD = (15.0, 11.0, 6.0, 1.0)           # the four legs of a side leave the front half here (from the saddle)
-STAND = ((42.0, 0.0), (26.0, 0.0), (-19.0, 0.0), (-40.0, 0.0))
-SPREAD = 7.0                            # the far legs stand this far off the near ones
+STAND = ((44.0, 0.0), (25.0, 0.0), (-19.0, 0.0), (-42.0, 0.0))
+NARROW = ((34.5, 0.0), (15.0, 0.0), (-9.0, 0.0), (-31.0, 0.0))        # the far side stands between them: eight feet to count
 
 
 def spider(cv, kit, near=STAND, far=None, saddle=SADDLE, pitch=0.0, belly=0.0, bends=(1, 1, -1, -1), farbends=None,
            roof=False, spin=0.0, by=(0, 0), about=(0, -12), sink=0.0, size=1.0):
     """near, far: where the four feet of each side are, front to back. pitch: + lifts its front. belly: the back half's
     own turn. roof: hung upside down under the line its box's top is on. spin: the whole of it turned."""
-    far = far or [(x + (-SPREAD if i % 2 == 0 else SPREAD), y) for i, (x, y) in enumerate(near)]
+    far = far or NARROW
 
     def hung(q):
         t = turn(q, -pitch)
@@ -253,11 +256,11 @@ def spider(cv, kit, near=STAND, far=None, saddle=SADDLE, pitch=0.0, belly=0.0, b
         cv.part(kit["femur"], root, a1, dark, size)
     fb = farbends or bends
     for i in (3, 0, 2, 1):
-        leg(i, far[i], fb[i], 0.55, 2.0)
+        leg(i, far[i], fb[i], 0.5, 2.0)
     cv.part(kit["abdomen"], hung((0, 0)), pitch + belly)
-    cv.part(kit["thorax"], hung((0, 0)), pitch)
     for i in (3, 0, 2, 1):
-        leg(i, near[i], bends[i], 1.0, 0.0)
+        leg(i, near[i], bends[i], 0.88, 0.0)
+    cv.part(kit["thorax"], hung((0, 0)), pitch)                  # over its legs: they grow from under it
     if spin or by != (0, 0):
         cv.whole(spin, about, by)
     if roof:

@@ -72,7 +72,7 @@ def bone(m):
         walk.append(dict(stand, hip=(0, -36.4 + 1.2 * wave(i, 10, 2, 0.12)), lean=7 + 2 * wave(i, 10, 2), head=4 * wave(i, 10, 2, 0.2), near=(n[0], n[1], n[2]), far=(f[0] + 1, f[1], f[2]),
                          arm=(-20 * wave(i, 10, 1, 0.25), 18 - 14 * wave(i, 10, 1, 0.2)), off={"hand": (19 + wave(i, 10, 2), -37 + wave(i, 10, 2)), "bend": -1}))
     m.add("move", draw, walk, 12, True, travel=48.0)
-    kneel = dict(hip=(-3, -21), lean=4, head=2, near=(-19, -1, 62), far=(12, 0, 0), knees=(1, 1), off={"hand": (22, -30), "bend": -1})
+    kneel = dict(hip=(-3, -21), lean=4, head=2, near=(-19, -3, 62), far=(12, 0, 0), knees=(1, 1), off={"hand": (22, -30), "bend": -1})
     nock = dict(kneel, arm={"hand": (17, -30), "bend": -1}, bow=0.02)
     full = dict(kneel, hip=(-4, -21), lean=-3, head=3, arm={"hand": (0, -31), "bend": -1}, bow=1.0, eyes=1.0)
     m.add("tell", draw, keys(9, (0, stand), (3, nock), (4, dict(nock, eyes=0.2)), (8, full)) + [dict(full, eyes=0.7)], 8, False, hold=2)
@@ -98,24 +98,24 @@ def gait(i, n, stand, stride, lift, late):
 def spider(m):
     draw = "spider",
     S = rig.STAND
-    F = [(x + (-7 if i % 2 == 0 else 7), 0.0) for i, (x, _) in enumerate(S)]
+    F = rig.NARROW
     breathe = [0.7 * wave(i, 6) for i in range(6)]
-    m.add("idle", draw, [dict(saddle=(0, -18 + b), belly=2 * b) for b in breathe], 6, True)
-    m.add("move", draw, [dict(near=gait(i, 8, S, 6, 7, 0.0), far=gait(i, 8, F, 6, 7, 0.5), saddle=(0, -19 + 0.9 * wave(i, 8, 2)), belly=3 * wave(i, 8, 2)) for i in range(8)], 14, True, travel=24.0)
-    still = dict(near=S, far=tuple(F), saddle=(0.0, -15.0), pitch=0.0, belly=0.0, roof=True)
+    m.add("idle", draw, [dict(saddle=(0, -21 + b), belly=2 * b) for b in breathe], 6, True)
+    m.add("move", draw, [dict(near=gait(i, 8, S, 6, 7, 0.0), far=gait(i, 8, F, 6, 7, 0.5), saddle=(0, -22 + 0.9 * wave(i, 8, 2)), belly=3 * wave(i, 8, 2)) for i in range(8)], 14, True, travel=24.0)
+    still = dict(near=S, far=F, saddle=(0.0, -18.0), pitch=0.0, belly=0.0, roof=True)
     hang = []
     for i in range(8):                                                 # on the roof: it feels the air with one front leg
         up = max(0.0, math.sin((i - 2) / 4 * math.pi)) if 2 <= i <= 6 else 0.0
         near = ((S[0][0] - 3 * up, -13.0 * up),) + S[1:]
-        hang.append(dict(still, near=near, saddle=(0.0, -15.0 + 0.5 * wave(i, 8)), belly=1.5 * wave(i, 8)))
+        hang.append(dict(still, near=near, saddle=(0.0, -18.0 + 0.5 * wave(i, 8)), belly=1.5 * wave(i, 8)))
     m.add("hang", draw, hang, 6, True)
-    rear = dict(near=((30.0, -44.0), (37.0, -25.0), (-14.0, 0.0), (-34.0, 0.0)), far=((20.0, -48.0), (39.0, -34.0), (-9.0, 0.0), (-29.0, 0.0)), saddle=(-3.0, -18.0), pitch=34.0, belly=-14.0, roof=True)
-    m.add("tell", draw, keys(5, (0, still), (1, dict(still, saddle=(-2.0, -11.0), pitch=-6.0)), (4, rear)) + [dict(rear, pitch=37.0, near=((33.0, -46.0), (39.0, -23.0)) + rear["near"][2:]), dict(rear, pitch=32.0)], 14, False, hold=2)
+    rear = dict(near=((42.0, -50.0), (47.0, -27.0), (-15.0, 0.0), (-37.0, 0.0)), far=((27.0, -58.0), (47.0, -40.0), (-6.0, 0.0), (-27.0, 0.0)), saddle=(-4.0, -20.0), pitch=34.0, belly=-14.0, roof=True)
+    m.add("tell", draw, keys(5, (0, still), (1, dict(still, saddle=(-2.0, -11.0), pitch=-6.0)), (4, rear)) + [dict(rear, pitch=37.0, near=((45.0, -52.0), (49.0, -25.0)) + rear["near"][2:]), dict(rear, pitch=32.0)], 14, False, hold=2)
     # let go: nose down, all eight legs flung out behind it
     dive = dict(near=((30.0, 12.0), (12.0, 21.0), (-12.0, 21.0), (-31.0, 14.0)), far=((32.0, -30.0), (14.0, -41.0), (-8.0, -43.0), (-29.0, -36.0)), saddle=(0.0, -12.0), bends=(-1, -1, 1, 1), farbends=(1, 1, -1, -1), spin=90.0)
     m.add("drop", draw, [dive, dict(dive, near=((27.0, 14.0), (9.0, 22.0), (-15.0, 20.0), (-34.0, 11.0)), far=((29.0, -33.0), (11.0, -42.0), (-11.0, -42.0), (-32.0, -33.0)))], 14, True)
     flat = dict(near=((45.0, 0.0), (27.0, 0.0), (-22.0, 0.0), (-43.0, 0.0)), saddle=(0.0, -10.0))
-    m.add("land", draw, [flat, dict(flat, saddle=(0.0, -12.0)), dict(saddle=(0.0, -19.0)), dict(saddle=(0.0, -17.0))], 14, False)
+    m.add("land", draw, [flat, dict(flat, saddle=(0.0, -12.0)), dict(saddle=(0.0, -23.0)), dict(saddle=(0.0, -20.0))], 14, False)
     climb = []
     for i in range(8):                                                 # up its thread: the front legs haul it in, hand over hand
         a, b = wave(i, 8), wave(i, 8, 1, 0.5)
@@ -132,7 +132,7 @@ def spider(m):
     m.add("poof", draw, keys(9, (0, open_), (3, dict(half, spin=150.0, by=(0.0, -5.0))), (4, half), (7, shut), (8, shut)) + [dict(shut, sink=s) for s in (4, 10, 17, 23)], 13, False)
 
 
-SHEETS = {"foe_mud": ((128, 116), (62, 108), mud, "mud"), "foe_bone": ((112, 100), (54, 92), bone, "bone"), "foe_spider": ((128, 100), (64, 72), spider, "spider")}
+SHEETS = {"foe_mud": ((128, 116), (62, 108), mud, "mud"), "foe_bone": ((112, 100), (54, 92), bone, "bone"), "foe_spider": ((128, 112), (62, 72), spider, "spider")}
 
 
 class Maker:
