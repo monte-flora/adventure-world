@@ -242,7 +242,7 @@ func test_carved_words_and_a_second_pack() -> void:
 func test_every_letter_is_drawn() -> void:
 	var src := FileAccess.get_file_as_string("res://caves/v3_look.gd")
 	var by_node := {"-": "cave.brackets", "_": "cave.planks", "!": "cave.stones", "L": "cave.logs", "O": "cave.boulders", "R": "V3Props.Root",
-		"r": "cave.roots", "d": "cave.dams", "B": "cave.rubble", "N": "cave.niches", "w": "_level", "q": "cave.stubs", "#": "_plain_rock",
+		"r": "cave.roots", "g": "cave.caps", "b": "cave.roosts", "d": "cave.dams", "B": "cave.rubble", "N": "cave.niches", "w": "_level", "q": "cave.stubs", "#": "_plain_rock",
 		"z": "cave.monsters", "k": "cave.monsters", "c": "cave.monsters", "x": "cave.monsters"}
 	for ch in CaveTiles.V3:
 		if ch in ".SE,":
