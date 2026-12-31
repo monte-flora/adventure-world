@@ -77,7 +77,7 @@ static func swap(a: Dictionary) -> Dictionary:
 
 
 ## Which caves must be done before this Mine opens: the files (as the map knows them) that are not. The new file says
-## so (`opens after:`); whoever has finished it already keeps it open. (Its Stone in hand is no key: Maera gives you hers after one cave.) Nothing is shut where the old caves play.
+## so (`opens after:`); whoever has finished it already keeps it open. (Its Stone in hand is no key: in old saves Maera gave it after one cave.) Nothing is shut where the old caves play.
 static func shut_by(old_file: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	var f: String = swap({"file": old_file})["file"]
@@ -846,9 +846,6 @@ func _take(cell: Vector2i, ch: String) -> void:
 		guardian.stone_taken()
 	var at := cell_rect(cell).get_center()
 	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 8 if ch == "$" else 18, 50.0, 0.6, 2.0, 80.0)
-	if ch == "*" and level.setting("replaces") != "":
-		Game.flags["cave_done:" + level.setting("replaces")] = true      # a save moves between the old cave and this one
-		Game.save()
 	if ch == "T":
 		var n := packs.find(cell)
 		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))
@@ -864,6 +861,12 @@ func _attack() -> void:
 	if guardian and hero.attacking() and guardian.struck(hero.attack_rect()) and hero.attack_dir == Vector2i(0, 1) and "pogo" not in hero.attack_hits:
 		hero.attack_hits.append("pogo")
 		hero.pogo()
+	super()
+
+
+func win_treasure() -> void:
+	if level.setting("replaces") != "":
+		Game.flags["cave_done:" + level.setting("replaces")] = true      # a save moves between the old cave and this one
 	super()
 
 

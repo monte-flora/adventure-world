@@ -551,18 +551,24 @@ func _take(cell: Vector2i, ch: String) -> void:
 			if lava_rises and level.find("*").is_empty():
 				_start_lava()
 		"*":
-			var stone := stone_id()
-			if stone != "":
-				Game.take_stone(stone)
-			else:
-				Game.gold += DIAMOND_GOLD
-			Game.flags["cave_done:" + file] = true
-			Game.save()
+			win_treasure()
 			if lava_rises:
 				_start_lava()
 		"s":
 			Game.flags["sun_ore"] = int(Game.flags.get("sun_ore", 0)) + 1
 	Game.changed.emit()
+
+
+## The cave is beaten: its Light Stone (or gold), and it counts as done. The one place a cave gives a Stone: a guardian's
+## fight calls it too. The ability, the count, the gate and the memory all follow from Game.take_stone, once.
+func win_treasure() -> void:
+	var stone := stone_id()
+	if stone != "":
+		Game.take_stone(stone)
+	else:
+		Game.gold += DIAMOND_GOLD
+	Game.flags["cave_done:" + file] = true
+	Game.save()
 
 
 ## The treasure woke the lava: it waits a moment, then rises from the floor (never above the exit).

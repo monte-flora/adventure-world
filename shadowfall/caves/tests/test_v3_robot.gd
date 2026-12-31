@@ -24,6 +24,8 @@ func _log(bot: CaveRobot) -> String:
 
 func test_every_v3_cave_beaten_twice_without_a_scratch() -> void:
 	for f in Paths.level_files("v3"):
+		if "guardian_" in f:                           # a fight: GuardianBot's (test_guardian_vargoth.gd)
+			continue
 		for i in 2:                                    # the same every time (5 of 5 on 2026-12-31): twice shows a second visit works
 			var t := Engine.get_physics_frames()
 			var bot := await _run({"file": f})

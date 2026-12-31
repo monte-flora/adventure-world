@@ -80,7 +80,49 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			cellar.position = Vector2(104, 137) - anchor
 			cellar.use_parent_material = true
 			s.add_child(cellar)
+		if p.name == "mine_mouth" and _shut_mine(world, p.at):
+			var roots := MineRoots.new()
+			roots.position = Vector2(58, 61) - anchor        # the middle of its mouth
+			roots.use_parent_material = true
+			s.add_child(roots)
 	return out
+
+
+## Is this the mouth of a Mine that waits for others (CaveV3.shut_by)? Only lands with new caves have those.
+static func _shut_mine(world: WorldMap, at: Vector2) -> bool:
+	var c := Vector2i((at / LevelFile.TILE).floor())
+	return world.land(c) in CaveV3.NEW_LANDS and world.cave_of.has(c) and not CaveV3.shut_by(world.cave_of[c]).is_empty()
+
+
+## The living roots over a shut Mine, gone when it opens (the map is built anew after every cave). Painted, when its
+## picture is there (`mine_roots`, not in git); else drawn plainly.
+class MineRoots extends Node2D:
+	const BARK := [Color("4a3c30"), Color("6b5744"), Color("5a4838")]
+	const EDGE := Color("1a1412")
+
+	func _ready() -> void:
+		var tex := RealmProps.texture("mine_roots")
+		if tex:
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.use_parent_material = true
+			add_child(s)
+
+	func _draw() -> void:
+		if get_child_count() > 0:
+			return
+		draw_rect(Rect2(-20, -24, 40, 48), EDGE)
+		for i in 9:                                     # down, and leaning, one over the other
+			var x := -20.0 + i * 5.0
+			_root(PackedVector2Array([Vector2(x, -27), Vector2(x + 5.0 * sin(i * 2.0), -8), Vector2(x - 5.0 * sin(i * 3.0), 10), Vector2(x * 1.2, 27)]), i)
+		for i in 5:                                     # and across, from post to post
+			var y := -20.0 + i * 10.0
+			_root(PackedVector2Array([Vector2(-26, y + 4.0 * sin(i * 2.0)), Vector2(-6, y + 5), Vector2(8, y - 3), Vector2(26, y + 4.0 * cos(i * 3.0))]), i + 1)
+
+	func _root(pts: PackedVector2Array, i: int) -> void:
+		draw_polyline(pts, EDGE, 6.0)
+		draw_polyline(pts, BARK[i % 3], 4.0)
+		draw_polyline(pts, BARK[i % 3].lightened(0.15), 1.0)
 
 
 ## The hatch to Tollan's cellar, under his window: two shut boards; open, with steps down, once The Root Cellars is done.

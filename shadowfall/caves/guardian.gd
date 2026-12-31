@@ -48,7 +48,8 @@ static func flag(what: String, who: String) -> String:
 
 
 ## The hall that waits behind this cave's Stone, or "". Whoever has finished the cave, before there were guardians too,
-## takes the Stone as ever. (Holding the Stone is not enough: Warden Maera gives hers after the first cave.)
+## takes the Stone as ever. (Holding the Stone is not enough: Maera
+## used to give hers after the first cave, and those saves should meet him too.)
 static func waits(c: CaveV3) -> String:
 	var who := c.level.setting("guardian")
 	if who == "" or c.guardian or not Scenes.args.get("foes", true) or not Scenes.args.get("guardian", true):

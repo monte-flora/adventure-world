@@ -139,7 +139,9 @@ func _story_cards() -> void:
 func _all_cave_files() -> PackedStringArray:
 	var out := PackedStringArray()
 	for d in ["stone", "caves", "secret", "shadow", "castle", "v3"]:
-		out.append_array(Paths.level_files(d))
+		for f in Paths.level_files(d):
+			if "guardian_" not in f:              # a fight, not a cave: GuardianBot plays it
+				out.append(f)
 	return out
 
 
@@ -304,7 +306,7 @@ func _new_area(file: String, land: String, kind: String) -> Dictionary:
 
 func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 	if Scenes.current != "cave" or Scenes.screen == null or Scenes.screen.get("file") != file:
-		var args := {"file": file}
+		var args := {"file": file, "guardian": false}
 		if mine.x >= 0:
 			args["mine"] = mine
 			args["realm"] = "nightfall" if file.begins_with("shadow/") else "light"

@@ -58,15 +58,41 @@
      },
      {
       "if": [
-       "quest_step:main_home:1"
+       "quest_active:main_home",
+       "stone:dawn"
       ],
       "say": [
        "You came back. Most don't, the first time.",
-       "Then this is yours. The Dawnstone, first of the seven. Hold it high and the dark will remember what it fears.",
+       "The Dawnstone, first of the seven. Hold it high and the dark will remember what it fears.",
        "Go north to the Weepingwold. Old Mother Wenna has kept the second secret longer than I have been alive."
       ],
       "do": [
        "finish_quest:main_home"
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:1",
+       "flag:cave_done:caves/02_the_vine_garden.txt"
+      ],
+      "say": [
+       "You walked out. Now the Vigil, west of here. What I keep is in its last chamber."
+      ],
+      "do": [
+       "advance_quest:main_home"
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:1"
+      ],
+      "say": [
+       "You walked out. Now the Root Cellars, north-west. Then the Vigil. What I keep is down there."
+      ],
+      "do": [
+       "advance_quest:main_home"
       ],
       "next": "menu"
      },
@@ -89,6 +115,24 @@
       ],
       "say": [
        "Seven. I kept one of them twenty years and never once felt I owned it. Go, before I say something."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:2"
+      ],
+      "say": [
+       "The Root Cellars, {hero}, north-west of here. Then the Vigil."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:3"
+      ],
+      "say": [
+       "The Vigil, {hero}, west of here. What I keep is in its last chamber."
       ],
       "next": "menu"
      },
@@ -1213,18 +1257,6 @@
      },
      {
       "if": [
-       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
-       "not:flag:well_tollan"
-      ],
-      "say": [
-       "Water in the well. I'd stopped letting the bucket down."
-      ],
-      "do": [
-       "set_flag:well_tollan"
-      ]
-     },
-     {
-      "if": [
        "flag:cave_done:caves/02_the_vine_garden.txt",
        "not:flag:cellar_tollan"
       ],
@@ -1233,6 +1265,18 @@
       ],
       "do": [
        "set_flag:cellar_tollan"
+      ]
+     },
+     {
+      "if": [
+       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
+       "not:flag:well_tollan"
+      ],
+      "say": [
+       "Water in the well. I'd stopped letting the bucket down."
+      ],
+      "do": [
+       "set_flag:well_tollan"
       ]
      },
      {
