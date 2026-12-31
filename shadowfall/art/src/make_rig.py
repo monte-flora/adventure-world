@@ -16,12 +16,19 @@ def wave(i, n, k=1.0, off=0.0):
     return math.sin((i / n + off) * math.tau * k)
 
 
+def up(x, y, pitch):
+    """A lifted foot, said by its ankle: the shin goes there, the boot turns with it (90: toes down, more: sole up)."""
+    a = rig.turn((-6.0, -rig.FOOT), pitch)
+    return x - 6.0 - a[0], y - a[1], pitch
+
+
 # x, lift, pitch of one foot over a stride. The first steps stand on the ground and go back evenly: that is the travel.
-RUN = ((13, 0, 0), (-2, 0, 0), (-17, 0, 28), (-21, -9, 60), (-15, -13, 70), (0, -13, 35), (12, -9, 5), (18, -4, -12))
+# Then the shin swings up behind him, the whole boot in sight, and through under the hip.
+RUN = ((13, 0, 0), (-2, 0, 0), (-17, 0, 28), up(-16, -13, 74), up(-22, -19, 112), up(-13, -18, 88), up(7, -13, 20), (18, -4, -12))
 RUN_TRAVEL = 15.0
-WALK = ((12, 0, -8), (4, 0, 0), (-4, 0, 0), (-12, 0, 24), (-13, -5, 42), (-4, -7, 30), (6, -6, 5), (12, -3, -12))
+WALK = ((12, 0, -8), (4, 0, 0), (-4, 0, 0), (-12, 0, 24), up(-18, -10, 62), up(-11, -12, 56), up(3, -10, 18), (12, -3, -12))
 WALK_TRAVEL = 8.0
-MAP_WALK = ((13, 0, -6), (0, 0, 0), (-13, 0, 24), (-16, -3, 44), (-9, -6, 38), (1, -6, 18), (9, -4, 0), (14, -2, -10))
+MAP_WALK = ((13, 0, -6), (0, 0, 0), (-13, 0, 24), up(-20, -9, 60), up(-15, -12, 66), up(-4, -11, 38), up(7, -8, 8), (14, -2, -10))
 MAP_TRAVEL = 13.0               # on the map he covers 5.5 squares a second: a longer step than the cave's slow walk
 
 
@@ -63,24 +70,20 @@ def walk(gait=WALK, **more):
 
 
 # the swing: two frames of wind-up (in front of the face, blade up), three that cut, three to come back
-CUT = (((13, -60), 150, None), ((15, -69), 168, None), ((22, -62), 128, (172, 128)), ((27, -48), 88, (160, 88)), ((24, -34), 54, (128, 54)),
-       ((22, -30), 44, (80, 44)), ((19, -30), 46, None), ((12, -33), 58, None))
-RISE = (((15, -36), 72, None), ((17, -38), 84, None), ((22, -54), 122, (70, 122)), ((15, -72), 158, (90, 158)), ((9, -78), 176, (125, 176)),
-        ((9, -77), 174, (150, 174)), ((13, -70), 160, None), ((14, -52), 125, None))
+CUT = (((13, -60), 150), ((15, -69), 168), ((22, -62), 128), ((27, -48), 88), ((24, -34), 54), ((22, -30), 44), ((19, -30), 46), ((12, -33), 58))
+RISE = (((15, -36), 72), ((17, -38), 84), ((22, -54), 122), ((15, -72), 158), ((9, -78), 176), ((9, -77), 174), ((13, -70), 160), ((14, -52), 125))
 LUNGE = ((-1, -29.5, -3), (-1, -29.5, -5), (2, -27.5, 6), (4, -26, 13), (5, -25.5, 18), (5, -25.5, 19), (3, -26.5, 13), (1, -29, 5))
 FAR = ((8, 0, 0), (8, -2, -8), (14, -1, -6), (17, 0, 0), (17, 0, 0), (17, 0, 0), (15, 0, 0), (10, 0, 0))
 
 
 def swing(table, gold, air=False, up=False):
     out = []
-    for i, (hand, ang, trail) in enumerate(table):
+    for i, (hand, ang) in enumerate(table):
         x, y, lean = LUNGE[i]
         p = dict(hip=(x, y), lean=lean if not up else lean * 0.3, near=(-9, 0, 0 if i < 2 else 22), far=FAR[i], sword=ang, gold=gold, arm={"hand": hand, "bend": -1},
                  off=(-20 - lean, 25), cloak=(-14 - lean, -22 - lean, -28 - lean, -30 - lean), swing=-lean)
         if air:
             p.update(hip=(0, -33), near=(-9, -7, 48), far=(9, -11, 8), lean=lean * 0.7, cloak=(-24, -42, -56, -66))
-        if trail:
-            p["trail"] = trail[0] - trail[1]
         out.append(p)
     return out
 
@@ -97,12 +100,12 @@ def side_moves(wall):
                   dict(hip=(0, -32), lean=5, near=(-7, -6, 36), far=(9, -10, 0), arm=(-42, 5), off=(62, 100), cloak=(-32, -58, -74, -84), swing=16)], 10, False)
     m["fall"] = ([dict(hip=(0, -33), lean=2 + k, near=(-8, -4, 34), far=(8, -7, 4), arm=(-62 - 6 * k, -30), off=(82 + 6 * k, 125), cloak=(-55, -100 - 6 * k, -128, -138 + 14 * k),
                        swing=22 - 6 * k) for k in (0, 1)], 8, True)
-    m["land"] = ([dict(hip=(-3, -18), lean=34, head=4, near=(-9, 0, 20), far=(7, 0, 0), arm={"hand": (13, -4), "bend": -1}, off=(20, 70), cloak=(-30, -34, -48, -70), swing=20),
+    m["land"] = ([dict(hip=(-3, -18), lean=34, head=4, near=up(-23, -8, 88), far=(8, 0, 0), arm={"hand": (13, -4), "bend": -1}, off=(20, 70), cloak=(-30, -34, -48, -70), swing=20),
                   dict(hip=(-1, -24), lean=18, near=(-7, 0, 0), far=(6, 0, 0), arm=(-10, 30), off=(12, 50), cloak=(-14, -16, -20, -26), swing=-8)], 12, False)
     # a jump under a low roof: knees up under him, the lower the roof the smaller
-    m["tuck"] = ([dict(hip=(-4, -27), lean=20, head=0, near=(-9, -1, 40), far=(8, -5, 4), arm=(-30, 15), off=(45, 105), cloak=(-22, -34, -44, -50), swing=0),
-                  dict(hip=(-6, -20), lean=34, head=0, near=(-10, 0, 40), far=(7, -3, 4), arm=(-20, 35), off=(35, 95), cloak=(-34, -44, -54, -60), swing=-10),
-                  dict(hip=(-9, -13), lean=54, head=-8, near=(-13, 0, 40), far=(5, -1, 4), arm=(5, 60), off=(25, 85), cloak=(-52, -58, -64, -66), swing=-30, headoff=(-2, 0))], 8, True)
+    m["tuck"] = ([dict(hip=(-4, -27), lean=20, head=0, near=up(-19, -11, 82), far=(8, -5, 4), arm=(-30, 15), off=(45, 105), cloak=(-22, -34, -44, -50), swing=0),
+                  dict(hip=(-6, -20), lean=34, head=0, near=up(-22, -9, 92), far=(7, -3, 4), arm=(-20, 35), off=(35, 95), cloak=(-34, -44, -54, -60), swing=-10),
+                  dict(hip=(-9, -13), lean=54, head=-8, near=up(-29, -6, 98), far=(7, -1, 4), arm=(5, 60), off=(25, 85), cloak=(-52, -58, -64, -66), swing=-30, headoff=(-2, 0))], 8, True)
     for gold in (False, True):
         tag = "_sunfang" if gold else ""
         m["attack" + tag] = (swing(CUT, gold), 28, False)
@@ -111,7 +114,7 @@ def side_moves(wall):
         m["pogo" + tag] = (pogo(gold), 12, True)
     m["wall_slide"] = ([dict(hip=(wall - 17, -32 + k * 0.6), lean=3, head=-4, near=(wall - 3, -3, -38), far=(wall - 1, -15, -46), arm={"hand": (wall - 1, -56 + k * 0.6), "bend": -1},
                              off={"hand": (wall, -76), "bend": -1}, cloak=(-14, -30 - 4 * k, -42, -50 + 8 * k), swing=8 - 6 * k) for k in (0, 1)], 6, True)
-    m["dash"] = ([dict(hip=(-2 + k, -24), lean=46, head=-22, near=(-24, -4, 62), far=(15, -4 + k, -6), arm=(-66, -40), off=(-52, -26),
+    m["dash"] = ([dict(hip=(-2 + k, -24), lean=46, head=-22, near=up(-26, -13, 102), far=(15, -4 + k, -6), arm=(-66, -40), off=(-52, -26),
                        cloak=(-66, -80 + 4 * k, -88 - 4 * k, -86 + 6 * k), swing=-55) for k in range(3)], 14, False)
     m["swim"] = ([dict(hip=(-12, -19), lean=74, head=-42, near=(-49, -17 + 5 * wave(i, 8, 2), 165), far=(-49, -17 - 5 * wave(i, 8, 2), 165), arm=(165 - 45 * i, 175 - 45 * i),
                        off=(345 - 45 * i, 355 - 45 * i), cloak=(-72, -84 + 6 * wave(i, 8), -88, -84 - 8 * wave(i, 8)), swing=-60 + 6 * wave(i, 8)) for i in range(8)], 10, True)
@@ -149,7 +152,7 @@ PULL = [dict(hip=(-6, -34), lean=1, head=-14, near=(5, -3, 18), far=(8, -12, -20
         dict(hip=(-5, -33), lean=7, head=-6, near=(4, -5, 24), far=(8, -15, -10), off={"hand": (18, -64), "bend": -1}, arm={"hand": (15, -63), "bend": -1}, cloak=(-8, -8, -10, -12), swing=-6),
         dict(hip=(-5, -32), lean=20, head=-4, near=(1, -7, 24), far=(4, -18, 10), off={"hand": (22, -48), "bend": -1}, arm={"hand": (17, -47), "bend": -1}, cloak=(-14, -14, -18, -22), swing=-14),
         dict(hip=(-2, -36), lean=44, head=-14, near=(-10, -9, 40), far=(13, -28, 0), off={"hand": (28, -30), "bend": -1}, arm={"hand": (18, -30), "bend": -1}, cloak=(-30, -28, -26, -26), swing=-30),
-        dict(hip=(-3, -19), lean=44, head=-12, near=(-9, 0, 40), far=(9, 0, 0), off={"hand": (22, -3), "bend": -1}, arm={"hand": (14, -3), "bend": -1}, cloak=(-34, -36, -44, -54), swing=-10),
+        dict(hip=(-3, -19), lean=44, head=-12, near=up(-22, -8, 88), far=(9, 0, 0), off={"hand": (22, -3), "bend": -1}, arm={"hand": (14, -3), "bend": -1}, cloak=(-34, -36, -44, -54), swing=-10),
         dict(hip=(-1, -25), lean=20, near=(-6, 0, 10), far=(6, 0, 0), arm=(-2, 34), off=(10, 40), cloak=(-16, -20, -26, -30), swing=8),
         dict(hip=(0, -30), lean=3, near=(-5, 0, 0), far=(4, 0, 0), arm=(-6, 10), off=(8, 22), cloak=(-7, -10, -12, -12), swing=3)]
 
@@ -214,12 +217,10 @@ class Maker:
         cells, infos = [], []
         for p in poses:
             p = dict(p)
-            white, back = p.pop("white", False), p.pop("trail", None)
+            white = p.pop("white", False)
             cv = rig.Canvas(self.cell, self.origin, self.s)
             infos.append(view(cv, self.kit, **p))
             cells.append(cv.small(self.palette, white))
-            if back:
-                rig.trail(cv, cells[-1], infos[-1]["blade"][0], p["sword"], back, p["gold"], self.palette)
         self.sh.add(name, cells, fps, loop)
         record(self.extra, name, infos, self.s)
 
@@ -281,7 +282,7 @@ def map_sheet(kits, palette):
                           tilt=(3, 4, 1, -2, -3, -3, -2, 0)[i]))
         m.add("attack_down" + tag, rig.front, d, 28, False)
         m.add("attack_up" + tag, rig.back, u, 28, False)
-        m.add("attack_side" + tag, rig.side, [dict(p, trail=None, **HELD) for p in swing(CUT, gold)], 28, False)
+        m.add("attack_side" + tag, rig.side, [dict(p, **HELD) for p in swing(CUT, gold)], 28, False)
     ball = dict(hip=(-9, -20), lean=86, head=22, headoff=(-13, -4), near=(4, -8, 30), far=(8, -10, 20), arm={"hand": (10, -10), "bend": -1}, off={"hand": (13, -12), "bend": -1},
                 cloak=(-78, -60, -10, 40), sheath=False, swing=-60)
     for d in ("down", "up", "side"):
