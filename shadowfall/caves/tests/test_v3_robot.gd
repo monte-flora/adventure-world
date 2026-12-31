@@ -148,34 +148,38 @@ func test_the_risers_roots_as_rock_stop_at_the_west_bell() -> void:
 	_stops("the riser's roots made rock", await _run(_square(_box(27, 28, 49, 50), "#")), 28, 80, 33, 62)
 
 
+## (He reaches the last bank, then goes back as far as the camp to look for another way.)
 func test_the_last_roots_as_rock_stop_at_the_last_bank() -> void:
-	_stops("the chimney's roots made rock", await _run(_square(_box(23, 24, 40, 41), "#")), 5, 22, 33, 46)
+	var bot := await _run(_square(_box(23, 24, 40, 41), "#"))
+	_stops("the chimney's roots made rock", bot, 5, 80, 33, 62)
+	check(not bot._has("*"), "with the lode in hand")
 
 
-## Down the chimney first, from the pool above (the user, 2026-12-31): over the wall by its roots, to the lode from behind,
-## and out again. The walls are never a trap: from either side he gets on, or back.
-func test_the_deep_can_be_walked_backwards() -> void:
-	Game.max_hearts = 5
-	Game.hearts = 5
+## The roots under water (the user, 2026-12-31: a lantern down there is weird): it can't be raised in a dive, and they let go
+## by themselves once the light is taken. Until then the chimney is shut from above: he is never let in at the back.
+func test_the_drowned_roots_let_go_when_the_light_is_taken() -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
-	await physics_frames(2)
-	var h: HeroSide = Scenes.screen.hero
-	h.position = Scenes.screen._cell_spot(Vector2i(19, 40))
-	await physics_frames(20)
+	await physics_frames(3)
 	var cave: CaveV3 = Scenes.screen
-	var plug := _box(23, 24, 36, 37)                 # until he has the lode, or the robot goes up and round by the front
-	for c in plug:
-		cave.set_letter(c, "#")
-	var bot := CaveRobot.new(cave)
-	var unplug := func():
-		if is_instance_valid(bot.cave) and not bot._has("*") and bot.cave.letter(plug[0]) == "#":
-			for c in plug:
-				bot.cave.set_letter(c, ".")
-	get_tree().physics_frame.connect(unplug)
-	var ok := await bot.run(self)
-	get_tree().physics_frame.disconnect(unplug)
-	check(ok, "from the last bank: the lode and out\n" + _log(bot))
-	check_eq(Game.hearts, 5, "and no heart lost")
+	var h: HeroSide = cave.hero
+	h.position = cave._cell_spot(Vector2i(23, 38))
+	h.diving = true
+	h.tool_held = true
+	h.set_meta("test", true)
+	for i in 90:
+		h.tool_held = true
+		h.iy = 1.0
+		await physics_frames(1)
+	check(h.diving, "he is under water")
+	check_eq(h.raised, 0.0, "no lantern goes up under water")
+	var wet := cave.roots.filter(func(r): return cave.drowned(r))
+	check_eq(wet.size(), 2, "the riser and the chimney")
+	check(wet.all(func(r): return cave.letter(r.cells[0]) == "r" and r.open == 0.0), "both shut before")
+	cave.set_letter(cave.level.find("*")[0], ".")
+	await physics_frames(CaveV3.ROOT_OPEN + 5)
+	check(wet.all(func(r): return cave.letter(r.cells[0]) == "."), "both let go")
+	await physics_frames(CaveV3.ROOT_DARK + CaveV3.ROOT_CREEP + 10)
+	check(wet.all(func(r): return cave.letter(r.cells[0]) == "."), "and stay open in the dark")
 
 
 ## From wherever he can stand, float or hang, once the lode is his: a way out (roots drawn back, the water up, a stub in each pit).

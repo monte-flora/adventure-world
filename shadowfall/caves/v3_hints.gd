@@ -91,7 +91,7 @@ func wanted() -> String:
 		if in_bell() and learned("dive") and not learned("air"):
 			return "air"
 		return "" if learned("dive") and _idle < LOST else "dive"
-	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and _near(r.cells, "lantern")):
+	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and not cave.drowned(r) and _near(r.cells, "lantern")):
 		return "lantern"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"

@@ -27,6 +27,7 @@ const LOOK_DOWN := 2.0 * 32.0
 var brackets: Array = []
 var stones: Array = []
 var logs: Array = []
+var _lodes: Array = []                           # where the lode was when he came in
 var roots: Array = []                            # {cells, open 0..1, dark}
 var niches := {}                                 # Vector2i -> lit?
 var dams: Array = []                             # {cells, hits, t}
@@ -133,6 +134,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 
 
 func _find_things() -> void:
+	_lodes = level.find("*")
 	var seen := {}
 	for r in level.height:
 		for c in level.width:
@@ -471,8 +473,19 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 	return true
 
 
+## Roots under water: no lantern burns down there. They let go for good once the cave's light is taken.
+func drowned(r: Dictionary) -> bool:
+	return water.has(r.cells[0])
+
+
 func _tick_roots() -> void:
 	for r in roots:
+		if drowned(r):
+			if not _lodes.any(func(c): return letter(c) == "*"):
+				r.open = minf(1.0, r.open + 1.0 / ROOT_OPEN)
+				if r.open >= 1.0:
+					_root_letters(r, ".")
+			continue
 		if r.cells.any(func(c): return lit(c + Vector2i.UP if V3Light.is_floor(r.cells) else c)):      # a floor: light along its top
 			r.dark = 0
 			r.open = minf(1.0, r.open + 1.0 / ROOT_OPEN)

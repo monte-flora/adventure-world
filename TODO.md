@@ -74,6 +74,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 The mud dead looked torn: a rim drawn 4 pixels off when they face left, and two of them in one spot.
   - [x] 2026-12-31 The map says which key talks ("[CIRCLE] Talk"), until the first talk (asked 2026-12-31).
   - [x] 2026-12-31 Talk boxes say "Press X to continue", bottom right, once the words are all there (asked 2026-12-31). The PS5 cross button is called X everywhere.
+  - [x] 2026-12-31 Taproot: no lantern under water; the roots down there let go by themselves once the light is taken (asked 2026-12-31).
+  - [~] Emberhold: the town fire bigger, and solid (asked 2026-12-31).
   - [~] Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
   - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).
 

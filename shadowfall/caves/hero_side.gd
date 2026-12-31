@@ -495,9 +495,9 @@ func _slowed() -> float:
 	return (0.0 if crouch > 0 else 1.0) * lerpf(1.0, 0.5, raised) * (cave.wade(self) if cave and cave.has_method("wade") else 1.0)
 
 
-## v3: hold tool and the lantern goes up, on your feet or in a dive; its light then reaches further and moves things (cave_v3.gd).
+## v3: hold tool and the lantern goes up, on your feet, never under water; its light then reaches further and moves things (cave_v3.gd).
 func _raise_step() -> void:
-	tool_t = tool_t + 1 if tool_held and hurt_lock == 0 and state == NORMAL and (is_on_floor() or diving) else 0
+	tool_t = tool_t + 1 if tool_held and hurt_lock == 0 and state == NORMAL and is_on_floor() and not diving else 0
 	if tool_t > RAISE_WAIT:
 		raised = minf(1.0, raised + 1.0 / RAISE_GROW)
 	else:
