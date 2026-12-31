@@ -59,8 +59,14 @@ func _root(c: Vector2i) -> bool:
 ## Can you land here? Remembered while one route is planned (the planner asks many times).
 func lands(c: Vector2i) -> bool:
 	if not _lands.has(c):
-		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN)
+		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN) and not _stone_in_a_door(c)
 	return _lands[c]
+
+
+## On a stone that lies in a low door there is no room for him.
+func _stone_in_a_door(c: Vector2i) -> bool:
+	var stone: bool = _if[c + Vector2i.DOWN] == "O" if _if.has(c + Vector2i.DOWN) else cave.boulder_at(c + Vector2i.DOWN) != null
+	return stone and cave.solid(cave.letter(c + Vector2i.UP))
 
 
 ## On the roots: the square of them that holds you (your middle, or your hands).
@@ -105,6 +111,10 @@ func moves(c: Vector2i) -> Array:
 	for dy in range(-4, lift + 1):                  # up 2, or 3 across on the level, 4 down
 		var far := 4 if dy == 0 else (3 if dy > 0 else (4 if dy == -1 else 5))
 		if not stands:
+			far = mini(far, 2)
+		if cave.solid(cave.letter(c + Vector2i(0, -2))):      # in a low door the roof stops a jump: walk out of it
+			far = mini(far, 1)
+		elif cave.solid(cave.letter(c + Vector2i(0, -3))):   # and under a low roof it is short
 			far = mini(far, 2)
 		for dx in range(-far, far + 1):
 			var t := c + Vector2i(dx, -dy)
@@ -694,7 +704,7 @@ func _light_through(r: Dictionary) -> void:
 ## beside, each way, at every square it could leave it, and over an edge down to where it would come to rest.
 func plan_push(ways: Dictionary) -> Dictionary:
 	var best := {}
-	var most := 8                                   # squares: less than this is only the stone's own shadow
+	var most := 5                                   # squares: less than this is only the stone's own shadow
 	for b in cave.boulders:
 		var at := cave.cell_of(b.position)
 		for d in [-1, 1]:
@@ -757,6 +767,7 @@ func _push(p: Dictionary) -> void:
 	var last := b.position.x
 	var still := 0
 	for i in 900:
+		await bot._on_guard()
 		h.ix = float(p.dir)
 		await bot._frames()
 		if bot._done() or not is_instance_valid(b) or b.falling() or (want - b.position.x) * p.dir <= 0.5:

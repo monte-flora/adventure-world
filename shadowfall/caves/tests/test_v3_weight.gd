@@ -248,3 +248,40 @@ func test_every_letter_is_drawn() -> void:
 		if ch in ".SE,":
 			continue
 		check(by_node.get(ch, "runs(\"%s\")" % ch) in src, "%s is drawn" % ch)
+
+
+# ---------------------------------------------------------------- a stone in a low door (2 high)
+
+const DOOR := "##############\n#....#########\n#....#########\n#............#\n#.S.O........#\n########.....#\n########.....#\n########.....#\n##############"
+
+
+## The Root Cellars' shut stores: he rolls it in, crawls after it, and it falls out of the far end.
+func test_a_stone_is_pushed_through_a_low_door() -> void:
+	var h := await _open(DOOR)
+	_put(h, 3, 4)
+	var b: V3Props.Boulder = _cave().boulders[0]
+	h.ix = 1.0
+	for i in 200:
+		await physics_frames(1)
+		if b.falling():
+			break
+	h.ix = 0.0
+	check(b.falling(), "it rolls through the door (stone %s, he %s)" % [b.position / T, h.position / T])
+	await physics_frames(60)
+	check(_cave().boulder_at(Vector2i(8, 7)) == b, "and lies under it (%s)" % (b.position / T))
+	check_eq(Game.hearts, Game.max_hearts, "no heart lost")
+
+
+func test_a_stone_in_a_low_door_is_not_jumped() -> void:
+	for late in 8:
+		var h := await _open(DOOR)
+		_cave().boulders[0].position.x = 5.5 * T
+		_put(h, 3, 4)
+		await physics_frames(3)
+		h.ix = 0.2
+		await physics_frames(late)
+		h.jump_pressed = true
+		h.jump_held = true
+		h.ix = 1.0
+		await physics_frames(60)
+		check(h.position.x < 5.0 * T, "he stays behind it (%s)" % (h.position / T))

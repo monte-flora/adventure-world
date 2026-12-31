@@ -49,6 +49,11 @@ func do_move(kind: String, t: Vector2i) -> void:
 	await super(kind, t)
 
 
+## In the middle of a long push too.
+func _on_guard() -> void:
+	await _defend()
+
+
 func route(goals: Array) -> Array:
 	_planned_at = here()
 	return super(goals)

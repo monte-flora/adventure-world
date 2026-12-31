@@ -689,6 +689,16 @@ func pounded(h: HeroSide) -> void:
 				_clear_rubble(b)
 
 
+## A boulder stops arrows: behind it you are safe.
+func arrow_moved(a) -> void:
+	for b in boulders:
+		if b.rect().intersects(a.rect()):
+			juice.dust(a.position, 3)
+			a.queue_free()
+			return
+	super(a)
+
+
 func boulder_landed(b: V3Props.Boulder, fell: float) -> void:
 	var under := cell_of(b.position)
 	if letter(under) == "^":
