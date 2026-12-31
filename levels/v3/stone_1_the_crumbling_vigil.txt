@@ -3,6 +3,7 @@ kit: workings
 name: The Crumbling Vigil
 land: emberhold
 stone: dawn
+guardian: vargoth
 dark: yes
 replaces: stone/1_the_crumbling_vigil.txt
 opens after: caves/01_the_easy_moss_cave.txt, caves/02_the_vine_garden.txt

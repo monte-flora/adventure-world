@@ -16,6 +16,7 @@ class Cap extends RefCounted:
 	var cave
 	var cell := Vector2i.ZERO
 	var left := 0
+	var kept := false                              # it burns for good (a guardian's hall, afterwards)
 	var pool: LightPool
 
 	func _init(c, at: Vector2i) -> void:
@@ -31,7 +32,7 @@ class Cap extends RefCounted:
 
 	func tick() -> void:
 		var was := left
-		left = BURN + FADE if cave.lit_by(cell, cave.lamps()) else maxi(0, left - 1)
+		left = BURN + FADE if kept or cave.lit_by(cell, cave.lamps()) else maxi(0, left - 1)
 		if was == 0 and left > 0:
 			Juice.burst(cave, cave.cell_rect(cell).get_center(), GLOW, 9, 26.0, 0.9, 2.0, -20.0)
 			pool = cave.light.add_crystal(cave, cave.cell_rect(cell).get_center(), POOL)
@@ -54,7 +55,7 @@ class Roost extends RefCounted:
 	const SHOVE := 4.0                             # tiles
 	const BACK := 480
 	const FLOCK := Vector2(64, 44)
-	enum {ASLEEP, STIR, FLY, GONE}
+	enum {ASLEEP, STIR, FLY, GONE, LEFT}
 	var cave
 	var cell := Vector2i.ZERO
 	var state := ASLEEP
@@ -75,6 +76,12 @@ class Roost extends RefCounted:
 	func wake() -> void:
 		if state == ASLEEP:
 			state = STIR
+			t = 0
+
+	## Out through the roof, for good.
+	func leave() -> void:
+		if state != LEFT:
+			state = LEFT
 			t = 0
 
 	func sleep() -> void:
@@ -192,6 +199,11 @@ static func draw_roost(look: V3Look, ci: CanvasItem, b: Roost, alpha: float) -> 
 				ci.draw_rect(Rect2(q + Vector2(4, 0), Vector2(1.5, 1.5)), Color(look.BONE, a))
 				if b.t > 14 and i < 4:
 					_bat(ci, q + Vector2(0, 6), sin(look.clock * 0.9 + i), 7.0, Color(look.ramp[1], a))
+	elif b.state == Roost.LEFT and b.t < 90:         # up and away
+		for i in 18:
+			var key := Vector2i(i, b.cell.x)
+			var p := b.at() + Vector2((V3Look.rnd(key) - 0.2) * b.t * 5.0 + 40.0, -b.t * (3.0 + 2.0 * V3Look.rnd(key, 1)) + sin(look.clock * 0.35 + i * 1.9) * 6.0)
+			_bat(ci, p, sin(look.clock * 0.8 + i * 2.1), 7.0 + 5.0 * V3Look.rnd(key, 2), Color(look.ramp[1], alpha))
 	elif b.state == Roost.FLY:
 		for i in 18:
 			var key := Vector2i(i, b.cell.x)

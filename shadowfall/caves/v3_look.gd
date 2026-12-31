@@ -902,6 +902,8 @@ func _draw_rim() -> void:
 		var a := RIM * GloomLight.dark_share(xf * (b.pos if b.state == V3Light.Roost.FLY else b.at()), pools)
 		if a > 0.02:
 			V3Light.draw_roost(self, rim, b, a * 0.6)
+	if cave.guardian:
+		cave.guardian.draw_rim(rim, GloomLight.dark_share(xf * cave.guardian.position, pools))
 	for s in cave.stones:
 		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
 		if a > 0.02:

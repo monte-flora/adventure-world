@@ -44,6 +44,8 @@ var thin: Array = []                             # patches of thin floor (t)
 var rubble: Array = []                           # {cells, hits}
 var caps: Array = []                             # glow caps (g) and sleeping bats (b): v3_light.gd
 var roosts: Array = []
+var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
+var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var look: V3Look
 var down_t := 0
 var ahead := 0.0
@@ -113,6 +115,15 @@ func build(lf: LevelFile, from_file := "") -> void:
 	_find_things()
 	look = V3Look.new()
 	look.setup(self)
+	if guardian:
+		add_child(guardian)
+		move_child(guardian, hero.get_index())
+		guardian.reset()
+	elif Guardian.waits(self) != "" and Game.flags.get(Guardian.flag("_met", lf.setting("guardian")), false):
+		var last: Vector2i = niches.keys().reduce(func(a, b): return a if a.x > b.x else b)
+		light_niche(last)                             # you know the way: you start at the last niche
+		hero.position = checkpoint
+		hero.safe_spot = checkpoint
 
 
 func _find_things() -> void:
@@ -171,6 +182,9 @@ func _find_things() -> void:
 					caps.append(V3Light.Cap.new(self, cell))
 				"b":
 					roosts.append(V3Light.Roost.new(self, cell))
+				"G":
+					guardian = Guardian.make(self, cell)
+					set_letter(cell, ".")
 				"s":
 					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
@@ -683,6 +697,10 @@ func rewind() -> void:
 		b.mend()
 	for b in roosts:
 		b.sleep()
+	if guardian:
+		for c in caps:
+			c.left = 0
+		guardian.reset()
 	for r in level.height:
 		for c in level.width:
 			var cell := Vector2i(c, r)
@@ -714,6 +732,14 @@ func rewind() -> void:
 	cam.reset_smoothing()
 
 
+func _wake_at_checkpoint() -> void:
+	super()
+	if guardian:
+		guardian.knocked_out()
+		hero.hurt_lock = 0
+		rewind()
+
+
 ## 1, 2, ... from the left.
 func niche_number(cell: Vector2i) -> int:
 	var order := niches.keys()
@@ -737,6 +763,11 @@ func _physics_process(dt: float) -> void:
 	if not juice.stopped():
 		for s in brackets + logs + planks + boulders + stones.duplicate() + caps + roosts:
 			s.tick()
+		if guardian:
+			guardian.tick()
+		if summons:
+			summons.tick()
+			return                                    # the lantern's light is the summons' now
 		_tick_roots()
 		_tick_water()
 		_tick_tread()
@@ -751,6 +782,9 @@ func _physics_process(dt: float) -> void:
 
 ## The camera leans the way you face; hold DOWN on the ground to look down.
 func _look_about() -> void:
+	if level.width * TILE <= 960:                    # all of it is on the screen
+		cam.position = Vector2.ZERO
+		return
 	down_t = down_t + 1 if hero.iy > 0.5 and hero.is_on_floor() and absf(hero.velocity.x) < 5.0 else 0
 	ahead = lerpf(ahead, hero.facing * LOOK_AHEAD, 0.08)
 	cam.position = Vector2(ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else 0.0, 0.1))
@@ -802,7 +836,14 @@ func lost_light_spot() -> Vector2:
 
 
 func _take(cell: Vector2i, ch: String) -> void:
+	if ch == "*" and Guardian.waits(self) != "":
+		if summons == null:
+			summons = Guardian.Summons.new(self, Guardian.waits(self))
+			add_child(summons)
+		return
 	super(cell, ch)
+	if ch == "*" and guardian:
+		guardian.stone_taken()
 	var at := cell_rect(cell).get_center()
 	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 8 if ch == "$" else 18, 50.0, 0.6, 2.0, 80.0)
 	if ch == "*" and level.setting("replaces") != "":
@@ -817,6 +858,13 @@ func _take(cell: Vector2i, ch: String) -> void:
 		Vitals.give("sun_ore", 1)                    # what the forge counts
 		Game.flags[_ore_flag(cell)] = true
 		Game.save()
+
+
+func _attack() -> void:
+	if guardian and hero.attacking() and guardian.struck(hero.attack_rect()) and hero.attack_dir == Vector2i(0, 1) and "pogo" not in hero.attack_hits:
+		hero.attack_hits.append("pogo")
+		hero.pogo()
+	super()
 
 
 func _strike(cell: Vector2i) -> bool:
