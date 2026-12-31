@@ -30,7 +30,8 @@ func test_light_follows_the_lantern_and_the_dusk() -> void:
 	var right := hero.light.position.x
 	hero.drive = Vector2.LEFT
 	await physics_frames(12)
-	check(hero.light.position.x == -right and right != 0.0, "the light swaps sides when he turns")
+	check(right > 8.0 and absf(hero.light.position.x + right) <= 4.0,           # it sways a little with each step
+		"the light swaps sides when he turns (%.1f, %.1f)" % [right, hero.light.position.x])
 	hero.drive = Vector2.ZERO
 	hero.light.dusk = CanvasModulate.new()
 	hero.light.dusk.color = Color.WHITE
