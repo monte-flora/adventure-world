@@ -24,13 +24,12 @@ func _ready() -> void:
 	if a.has("frames"):
 		_frames_of(str(a["frames"]))
 	if a.get("start", "") == "vigil":
+		Game.flags["guardian_met:vargoth"] = true     # so the Vigil begins at its last niche...
 		Scenes.goto("cave", {"file": "v3/stone_1_the_crumbling_vigil.txt"})
+		Game.flags.erase("guardian_met:vargoth")      # ...and he still sleeps
 		await physics_frames(3)
 		var v: CaveV3 = Scenes.screen
-		v.light_niche(Vector2i(97, 10))
 		v.hero.set_meta("test", true)
-		v.hero.position = v.checkpoint
-		v.cam.reset_smoothing()
 		await physics_frames(50)
 		while is_instance_valid(v) and Scenes.screen == v:
 			v.hero.ix = 1.0
