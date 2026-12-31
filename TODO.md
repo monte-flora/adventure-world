@@ -76,6 +76,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Talk boxes say "Press X to continue", bottom right, once the words are all there (asked 2026-12-31). The PS5 cross button is called X everywhere.
   - [x] 2026-12-31 Taproot: no lantern under water; the roots down there let go by themselves once the light is taken (asked 2026-12-31).
   - [x] 2026-12-31 Made for a PS5 pad: PlayStation button pictures everywhere, CIRCLE goes back in menus, L1/R1 turn its tabs, changed buttons are kept (asked 2026-12-31).
+  - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
   - [~] Emberhold: the town fire bigger, and solid (asked 2026-12-31).
   - [~] Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
   - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).

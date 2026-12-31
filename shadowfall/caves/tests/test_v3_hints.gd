@@ -48,15 +48,13 @@ func test_water_says_down_until_you_dive() -> void:
 	check(V3Hints.learned("dive") and not c.hints.label.visible, "learned")
 
 
-## The first pocket of air under rock says what it is; and whoever floats about with the lode still below is told again.
-func test_a_bell_of_air_says_so_once_and_the_lost_are_told_again() -> void:
+## A pocket of air says nothing: you see it (user, 2026-12-31). Whoever floats about with the lode still below is told again.
+func test_a_bell_of_air_says_nothing_and_the_lost_are_told_again() -> void:
 	var c := await _open("#########\n#.S..#..#\n####wwww#\n####wwww#\n####wwww#\n#*......#\n#########")
 	Game.flags["learned:dive"] = true
 	c.hero.position = c._cell_spot(Vector2i(6, 2))
 	await physics_frames(40)
-	check_eq(c.hints.label.text, "Air. Your breath comes back", "in the bell")
-	await physics_frames(V3Hints.TAUGHT)
-	check(V3Hints.learned("air") and not c.hints.label.visible, "said once")
+	check(not c.hints.label.visible, "nothing in the bell")
 	await physics_frames(V3Hints.LOST)
 	check_eq(c.hints.label.text, "DOWN to dive", "afloat for long, the lode not taken")
 	check(c.hints.label.visible, "and it is seen")

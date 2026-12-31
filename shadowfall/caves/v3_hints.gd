@@ -5,7 +5,6 @@ extends CanvasLayer
 
 const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "push": 1.5}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
-const TAUGHT := 180                              # frames in the first bell of air before its words are done
 const DEEP := 6                                  # rows of air under an edge worth a look down
 const STUCK := 70                                # frames of leaning on a stone that won't go
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
@@ -15,7 +14,6 @@ var label := Label.new()
 var now := ""
 var _t := 0
 var _idle := 0
-var _bell := 0
 
 
 func _init(c) -> void:
@@ -36,7 +34,6 @@ func words(what: String) -> String:
 		"climb": return "%s to climb" % Controls.key("move_up")
 		"lantern": return "Hold %s to raise your lantern" % Controls.key("tool")
 		"dive": return "%s to dive" % Controls.key("move_down")
-		"air": return "Air. Your breath comes back"
 		"dam", "strike": return "%s to strike it" % Controls.key("attack")
 		"push": return "Push it. Hold %s and step back to pull it" % Controls.key("interact")
 		"look": return "Hold %s to look down" % Controls.key("move_down")
@@ -66,10 +63,6 @@ func step() -> void:
 		Game.flags["learned:look"] = true
 	var afloat: bool = cave.deep(h) and not h.diving
 	_idle = _idle + 1 if afloat and not cave.level.find("*").is_empty() and absf(h.velocity.x) < 60.0 else 0
-	if now == "air":
-		_bell += 1
-		if _bell >= TAUGHT:
-			Game.flags["learned:air"] = true
 	var want := wanted()
 	if now == "lantern" and h.raised >= 1.0 and _opening():
 		Game.flags["learned:lantern"] = true
@@ -89,8 +82,6 @@ func wanted() -> String:
 	if cave.deep(cave.hero):
 		if cave.hero.diving:
 			return ""
-		if in_bell() and learned("dive") and not learned("air"):
-			return "air"
 		return "" if learned("dive") and _idle < LOST else "dive"
 	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and not cave.drowned(r) and _near(r.cells, "lantern")):
 		return "lantern"
@@ -124,15 +115,6 @@ func _over_a_drop() -> bool:
 				break
 			if range(1, DEEP + 2).all(func(y): return cave.letter(c + Vector2i(0, y)) in ".$"):
 				return true
-	return false
-
-
-## A pocket of air under rock: its roof is close over the water.
-func in_bell() -> bool:
-	var top := Vector2i(cave.cell_of(cave.hero.position).x, int(cave.surface(cave.hero.position) / 32.0))
-	for i in range(1, 5):
-		if cave.solid(cave.letter(top + Vector2i.UP * i)):
-			return true
 	return false
 
 
