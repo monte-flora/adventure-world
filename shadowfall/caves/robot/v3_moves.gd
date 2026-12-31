@@ -8,7 +8,7 @@ extends RefCounted
 
 const T := 32.0
 const DIVE := 20.0                               # squares under water in one go: half a breath
-const TAKE := 9.0                                # and to the lode, which has to leave enough to get back
+const TAKE := 14.0                               # and to the lode: there and back is still well under a whole breath
 
 var bot: CaveRobot
 var cave: CaveV3
@@ -19,6 +19,7 @@ var been := {}                                   # pale roots he has opened once
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
+var _lit_from := {}                              # wet squares beside roots in the water: a dive may end there (_light_wet)
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -223,7 +224,7 @@ func _dives(c: Vector2i) -> Dictionary:
 		var p: Vector2i = at[1]
 		if at[0] > far[p]:
 			continue
-		if p != c and ((floats(p) and not tops.has(p)) or (at[0] <= TAKE and _wet_star(p))):
+		if p != c and ((floats(p) and not tops.has(p)) or (at[0] <= TAKE and _wet_star(p)) or _lit_from.has(p)):
 			var way := [p]
 			while from.has(way[0]):
 				way.push_front(from[way[0]])
@@ -307,6 +308,8 @@ func _dive(t: Vector2i) -> void:
 		if still > 40:                                # held by something: plan again
 			break
 	h.ix = 0.0
+	if _lit_from.has(t):
+		return
 	if not floats(t):                                 # the lode: into it
 		var star := Vector2.INF
 		for c in cave.level.find("*"):
@@ -518,6 +521,8 @@ func open_way() -> bool:
 					been[r.cells[0]] = true
 					await _light_through(r)
 				return true
+	if dives and await _light_wet(ways):
+		return true
 	for s in cave.stones.duplicate():
 		if not is_instance_valid(s) or s.falling:
 			continue
@@ -664,6 +669,42 @@ func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
 					if bot._done() or (r.open >= 1.0 and h.raised == 0.0):
 						break
 			return true
+	return false
+
+
+## Roots in the water, from a dive beside them: up with the lantern until they draw back. True when he went to one.
+func _light_wet(ways: Dictionary) -> bool:
+	var tops := ways.keys().filter(floats)
+	tops.sort_custom(func(a, b): return ways[a] < ways[b])
+	for r in cave.roots:
+		if not _shut(r) or been.has(r.cells[0]):
+			continue
+		var beside := {}
+		for low in r.cells:
+			for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP * 2]:
+				if _wet(low + d):
+					beside[low + d] = true
+		for top in tops:
+			_lit_from = beside
+			_swims.clear()
+			var ways_down := _dives(top)
+			var spots := beside.keys().filter(func(c): return ways_down.has(c))
+			if not spots.is_empty():
+				bot.log.append("light the roots %s from the water" % str(r.cells[0]))
+				been[r.cells[0]] = true
+				if top == bot.here() or await _go([top]):
+					await _dive(spots[0])
+					h.tool_held = true
+					for i in 120:
+						await bot._frames()
+						if bot._done() or r.open >= 1.0:
+							break
+					h.tool_held = false
+				_lit_from = {}
+				_swims.clear()
+				return true
+	_lit_from = {}
+	_swims.clear()
 	return false
 
 

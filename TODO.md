@@ -63,6 +63,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
     - [ ] Mirefen: The Stake Road, The Reed Tunnels, The Mirefen Maw
     - [ ] Shadowfall: The Whisper Hollow, The Hollow Stair, The Shadow Stairs
   - [~] Then a test player goes through every cave: each can be finished, none is unfair (asked 2026-12-31). The Emberhold ones pass; new files are picked up by themselves.
+  - [x] 2026-12-31 A "!" over whoever the main story waits for, first Warden Maera (asked 2026-12-31). It goes once you have talked; side quests get none.
+  - [x] 2026-12-31 The Taproot works forwards and backwards (asked 2026-12-31, stuck after diving down the shaft): roots on both sides of the last wall, no spikes there, light down the flooded shaft, the lantern goes up in a dive too. Same rule for every new cave; tests check every place has a way out.
   - [x] 2026-12-31 The well rope in the Taproot leads somewhere: a hollow with a chest and a spider. Rule for every cave: no random features; what invites use leads to a way on, a reward, a danger or the story (asked 2026-12-31).
   - [x] 2026-12-31 Two sword swipes in the caves that take turns when you hammer the button: down, then a rising backhand; in the air too (asked 2026-12-31).
   - [x] 2026-12-31 Spikes in the new caves look deadly, not like plants: thick stained fangs, knee-high, seen in the dark (asked 2026-12-31).

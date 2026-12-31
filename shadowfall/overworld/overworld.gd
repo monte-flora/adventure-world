@@ -383,6 +383,7 @@ func talk(p: Person) -> String:
 	talking = true
 	hero.velocity = Vector2.ZERO
 	_freeze(true)
+	_show_people()                            # no "!" over the talk
 	p.face(hero.position)
 	var stood := hero.position
 	var back := _step_back(p)
@@ -487,6 +488,7 @@ func _can_stand(q: Vector2i) -> bool:
 func _show_people() -> void:
 	for p in people:
 		p.visible = Conversation.visible(p.id)
+		p.mark.visible = not talking and Quests.waits_for(p.id)
 
 
 ## A save from the smaller map (30 × 17 screens) holds squares of that map. A lit waystone that is
