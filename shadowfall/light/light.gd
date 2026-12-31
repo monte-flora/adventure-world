@@ -146,13 +146,15 @@ func screen_pools() -> Array:
 		if lantern and lantern.is_inside_tree():
 			centre = lantern.get_global_transform_with_canvas().origin
 		out.append([centre, size.length() * 2.5 * clampf(_burst_t / (BURST_SECONDS * 0.5), 0.0, 1.0)])
+	if lantern:
+		lantern.gain = Story.lantern_gain()
 	var view := Rect2(Vector2.ZERO, size)
 	for n in get_tree().get_nodes_in_group(LightPool.GROUP):
 		var p := n as LightPool
 		if p == null or not p.is_visible_in_tree():
 			continue
 		var xf := p.get_global_transform_with_canvas()
-		var r := p.radius * xf.get_scale().x
+		var r := p.radius * p.gain * xf.get_scale().x
 		if view.grow(r).has_point(xf.origin):
 			out.append([xf.origin, r])
 	return out.slice(0, MAX_POOLS)

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bijbcxqxcotk"
-path="res://.godot/imported/emberhold_back.png-062e14a0eeee6029b0de847142989783.ctex"
+uid="uid://pvlsyucoly6f"
+path="res://.godot/imported/prince_sun.png-73f3bfa421bb2779c2cd7dcba3362c7e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/intro/emberhold_back.png"
-dest_files=["res://.godot/imported/emberhold_back.png-062e14a0eeee6029b0de847142989783.ctex"]
+source_file="res://ui/intro/prince_sun.png"
+dest_files=["res://.godot/imported/prince_sun.png-73f3bfa421bb2779c2cd7dcba3362c7e.ctex"]
 
 [params]
 

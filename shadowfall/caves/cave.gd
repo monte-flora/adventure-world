@@ -686,6 +686,7 @@ func leave() -> void:
 		return
 	leaving = true
 	left_cave.emit(file)
+	Quests.event("cave:" + str(Scenes.args.get("land", "")))
 	var back := {"from_cave": file}
 	if Scenes.args.has("mine"):                     # the overworld sent us: back next to that Mine
 		back["at"] = Scenes.args["mine"]

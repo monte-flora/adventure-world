@@ -121,7 +121,7 @@ def test_every_real_cave_gets_a_fitting_prompt():
         theme, rows, _ = cave_files.load_cave(path)
         text = polish.prompt(theme, cave_files.load_settings(path))
         ok(theme in polish.SCENE, "%s: a known look (%s)" % (name, theme))
-        ok("the Umbral Reach" in text if "/shadow/" in path or "/castle/" in path else True, name + ": Umbral Reach")
+        ok("Shadowfall" in text if "/shadow/" in path or "/castle/" in path else True, name + ": Shadowfall")
         ok("Nightfall" in text if "/shadow/" in path else True, name + ": Nightfall mood")
         ok("Shadow King's black castle" in text if "/castle/" in path else True, name + ": the Shadow King's castle")
     ok(len(gc.caves()) >= 33, "every cave folder walked (%d)" % len(gc.caves()))

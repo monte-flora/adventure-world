@@ -3,7 +3,7 @@ world: umbral_reach
 at: 21 76
 mirror: C2 D2 E2 C3 D3 E3 C4 D4 E4
 landmark: The Weeping Throne
-says: The same land, drowned in shadow. The castle of the Shadow King stands where the Gate stood.
+says: The same land, drowned in shadow. The same hills and shoreline, and no sky.
 about: Nightfall's place. The 3 x 3 mirror of the screens round the Shadowgate. You arrive at the Portal (P); the castle (C) is the Shadow King's (castle/1 to 5).
 dark: yes
 castle: castle/1_the_gate_and_the_lava_moat.txt 26 57

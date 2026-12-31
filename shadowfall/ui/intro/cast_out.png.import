@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://2pe5xx3ep2ua"
-path="res://.godot/imported/wold_back.png-b4dcff779509d5a1e39a069ac3bdef29.ctex"
+uid="uid://doge6sgoigyfy"
+path="res://.godot/imported/cast_out.png-7bc89bcc01cdb73dfff0d3513809af3c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/intro/wold_back.png"
-dest_files=["res://.godot/imported/wold_back.png-b4dcff779509d5a1e39a069ac3bdef29.ctex"]
+source_file="res://ui/intro/cast_out.png"
+dest_files=["res://.godot/imported/cast_out.png-7bc89bcc01cdb73dfff0d3513809af3c.ctex"]
 
 [params]
 
