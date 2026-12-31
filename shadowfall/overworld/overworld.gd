@@ -40,8 +40,8 @@ var box: CanvasLayer                          # ui/dialogue_box.tscn
 var talking := false
 var screen: CanvasLayer                       # the shop or forge, while open (ui/)
 const ON_TOP := "HL+TVPC"                    # on these squares he stands in front of the picture (a door, a waystone ...)
-const TALK_REACH := 1.4 * TILE                # px from the hero to a person you face
-const TALK_ROOM := 48.0                       # px below a person where the hero no longer covers them
+const TALK_REACH := Person.NEAR                 # px from the hero to a person you face
+const TALK_ROOM := 56.0                       # px below a person where the hero no longer covers them
 const TALK_Z := 5                             # the two who talk: over the roofs and trees around them
 var heal := LumenHeal.new()                   # Q, standing still: a Lumen charge becomes a heart
 ## Game feel (docs/teen/gameplay §4): hit-stop freezes hero and monsters for a few frames.

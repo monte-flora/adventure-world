@@ -68,6 +68,13 @@ func resume() -> void:
 	get_tree().paused = false
 
 
+## F11 / ALT+ENTER: full screen and back, anywhere (before a key put on ENTER can act).
+func _input(event: InputEvent) -> void:
+	if GameScreen.can_change() and GameScreen.is_full_key(event):
+		GameScreen.toggle_full()
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("mute"):            # M: sound off / on, anywhere
 		Audio.toggle_mute()

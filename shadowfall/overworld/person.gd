@@ -8,6 +8,7 @@ extends Entity
 ## stops while the hero is close, and turns to face the hero to talk. B1 owns this folder.
 
 const TILE := LevelFile.TILE
+const BIG := 1.3                            # beside the bigger Hero (user, 2026-12-31): the drawn sheets' size x this
 const PACE := 2                             # squares each way from home
 const SPEED := 1.2 * TILE                   # px/s, an unhurried walk
 const WAIT := 1.5                           # s at each end of a pace
@@ -49,6 +50,8 @@ func setup(person: Dictionary, at: Vector2i, world: WorldMap) -> void:
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = ArtSheet.frames(sheet)
 	sprite.offset = ArtSheet.offset(sheet)
+	art_scale = float(ArtSheet.meta(sheet).get("scale", 1.0))      # the painted sheets are made at BIG already
+	sprite.scale = Vector2.ONE * BIG / art_scale
 	sprite.position = Vector2(0, 12)        # feet on the bottom of the square, like the hero
 	add_child(sprite)
 	sprite.play("idle_down")
@@ -65,7 +68,7 @@ func setup(person: Dictionary, at: Vector2i, world: WorldMap) -> void:
 ## The light sits on the flame and moves with the facing; it goes out if the item is put away.
 func _place_light() -> void:
 	if lit == "":
-		light.position = Vector2(0, -6)
+		light.position = Vector2(0, 12 - 18 * BIG)
 		return
 	light.enabled = has_gear(lit)
 	var at := gear_light_at(lit)

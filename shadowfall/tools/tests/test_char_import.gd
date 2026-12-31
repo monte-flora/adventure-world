@@ -52,7 +52,7 @@ func test_people_sheet_keeps_the_layout() -> void:
 		check_eq(used.end.y, int(o[1]), "%s stands on the origin" % anim)
 		check(absi(used.get_center().x - int(o[0])) <= 1, "%s is centred" % anim)
 	check(sheet.get_region(ArtSheet.region("people_smith", "idle_down", 2)).get_used_rect().size.y < 44, "idle frame 3 breathes")
-	check(c == Vector2i(32, 48), "people cells are 32x48")
+	check(c == (Vector2i(42, 62) if meta.has("scale") else Vector2i(32, 48)), "people cells are 32x48, the bigger painted ones 42x62")
 
 
 func test_portrait_keeps_its_size() -> void:

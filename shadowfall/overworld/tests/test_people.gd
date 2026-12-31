@@ -48,6 +48,19 @@ func test_everyone_has_a_place_and_a_look() -> void:
 		check(all.any(func(d): return d.get("role", "") == role), "someone is the " + role)
 
 
+func test_people_are_as_big_as_the_hero() -> void:
+	var ow = await _open()
+	for p: Person in ow.people:
+		var sheet := "people_" + str(p.data.look)
+		var made := float(ArtSheet.meta(sheet).get("scale", 1.0))       # the painted sheets are made bigger, the drawn ones enlarged
+		check(is_equal_approx(p.sprite.scale.x * made, 1.3) and p.sprite.scale.x == p.sprite.scale.y, p.id + ": 30% bigger than drawn")
+		check_eq(p.sprite.position + p.sprite.offset * p.sprite.scale, Vector2(0, 12) + ArtSheet.offset(sheet) * p.sprite.scale, p.id + ": feet where they were")
+		check(absf(ArtSheet.cell(sheet).y * p.sprite.scale.y - 48 * 1.3) < 1.0, p.id + ": the cell is 62 px high")
+		for item in p.gear():
+			var s: Sprite2D = p._gear[item]
+			check(absf(ArtSheet.cell(p.gear_sheet(item)).y * s.scale.y * p.sprite.scale.y - 48 * 1.3) < 1.0, "%s: the %s grew too" % [p.id, item])
+
+
 func test_pacers_pace_and_stop_for_the_hero() -> void:
 	var ow = await _open()
 	var p: Person = _person(ow, "wren")
