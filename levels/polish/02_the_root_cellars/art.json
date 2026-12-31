@@ -56,19 +56,6 @@
     0.6
    ]
   },
-  "curtain": {
-   "words": "Many wild hanging tree roots of very different thickness and length, tangled, crossing and forking, some thick as an arm and some thin as thread, ragged ends, hanging down from the top edge, clods of soil caught in them, taller than wide.",
-   "w": 120,
-   "seed": 25,
-   "size": [
-    576,
-    896
-   ],
-   "ramp": [
-    "earth",
-    0.6
-   ]
-  },
   "rootlets_1": {
    "words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.",
    "w": 46,
@@ -261,20 +248,6 @@
     1088
    ],
    "h": 276
-  },
-  "hatch": {
-   "words": "One old rough wooden ladder standing straight up, two worn poles and seven thick rungs, one rung broken and hanging, grey wood, frayed cord at the joints, much taller than wide.",
-   "w": 40,
-   "seed": 192,
-   "size": [
-    352,
-    1088
-   ],
-   "ramp": [
-    "timber",
-    0.45
-   ],
-   "h": 172
   },
   "door": {
    "words": "A heavy old low cellar door of grey vertical planks with two rusted iron straps, set in a rough stone frame, standing slightly open, dark behind it, taller than wide.",

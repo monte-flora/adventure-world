@@ -189,3 +189,24 @@ func test_back_to_the_last_niche_from_every_wrong_push() -> void:
 		await physics_frames(10)
 		var bot := CaveRobot.new(_cave())
 		check(await bot.run(self), "%s: and on he goes\n%s" % [d[0], "\n".join(bot.log.slice(-25))])
+
+
+## The dead end past the last niche pays, and is guarded.
+func test_the_dead_end_has_a_chest_and_a_spider() -> void:
+	var h := await _open()
+	h.position = _cave()._cell_spot(Vector2i(14, 68))
+	await physics_frames(10)
+	h.ix = -1.0
+	h.jump_pressed = true
+	h.jump_held = true
+	await physics_frames(70)
+	h.jump_held = false
+	h.ix = 0.0
+	var at: Vector2i = _cave().cell_of(h.position)
+	check(h.is_on_floor() and at.y == 67 and at.x <= 10, "at the chest (%s)" % at)
+	Game.gold = 0
+	h.interact_pressed = true
+	await physics_frames(2)
+	check_eq(Game.gold, 20, "it is opened")
+	check_eq(_cave().level.at(10, 65), "x", "a spider hangs before it")
+	Game.flags.erase(_cave()._chest_flag(Vector2i(9, 67)))

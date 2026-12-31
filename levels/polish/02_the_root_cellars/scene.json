@@ -107,13 +107,6 @@
    "hang": true
   },
   {
-   "image": "pieces/hatch.webp",
-   "at": [
-    2.9,
-    9.1
-   ]
-  },
-  {
    "image": "pieces/rack.webp",
    "at": [
     13.7,
@@ -149,16 +142,6 @@
    "hang": true,
    "sway": 0.045,
    "flip": true
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    27.6,
-    3.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
   },
   {
    "image": "pieces/rootlets_2.webp",
@@ -222,16 +205,6 @@
    "hang": true,
    "sway": 0.045,
    "scale": 0.8
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    53.4,
-    3.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
   },
   {
    "image": "pieces/rack.webp",
@@ -372,16 +345,6 @@
     39.6,
     33.1
    ]
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    40.0,
-    21.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8
   },
   {
    "image": "pieces/rootlets_1.webp",
@@ -540,16 +503,6 @@
    "flip": true
   },
   {
-   "image": "pieces/curtain.webp",
-   "at": [
-    4.6,
-    40.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
-  },
-  {
    "image": "pieces/candles.webp",
    "at": [
     2.6,
@@ -686,16 +639,6 @@
     53.85,
     33.3
    ]
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    20.6,
-    63.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
   },
   {
    "image": "pieces/rootlets_2.webp",
