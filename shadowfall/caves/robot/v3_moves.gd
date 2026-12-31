@@ -19,6 +19,7 @@ var been := {}                                   # pale roots he has opened once
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
+var far: V3Workings                               # the leap, the climb, long roads for stones, kibbles
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -26,6 +27,7 @@ func _init(b: CaveRobot) -> void:
 	bot = b
 	cave = b.cave
 	h = b.h
+	far = V3Workings.new(self)
 
 
 # ---------------------------------------------------------------- the map
@@ -34,14 +36,14 @@ func air(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
 	if _if.has(c):
 		return _if[c] == "air"
-	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
+	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null and cave.kibble_at(c) == null
 
 
 func support(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
 	if _if.has(c):
-		return _if[c] == "O"
-	return cave.solid(ch) or ch in "-_" or cave.boulder_at(c) != null or cave.ladder_top(c) or _log_top(c)
+		return _if[c] in "OK"
+	return cave.solid(ch) or ch in "-_" or cave.boulder_at(c) != null or cave.kibble_at(c) != null or cave.ladder_top(c) or _log_top(c)
 
 
 ## A log's top holds you: the square under your feet when you stand on it.
@@ -106,6 +108,10 @@ func moves(c: Vector2i) -> Array:
 		var far := 4 if dy == 0 else (3 if dy > 0 else (4 if dy == -1 else 5))
 		if not stands:
 			far = mini(far, 2)
+		if cave.solid(cave.letter(c + Vector2i(0, -2))):      # in a low door the roof stops a jump: walk out of it
+			far = mini(far, 1)
+		elif cave.solid(cave.letter(c + Vector2i(0, -3))):   # and under a low roof it is short
+			far = mini(far, 2)
 		for dx in range(-far, far + 1):
 			var t := c + Vector2i(dx, -dy)
 			if dx == 0 or (absi(dx) == 1 and dy == 0) or (dy == 0 and bot._walkable(c, t)):
@@ -123,6 +129,7 @@ func moves(c: Vector2i) -> Array:
 				var t := c + Vector2i(dx, -dy)
 				if _root(t) and not _root(c) and _clear(c, t, dy):
 					out.append(["catch", t])
+	out.append_array(far.moves(c))
 	return out
 
 
@@ -334,6 +341,8 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
+	if await far.did(kind, t):
+		return true
 	if kind not in ["mantle", "catch", "roots", "in", "out", "float", "dive"]:
 		return false
 	var tx := bot._cx(t)
@@ -490,6 +499,8 @@ func open_way() -> bool:
 				await bot._frames(20)
 			return true
 	var push := plan_push(ways)
+	if push.is_empty():
+		push = far.plan_road(ways)
 	if not push.is_empty():
 		bot.log.append("push %s to %s" % [str(cave.cell_of(push.b.position)), str(push.to)])
 		if await _go([push.from]):
@@ -704,12 +715,17 @@ func plan_push(ways: Dictionary) -> Dictionary:
 			var p := at
 			while true:
 				p += Vector2i(d, 0)
-				if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null:
+				if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null or cave.stone_stops(p - Vector2i(d, 0), d):
 					break
 				_if = {at: "air"}
 				var rest := _rest(p)
 				_if[rest] = "O"
 				var start := p - Vector2i(d, 0)
+				var k := cave.kibble_at(p + Vector2i.DOWN)
+				if k and k.state == V3Kibbles.REST and p == k.inner():      # it sinks, and he goes up
+					_if = far.ridden(k, at)
+					start.y -= k.travel
+					rest = p + Vector2i.DOWN
 				var n := _new_ground(start, ways)
 				_if = {}
 				if n > most:
@@ -731,7 +747,7 @@ func _rest(p: Vector2i) -> Vector2i:
 				if under in patch:
 					for c in patch:
 						_if[c] = "air"
-		elif cave.solid(cave.letter(under)) or (cave.boulder_at(under) != null and not _if.has(under)) or (y == p.y and cave.letter(under) == "_"):
+		elif cave.solid(cave.letter(under)) or (cave.boulder_at(under) != null and not _if.has(under)) or (y == p.y and cave.letter(under) == "_") or cave.kibble_at(under) != null:
 			break
 		y += 1
 	return Vector2i(p.x, y)
@@ -759,14 +775,14 @@ func _push(p: Dictionary) -> void:
 	for i in 900:
 		h.ix = float(p.dir)
 		await bot._frames()
-		if bot._done() or not is_instance_valid(b) or b.falling() or (want - b.position.x) * p.dir <= 0.5:
+		if bot._done() or not is_instance_valid(b) or b.falling() or cave.kibble_moving() or (want - b.position.x) * p.dir <= 0.5:
 			break
 		still = still + 1 if absf(b.position.x - last) < 0.1 and i > 60 else 0
 		last = b.position.x
 		if still > 20:
 			break
 	h.ix = 0.0
-	for i in 240:                                   # let it land, and the dust settle
+	for i in 900:                                   # let it land (or the kibbles run), and the dust settle
 		await bot._frames()
-		if bot._done() or (i > 20 and not cave.boulders.any(func(x): return x.falling())):
+		if bot._done() or (i > 20 and not cave.kibble_moving() and not cave.boulders.any(func(x): return x.falling())):
 			return

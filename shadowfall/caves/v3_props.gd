@@ -281,6 +281,8 @@ class Boulder extends AnimatableBody2D:
 		return from_y < INF
 
 	func tick() -> void:
+		if cave.kibbles.any(func(k): return k.state == V3Kibbles.MOVING and k.load == self):
+			return                                     # it rides
 		var under: Vector2i = cave.cell_of(position) + Vector2i.DOWN
 		if falling() or not _holds(under):
 			_fall(under)
@@ -297,7 +299,7 @@ class Boulder extends AnimatableBody2D:
 			_roll(d * ROLL / 60.0)
 
 	func _holds(c: Vector2i) -> bool:
-		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-" or cave.boulder_at(c, self) != null
+		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-" or cave.boulder_at(c, self) != null or cave.kibble_at(c) != null
 
 	## Which way the Hero leans on it: 1, -1 or 0.
 	func _pushed() -> int:
@@ -312,7 +314,8 @@ class Boulder extends AnimatableBody2D:
 	func _roll(by: float) -> void:
 		var side := signf(by)
 		var c: Vector2i = cave.cell_of(position + Vector2(side * SIZE.x / 2.0 + by, 0))
-		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null:
+		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null or (cave.stone_stops(cave.cell_of(position), int(side)) \
+				and (position.x + by - cave.cell_rect(cave.cell_of(position)).get_center().x) * side > 0.0):
 			return
 		position.x += by
 		turn += by / (SIZE.x / 2.0)
@@ -354,6 +357,9 @@ class Boulder extends AnimatableBody2D:
 				m.set_meta("stoned", true)
 				cave.juice.hit(m, m.hit(position, 3))
 		if to == floor_y:
+			if cave.letter(under + Vector2i(-1, -1)) == "#" and cave.letter(under + Vector2i(1, -1)) == "#" and not cave.solid(cave.letter(under + Vector2i(-1, -2))) \
+					and not cave.solid(cave.letter(under + Vector2i(1, -2))):
+				position.y = (under.y - 1) * T + SIZE.y / 2.0    # a hole of its own size: it fills it level with the floor
 			from_y = INF
 			speed = 0.0
 			if fell > 0.3:

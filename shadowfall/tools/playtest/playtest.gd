@@ -304,6 +304,8 @@ func _new_area(file: String, land: String, kind: String) -> Dictionary:
 
 func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 	if Scenes.current != "cave" or Scenes.screen == null or Scenes.screen.get("file") != file:
+		if file.begins_with("v3/"):
+			CaveV3.lend_powers(file)
 		var args := {"file": file, "guardian": false}
 		if mine.x >= 0:
 			args["mine"] = mine

@@ -20,8 +20,9 @@ const AIR := "."
 ##   r pale root (light opens it)  ! loose stalactite  w water  , high-water mark  d silt dam  L floating log
 ##   _ rotten span  t thin floor  O boulder  B rubble  s sun ore
 ##   g glow cap  b bat roost  G a guardian's post (guardian.gd)
+##   U the travel of a kibble (v3_kibbles.gd)
 ##   N lantern niche  u seep  T pack  C chest (G opens it)  * the lode  z k c x foes  q a stalactite's stub (only while playing)
-const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbG"
+const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbGU"
 const V3_SOLID := "#rd*qtBs"
 
 

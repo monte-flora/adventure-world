@@ -33,6 +33,7 @@ func test_every_v3_file_can_be_finished() -> void:
 		if "guardian_" in f:
 			await _finish_hall(f)
 			continue
+		CaveV3.lend_powers(f)
 		var t := Engine.get_physics_frames()
 		var bot := await _run({"file": f})
 		printerr("    %s: %s, %.0f s, %d hearts, longest wait %.0f s" % [f, bot.beaten, (Engine.get_physics_frames() - t) / 60.0, Game.hearts, bot.longest_wait / 60.0])

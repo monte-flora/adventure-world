@@ -1,0 +1,130 @@
+{
+ "_": "Layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd and v3_mine_look.gd draw the elements. Written by scene.py.",
+ "size": [
+  74,
+  48
+ ],
+ "layers": [
+  {
+   "image": "layers/far_all.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/far_1.webp",
+   "scroll": 0.25,
+   "clip": [
+    0.5,
+    2.5,
+    73.5,
+    13.6
+   ]
+  },
+  {
+   "image": "layers/far_2.webp",
+   "scroll": 0.25,
+   "clip": [
+    19.5,
+    14.5,
+    71.5,
+    20.6
+   ]
+  },
+  {
+   "image": "layers/far_3.webp",
+   "scroll": 0.25,
+   "clip": [
+    17.5,
+    21.5,
+    71.5,
+    28.6
+   ]
+  },
+  {
+   "image": "layers/far_4.webp",
+   "scroll": 0.25,
+   "clip": [
+    21.5,
+    28.6,
+    63.5,
+    46.5
+   ]
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [],
+ "lights": [
+  {
+   "at": [
+    21.5,
+    40.5
+   ],
+   "radius": 3,
+   "color": "d8e4e8",
+   "alpha": 0.35,
+   "flicker": 0.08
+  },
+  {
+   "at": [
+    73.5,
+    11.6
+   ],
+   "radius": 5,
+   "color": "c8d4e0",
+   "alpha": 0.4,
+   "flicker": 0.03
+  },
+  {
+   "at": [
+    33.5,
+    11.4
+   ],
+   "radius": 2.4,
+   "color": "e8a04a",
+   "alpha": 0.18,
+   "flicker": 0.12
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    22,
+    38,
+    32,
+    7
+   ],
+   "kind": "dust",
+   "count": 50,
+   "color": "9a958c",
+   "alpha": 0.35
+  },
+  {
+   "rect": [
+    56,
+    30,
+    7,
+    6
+   ],
+   "kind": "dust",
+   "count": 12,
+   "color": "9a958c",
+   "alpha": 0.3
+  },
+  {
+   "rect": [
+    66,
+    9,
+    6,
+    17
+   ],
+   "kind": "dust",
+   "count": 20,
+   "color": "9a958c",
+   "alpha": 0.3
+  }
+ ]
+}

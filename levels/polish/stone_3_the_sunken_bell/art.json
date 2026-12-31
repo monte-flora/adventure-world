@@ -1,0 +1,246 @@
+{
+ "_": "What to paint for The Sunken Bell: cave_layers.py paint / build stone_3_the_sunken_bell.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "sky": "08080b",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "paint": {
+  "tex_mine": {
+   "kind": "texture",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 214,
+   "words": "Close view of raw natural rock deep underground: rough dark grey slate and limestone, torn and broken in thin wavy level layers, jagged ledges, chips and hairline cracks, scars of a pick. One solid mass of living rock. No wall, no masonry, no bricks, no stones laid by hand. Very dark, low contrast, even, no light source, fills the frame."
+  },
+  "far_workings": {
+   "kind": "wide",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 213,
+   "words": "Inside an old mine cut in grey stone, seen far off: a wide low worked-out chamber going away into the dark, thick pillars of rock left standing, a few leaning timber props, rubble on the floor. Almost no light, very dark, low contrast, no people."
+  },
+  "bell_1": {
+   "words": "One very tall narrow old bronze church bell, three times taller than wide, with almost straight long sides, hanging from a thick broken timber yoke, seen flat from the side, green-black with age, a plain worn surface with no ornament, a long ragged crack running down its right side, chipped lip at the bottom, dust on its shoulder. It fills the whole height of the picture.",
+   "w": 230,
+   "h": 712,
+   "seed": 271,
+   "size": [
+    448,
+    1216
+   ],
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "tint": [
+    "a45a2c",
+    0.12
+   ]
+  },
+  "bell_2": {
+   "words": "One very tall narrow old bronze church bell, three times taller than wide, with almost straight long sides, hanging from a thick broken timber yoke, seen flat from the side, green-black with age, a plain worn surface with no ornament, a long ragged crack running down its right side, chipped lip at the bottom, dust on its shoulder. It fills the whole height of the picture.",
+   "w": 230,
+   "h": 712,
+   "seed": 272,
+   "size": [
+    448,
+    1216
+   ],
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "tint": [
+    "a45a2c",
+    0.12
+   ]
+  },
+  "bell_3": {
+   "words": "One very tall narrow old bronze church bell, three times taller than wide, with almost straight long sides, hanging from a thick broken timber yoke, seen flat from the side, green-black with age, a plain worn surface with no ornament, a long ragged crack running down its right side, chipped lip at the bottom, dust on its shoulder. It fills the whole height of the picture.",
+   "w": 230,
+   "h": 712,
+   "seed": 273,
+   "size": [
+    448,
+    1216
+   ],
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "tint": [
+    "a45a2c",
+    0.12
+   ]
+  },
+  "clapper": {
+   "words": "The iron tongue of a great bell: a heavy round pear-shaped lump of dark iron with a short broken eye at its thin end, rust. Nearly round.",
+   "w": 36,
+   "seed": 263,
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "tint": [
+    "a45a2c",
+    0.12
+   ]
+  },
+  "far_chapel": {
+   "kind": "wide",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 266,
+   "words": "Deep under ground, far off in the dark of a huge black cave: the broken foot of one old thick stone wall that has sunk into the rock, one tall pointed doorway in it, empty and black, fallen arch stones and rubble before it, dust. No windows. Grey, very dark, low contrast, no people, no symbols, no sky."
+  }
+ },
+ "terrain": {
+  "texture": "tex_mine",
+  "ramp": "stone",
+  "grain": 288,
+  "rim": 34,
+  "deep": 0.16,
+  "wobble": 0.75,
+  "strands": 0.0
+ },
+ "walls": [],
+ "back": [
+  {
+   "name": "far_all",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.6
+   ],
+   "light": 0.5
+  },
+  {
+   "name": "far_1",
+   "scroll": 0.25,
+   "image": "far_chapel",
+   "view": [
+    40,
+    8
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.1
+   ],
+   "light": 1.0
+  },
+  {
+   "name": "far_2",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    40,
+    24
+   ],
+   "w": 1500,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  },
+  {
+   "name": "far_4",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    40,
+    44
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  },
+  {
+   "name": "far_5",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    40,
+    53
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  }
+ ]
+}

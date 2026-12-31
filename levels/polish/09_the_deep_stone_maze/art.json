@@ -1,0 +1,170 @@
+{
+ "_": "What to paint for The Deep Stone Maze: cave_layers.py paint / build 09_the_deep_stone_maze.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "sky": "08080b",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "paint": {
+  "tex_mine": {
+   "kind": "texture",
+   "size": [
+    1024,
+    1024
+   ],
+   "seed": 214,
+   "words": "Close view of raw natural rock deep underground: rough dark grey slate and limestone, torn and broken in thin wavy level layers, jagged ledges, chips and hairline cracks, scars of a pick. One solid mass of living rock. No wall, no masonry, no bricks, no stones laid by hand. Very dark, low contrast, even, no light source, fills the frame."
+  },
+  "far_workings": {
+   "kind": "wide",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 213,
+   "words": "Inside an old mine cut in grey stone, seen far off: a wide low worked-out chamber going away into the dark, thick pillars of rock left standing, a few leaning timber props, rubble on the floor. Almost no light, very dark, low contrast, no people."
+  }
+ },
+ "terrain": {
+  "texture": "tex_mine",
+  "ramp": "stone",
+  "grain": 288,
+  "rim": 34,
+  "deep": 0.16,
+  "wobble": 0.75,
+  "strands": 0.0
+ },
+ "walls": [],
+ "back": [
+  {
+   "name": "far_all",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.6
+   ],
+   "light": 0.5
+  },
+  {
+   "name": "far_1",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    40,
+    10
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  },
+  {
+   "name": "far_2",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    44,
+    18
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  },
+  {
+   "name": "far_3",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    40,
+    25
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  },
+  {
+   "name": "far_4",
+   "scroll": 0.25,
+   "image": "far_workings",
+   "view": [
+    42,
+    40
+   ],
+   "w": 1300,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "tint": [
+    "08080b",
+    0.35
+   ],
+   "light": 0.62
+  }
+ ]
+}

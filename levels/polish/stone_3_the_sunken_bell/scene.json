@@ -1,0 +1,127 @@
+{
+ "_": "Layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd and v3_mine_look.gd draw the elements. Written by scene.py.",
+ "size": [
+  84,
+  59
+ ],
+ "layers": [
+  {
+   "image": "layers/far_all.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/far_1.webp",
+   "scroll": 0.25,
+   "clip": [
+    0.5,
+    4.5,
+    83.5,
+    11.6
+   ]
+  },
+  {
+   "image": "layers/far_2.webp",
+   "scroll": 0.25,
+   "clip": [
+    0.5,
+    11.6,
+    83.5,
+    38.5
+   ]
+  },
+  {
+   "image": "layers/far_4.webp",
+   "scroll": 0.25,
+   "clip": [
+    2.5,
+    38.5,
+    82.5,
+    48.5
+   ]
+  },
+  {
+   "image": "layers/far_5.webp",
+   "scroll": 0.25,
+   "clip": [
+    2.5,
+    48.5,
+    83.5,
+    57.5
+   ]
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [
+  {
+   "image": "pieces/bell_yoke.webp",
+   "at": [
+    41.0,
+    11.08
+   ],
+   "over": true
+  },
+  {
+   "image": "pieces/bell_body.webp",
+   "at": [
+    41.0,
+    31.2
+   ],
+   "over": true
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    70.5,
+    55.3
+   ],
+   "radius": 3,
+   "color": "d8e4e8",
+   "alpha": 0.3,
+   "flicker": 0.08
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    34,
+    14,
+    16,
+    20
+   ],
+   "kind": "dust",
+   "count": 40,
+   "color": "9a958c",
+   "alpha": 0.3
+  },
+  {
+   "rect": [
+    4,
+    6,
+    60,
+    5
+   ],
+   "kind": "dust",
+   "count": 30,
+   "color": "9a958c",
+   "alpha": 0.2
+  },
+  {
+   "rect": [
+    3,
+    41,
+    78,
+    6
+   ],
+   "kind": "dust",
+   "count": 40,
+   "color": "9a958c",
+   "alpha": 0.25
+  }
+ ]
+}

@@ -113,6 +113,8 @@ var dash_left := 0
 var dash_cool := 0
 var wall_lock := 0
 var wall_dir := 0                                # -1/1 while wall sliding
+var wall_last := 0                               # v3: the side of the wall he last jumped off, and how high that was:
+var wall_last_y := 0.0                           # one wall alone is no way up, only two facing each other
 var attack_t := -1                               # frames into the swing, -1 when not swinging
 var attack_buffer := 0
 var attack_dir := Vector2i(1, 0)
@@ -376,6 +378,7 @@ func step(dt: float) -> void:
 func _normal_step(steer: float, dt: float) -> void:
 	var on_floor := is_on_floor()
 	if on_floor:
+		wall_last = 0
 		coyote = COYOTE_FRAMES
 		air_jump_used = false
 		dash_used = false
@@ -431,6 +434,8 @@ func _normal_step(steer: float, dt: float) -> void:
 			velocity.x = -wall_dir * feel.wall_out
 			facing = -wall_dir
 			wall_lock = WALL_LOCK
+			wall_last = wall_dir
+			wall_last_y = position.y
 			_jump(feel.wall_up)
 		elif _has("double_jump") and not air_jump_used:
 			air_jump_used = true
@@ -630,6 +635,8 @@ func _jump(speed: float) -> void:
 
 
 func _wall_ok(d: int) -> bool:
+	if feel.mantle > 0 and d == wall_last and position.y < wall_last_y - 1.0:
+		return false
 	if cave == null:
 		return _has("climb")
 	var ch: String = cave.wall_letter(self, d)

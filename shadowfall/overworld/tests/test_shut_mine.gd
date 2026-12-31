@@ -54,3 +54,12 @@ func test_the_other_mines_are_open() -> void:
 	Game.flags["caves_v3"] = true
 	for f in [TAPROOT, CELLARS, "caves/03_the_great_mushroom_hall.txt"]:
 		check(CaveV3.shut_by(f).is_empty(), f)
+
+
+func test_a_mine_waits_for_the_powers_its_cave_needs() -> void:
+	var shaft := "caves/04_the_old_stone_cave.txt"
+	check_eq(CaveV3.swap({"file": shaft}).file, "v3/04_the_old_shaft.txt", "Hollowcrown plays its new caves")
+	Game.stones.append("dawn")
+	check_eq(CaveV3.shut_by(shaft), PackedStringArray(["stone/2_the_weeping_deep.txt"]), "no climb yet: the Stone that gives it")
+	Game.stones.append("leaf")
+	check(CaveV3.shut_by(shaft).is_empty(), "with both it is open")

@@ -1,0 +1,184 @@
+{
+ "_": "The mine kit: Hollowcrown's workings, grey stone cut by men and left to fall (handoff caves_hollowcrown.md). cave_layers.py paint / cut _kit_mine. What it lacks, v3_look.gd takes from _kit_workings, then _kit_earth.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "paint": {
+  "boulder": {
+   "words": "One rough heavy block of grey limestone, about as wide as it is tall, all its corners knocked off so it is nearly round, one face flat with short pick marks, a faint rust stain.",
+   "w": 36,
+   "seed": 225,
+   "ramp": [
+    "stone",
+    0.7
+   ]
+  },
+  "kibble": {
+   "words": "An old wooden ore tub: a wide shallow tub of thick grey planks bound with two level rusted iron hoops, a plain curved iron handle arching over it, a little stone grit inside. Much wider than tall. No rope.",
+   "w": 66,
+   "h": 52,
+   "seed": 227,
+   "ramp": [
+    "timber",
+    0.55
+   ],
+   "size": [
+    704,
+    512
+   ]
+  },
+  "kibble_iron": {
+   "words": "An old ore tub made all of dark riveted iron plate, wide and shallow, heavy, dented, a plain curved iron handle arching over it, orange rust at its rim. Much wider than tall. No rope.",
+   "w": 66,
+   "h": 52,
+   "seed": 228,
+   "ramp": [
+    "stone",
+    0.4
+   ],
+   "tint": [
+    "a45a2c",
+    0.12
+   ],
+   "size": [
+    704,
+    512
+   ]
+  },
+  "wheel": {
+   "words": "A great old mine winding wheel seen flat from the side: one big spoked wooden wheel with an iron rim, seven slanting spokes, a round iron hub, some spokes cracked, rust on the iron, dust. The wheel alone, as wide as tall.",
+   "w": 230,
+   "seed": 243,
+   "size": [
+    1024,
+    1024
+   ],
+   "ramp": [
+    "timber",
+    0.5
+   ]
+  },
+  "timber": {
+   "kind": "strip",
+   "words": "The face of one old squared mine timber, grey weathered wood, long split grain running down it, worm holes, a few dark cracks, a rust stain. Fills the frame.",
+   "w": 26,
+   "seed": 221,
+   "ramp": [
+    "timber",
+    0.6
+   ]
+  },
+  "plank_1": {
+   "words": "One short thick rotten grey wooden board seen from its long side, lying level, cracked across in one place, splintered at both ends. Very wide and low.",
+   "w": 38,
+   "h": 13,
+   "seed": 232,
+   "ramp": [
+    "timber",
+    0.55
+   ],
+   "size": [
+    768,
+    384
+   ]
+  },
+  "plank_2": {
+   "words": "One short thick rotten grey wooden board seen from its long side, lying level, bitten and split, a bent nail in it. Very wide and low.",
+   "w": 38,
+   "h": 13,
+   "seed": 236,
+   "ramp": [
+    "timber",
+    0.55
+   ],
+   "size": [
+    768,
+    384
+   ]
+  },
+  "stalactite_1": {
+   "words": "A hanging wedge of grey layered limestone, wide and flat where it is broken off at the top, cracked all round, narrowing to a blunt chipped point at the bottom. Heavy, about to fall.",
+   "w": 34,
+   "h": 40,
+   "seed": 238,
+   "ramp": [
+    "stone",
+    0.7
+   ]
+  },
+  "stub_1": {
+   "words": "One squat broken block of grey layered limestone lying on the ground, flat on top, chips round its foot, about as wide as tall.",
+   "w": 36,
+   "h": 34,
+   "seed": 239,
+   "ramp": [
+    "stone",
+    0.7
+   ]
+  },
+  "thin_1": {
+   "words": "A thin cracked slab of grey limestone floor seen from its long side, level, flat on top, broken and crumbling on its underside, pale dust. Very wide and low.",
+   "w": 40,
+   "h": 18,
+   "seed": 240,
+   "ramp": [
+    "stone",
+    0.7
+   ],
+   "size": [
+    768,
+    384
+   ]
+  },
+  "rubble_1": {
+   "words": "A tight tall heap of broken grey limestone blocks and chips, dry, dusty, about as wide as tall.",
+   "w": 42,
+   "seed": 233,
+   "ramp": [
+    "stone",
+    0.7
+   ]
+  }
+ }
+}

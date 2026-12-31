@@ -45,6 +45,7 @@ var thin: Array = []                             # patches of thin floor (t)
 var rubble: Array = []                           # {cells, hits}
 var caps: Array = []                             # glow caps (g) and sleeping bats (b): v3_light.gd
 var roosts: Array = []
+var kibbles: Array = []                          # pairs of ore kibbles (U): v3_kibbles.gd
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var look: V3Look
@@ -62,7 +63,15 @@ static func wants(a: Dictionary) -> bool:
 
 ## The lands whose Mines play their new caves. The flag `caves_v3` in a save overrules it: true = every new cave there
 ## is, false = only old ones.
-const NEW_LANDS := ["emberhold"]
+const NEW_LANDS := ["emberhold", "hollowcrown"]
+
+
+## The powers a cave counts on (`needs:`), for a robot or a test that walks in without the game before it.
+static func lend_powers(from_file: String) -> void:
+	for power in LevelFile.load_file(Paths.level(from_file)).needs():
+		var stone = Game.ABILITY_OF.find_key(power)
+		if stone != null and stone not in Game.stones:
+			Game.stones.append(stone)
 
 
 ## The new cave in place of the old one it replaces, where new caves are on.
@@ -89,6 +98,11 @@ static func shut_by(old_file: String) -> PackedStringArray:
 	for need in lf.setting("opens after").split(",", false):
 		if not Game.flags.get("cave_done:" + need.strip_edges(), false):
 			out.append(need.strip_edges())
+	for power in lf.needs():                        # and a cave he could not get through without a power waits for the Stone that gives it
+		if not Game.has_ability(power):
+			for s in Paths.level_files("stone"):
+				if LevelFile.load_file(Paths.level(s)).setting("stone") == Game.ABILITY_OF.find_key(power) and s not in out:
+					out.append(s)
 	return out
 
 
@@ -196,6 +210,9 @@ func _find_things() -> void:
 				"s":
 					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
+				"U":
+					set_letter(cell, ".")
+	kibbles = V3Kibbles.find(self, PackedStringArray())
 	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
 	for ch in "*CHrs" + CaveTiles.MONSTER:
 		in_pools.append_array(level.find(ch))
@@ -657,6 +674,24 @@ func boulder_at(cell: Vector2i, but: V3Props.Boulder = null) -> V3Props.Boulder:
 	return null
 
 
+## `stones: free`: rubble lies at the foot of every wall, so a stone stops a square short of it and he can always get
+## behind it and push it back. Is this the last square for one that rolls that way?
+func stone_stops(cell: Vector2i, side: int) -> bool:
+	return level.setting("stones") == "free" and solid(letter(cell + Vector2i(2 * side, 0))) and solid(letter(cell + Vector2i(side, 1)))
+
+
+## The pair with a kibble at rest whose floor is in this square, or null.
+func kibble_at(cell: Vector2i) -> V3Kibbles:
+	for k in kibbles:
+		if k.in_square(cell):
+			return k
+	return null
+
+
+func kibble_moving() -> bool:
+	return kibbles.any(func(k): return k.state == V3Kibbles.MOVING)
+
+
 ## Something heavy comes down on a square. True when that gave way (then it goes on falling).
 func smash(cell: Vector2i, fell: float) -> bool:
 	match letter(cell):
@@ -676,6 +711,30 @@ func smash(cell: Vector2i, fell: float) -> bool:
 		_:
 			return false
 	return true
+
+
+func _hazard(from: Vector2) -> void:
+	super(from)
+	if level.setting("planks") == "mend" and hero.position in [hero.safe_spot, checkpoint]:
+		_mend_planks()
+
+
+## He fell among the shards under a broken floor and is back on his feet beside it: that floor can be tried again.
+func _mend_planks() -> void:
+	for r in level.height:
+		for c in level.width:
+			var cell := Vector2i(c, r)
+			if level.at(c, r) == "_" and letter(cell) == "." and _over_shards(cell):
+				set_letter(cell, "_")
+				_add_plank(cell)
+
+
+func _over_shards(cell: Vector2i) -> bool:
+	for i in 6:
+		cell.y += 1
+		if level.at(cell.x, cell.y) != ".":
+			return level.at(cell.x, cell.y) == "^"
+	return false
 
 
 func break_thin(cell: Vector2i) -> void:
@@ -741,9 +800,12 @@ func rewind() -> void:
 	for c in stubs:
 		set_letter(c, ".")
 	stubs.clear()
+	for k in kibbles:
+		k.rewind()
 	for patch in thin:
 		for c in patch:
-			set_letter(c, "t")
+			if level.setting("thin") != "stays":     # broken for good, where a niche lies under it
+				set_letter(c, "t")
 	for b in brackets:
 		b.mend()
 	for b in roosts:
@@ -812,7 +874,7 @@ func _physics_process(dt: float) -> void:
 	if hero == null or leaving:
 		return
 	if not juice.stopped():
-		for s in brackets + logs + planks + boulders + stones.duplicate() + caps + roosts:
+		for s in brackets + logs + planks + kibbles + boulders + stones.duplicate() + caps + roosts:
 			s.tick()
 		if guardian:
 			guardian.tick()

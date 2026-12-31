@@ -11,7 +11,8 @@ const SPIKE_IN := 15.0                            # half a spike: a bed ends whe
 const CHEST_SIZE := 1.25                         # he is drawn bigger down here than on the map
 const T := 32.0
 const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
-	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
+	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"],
+	"mine": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
 const BONE := Color("cfc3a4")
 const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
 const EMBER := Color("e8a04a")
@@ -247,6 +248,8 @@ func seen_run(r: Array, far := 100.0) -> bool:
 func pics(n: String) -> Array:
 	if not _tex.has(n):
 		var out := _load(_dir, n)
+		if out.is_empty() and _dir.ends_with("_kit_mine/pieces"):
+			out = _load(_dir.get_base_dir().get_base_dir().path_join("_kit_workings/pieces"), n)
 		if out.is_empty():                             # the kits share what looks the same in all (bark, planks, ore)
 			out = _load(_dir.get_base_dir().get_base_dir().path_join("_kit_earth/pieces"), n)
 		_tex[n] = out
@@ -365,6 +368,7 @@ func _draw_behind() -> void:
 	for b in cave.brackets:
 		if seen(b.position):
 			_bracket(b)
+	V3MineLook.wheel(self)
 	_weights()
 	_rootlets(behind, true)
 	for i in cave.roots.size():
@@ -689,6 +693,10 @@ func _flame(ci: CanvasItem, at: Vector2) -> void:
 ## Root tangles (H): roots that run down through every square of the patch, cross, and knot together.
 func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 	_lies[hung_ones] = []
+	if cave.level.setting("ladder") == "timber":
+		if not hung_ones:
+			V3MineLook.ladders(self, ci)
+		return
 	var done := {}
 	for r in runs("H"):
 		if done.has(r[0]):
@@ -868,6 +876,7 @@ func _draw_over() -> void:
 	for b in cave.boulders:
 		if seen(b.position):
 			_boulder(b)
+	V3MineLook.kibbles(self)
 	for r in runs("s"):
 		if seen_run(r):
 			_sun_ore(over, r[0], 1.0)

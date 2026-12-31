@@ -1,0 +1,179 @@
+{
+ "_": "Layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd and v3_mine_look.gd draw the elements. Written by scene.py.",
+ "size": [
+  72,
+  106
+ ],
+ "layers": [
+  {
+   "image": "layers/far_all.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/far_drift.webp",
+   "scroll": 0.25,
+   "clip": [
+    0.5,
+    86.5,
+    22.5,
+    105
+   ]
+  },
+  {
+   "image": "layers/far_low.webp",
+   "scroll": 0.25,
+   "clip": [
+    18.5,
+    69.5,
+    35.5,
+    86.6
+   ]
+  },
+  {
+   "image": "layers/far_stope.webp",
+   "scroll": 0.25,
+   "clip": [
+    22.5,
+    56.5,
+    71.5,
+    69.6
+   ]
+  },
+  {
+   "image": "layers/far_hall.webp",
+   "scroll": 0.25,
+   "clip": [
+    23.5,
+    28.5,
+    56.5,
+    56.6
+   ]
+  },
+  {
+   "image": "layers/far_shaft.webp",
+   "scroll": 0.25,
+   "clip": [
+    0.5,
+    1.5,
+    23.6,
+    42.5
+   ]
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [
+  {
+   "image": "pieces/prop_pair.webp",
+   "at": [
+    65.0,
+    69.15
+   ]
+  },
+  {
+   "image": "pieces/prop_pair.webp",
+   "at": [
+    18.0,
+    42.15
+   ],
+   "scale": 0.76
+  },
+  {
+   "image": "pieces/prop_pair.webp",
+   "at": [
+    52.5,
+    48.15
+   ],
+   "scale": 0.76
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    18.5,
+    19.4
+   ],
+   "radius": 3,
+   "color": "d8e4e8",
+   "alpha": 0.35,
+   "flicker": 0.08
+  },
+  {
+   "at": [
+    0.5,
+    6.6
+   ],
+   "radius": 6,
+   "color": "c8d4e0",
+   "alpha": 0.5,
+   "flicker": 0.03
+  },
+  {
+   "at": [
+    9.5,
+    41.2
+   ],
+   "radius": 5,
+   "color": "c8d4e0",
+   "alpha": 0.16,
+   "flicker": 0.03
+  }
+ ],
+ "shafts": [
+  {
+   "at": [
+    9.6,
+    2.0
+   ],
+   "size": [
+    6.5,
+    39.5
+   ],
+   "color": "c8d4e0",
+   "alpha": 0.22,
+   "lean": 0.02
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    3,
+    3,
+    15,
+    38
+   ],
+   "kind": "dust",
+   "count": 60,
+   "color": "9a958c",
+   "alpha": 0.3
+  },
+  {
+   "rect": [
+    34,
+    58,
+    36,
+    10
+   ],
+   "kind": "dust",
+   "count": 40,
+   "color": "9a958c",
+   "alpha": 0.25
+  },
+  {
+   "rect": [
+    36,
+    36,
+    15,
+    11
+   ],
+   "kind": "dust",
+   "count": 20,
+   "color": "9a958c",
+   "alpha": 0.25
+  }
+ ]
+}
