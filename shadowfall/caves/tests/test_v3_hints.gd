@@ -38,6 +38,16 @@ func test_a_root_says_up_until_you_climb() -> void:
 	check(V3Hints.learned("climb") and c.hints.now != "climb", "and not once you have")
 
 
+func test_water_says_down_until_you_dive() -> void:
+	var c := await _open("#########\n#.S.....#\n####wwww#\n####wwww#\n####wwww#\n#########")
+	c.hero.position = c._cell_spot(Vector2i(6, 2))
+	await physics_frames(40)
+	check_eq(c.hints.label.text, "DOWN to dive", "afloat")
+	c.hero.iy = 1.0
+	await physics_frames(5)
+	check(V3Hints.learned("dive") and not c.hints.label.visible, "learned")
+
+
 func test_a_pad_is_told_its_own_buttons() -> void:
 	var c := await _open("########\n#.S....#\n########")
 	c.hints.pad = true

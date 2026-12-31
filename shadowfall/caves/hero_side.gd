@@ -82,7 +82,7 @@ const FEEL_3 := {
 const LIP_LOW := 16.0                            # grab a lip this far over your feet...
 const LIP_HIGH := 36.0                           # ...to this far, once you rise no faster than MANTLE_RISE...
 const LIP_HANDS := 92.0                          # ...or as soon as your hands get to it, if this jump would take you there
-const LIP_WET := 68.0                            # treading water: an edge level with it
+const LIP_WET := 68.0                            # floating: an edge level with it
 const MANTLE_RISE := 2.0 * T
 const HANG := 3                                  # frames you hang before you pull
 const MANTLE_CHANGE := 4                         # DOWN or away in the first frames lets go
@@ -90,9 +90,13 @@ const RAISE_WAIT := 8                            # v3: hold tool this long, and 
 const RAISE_GROW := 12                           # ...over this many frames
 const RAISE_LOWER := 6
 
-const TREAD_SINK := 2.0 * T
-const TREAD_DEEP := 38.0                         # his middle this far under the surface: head and shoulders out
-const TREAD_DRIFT := 1.5 * T                     # so 150 frames of treading take you 3.7 tiles: to the roots
+const FLOAT_DEEP := 38.0                         # his middle this far under the surface: head and shoulders out
+const FLOAT_SPEED := 3.0 * T                     # along the top
+const SWIM_SPEED := 4.0 * T                      # under it, any way
+const SWIM_RISE := 1.2 * T                       # hands off: he drifts up
+const SWIM_ACCEL := 14.0                         # px a second, each frame
+const SWIM_MID := Vector2(4, -26)                # the middle of the level pictures, from the feet of the sheet (84 px Hero)
+const DIVE_FRAMES := 9                           # the bend forward before he is under
 
 enum { NORMAL, CLIMB, ROPE, DASH, POUND, MANTLE }
 
@@ -131,6 +135,9 @@ var mantle_lip := Vector2.ZERO                   # the edge your hands are on
 var fall_top := INF                              # the highest point since you left the ground
 var crouch := 0                                  # frames left of a heavy landing
 var tool_t := 0                                  # frames tool has been held
+var diving := false                              # v3: he went under with DOWN (or fell in); false once his head is out
+var dive_t := 0                                  # frames since
+var swim_turn := 0.0                             # how his body points under water: 0 level, + head down
 var raised := 0.0                                # 0 the lantern at your side .. 1 held up (v3)
 # input for this physics tick (set by the keyboard/gamepad, or by a test)
 var ix := 0.0
@@ -252,7 +259,8 @@ func _animate() -> void:
 	elif wall_dir != 0:
 		anim = "wall_slide"
 	elif feel.mantle > 0 and cave and cave.has_method("deep") and cave.deep(self):
-		anim = "tread"
+		anim = _swim_pose()
+		frame = mini(2, dive_t * 3 / DIVE_FRAMES) if anim == "dive" else -1
 	elif not is_on_floor():
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	elif low_ceiling():
@@ -376,8 +384,9 @@ func _normal_step(steer: float, dt: float) -> void:
 	if feel.mantle > 0 and not on_floor and _try_mantle(steer):
 		return
 	if feel.mantle > 0 and cave and cave.deep(self):
-		_tread_step(steer)
+		_swim_step(steer)
 		return
+	diving = false
 	# dash (Wraithstep), and the heavy slam (Kingsfall) as DOWN+dash in the air
 	if dash_pressed and hurt_lock == 0:
 		if not on_floor and iy > 0.5 and _has("pound"):
@@ -525,15 +534,50 @@ func _try_mantle(steer: float) -> bool:
 	return true
 
 
-## v3: over your head in water and you can't swim: you sink; hold jump to tread at the top (cave_v3.gd counts how long).
-func _tread_step(steer: float) -> void:
-	var want := TREAD_SINK
-	if jump_held:
-		want = clampf((cave.surface(position) + TREAD_DEEP - position.y) * 8.0, -4.0 * T, TREAD_SINK)
-	velocity = Vector2(move_toward(velocity.x, steer * TREAD_DRIFT, 16.0), move_toward(velocity.y, want, 60.0))
+## v3: over your head in water: you float at the top for as long as you like. DOWN dives; then you swim any way you
+## steer (jump swims up too), and drift up when you don't. cave_v3.gd's V3Breath counts the breath.
+func _swim_step(steer: float) -> void:
+	var deep: float = position.y - cave.surface(position)
+	var air: bool = cave.air_over(position)
+	if not diving and (iy > 0.5 or deep > FLOAT_DEEP + 20.0 or not air):
+		diving = true
+		dive_t = 0
+	elif diving and air and deep <= FLOAT_DEEP + 2.0 and iy < 0.5:
+		diving = false
+	dive_t += 1
+	var to := Vector2(steer * FLOAT_SPEED, 0)
+	if diving:
+		to = Vector2(steer, 1.0 if iy > 0.5 else -1.0 if jump_held or iy < -0.5 else 0.0).limit_length() * SWIM_SPEED
+		if to.y == 0.0 and steer == 0.0:
+			to.y = -SWIM_RISE
+		if to.y < 0.0 and air:
+			to.y = maxf(to.y, (FLOAT_DEEP - deep) * 8.0)       # he slows as his head comes out
+	velocity.x = move_toward(velocity.x, to.x, SWIM_ACCEL)
+	if diving:
+		velocity.y = move_toward(velocity.y, to.y, SWIM_ACCEL * (2.5 if velocity.y > SWIM_SPEED else 1.0))
+	else:
+		velocity.y = move_toward(velocity.y, clampf((FLOAT_DEEP - deep) * 8.0, -SWIM_SPEED, SWIM_SPEED), 60.0)
 	fall_top = position.y
 	buffer = 0
 	move_and_slide()
+
+
+## v3: how he looks in deep water. Upright at the top, or still; along the top he lies in it; under it his body points the
+## way he goes. The pictures lie level, so they are turned about his middle.
+func _swim_pose() -> String:
+	var going := velocity.length() > 26.0 and (diving or absf(velocity.x) > 26.0)
+	if diving and dive_t <= DIVE_FRAMES and velocity.y >= 0.0:
+		swim_turn = 0.35
+		return "dive"
+	var want := atan2(velocity.y, maxf(absf(velocity.x), 20.0)) if diving and going else 0.0
+	swim_turn = lerpf(swim_turn, clampf(want, -1.2, 1.2), 0.15)
+	if not going or (diving and velocity.y < 0.0 and absf(velocity.x) < 20.0 and velocity.y > -SWIM_RISE - 8.0):
+		return "tread"
+	var tall: float = ArtSheet.meta(sheet)["height"] / 84.0
+	sprite.rotation = swim_turn * facing
+	var mid := Vector2(SWIM_MID.x * facing, SWIM_MID.y) * tall
+	sprite.position = Vector2(0, 0.0 if diving else -FLOAT_DEEP + 1.0) - mid.rotated(sprite.rotation)
+	return "swim"
 
 
 ## The picture of the pull-up now: a moment's hang, then evenly to standing.
@@ -655,7 +699,7 @@ func _attack_step() -> void:
 		if attack_t >= feel.startup + feel.active + feel.recovery:
 			attack_t = -1
 	attack_buffer = ATTACK_BUFFER if attack_pressed else maxi(0, attack_buffer - 1)
-	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0:
+	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0 and not diving:
 		attack_t = 0
 		attack_buffer = 0
 		attack_hits.clear()

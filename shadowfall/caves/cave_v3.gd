@@ -18,7 +18,6 @@ const DAM_HITS := 2
 const RUBBLE_HITS := 2
 const RUMBLE := 30                               # the dam trickles and shakes, then goes
 const WATER_ROW := 20                            # frames for a row of water to drain or fill
-const TREAD := 150                               # frames you can tread deep water
 const SPIKE_BOX := Rect2(4, 16, 24, 16)
 const LOUD := 5.0                                # tiles a falling stone is heard
 const LOOK_AHEAD := 1.5 * 32.0
@@ -36,7 +35,7 @@ var draining: Array = []                         # rows of squares still to dry,
 var filling: Array = []                          # rows still to fill, bottom first
 var water_t := 0
 var stubs: Array[Vector2i] = []
-var tread := 0
+var breath: V3Breath
 var packs: Array[Vector2i] = []                  # every pack in reading order: the second says `pack 2:`
 var planks: Array = []
 var boulders: Array = []
@@ -118,6 +117,8 @@ func build(lf: LevelFile, from_file := "") -> void:
 	look.setup(self)
 	hints = V3Hints.new(self)
 	add_child(hints)
+	breath = V3Breath.new(self)
+	add_child(breath)
 	if guardian:
 		add_child(guardian)
 		move_child(guardian, hero.get_index())
@@ -382,6 +383,16 @@ func deep(h: HeroSide) -> bool:
 	return water.has(cell) and (water.has(cell + Vector2i.DOWN) or water.has(cell + Vector2i.UP))
 
 
+## Is there air over this water? Not under a roof that comes down into it.
+func air_over(p: Vector2) -> bool:
+	return not solid(letter_at(Vector2(p.x, surface(p) - 4.0)))
+
+
+## His head is under water.
+func under(h: HeroSide) -> bool:
+	return deep(h) and (h.diving or h.position.y - surface(h.position) > HeroSide.FLOAT_DEEP + 20.0 or not air_over(h.position))
+
+
 # ---------------------------------------------------------------- light
 
 ## Everything that throws light now: [point, reach in tiles].
@@ -577,10 +588,9 @@ func _rows(cells: Dictionary, bottom_first: bool) -> Array:
 	return ys.map(func(y): return by[y])
 
 
-func _tick_tread() -> void:
-	tread = tread + 1 if deep(hero) and hero.state != HeroSide.CLIMB else 0
-	if tread >= TREAD:
-		tread = 0
+func _tick_breath() -> void:
+	if breath.step():
+		hero.diving = false
 		_hazard(hero.position)
 
 
@@ -773,9 +783,9 @@ func _physics_process(dt: float) -> void:
 			return                                    # the lantern's light is the summons' now
 		_tick_roots()
 		_tick_water()
-		_tick_tread()
+		_tick_breath()
 	var r := lerpf(LANTERN, LANTERN_UP, hero.raised)
-	if tread > 90:
+	if breath.air < 1.5 and under(hero):
 		r *= 0.55 + 0.15 * sin(clock * 0.9)              # the lantern gutters: get out
 	light.lantern.radius = r
 	_look_about()

@@ -239,19 +239,59 @@ func test_wading_is_slow_and_jumps_low() -> void:
 	check(absf((y - top) / T - 2.02) < 0.12, "0.75 of your jump (%.2f)" % ((y - top) / T))
 
 
-func test_deep_water_150_frames_then_a_heart() -> void:
-	var h := await _open("############\n#.S........#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n############")
+const POOL := "############\n#.S........#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n############"
+
+
+func test_he_floats_at_the_top_for_ever() -> void:
+	var h := await _open(POOL)
+	_put(h, 6, 2)
+	await physics_frames(900)                        # 15 seconds, hands off
+	check(absf(h.position.y - (2 * T + HeroSide.FLOAT_DEEP)) < 4.0, "head and shoulders out (%.1f)" % (h.position.y - 2 * T))
+	check(Game.hearts == Game.max_hearts and _cave().breath.air == V3Breath.DOTS, "no heart, no breath lost")
+	check_eq(h.sprite.animation, "tread", "upright")
+	h.ix = 1.0
+	await physics_frames(20)
+	check(absf(h.velocity.x / T - 3.0) < 0.1 and h.sprite.animation == "swim" and not h.diving, "he swims along the top")
+
+
+func test_down_dives_and_five_dots_go_one_by_one() -> void:
+	var h := await _open(POOL)
 	await physics_frames(10)
 	var safe := h.position
+	var b: V3Breath = _cave().breath
 	_put(h, 6, 2)
-	h.jump_held = true
-	await physics_frames(100)
-	check(absf(h.position.y - (2 * T + HeroSide.TREAD_DEEP)) < 14.0, "hold jump: you tread at the top (%.1f)" % (h.position.y - 2 * T))
-	check_eq(Game.hearts, Game.max_hearts, "nothing lost yet")
-	await physics_frames(70)
-	check_eq(Game.hearts, Game.max_hearts - 1, "one heart")
+	await physics_frames(40)
+	h.iy = 1.0
+	await physics_frames(4)
+	check(h.diving and h.sprite.animation == "dive", "he folds forward (%s)" % h.sprite.animation)
+	await physics_frames(30)
+	check(h.position.y > 4 * T and h.sprite.animation == "swim" and h.sprite.rotation > 0.4, "and goes down head first (%.2f)" % h.sprite.rotation)
+	await physics_frames(V3Breath.DOT_FRAMES)
+	check(b.row.visible and b.left(4) == 0.0 and b.left(3) > 0.0 and b.left(3) < 1.0 and b.left(2) == 1.0, "2 seconds a dot, the last first (%.2f)" % b.air)
+	h.iy = 0.0
+	await physics_frames(150)
+	check(not h.diving and absf(h.position.y - (2 * T + HeroSide.FLOAT_DEEP)) < 6.0, "hands off he comes up")
+	await physics_frames(60)
+	check(b.air == V3Breath.DOTS and not b.row.visible and Game.hearts == Game.max_hearts, "and has his breath again")
+	h.iy = 1.0
+	await physics_frames(V3Breath.DOTS * V3Breath.DOT_FRAMES - 10)
+	check_eq(Game.hearts, Game.max_hearts, "ten seconds")
+	h.iy = 0.0
 	await physics_frames(20)
-	check(h.position.distance_to(safe) < 40.0, "and you are back on the bank")
+	check_eq(Game.hearts, Game.max_hearts - 1, "then a heart")
+	await physics_frames(20)
+	check(h.position.distance_to(safe) < 40.0, "and he is back on the bank")
+
+
+func test_no_air_under_a_roof_and_none_needed_with_tidebinder() -> void:
+	var h := await _open("############\n#.S...######\n####wwwwwww#\n####wwwwwww#\n####wwwwwww#\n############")
+	_put(h, 9, 2)
+	await physics_frames(60)
+	check(_cave().under(h) and _cave().breath.air < 5.0, "rock over the water: no breath there")
+	Game.stones.append("tide")
+	await physics_frames(60)
+	check_eq(_cave().breath.air, float(V3Breath.DOTS), "Tidebinder: no breath needed")
+	Game.stones.erase("tide")
 
 
 func test_the_dim_and_the_lantern() -> void:

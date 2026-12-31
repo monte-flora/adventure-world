@@ -49,6 +49,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 What to do next is unclear: the first root, pale roots and dam say their key.
   - [x] 2026-12-31 The sword: a quick, big swipe, not a stab.
   - [x] 2026-12-31 Bigger screen: large window and full screen. Title: only the name. People on the map 30% bigger.
+  - [x] 2026-12-31 Water: he floats at the top for ever; DOWN dives and he swims under water; five pale blue dots are his breath.
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 

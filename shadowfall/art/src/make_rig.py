@@ -127,8 +127,10 @@ def side_moves(wall):
                              off={"hand": (wall, -76), "bend": -1}, cloak=(-14, -30 - 4 * k, -42, -50 + 8 * k), swing=8 - 6 * k) for k in (0, 1)], 6, True)
     m["dash"] = ([dict(hip=(-2 + k, -24), lean=46, head=-22, near=up(-26, -13, 102), far=(15, -4 + k, -6), arm=(-66, -40), off=(-52, -26),
                        cloak=(-66, -80 + 4 * k, -88 - 4 * k, -86 + 6 * k), swing=-55) for k in range(3)], 14, False)
-    m["swim"] = ([dict(hip=(-12, -19), lean=74, head=-42, near=(-49, -17 + 5 * wave(i, 8, 2), 165), far=(-49, -17 - 5 * wave(i, 8, 2), 165), arm=(165 - 45 * i, 175 - 45 * i),
-                       off=(345 - 45 * i, 355 - 45 * i), cloak=(-72, -84 + 6 * wave(i, 8), -88, -84 - 8 * wave(i, 8)), swing=-60 + 6 * wave(i, 8)) for i in range(8)], 10, True)
+    # under water, lying level (the game turns him the way he swims): both arms reach, pull down and back to the hips, and slip forward again
+    pull = ((94, 92), (92, 90), (72, 48), (36, 6), (-8, -40), (-58, -78), (-34, 40), (46, 96))
+    m["swim"] = ([dict(hip=(-12, -22 + 1.2 * wave(i, 8, 1, 0.1)), lean=78, head=-44, near=(-50, -21 + 5 * wave(i, 8, 2), 165), far=(-50, -21 - 5 * wave(i, 8, 2), 165), arm=(u, f),
+                       off=(u - 9, f - 9), cloak=(-74, -84 + 5 * wave(i, 8), -88, -86 - 7 * wave(i, 8)), swing=-60 + 6 * wave(i, 8)) for i, (u, f) in enumerate(pull)], 11, True)
     m["tread"] = ([dict(hip=(-2, -31), lean=8, head=-8, near=(-6 + 6 * wave(i, 8), -5 - 3 * wave(i, 8, 1, 0.25), 40), far=(5 - 6 * wave(i, 8), -5 + 3 * wave(i, 8, 1, 0.25), 25),
                         arm=(48 + 22 * wave(i, 8), 88 + 12 * wave(i, 8, 1, -0.1)), off=(52 - 22 * wave(i, 8), 92 - 12 * wave(i, 8, 1, -0.1)),
                         cloak=(-20, -36, -50 + 8 * wave(i, 8), -56 - 8 * wave(i, 8)), swing=10 * wave(i, 8)) for i in range(8)], 9, True)
@@ -153,6 +155,10 @@ def side_moves(wall):
     # the hanging root: both fists over his head on it (x 0), arms long, legs behind or ahead of the swing
     m["hang"] = ([dict(hip=(-5 + k * 1.5, -28), lean=k * 5, head=-4, near=(-9 - k * 5, -abs(k), 40), far=(-1 - k * 6, -3 - abs(k), 30), arm={"hand": (0, -83), "bend": 1}, off={"hand": (0.5, -89), "bend": 1},
                        cloak=(-6 - k * 7, -10 - k * 12, -12 - k * 15, -12 - k * 17), swing=-k * 10) for k in (-2, -1, 0, 1, 2)], 8, True)
+    # going under: he folds forward from the top, arms together ahead of him, and kicks up his legs
+    m["dive"] = ([dict(hip=(-6, -34), lean=30, head=-6, near=(-14, -7, 60), far=(4, -7, 20), arm=(118, 112), off=(108, 104), cloak=(-30, -44, -52, -56), swing=-16),
+                  dict(hip=(-9, -33), lean=58, head=-20, near=(-34, -13, 110), far=(-22, -8, 80), arm=(108, 102), off=(98, 94), cloak=(-54, -64, -72, -76), swing=-36),
+                  dict(hip=(-12, -28), lean=82, head=-34, near=(-48, -25, 150), far=(-46, -18, 145), arm=(96, 92), off=(88, 86), cloak=(-74, -82, -86, -84), swing=-56)], 18, False)
     return m
 
 

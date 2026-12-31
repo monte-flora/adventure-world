@@ -3,7 +3,7 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const PADS := {"move_up": "UP", "tool": "LT", "attack": "X"}
+const PADS := {"move_up": "UP", "move_down": "DOWN", "tool": "LT", "attack": "X"}
 const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5}     # tiles
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
@@ -41,6 +41,7 @@ func words(what: String) -> String:
 	match what:
 		"climb": return "%s to climb" % key("move_up")
 		"lantern": return "Hold %s to raise your lantern" % key("tool")
+		"dive": return "%s to dive" % key("move_down")
 		"dam": return "%s to strike it" % key("attack")
 	return ""
 
@@ -54,6 +55,8 @@ func step() -> void:
 	var h: HeroSide = cave.hero
 	if h.state == HeroSide.CLIMB:
 		Game.flags["learned:climb"] = true
+	if h.diving and h.iy > 0.5:
+		Game.flags["learned:dive"] = true
 	if cave.dams.any(func(d): return d.hits > 0):
 		Game.flags["learned:dam"] = true
 	var want := wanted()
@@ -68,6 +71,8 @@ func step() -> void:
 
 
 func wanted() -> String:
+	if cave.deep(cave.hero):
+		return "" if learned("dive") or cave.hero.diving else "dive"
 	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and _near(r.cells, "lantern")):
 		return "lantern"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
