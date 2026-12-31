@@ -17,6 +17,8 @@ const DAY := Color("9fb0b8")
 const WATER := Color("0e1512")
 const SHALLOW := Color("34413a")
 const RIM := 0.7
+const UNDER := 9.0                               # px the still water runs on under the rock's edge
+const DARKEST := 4.0                             # squares from the air: water gets no thicker beyond this, so you can see in it
 
 var cave                                         # CaveV3
 var ramp: Array[Color] = []
@@ -40,6 +42,12 @@ var _rings: Array = []                           # [point, px, age]
 var _label: Label
 var _label_t := 0
 var _level := {}                                 # water square -> how full it looks, 0..1
+var _far := {}                                   # water square -> squares of water between it and the air
+var _corner := {}                                # water square -> the same at its four corners: tl, tr, bl, br
+var _shut_in := {}                               # water that no air touches: it is given a hand of air under its roof
+var _moving := true                              # water is rising or falling
+var deep_behind := Node2D.new()                  # the water no surface runs through: drawn once and kept
+var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
@@ -63,6 +71,10 @@ func setup(c) -> void:
 		s[0].show_behind_parent = true
 		s[0].use_parent_material = true
 		s[0].draw.connect(s[2])
+		s[1].add_child(s[0])
+	for s in [[deep_behind, behind, 0.62], [deep_front, front, 0.22]]:      # after what else its layer shows
+		s[0].use_parent_material = true
+		s[0].draw.connect(_deep_water.bind(s[0], s[2]))
 		s[1].add_child(s[0])
 	if painted and layers._rock:
 		layers.back.add_child(behind)
@@ -133,16 +145,74 @@ func step() -> void:
 	for r in _rings:
 		r[2] += 1
 	_rings = _rings.filter(func(r): return r[2] < 24)
-	for w in cave.water:
-		_level[w] = minf(1.0, _level.get(w, 0.0) + 1.0 / CaveV3.WATER_ROW)
-	for w in _level.keys():
-		if not cave.water.has(w):
-			_level[w] -= 1.0 / CaveV3.WATER_ROW
-			if _level[w] <= 0.0:
-				_level.erase(w)
+	_fill()
 	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
 		return
 	_stale = true
+
+
+## The water's looks follow the water, only while it moves.
+func _fill() -> void:
+	if not _moving and _level.size() == cave.water.size() and cave.draining.is_empty() and cave.filling.is_empty():
+		return
+	_moving = false
+	for w in cave.water:
+		var full: float = _level.get(w, 0.0)
+		if full < 1.0:
+			_level[w] = minf(1.0, full + 1.0 / CaveV3.WATER_ROW)
+			_moving = true
+	for w in _level.keys():
+		if not cave.water.has(w):
+			_moving = true
+			_level[w] -= 1.0 / CaveV3.WATER_ROW
+			if _level[w] <= 0.0:
+				_level.erase(w)
+	_measure()
+
+
+## How far every square of water is from the air, through the water: that is how dark it looks.
+func _measure() -> void:
+	_far.clear()
+	_shut_in.clear()
+	_corner.clear()
+	var todo: Array[Vector2i] = []
+	for w: Vector2i in _level:
+		if not _level.has(w + Vector2i.UP) and not cave.solid(cave.letter(w + Vector2i.UP)):
+			_far[w] = 0
+			todo.append(w)
+	_spread(todo)
+	for w: Vector2i in _level:                        # behind a dam, under rock
+		if not _far.has(w):
+			_shut_in[w] = true
+			if not _level.has(w + Vector2i.UP):
+				_far[w] = 0
+				todo.append(w)
+	_spread(todo)
+	for w: Vector2i in _level:
+		var out := PackedFloat32Array()
+		for c: Vector2i in [w, w + Vector2i.RIGHT, w + Vector2i.DOWN, w + Vector2i.ONE]:      # the square right below each corner
+			var sum := 0.0
+			var n := 0
+			for q in [[c, 0], [c + Vector2i.LEFT, 0], [c + Vector2i.UP, 1], [c + Vector2i(-1, -1), 1]]:
+				if _far.has(q[0]):
+					sum += _far[q[0]] + q[1]
+					n += 1
+			out.append(sum / n)
+		_corner[w] = out
+	deep_behind.queue_redraw()
+	deep_front.queue_redraw()
+
+
+func _spread(todo: Array[Vector2i]) -> void:
+	var i := 0
+	while i < todo.size():
+		var w := todo[i]
+		i += 1
+		for d: Vector2i in [Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP]:
+			if _level.has(w + d) and not _far.has(w + d):
+				_far[w + d] = _far[w] + 1
+				todo.append(w + d)
+	todo.clear()
 
 
 ## Drawn once a frame that is shown, however many steps it took: drawing in every step makes a slow computer fall
@@ -294,12 +364,12 @@ func _draw_behind() -> void:
 	_weights()
 	_rootlets(behind, true)
 	for i in cave.roots.size():
-		if not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
+		if cave.water.has(cave.roots[i].cells[0]) or not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
 			continue
 		if V3Light.is_floor(cave.roots[i].cells):
 			V3Light.draw_root_floor(self, cave.roots[i])
 		else:
-			_pale(cave.roots[i], _curls[i])
+			_pale(behind, cave.roots[i], _curls[i])
 	for b in cave.roosts:
 		if b.state != V3Light.Roost.FLY and seen(b.at(), 200.0):
 			V3Light.draw_roost(self, behind, b, 1.0)
@@ -384,7 +454,7 @@ func _strands(cells: Array) -> Array:
 	return out
 
 
-func _pale(r: Dictionary, strands: Array) -> void:
+func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
 	var from: float = absf(cave.hero.position.x - (r.cells[0].x + 1) * T) + absf(cave.hero.position.y - cave.cell_rect(r.cells[-1]).position.y) * 0.5
 	var shy := 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))      # they shrink from the lantern at your belt: more light would open them
 	for s in strands:
@@ -402,11 +472,13 @@ func _pale(r: Dictionary, strands: Array) -> void:
 			a += bend * (1.0 - k) + k * s.side * 0.42 * t             # a curl: the bend grows to the tip
 			p += Vector2(cos(a), sin(a)) * length / n
 		var c := PALE.lerp(Color("5c5347"), 0.75 - 0.75 * s.shade)
-		strip(behind, pts, s.w, s.w * 0.45, c, "pale")
+		if ci == over:
+			c = c.lerp(SHALLOW, 0.4)
+		strip(ci, pts, s.w, s.w * 0.45, c, "pale")
 		if s.w > 6.0 and k < 0.6:                                    # fine hairs
 			for i in [4, 8, 12]:
 				var q := pts[i]
-				behind.draw_line(q, q + Vector2(s.side * (7.0 + 5.0 * s.shade), 6.0), Color(c, 0.6), 1.0)
+				ci.draw_line(q, q + Vector2(s.side * (7.0 + 5.0 * s.shade), 6.0), Color(c, 0.6), 1.0)
 
 
 func _stone(ci: CanvasItem, s: V3Props.Stone, tint: Color) -> void:
@@ -662,6 +734,9 @@ func _draw_over() -> void:
 	if not painted:
 		_plain_rock()
 	_rootlets(over, false)
+	for i in cave.roots.size():                      # pale roots under water, or its dark would hide what bars the way
+		if cave.water.has(cave.roots[i].cells[0]) and cave.roots[i].cells.any(func(c): return seen(_floor(c))):
+			_pale(over, cave.roots[i], _curls[i])
 	for r in cave.props.get_children():
 		if r is V3Props.Root and seen(r.position + Vector2(0, r.length / 2.0), r.length + 60.0):
 			_hanging(r)
@@ -858,26 +933,88 @@ func surface_shown(w: Vector2i) -> float:
 	return w.y * T + T * (1.0 - _level[w])
 
 
+## No surface runs through this square: water over it, or a roof that comes down into it (a closed pool, and water one
+## square deep, have a hand of air under theirs, so they read as water).
+func _inside(w: Vector2i) -> bool:
+	return _level.has(w + Vector2i.UP) or (cave.solid(cave.letter(w + Vector2i.UP)) and not _shut_in.has(w) and _level.has(w + Vector2i.DOWN))
+
+
+func _tint(deep: float, alpha: float) -> Color:
+	return Color(SHALLOW.lerp(WATER, clampf(deep / 4.0, 0.0, 1.0)), minf(alpha + minf(deep, DARKEST) * alpha * 0.10, 1.0))
+
+
+## Beside open air the water's top stays level with the surface next to it.
+func _bank(w: Vector2i) -> bool:
+	return [Vector2i(-1, -1), Vector2i(1, -1)].any(func(d): return not cave.water.has(w + d) and not cave.solid(cave.letter(w + d)))
+
+
+## All the still water in one piece: hundreds of squares, one drawing, made when the water has moved.
+func _deep_water(ci: CanvasItem, alpha: float) -> void:
+	if _moving:
+		return
+	var v := PackedVector2Array()
+	var col := PackedColorArray()
+	var idx := PackedInt32Array()
+	for w: Vector2i in _level:
+		if not _inside(w):
+			continue
+		var n := v.size()
+		var p := Vector2(w) * T
+		var k: PackedFloat32Array = _corner[w]
+		var to := p + Vector2(T, T)
+		if ci == deep_behind:                          # on into the rock, whose edge is ragged and lies over it
+			p -= Vector2(UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.UP) == "#" and not _bank(w) else 0.0)
+			to += Vector2(UNDER if cave.letter(w + Vector2i.RIGHT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.DOWN) == "#" else 0.0)
+		v.append_array([p, Vector2(to.x, p.y), Vector2(p.x, to.y), to])
+		for i in 4:
+			col.append(_tint(k[i], alpha))
+		idx.append_array([n, n + 1, n + 2, n + 1, n + 3, n + 2])
+	if not idx.is_empty():
+		RenderingServer.canvas_item_add_triangle_array(ci.get_canvas_item(), idx, v, col)
+
+
 ## Drawn twice: under the rock's edge, so the bank cuts it off, and thinly over what is in it.
 func _water(ci: CanvasItem, alpha: float, lines: bool) -> void:
-	for w in _level:
-		var full: float = _level[w]
-		var p := Vector2(w) * T
-		if not seen(p, 64.0):
-			continue
-		var open := not _level.has(w + Vector2i.UP)
-		var y := p.y + T * (1.0 - full) if open else p.y
-		if open and cave.solid(cave.letter(w + Vector2i.UP)):
-			y = maxf(y, p.y + 7.0)                      # a hand of air under the roof, so it reads as water
-		var deepness := 0.0
-		var up: Vector2i = w
-		while _level.has(up + Vector2i.UP) and deepness < 12.0:
-			up += Vector2i.UP
-			deepness += 1.0
-		var top := PackedVector2Array()
-		for i in 5:
-			var x := p.x + i * 8.0
-			top.append(Vector2(x, y + (sin(x * 0.07 + clock * 0.045) * 1.6 if open else 0.0)))
+	var threads := PackedVector2Array()
+	var from := Vector2i((view.position / T).floor()) - Vector2i.ONE
+	var to := Vector2i((view.end / T).ceil()) + Vector2i.ONE
+	for r in range(from.y, to.y):
+		for c in range(from.x, to.x):
+			var w := Vector2i(c, r)
+			if not _level.has(w):
+				continue
+			var inside := _inside(w)
+			var y := r * T
+			if not inside or _moving:
+				y = _surface_square(ci, w, alpha, lines, inside)
+			if not lines:
+				continue
+			for i in 2:                                # slow threads of light in it
+				var q := Vector2(w) * T + Vector2(fposmod(w.x * 19.0 + i * 15.0 + sin(clock * 0.011 + w.y + i) * 9.0, T - 10.0), 6.0 + 15.0 * i)
+				if q.y > y + 4.0:
+					threads.append_array([q, q + Vector2(7.0 + 3.0 * sin(clock * 0.03 + w.x), 0.5)])
+	if not threads.is_empty():
+		ci.draw_multiline(threads, Color(0.55, 0.62, 0.52, 0.10), 1.0)
+
+
+## A square the surface runs through, or any square while the water moves. Returns where its water begins.
+func _surface_square(ci: CanvasItem, w: Vector2i, alpha: float, lines: bool, inside: bool) -> float:
+	var full: float = _level[w]
+	var p := Vector2(w) * T
+	var open := not _level.has(w + Vector2i.UP) and not inside
+	var y := p.y + T * (1.0 - full) if open else p.y
+	if open and cave.solid(cave.letter(w + Vector2i.UP)):
+		y = maxf(y, p.y + 7.0)
+	var up: Vector2i = w
+	for i in 12:
+		if not _level.has(up + Vector2i.UP):
+			break
+		up += Vector2i.UP
+	var top := PackedVector2Array()
+	for i in 5:
+		var x := p.x + i * 8.0
+		top.append(Vector2(x, y + (sin(x * 0.07 + clock * 0.045) * 1.6 if open else 0.0)))
+	if _moving:
 		var end: Vector2i = up                         # the dam is gone: the pool falls away toward its mouth
 		while _level.has(end) and end.x < up.x + 3:
 			end.x += 1
@@ -890,27 +1027,29 @@ func _water(ci: CanvasItem, alpha: float, lines: bool) -> void:
 				var near := clampf(1.0 - (end.x * T - top[i].x) / (3.0 * T), 0.0, 1.0)
 				top[i].y = clampf(maxf(top[i].y, lerpf(pool_top, low.y * T, near * near)), p.y, p.y + T)
 			open = open or top[4].y > p.y + 0.5
-		if top[0].y > p.y + T - 1.0:
-			continue
-		var pts := top.duplicate()
-		pts.append(Vector2(p.x + T, p.y + T))
-		pts.append(Vector2(p.x, p.y + T))
-		var a := Color(SHALLOW.lerp(WATER, clampf(deepness / 4.0, 0.0, 1.0)), alpha + deepness * alpha * 0.10)
-		var b := Color(SHALLOW.lerp(WATER, clampf((deepness + 1.0) / 4.0, 0.0, 1.0)), alpha + (deepness + 1.0) * alpha * 0.10)
-		ci.draw_polygon(pts, PackedColorArray([a, a, a, a, a, b, b]))
-		if not lines:
-			continue
-		for i in 2:                                    # slow threads of light in it
-			var q := p + Vector2(fposmod(w.x * 19.0 + i * 15.0 + sin(clock * 0.011 + w.y + i) * 9.0, T - 10.0), 6.0 + 15.0 * i)
-			if q.y > y + 4.0:
-				ci.draw_line(q, q + Vector2(7.0 + 3.0 * sin(clock * 0.03 + w.x), 0.5), Color(0.55, 0.62, 0.52, 0.10), 1.0)
-		if open:
-			for i in 4:
-				var m := (top[i].y + top[i + 1].y) / 2.0
-				if m > p.y + T - 0.5 or (m < p.y + 0.5 and _level.has(w + Vector2i.UP)):
-					continue                               # the slope is in the square above or below here
-				ci.draw_line(top[i], top[i + 1], Color("8d9a84", 0.7), 2.0)
-				ci.draw_line(top[i] + Vector2(0, 4), top[i + 1] + Vector2(0, 4), Color("6d7a64", 0.22), 5.0)
+	if top[0].y > p.y + T - 1.0:
+		return p.y + T
+	var pts := top.duplicate()
+	if not lines and not _moving:
+		pts[0].x -= UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0
+		pts[4].x += UNDER if cave.letter(w + Vector2i.RIGHT) == "#" else 0.0
+	pts.append(Vector2(pts[4].x, p.y + T))
+	pts.append(Vector2(pts[0].x, p.y + T))
+	var k: PackedFloat32Array = _corner.get(w, PackedFloat32Array([0, 0, 1, 1]))
+	var colours := PackedColorArray()
+	for i in 5:
+		colours.append(_tint(lerpf(k[0], k[1], i / 4.0), alpha))
+	colours.append(_tint(k[3], alpha))
+	colours.append(_tint(k[2], alpha))
+	ci.draw_polygon(pts, colours)
+	if open and lines:
+		for i in 4:
+			var m := (top[i].y + top[i + 1].y) / 2.0
+			if m > p.y + T - 0.5 or (m < p.y + 0.5 and _level.has(w + Vector2i.UP)):
+				continue                                   # the slope is in the square above or below here
+			ci.draw_line(top[i], top[i + 1], Color("8d9a84", 0.7), 2.0)
+			ci.draw_line(top[i] + Vector2(0, 4), top[i + 1] + Vector2(0, 4), Color("6d7a64", 0.22), 5.0)
+	return y
 
 
 ## While the pool drains and the bed fills, water runs from the dam's mouth over the lip and down.

@@ -3,15 +3,22 @@ extends RefCounted
 ## What the cave robot (cave_robot.gd) knows about `format: 3` caves: the heavier Hero's jumps, the mantle,
 ## roots of any shape, logs and water, and how to open the way (docs/teen/redesign/caves_v3.md 8.3):
 ## light a niche, break a dam, hold the lantern up to pale roots, bait a loose stalactite for its stub.
+## In water: float along the top, out onto a bank, dive from one air to the next, and take the lode down there.
 ## Like the rest of the robot it only presses buttons.
 
 const T := 32.0
+const DIVE := 20.0                               # squares under water in one go: half a breath
+const TAKE := 9.0                                # and to the lode, which has to leave enough to get back
 
 var bot: CaveRobot
 var cave: CaveV3
 var h: HeroSide
 var _lands := {}
 var _ways := 0
+var been := {}                                   # pale roots he has opened once: the way on is through the others
+var dives := true                                # a test takes it away
+var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
+var _swims_of := []
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -66,6 +73,8 @@ func hanging() -> Vector2i:
 
 
 func moves(c: Vector2i) -> Array:
+	if cave.water.has(c) and (floats(c) or not _root(c)):
+		return _wet_moves(c)
 	var out := []
 	var stands := support(c + Vector2i.DOWN)
 	for d in [-1, 1]:
@@ -76,6 +85,9 @@ func moves(c: Vector2i) -> Array:
 			var f := n
 			for k in 16:
 				f += Vector2i.DOWN
+				if floats(f):
+					out.append(["in", f])
+					break
 				if not air(f):
 					break
 				if lands(f):
@@ -114,6 +126,195 @@ func moves(c: Vector2i) -> Array:
 	return out
 
 
+# ---------------------------------------------------------------- water
+
+## His body, 1.3 squares high, fits between this square and the one under it.
+func _wet(c: Vector2i) -> bool:
+	return cave.water.has(c) and cave.water.has(c + Vector2i.DOWN) and not cave.solid(cave.letter(c)) and not cave.solid(cave.letter(c + Vector2i.DOWN))
+
+
+## The top of deep water with air over it: a place to be.
+func floats(c: Vector2i) -> bool:
+	return _wet(c) and not cave.water.has(c + Vector2i.UP) and not cave.solid(cave.letter(c + Vector2i.UP))
+
+
+## Where he is in deep water: the top he floats at, or the square of his head and chest.
+func wet_here() -> Vector2i:
+	var c := cave.cell_of(h.position)
+	if not cave.under(h):
+		return Vector2i(c.x, int(cave.surface(h.position) / T))
+	c.y = floori((h.position.y - T / 2.0) / T)
+	return c if _wet(c) else (c + Vector2i.UP if _wet(c + Vector2i.UP) else c + Vector2i.DOWN)
+
+
+func _wet_moves(c: Vector2i) -> Array:
+	var out := []
+	if floats(c):
+		for d in [-1, 1]:
+			var n := c + Vector2i(d, 0)
+			if floats(n):
+				out.append(["float", n])
+			elif cave.lip_at(n) and lands(n + Vector2i.UP):
+				out.append(["out", n + Vector2i.UP])
+		for n in [c, c + Vector2i.UP]:                  # roots that hang into it
+			if _root(n + Vector2i.UP):
+				out.append(["roots", n + Vector2i.UP])
+	if dives:
+		var from := _dives(c)
+		for b in from:
+			if _wet_star(b) or floats(b):
+				out.append(["dive", b])
+	return out
+
+
+func _wet_star(c: Vector2i) -> bool:
+	for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i(-1, 1), Vector2i(1, 1), Vector2i(0, 2), Vector2i.UP]:
+		if cave.letter(c + d) == "*":
+			return true
+	return false
+
+
+## The wet squares a lode is taken from.
+func wet_beside(star: Vector2i) -> Array:
+	var out := []
+	for y in range(-2, 2):
+		for x in range(-1, 2):
+			var c := star + Vector2i(x, y)
+			if _wet(c) and _wet_star(c):
+				out.append(c)
+	return out
+
+
+## Every place a dive from here can come up: the nearest square of each stretch of air, and the lode. {square: way}
+func _dives(c: Vector2i) -> Dictionary:
+	if _swims_of.is_empty() or _swims_of[0] != cave.grid or _swims_of[1] != cave.water.size():
+		_swims_of = [cave.grid.duplicate(), cave.water.size()]
+		_swims.clear()
+	if _swims.has(c):
+		return _swims[c]
+	var far := {c: 0.0}
+	var from := {}
+	var open := [[0.0, c]]
+	var tops := {}
+	var got := {}
+	for d in [-1, 1]:                               # the stretch he floats in is no dive
+		var t := c
+		while floats(t):
+			tops[t] = true
+			t.x += d
+	while not open.is_empty():
+		var i := 0
+		for k in open.size():
+			if open[k][0] < open[i][0]:
+				i = k
+		var at: Array = open.pop_at(i)
+		var p: Vector2i = at[1]
+		if at[0] > far[p]:
+			continue
+		if p != c and ((floats(p) and not tops.has(p)) or (at[0] <= TAKE and _wet_star(p))):
+			var way := [p]
+			while from.has(way[0]):
+				way.push_front(from[way[0]])
+			got[p] = way
+			for d in [-1, 1]:
+				var t := p
+				while floats(t):
+					tops[t] = true
+					t.x += d
+		for y in range(-1, 2):
+			for x in range(-1, 2):
+				var n := p + Vector2i(x, y)
+				if n == p or not _wet(n) or (x != 0 and y != 0 and not (_wet(Vector2i(n.x, p.y)) and _wet(Vector2i(p.x, n.y)))):
+					continue
+				var long: float = at[0] + (1.41 if x != 0 and y != 0 else 1.0)
+				if long <= DIVE and long < far.get(n, INF):
+					far[n] = long
+					from[n] = p
+					open.append([long, n])
+	_swims[c] = got
+	return got
+
+
+## Off the edge, and wait until he floats.
+func _drop_in(t: Vector2i) -> void:
+	for i in 200:
+		var dx := bot._cx(t) - h.position.x
+		h.ix = clampf(dx / 8.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+		await bot._frames()
+		if bot._done() or (cave.deep(h) and not cave.under(h) and absf(h.velocity.y) < 20.0 and absf(dx) < 8.0):
+			break
+
+
+func _float_to(t: Vector2i) -> void:
+	for i in 60:
+		var dx := bot._cx(t) - h.position.x
+		h.ix = clampf(dx / 6.0, -1.0, 1.0)
+		await bot._frames()
+		if bot._done() or absf(dx) < 5.0:
+			break
+
+
+## Pull out onto a bank level with the water.
+func _out(t: Vector2i) -> void:
+	h.jump_held = true
+	for i in 170:
+		h.ix = signf(bot._cx(t) - h.position.x)
+		await bot._frames()
+		if bot._done() or (h.is_on_floor() and h.state == HeroSide.NORMAL and not cave.deep(h)):
+			break
+
+
+## Fill his breath, then steer from square to square, and up into the air at the end.
+func _dive(t: Vector2i) -> void:
+	var way: Array = _dives(wet_here()).get(t, [])
+	if way.is_empty():
+		return
+	if h.state == HeroSide.CLIMB:
+		h.jump_pressed = true
+		await bot._frames(30)
+	for i in 90:
+		if bot._done() or cave.breath.air >= V3Breath.DOTS or cave.under(h):
+			break
+		await bot._frames()
+	var k := 1
+	var still := 0
+	for i in 900:
+		if bot._done():
+			return
+		var to := Vector2(bot._cx(way[k]), way[k].y * T + T) - h.position
+		if to.length() < (15.0 if k < way.size() - 1 else 9.0) or (k == way.size() - 1 and floats(t) and absf(to.x) < 8.0 and to.y < 0.0):
+			k += 1
+			if k == way.size():
+				break
+			continue
+		h.ix = clampf(to.x / 8.0, -1.0, 1.0) if absf(to.x) > 3.0 else 0.0
+		h.iy = signf(to.y) if absf(to.y) > 5.0 else 0.0
+		var was := h.position
+		await bot._frames()
+		still = still + 1 if h.position.distance_to(was) < 0.2 else 0
+		if still > 40:                                # held by something: plan again
+			break
+	h.ix = 0.0
+	if not floats(t):                                 # the lode: into it
+		var star := Vector2.INF
+		for c in cave.level.find("*"):
+			star = cave.cell_rect(c).get_center()
+		for i in 60:
+			if bot._done() or not bot._has("*"):
+				break
+			var to := star - h.position
+			h.ix = clampf(to.x / 8.0, -1.0, 1.0)
+			h.iy = signf(to.y) if absf(to.y) > 20.0 else 0.0
+			await bot._frames()
+		return
+	for i in 120:
+		if bot._done() or not cave.under(h):
+			break
+		h.iy = -1.0
+		h.ix = clampf((bot._cx(t) - h.position.x) / 8.0, -1.0, 1.0)
+		await bot._frames()
+
+
 func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 	for k in range(1, maxi(up, 1) + 1):
 		if not air(a + Vector2i(0, -k)):
@@ -133,10 +334,18 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
-	if kind not in ["mantle", "catch", "roots"]:
+	if kind not in ["mantle", "catch", "roots", "in", "out", "float", "dive"]:
 		return false
 	var tx := bot._cx(t)
 	match kind:
+		"in":
+			await _drop_in(t)
+		"out":
+			await _out(t)
+		"float":
+			await _float_to(t)
+		"dive":
+			await _dive(t)
 		"mantle":
 			await bot._center_on(bot.here())
 			h.ix = signf(tx - h.position.x)
@@ -222,17 +431,25 @@ func open_way() -> bool:
 			if bot._done() or not _ticking():
 				break
 		return true
-	if cave.water.has(bot.here()) and h.state != HeroSide.CLIMB:
+	var ways := _reachable()
+	if cave.water.has(bot.here()) and h.state != HeroSide.CLIMB and not ways.keys().any(func(c): return not cave.water.has(c)):
 		bot.log.append("swim from %s" % str(bot.here()))
 		await _swim()
 		return true
 	_ways += 1
 	if _ways > 25:                                  # it isn't working
 		return false
-	var ways := _reachable()
 	var near := func(goals: Array) -> bool: return goals.any(func(g): return ways.has(g))
-	for n in cave.niches:
-		if not cave.niches[n] and near.call([n]):
+	var closed := _nearest_roots(ways)
+	var first := 999                                 # how far to the nearest roots a lantern opens
+	for r in closed:
+		if _shut(r) and not V3Light.is_floor(r.cells):
+			first = _far(ways, _quiet(_spots(r.cells)))
+			break
+	var dark: Array = cave.niches.keys().filter(func(n): return not cave.niches[n] and ways.has(n))
+	dark.sort_custom(func(a, b): return ways[a] < ways[b])
+	for n in dark:
+		if ways[n] <= maxi(first, 8):                   # not all the way back for one, when roots here want a lantern
 			bot.log.append("niche %s" % str(n))
 			if await _go([n]):
 				await bot._frames(60)                  # its light opens what it reaches
@@ -278,12 +495,6 @@ func open_way() -> bool:
 		if await _go([push.from]):
 			await _push(push)
 		return true
-	var closed := _nearest_roots(ways)
-	var first := 999                                 # how far to the nearest roots a lantern opens
-	for r in closed:
-		if _shut(r) and not V3Light.is_floor(r.cells):
-			first = _far(ways, _quiet(_spots(r.cells)))
-			break
 	if await _by_a_cap(near, ways, first):
 		return true
 	for r in closed:
@@ -292,6 +503,7 @@ func open_way() -> bool:
 			if near.call(spots):
 				bot.log.append("light the roots %s" % str(r.cells[0]))
 				if await _go(spots):
+					been[r.cells[0]] = true
 					await _light_through(r)
 				return true
 	for s in cave.stones.duplicate():
@@ -382,7 +594,7 @@ func _spots(cells: Array) -> Array:
 			var c: Vector2i = cells[0] + Vector2i(x, r)
 			for low in cells:
 				c = Vector2i(low.x + x, low.y + r)
-				if c.y < top_y:
+				if c.y < top_y and not cave.water.has(low):      # (roots in a pool are lit from its bank)
 					continue
 				var eye := cave._cell_spot(c)
 				if c not in out and lands(c) and eye.distance_to(cave.cell_rect(low).get_center()) < CaveV3.REACH_UP * T - 8.0 \
@@ -402,7 +614,7 @@ func _quiet(spots: Array) -> Array:
 func _nearest_roots(ways: Dictionary) -> Array:
 	var far := {}
 	for r in cave.roots:
-		far[r.cells[0]] = _far(ways, _quiet(_spots(r.cells)))
+		far[r.cells[0]] = _far(ways, _quiet(_spots(r.cells))) + (999 if been.has(r.cells[0]) else 0)
 	var out: Array = cave.roots.duplicate()
 	out.sort_custom(func(a, b): return far[a.cells[0]] < far[b.cells[0]])
 	return out

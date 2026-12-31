@@ -80,6 +80,8 @@ func _landable(c: Vector2i) -> bool:
 func here() -> Vector2i:
 	if v3 and h.state == HeroSide.CLIMB:
 		return v3.hanging()
+	if v3 and cave.deep(h):
+		return v3.wet_here()
 	return cave.cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4))
 
 
@@ -475,6 +477,8 @@ func _goals_next_to(letters: String) -> Array:
 				for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
 					if standable(Vector2i(c, r) + d):
 						out.append(Vector2i(c, r) + d)
+				if v3 and letters == "*":
+					out.append_array(v3.wet_beside(Vector2i(c, r)))
 	return out
 
 
