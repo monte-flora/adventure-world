@@ -172,11 +172,11 @@ prop: broken_wheel 32.8 30
 prop: pebbles 32.8 40.5
 prop: pebbles_2 32.8 42.2
 prop: bush_2 32.9 17.8
-prop: campfire 32.9 61.4
 prop: bones 33 28
 prop: pebbles_2 33.2 41.1
 prop: tuft_3 33.3 35.1
 prop: tuft_2 33.4 5.7
+prop: hearth_fire 33.47 62
 prop: dead_tree 33.6 25.6
 prop: pebbles 33.6 39.7
 prop: old_tool 33.6 43.6

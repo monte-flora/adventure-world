@@ -121,7 +121,7 @@ func test_layout_is_the_screen_as_a_map() -> void:
 	var got := PaintedRealmScreen.layout(w, B3)
 	var img: Image = got.image
 	check_eq(img.get_size(), Vector2i(SIZE), "the screen's size")
-	for name in ["cottage_a", "cottage_b", "campfire", "well", "smithy", "tavern", "lamppost", "mine_mouth"]:
+	for name in ["cottage_a", "cottage_b", "hearth_fire", "well", "smithy", "tavern", "lamppost", "mine_mouth"]:
 		check(got.props.has(name), "%s is on the map" % name)
 	check(not got.props.has("waystone"), "B2's waystone is not")
 	check_eq(got.gates, {"O": 7, "K": 7}, "the rubble and the thorns (5 squares each before the map grew)")

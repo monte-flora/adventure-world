@@ -156,7 +156,7 @@ func test_each_lit_prop_has_its_lights_and_the_hero_stays_brightest() -> void:
 			seen[s.get_meta("prop")] = true
 			check(l.base_energy < hero_l.base_energy and l.radius < hero_l.radius,
 				"%s's light (%.2f, %.0f px) is under the hero's lantern" % [s.get_meta("prop"), l.base_energy, l.radius])
-	for k in ["cottage_a", "lamppost", "campfire"]:
+	for k in ["cottage_a", "lamppost", "hearth_fire"]:
 		check(seen.has(k), "Emberhold's %s is lit" % k)
 	var fire := RealmProps.light(self, "campfire", Vector2.ZERO, 110.0)
 	var window := RealmProps.light(self, "cottage_a", Vector2.ZERO, 44.0)

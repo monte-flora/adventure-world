@@ -47,6 +47,8 @@ var prop_solid: Array[Rect2] = []       # footprint parts inside blocked squares
 var prop_cells := {}                    # squares whose middle is under a footprint: nobody walks there
 var prop_cover := {}                    # squares a prop stands on or hides: no tree, house or Mine tile there
 const OPEN := "MSPLHT+C"                # squares a prop never blocks (Mines, waystones, houses, chests ...)
+## A round prop (.json "round": a ring of stones) is bumped into as these parts of its footprint: an oval in steps.
+const ROUND := [Rect2(0, 0.28, 1, 0.44), Rect2(0.1, 0.13, 0.8, 0.74), Rect2(0.25, 0, 0.5, 1)]
 const PROP_DIR := "res://realm/props/"
 var errors: PackedStringArray = []
 
@@ -248,7 +250,10 @@ func add_prop(line: String, origin: Vector2i, file := "") -> void:
 			var c := Vector2i(col, row)
 			if r.grow(1.0).has_point((Vector2(c) + Vector2(0.5, 0.5)) * t) and at(c) not in OPEN:
 				prop_cells[c] = true
-				prop_solid.append(r.intersection(Rect2(Vector2(c) * t, Vector2(t, t))))
+				for part: Rect2 in (ROUND if meta.get("round", false) else [Rect2(0, 0, 1, 1)]):
+					var solid := Rect2(r.position + part.position * r.size, part.size * r.size).intersection(Rect2(Vector2(c) * t, Vector2(t, t)))
+					if solid.has_area():
+						prop_solid.append(solid)
 
 
 static var _meta := {}
