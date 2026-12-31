@@ -524,7 +524,9 @@ def walls(cave, art, rows, m, seed=11):
         if edge:                                              # a ragged edge where the wall just stops
             near = np.minimum.reduce([yy if "t" in w.get("open", "") else yy * 0 + 999, (y1 - y0 - 1 - yy) if "b" in w.get("open", "") else yy * 0 + 999,
                                       xx if "l" in w.get("open", "") else yy * 0 + 999, (x1 - x0 - 1 - xx) if "r" in w.get("open", "") else yy * 0 + 999])
-            a = blur(((near / edge + rag[y0:y1, x0:x1] - 0.6) > 0.25).astype(np.float32), 9) > 0.5      # no loose bits in the air
+            a = blur(((near / edge + rag[y0:y1, x0:x1] - 0.6) > 0.25).astype(np.float32), 9) > 0.5
+            lab = label(a)
+            a &= lab == np.bincount(lab[a]).argmax()             # no loose bits in the air
         out[y0:y1, x0:x1, :3] = np.where(a[..., None] > 0, col, out[y0:y1, x0:x1, :3])
         out[y0:y1, x0:x1, 3] = np.maximum(out[y0:y1, x0:x1, 3], a * 255.0)
     return out
