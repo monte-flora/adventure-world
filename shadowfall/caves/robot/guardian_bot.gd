@@ -22,6 +22,7 @@ var given := 0
 var rushes := 0
 var _hearts := 0
 var _hp := 0
+var _losses := 0
 var _was := ""
 
 
@@ -29,6 +30,7 @@ func _init(c: CaveV3, how := {}) -> void:
 	cave = c
 	h = c.hero
 	g = c.guardian
+	_losses = g.losses()
 	h.set_meta("test", true)
 	site = how.get("site", "west")
 	light = how.get("light", "cap")
@@ -75,9 +77,6 @@ func watch() -> bool:
 		hits += 1
 	_hearts = Game.hearts
 	return out
-
-
-var _losses := g.losses() if g else 0
 
 
 func _still() -> void:
