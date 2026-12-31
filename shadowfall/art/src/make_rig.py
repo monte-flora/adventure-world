@@ -134,8 +134,8 @@ def side_moves(wall):
                    dict(hip=(-3, -14), lean=56, head=18, arm={"hand": (18, -3)}, off={"hand": (24, -3)}, cloak=(-50, -52, -58, -70), swing=-40, **down)]
                   + [dict(hip=(-12, -11 + 0.5 * k), lean=86, head=-4, near=(-50, -6, 170), far=(-49, -8, 170), arm=(84, 88), off=(96, 92), cloak=(-82, -84, -84, -80), swing=-88, sheath=False,
                           headoff=(0, 2)) for k in (0, 1)], 8, False)
-    # the hanging root: both fists over his head on it (x 0), legs behind or ahead of the swing
-    m["hang"] = ([dict(hip=(-6 + k * 1.5, -35), lean=k * 5, head=-4, near=(-9 - k * 5, -7 - abs(k), 40), far=(-1 - k * 6, -10 - abs(k), 30), arm={"hand": (0, -83), "bend": 1}, off={"hand": (0.5, -89), "bend": 1},
+    # the hanging root: both fists over his head on it (x 0), arms long, legs behind or ahead of the swing
+    m["hang"] = ([dict(hip=(-5 + k * 1.5, -28), lean=k * 5, head=-4, near=(-9 - k * 5, -abs(k), 40), far=(-1 - k * 6, -3 - abs(k), 30), arm={"hand": (0, -83), "bend": 1}, off={"hand": (0.5, -89), "bend": 1},
                        cloak=(-6 - k * 7, -10 - k * 12, -12 - k * 15, -12 - k * 17), swing=-k * 10) for k in (-2, -1, 0, 1, 2)], 8, True)
     return m
 

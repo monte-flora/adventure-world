@@ -224,8 +224,10 @@ func _animate() -> void:
 		anim = "hang"
 		if is_instance_valid(rope):
 			frame = 2 + clampi(roundi(rope.spin * 1.4 * facing), -2, 2)
-			sprite.rotation = -rope.angle
-			sprite.position = sprite.position.rotated(-rope.angle)
+			var fists := Vector2(0, size.y / 2.0 - float(ArtSheet.meta(sheet)["height"]) * 1.02)
+			var tilt: float = -rope.angle * 0.5         # his weight hangs down: he leans half as far as the root
+			sprite.rotation = tilt
+			sprite.position = sprite.position.rotated(tilt) + fists.rotated(-rope.angle) - fists.rotated(tilt)
 	elif attack_t >= 0:
 		frame = swing_frame(attack_t, feel.startup, feel.active, feel.recovery)
 		if attack_dir.y > 0:
