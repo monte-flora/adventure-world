@@ -36,7 +36,7 @@ const BELLOW := 40
 const KNEEL := 60
 const STAND := 40                                # the end: he stands to his full height...
 const FALL := 100                                # ...and falls as a tree falls
-const STONE_FROM := 19.6
+const STONE_FROM := 21.0
 const STONE_TO := Vector2i(13, 12)
 const STONE_ROLLS := 170
 
@@ -515,7 +515,7 @@ func _draw_thorns(ci: CanvasItem) -> void:
 		var key := Vector2i(i, 7)
 		var q := Vector2(x0 + (i + 0.5) * 128.0 / n, feet + 3.0)
 		var tall := (42.0 + 16.0 * V3Look.rnd(key)) * up
-		if cave.look.stamp(ci, "thorns", q, key, {"scale": 1.0 + 0.25 * V3Look.rnd(key), "squash": up, "tint": Color(1.7, 1.55, 1.5)}):
+		if cave.look.stamp(ci, "thorns", q, key, {"scale": 1.0 + 0.25 * V3Look.rnd(key), "squash": up, "tint": Color(1.0, 0.86, 0.74)}):
 			continue
 		var lean := (V3Look.rnd(key, 1) - 0.5) * 22.0
 		var bow := (V3Look.rnd(key, 2) - 0.5) * 14.0

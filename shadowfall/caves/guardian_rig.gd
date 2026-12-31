@@ -107,7 +107,7 @@ func _leg(leg: String, body: Transform2D, fall: Transform2D) -> void:
 	var aim := stand + Vector2(now.get(leg + ":x", 0.0), now.get(leg + ":y", 0.0))
 	if topple != 0.0:
 		aim = fall * aim
-		aim.y = minf(aim.y, stand.y)
+		aim.y = minf(aim.y, stand.y - 3.0 * topple / 60.0)
 	var l1: float = up.a.distance_to(up.b)
 	var l2: float = low.a.distance_to(low.b)
 	var to := aim - a

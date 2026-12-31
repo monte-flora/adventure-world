@@ -26,7 +26,7 @@ const BELLOWS := {"y": 1.0, "x": -3.0, "turn": 5.0, "neck": 30.0, "skull": 44.0}
 const REELS := {"y": 3.0, "x": -9.0, "turn": 7.0, "neck": 24.0, "skull": 20.0, "near_fore:x": 4.0, "near_fore:y": -9.0, "near_fore:pitch": -20.0, "far_fore:x": -4.0}
 const TREE := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -14.0, "skull": -38.0, "near_fore:x": -36.0, "near_fore:y": -66.0, "near_fore:pitch": -60.0, "far_fore:x": -26.0, "far_fore:y": -60.0, "far_fore:pitch": -60.0,
 	"near_hind:x": 4.0, "far_hind:x": -8.0}
-const FALLEN := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -34.0, "skull": -10.0, "near_fore:x": 2.0, "near_fore:y": -88.0, "near_fore:pitch": -65.0, "far_fore:x": -18.0, "far_fore:y": -84.0, "far_fore:pitch": -65.0,
+const FALLEN := {"x": -22.0, "y": -27.0, "turn": 58.0, "neck": -34.0, "skull": -10.0, "near_fore:x": 2.0, "near_fore:y": -88.0, "near_fore:pitch": -100.0, "far_fore:x": -18.0, "far_fore:y": -84.0, "far_fore:pitch": -100.0,
 	"near_hind:x": 4.0, "far_hind:x": -8.0}
 
 
