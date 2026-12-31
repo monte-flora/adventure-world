@@ -8,6 +8,7 @@ extends Node
 ##       the robot plays it, and each picture is taken the first time its words are true (they see the cave's own names)
 ## --calm: the robot stops to think between moves, for a film a person can follow. --quiet: no foes.
 ## --watch=38,18,400;43,7,300   the Hero waits at each square for so many frames (he strikes back after the half), to film the foes
+## --frames=/abs/dir   with --walk: a picture (f00001.jpg, ...) of every second step, 30 a second, for ffmpeg
 ## --gloom=0..3 sets the gloom stage. --flat hides the layers (the flat painting, as a cave without scene.json).
 
 func physics_frames(n: int) -> void:                 # the robot asks its "test case" for this
@@ -38,6 +39,8 @@ func _ready() -> void:
 		return
 	if a.has("beats"):
 		_beats(cave, str(a["beats"]).split(";"), str(a.get("out", "/tmp")))
+	if a.has("frames"):
+		_frames_of(str(a["frames"]))
 	if a.has("walk") or a.has("beats"):
 		var bot := CalmRobot.new(cave, KidHands.new("pro", 1))
 		bot.pause = int(str(a["calm"])) if a.has("calm") and a["calm"] is String else (24 if a.has("calm") else 0)
@@ -68,6 +71,15 @@ func _watch(cave: CaveScene, w: PackedStringArray) -> void:
 				h.facing = 1 if to.x > 0.0 else -1
 				h.attack_pressed = true
 		await get_tree().physics_frame
+
+
+func _frames_of(dir: String) -> void:
+	var n := 0
+	while true:
+		await physics_frames(2)
+		await RenderingServer.frame_post_draw
+		n += 1
+		get_viewport().get_texture().get_image().save_jpg(dir.path_join("f%05d.jpg" % n), 0.9)
 
 
 func _beats(cave: CaveScene, beats: PackedStringArray, out: String) -> void:
