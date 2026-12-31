@@ -53,7 +53,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
-  - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31).
+  - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31). The Root Cellars does since 2026-12-31 (robot 127 s; no person has timed it); the Vigil is in testing.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
