@@ -433,6 +433,14 @@
    "scale": 0.7
   },
   {
+   "image": "pieces/stake_2.webp",
+   "at": [
+    40.25,
+    33.3
+   ],
+   "scale": 1.42
+  },
+  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     43.4,
