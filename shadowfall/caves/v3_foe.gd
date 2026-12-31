@@ -8,12 +8,12 @@ const BODY := {
 	#     sheet         hit box: the trunk, not the arms or legs
 	"z": ["foe_mud", Vector2(28, 46)],
 	"k": ["foe_bone", Vector2(22, 46)],
-	"x": ["foe_spider", Vector2(40, 24)],
+	"x": ["foe_spider", Vector2(40, 30)],
 }
 const HURT_SHOWN := 13                           # frames it reels (it only looks so: it moves on as before)
 const LOOSED := 24                               # an archer lowers its bow
 const RISE := 0.5                                # the first half of a warning is the wind-up, then it holds and shakes
-const WARN := Color(1.5, 1.28, 1.0)
+const WARN := Color(1.38, 1.26, 1.12)
 const THREAD := Color(0.81, 0.77, 0.64, 0.55)
 
 var was_tell := 0

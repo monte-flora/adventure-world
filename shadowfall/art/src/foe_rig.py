@@ -107,7 +107,8 @@ class Canvas:
         old, self.s = self.s, pygame.Surface(self.s.get_size(), pygame.SRCALPHA)
         self.s.blit(old, (0, d * SS), (0, 0, old.get_width(), int(self.o[1] + (0.6 - d) * SS)))
 
-    def small(self, palette=False):
+    def small(self, palette=False, edge=1.0):
+        """The finished cell. edge: how strong the pale rim is."""
         w, h = self.cell
         im = pygame.transform.smoothscale(self.s.premul_alpha(), self.cell)
         px = {}
@@ -119,7 +120,7 @@ class Canvas:
         out = pygame.Surface(self.cell, pygame.SRCALPHA)
         for (x, y), c in px.items():
             k = 0.42 * ((x, y - 1) not in px) + 0.24 * ((x - 1, y) not in px)     # lit from the upper left
-            c = tuple(int(v + (e - v) * min(k, 0.5)) for v, e in zip(c, EDGE))
+            c = tuple(int(v + (e - v) * min(k * edge, 0.8)) for v, e in zip(c, EDGE))
             out.set_at((x, y), nearest(c) if palette else (*c, 255))
             for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 q = (x + i, y + j)
@@ -232,6 +233,7 @@ def bow(cv, grip, hand, drawn):
 # ---------------------------------------------------------------- a thing on eight legs
 
 FEMUR, TIBIA = 20.0, 28.0
+MIDDLE = -15.0                          # half the height of its hit box (v3_foe.gd): the roof is as far above it as the floor below
 SADDLE = (0.0, -22.0)                   # where its two halves meet
 HOLD = (15.0, 11.0, 6.0, 1.0)           # the four legs of a side leave the front half here (from the saddle)
 STAND = ((44.0, 0.0), (25.0, 0.0), (-19.0, 0.0), (-42.0, 0.0))
@@ -256,15 +258,18 @@ def spider(cv, kit, near=STAND, far=None, saddle=SADDLE, pitch=0.0, belly=0.0, b
         cv.part(kit["femur"], root, a1, dark, size)
     fb = farbends or bends
     for i in (3, 0, 2, 1):
-        leg(i, far[i], fb[i], 0.5, 2.0)
+        leg(i, far[i], fb[i], 0.45, 2.0)
     cv.part(kit["abdomen"], hung((0, 0)), pitch + belly)
     for i in (3, 0, 2, 1):
-        leg(i, near[i], bends[i], 0.88, 0.0)
+        leg(i, near[i], bends[i], 0.8, 0.0)
     cv.part(kit["thorax"], hung((0, 0)), pitch)                  # over its legs: they grow from under it
+    for x, y, r in ((16.6, -5.6, 1.3), (19.4, -4.2, 1.0), (14.4, -7.6, 0.9), (17.2, -8.2, 0.8)):      # its eyes catch the light
+        cv.dot(LINE, hung((x, y)), r + 0.7)
+        cv.dot((232, 214, 170), hung((x, y)), r)
     if spin or by != (0, 0):
         cv.whole(spin, about, by)
     if roof:
-        cv.upside_down(-12)
+        cv.upside_down(MIDDLE)
     if sink:
         cv.sink(sink)
 

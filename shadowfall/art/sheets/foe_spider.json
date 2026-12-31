@@ -3,11 +3,11 @@
  "kind": "sprite",
  "cell": [
   128,
-  112
+  116
  ],
  "origin": [
   62,
-  72
+  76
  ],
  "anims": {
   "idle": {
