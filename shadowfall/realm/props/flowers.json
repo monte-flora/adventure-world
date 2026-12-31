@@ -1,17 +1,17 @@
 {
  "name": "flowers",
  "size": [
-  40,
-  15
+  30,
+  46
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  20,
-  15
+  15,
+  46
  ],
- "base": 15
+ "base": 46
 }

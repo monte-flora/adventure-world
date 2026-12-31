@@ -1,17 +1,17 @@
 {
  "name": "drowned_mere_drowned_statue",
  "size": [
-  36,
-  104
+  54,
+  54
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  18,
-  104
+  27,
+  54
  ],
- "base": 104
+ "base": 54
 }

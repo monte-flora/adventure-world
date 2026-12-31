@@ -51,7 +51,7 @@ def main(argv):
     screen = screens[0].upper()
     out = argv[argv.index("--out") + 1] if "--out" in argv else os.path.join(DOCS, "compare_%s.jpg" % screen)
     col, row = ord(screen[0]) - 65, int(screen[1:]) - 1
-    cell = (col * 30 + 14, row * 17 + 8)                  # the screen's middle square
+    cell = (col * 38 + 19, row * 21 + 10)                 # the screen's middle square
     tmp = tempfile.mkdtemp(prefix="painted_compare_")
     painted = []
     if "--placeholder" in argv:

@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_root_tangle",
+ "size": [
+  56,
+  63
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  27,
+  48,
+  28
+ ],
+ "anchor": [
+  28,
+  55
+ ],
+ "base": 55
+}

@@ -1,0 +1,22 @@
+{
+ "name": "cinder_wastes_charred_tree_2",
+ "size": [
+  64,
+  82
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  25,
+  65,
+  14,
+  12
+ ],
+ "anchor": [
+  32,
+  77
+ ],
+ "base": 77
+}

@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_boardwalk_3",
+ "size": [
+  56,
+  61
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  28,
+  61
+ ],
+ "base": 61
+}

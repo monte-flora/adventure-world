@@ -1,0 +1,17 @@
+{
+ "name": "puddle_2",
+ "size": [
+  30,
+  22
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  22
+ ],
+ "base": 22
+}

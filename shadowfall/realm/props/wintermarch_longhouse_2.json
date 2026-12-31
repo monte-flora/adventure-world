@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_longhouse_2",
+ "size": [
+  136,
+  116
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  7,
+  62,
+  122,
+  45
+ ],
+ "anchor": [
+  68,
+  107
+ ],
+ "base": 107
+}

@@ -142,7 +142,7 @@ func test_the_weight_never_slows_a_step_a_roll_or_a_blow() -> void:
 		for m in ow.monsters:
 			m.queue_free()
 		ow.monsters.clear()
-		h.place(ow.world.home + Vector2i(0, 2))
+		h.place(ow.world.home)
 		var x := h.position
 		h.drive = Vector2.RIGHT
 		await physics_frames(12)

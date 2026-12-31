@@ -1,0 +1,17 @@
+{
+ "name": "pebbles_3",
+ "size": [
+  26,
+  16
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  13,
+  16
+ ],
+ "base": 16
+}

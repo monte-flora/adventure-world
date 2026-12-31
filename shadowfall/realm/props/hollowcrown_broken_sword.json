@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_broken_sword",
+ "size": [
+  30,
+  64
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  64
+ ],
+ "base": 64
+}

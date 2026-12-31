@@ -1,0 +1,22 @@
+{
+ "name": "umbral_reach_grave",
+ "size": [
+  28,
+  47
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  2,
+  21,
+  24,
+  21
+ ],
+ "anchor": [
+  14,
+  42
+ ],
+ "base": 42
+}

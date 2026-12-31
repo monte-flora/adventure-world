@@ -1,118 +1,284 @@
 land: emberhold
-at: 17 0
+at: 21 0
 screens: A3 B2 B3
 landmark: The Ember Beacon
-says: The last hearth fire of the realm still burns here. Light the beacon and find the first Light Stone.
+says: The last hearth fire of the realm still burns here. Warden Maera keeps it. Speak with her at the fire.
 about: Home. Open from the start: the Weepingwold. Ivy cliffs (Y) to Hollowcrown, rubble (O) to the Mere, thorns (K) to the Mirefen: you see all three from here.
-home: 27 46
-village: Emberwick 27 50
-mine: stone/1_the_crumbling_vigil.txt 23 8
-mine: caves/01_the_easy_moss_cave.txt 30 54
-mine: caves/02_the_vine_garden.txt 3 34
+home: 31 56
+village: Emberwick 32 61
+mine: stone/1_the_crumbling_vigil.txt 28 10
+mine: caves/01_the_easy_moss_cave.txt 37 69
+mine: caves/02_the_vine_garden.txt 3 43
 ground: painted
-painted_screen: B3
-prop: cottage_a 24.5 48
-prop: cottage_b 24.5 52
-prop: cottage_a 26.5 46
-prop: cottage_b 28.5 48
-prop: cottage_a 28.5 51.5
-prop: campfire 27 50
-prop: well 27 55
-prop: lamppost 26 44
-prop: lamppost 26 56
-prop: lamppost 24 41
-prop: lamppost 22 44
-prop: fence 30 45
-prop: fence 30 47
-prop: fence 23 55
-prop: fence 23 57
-prop: cart 26.5 58
-prop: tavern 19 47
-prop: smithy 19 38
-prop: lamppost 19 44
-prop: flowers 26 50
-prop: flowers 28 44
-prop: flowers 31 41
-prop: bush 30 49
-prop: bush 23 46
-prop: rocks 31 57
-prop: fallen_log 18 53
-prop: mine_mouth 30 54
-prop: mine_mouth 23 8
-prop: mine_mouth 3 34
-prop: ruined_wall 25 13
-prop: rocks 22 11
-prop: rocks 25 5
-prop: dead_tree 27 13
-prop: waystone 6 41
-prop: flowers 4 49
-prop: bush 13 52
-prop: rocks 2 55
-prop: fallen_log 14 36
-prop: bush 27 24
-prop: flowers 30 30
-prop: rocks 18 20
-prop: dead_tree 4 48
-prop: pine 6 47
-prop: oak 10 32
-prop: dead_tree 10 34
-prop: pine 10 36
-prop: oak 10 46
-prop: dead_tree 10 48
-prop: oak 14 35
-prop: oak 16 35
-prop: pine 16 50
-prop: oak 18 10
-prop: pine 18 12
-prop: pine 22 26
-prop: oak 24 28
-prop: pine 24 30
-prop: oak 24 39
-prop: pine 24 58
-prop: oak 26 7
-prop: oak 28 7
-prop: pine 28 26
-prop: oak 28 35
-prop: dead_tree 29 20
-prop: pine 30 15
-prop: oak 30 17
-prop: dead_tree 30 27
-prop: oak 31 31
-prop: dead_tree 31 48
-prop: oak 32 3
-prop: oak 32 14
-prop: oak 32 39
-..............................XXXXXXXXXXRRRRRRXXXXXXXXXXXXXX
-..............................XGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGMGGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGRRGGGGFGGGGGGGGGGX
-..............................XGGGGGGGGGGGRRLGGFGGGGGGGGGGGX
-..............................XGGGGGGGGGGGRRGGGFGGGGGGGGGGGY
-..............................RGGGGGGGGGGGRRGGGFGGGGGGGGGGGY
-..............................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRY
-..............................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRY
-..............................RGFFFFFGGGGGRRGGFFFFGGGGGGGGGY
-..............................RGGGGGGGGGGGRRGGGGFFGGGGGGGGGX
-..............................XGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGGFGGGGGGRRGGGGGGGGGGGGGGGX
-..............................XGGGGFGGGGGG+RGGGGGGGGGGGGGGGX
-..............................XGGGGFGGGGGGRRGGGGGGFGGGGGGGGX
-XXXXXXXXXXGGGGGGXXXXXXXXXXXXXXGGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-XGGGGGGGGGFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-XGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGX
-XGGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGX
-XGGGGGGGMGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGO
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFGGGGGGGGFFFRRGGGGGGGGGGGGGGFO
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRHRRRHRRRRRRO
-XGGGGGGFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGGGGGGGGGGGGGGO
-XGGGGGGFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRGGHGGGRGGGGGGGGO
-XGGGGGGFFGGGGGGGGGGGGGGGGGFFGGGGGGGFFGGGGGRRGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGFFGGGGFFGGGGGGGGGGGGGGRRGGGGHGGGHGGGGGGX
-XGGGTGGGGGGGGGGFFFGGGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGMGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGFGGGFFGGGGGGGGGGGGGGGFGGGGGGGGGGX
-XGGFFGGGGGGGGGFFGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGFGGGGGGGGGGX
-XXXXXXXXXXKKKKKXXXXXXXXXXXXXXXXXXXXXXXXXKKKKKXXXXXXXXXXXXXXX
+forest: none
+prop: rocks_3 1 59.3
+prop: pebbles_3 1.1 49.1
+prop: rocks_2 1.2 60.5
+prop: pebbles 1.3 46.5
+prop: pine_2 1.4 69.1
+prop: bush 1.7 47.7
+prop: tuft 2 49
+prop: oak_3 2 71.7
+prop: dry_grass 2.2 38.9
+prop: bush 2.2 40.1
+prop: pebbles_2 2.4 49.6
+prop: bush 2.6 68.3
+prop: oak 2.9 63.1
+prop: mine_mouth 3 43
+prop: pebbles_2 3 46.1
+prop: leaves 3.2 71.8
+prop: ruined_wall 3.4 57
+prop: pine_2 3.5 69.4
+prop: leaves_2 3.8 71.9
+prop: leaves_2 4.1 62.2
+prop: bush_3 4.1 64.9
+prop: pebbles_2 4.2 57.7
+prop: dead_tree_2 4.3 47.6
+prop: carved_stone 4.4 59.4
+prop: pine_2 4.4 67
+prop: tuft 4.7 63.7
+prop: pine_2 4.7 73.4
+prop: pebbles_2 5 59.8
+prop: pebbles_3 5.3 59.1
+prop: pine_2 5.4 70.6
+prop: dry_grass_2 5.6 74.2
+prop: bush_2 5.8 66
+prop: tuft_3 5.8 73.3
+prop: rocks_3 6.2 70.5
+prop: dead_tree_2 6.5 48.4
+prop: pebbles 6.5 59.7
+prop: oak_2 6.6 68.1
+prop: pine 7.1 72
+prop: tuft_3 7.7 68
+prop: bush 7.7 69.8
+prop: rocks 8 59.8
+prop: tuft_3 8.3 69.5
+prop: tuft_3 8.4 67.6
+prop: flowers_3 8.5 68.6
+prop: bush_3 8.6 42.3
+prop: fallen_log 8.9 40.1
+prop: pine 9 63.7
+prop: flowers_3 9.3 69
+prop: pine_2 9.4 61.9
+prop: tuft_3 9.6 39.6
+prop: twigs 10.6 64.5
+prop: fence 14.6 56.2
+prop: fence 14.6 58.1
+prop: fence_broken 14.6 60
+prop: dead_tree 14.7 49.8
+prop: dry_grass_2 14.8 44.3
+prop: dry_grass 14.8 45.8
+prop: dry_grass 14.9 39.9
+prop: pine 15.4 41.9
+prop: pine 15.8 64.9
+prop: dry_grass_2 15.9 59.3
+prop: dry_grass 16 47.1
+prop: tuft_2 16.1 44.9
+prop: bush 16.1 72.4
+prop: thistles 16.2 46
+prop: dry_grass 16.2 48.6
+prop: dry_grass 16.2 57.2
+prop: dead_tree_3 16.4 71
+prop: tuft_2 16.6 58.3
+prop: dry_grass 16.6 74.1
+prop: rocks_3 16.9 73.2
+prop: thistles 17.2 56.6
+prop: dead_tree_2 17.3 40.3
+prop: dead_tree_2 17.3 43
+prop: flowers_3 17.4 58.2
+prop: broken_wheel 17.4 59.4
+prop: grave_2 17.6 68.6
+prop: grave 17.8 67
+prop: tuft_3 17.9 57.8
+prop: flowers_3 18.1 56.7
+prop: flowers_3 18.2 59
+prop: cart 18.2 61.4
+prop: tuft_3 18.4 71
+prop: leaves 18.5 39.4
+prop: bush 18.6 42.1
+prop: dry_grass 18.6 70.3
+prop: flowers_3 18.8 67.9
+prop: dry_grass_2 19.1 70.6
+prop: tuft 19.2 71.8
+prop: tuft 19.3 72.9
+prop: grave 20.2 69.2
+prop: carved_stone 20.3 67.3
+prop: grave_2 20.4 71.2
+prop: pebbles 20.5 43.1
+prop: tuft_2 20.5 72.5
+prop: pebbles_2 21.5 43.2
+prop: fence 21.6 62.2
+prop: fence_broken 21.6 64.1
+prop: rocks_2 22.1 29.2
+prop: oak 22.2 14.6
+prop: oak 22.2 19.7
+prop: rocks_2 22.3 36.5
+prop: rocks 22.6 32.6
+prop: cottage_a 22.6 58
+prop: cottage_c 22.7 46
+prop: tuft_3 22.9 36.8
+prop: oak_2 23 40.1
+prop: rocks_3 23.1 31
+prop: bush 23.2 13.3
+prop: leaves 23.2 21
+prop: pebbles 23.2 70.7
+prop: pebbles_2 23.2 72.1
+prop: tuft_3 23.3 36.7
+prop: bush_3 23.3 37.9
+prop: lamppost 23.3 54.2
+prop: oak 23.4 3.5
+prop: tuft_3 23.4 14.8
+prop: bush_2 23.4 34.6
+prop: tuft 23.5 12
+prop: pine_2 23.5 17.7
+prop: dry_grass 23.5 23.3
+prop: tuft_2 23.6 33.4
+prop: tuft_2 23.6 36
+prop: bush_3 23.9 1
+prop: pebbles_2 25.5 0.8
+prop: tuft 26.5 60.1
+prop: puddle_2 27.3 49
+prop: mine_mouth 28 10
+prop: dead_tree_2 28.5 40.7
+prop: bush 28.5 42.1
+prop: lamppost 28.6 54
+prop: flowers_3 29.1 30.9
+prop: tuft_3 29.2 32
+prop: tuft_3 29.3 29.3
+prop: tavern 29.3 70.9
+prop: cottage_a 29.45 57
+prop: cottage_b 29.45 63
+prop: lamppost 29.7 60
+prop: lamppost 29.7 66.8
+prop: flowers_3 29.9 31
+prop: oak 29.9 38.7
+prop: dead_tree_2 30.5 41.2
+prop: bush 30.7 1.9
+prop: ruined_wall 31 27
+prop: ruined_wall_2 31 29
+prop: leaves 31 38.6
+prop: pine 31.2 18.2
+prop: rocks_3 31.5 1.2
+prop: pebbles_3 31.7 39.8
+prop: pine_2 32 16.3
+prop: rocks_2 32 42
+prop: tuft 32.1 6.4
+prop: tuft_2 32.1 7.4
+prop: tuft_3 32.2 5.6
+prop: twigs 32.5 19.1
+prop: pebbles_3 32.5 39.2
+prop: dry_grass_2 32.6 7.4
+prop: broken_wheel 32.8 30
+prop: pebbles 32.8 40.5
+prop: pebbles_2 32.8 42.2
+prop: bush_2 32.9 17.8
+prop: campfire 32.9 61.4
+prop: bones 33 28
+prop: pebbles_2 33.2 41.1
+prop: tuft_3 33.3 35.1
+prop: tuft_2 33.4 5.7
+prop: dead_tree 33.6 25.6
+prop: pebbles 33.6 39.7
+prop: old_tool 33.6 43.6
+prop: dry_grass_2 33.7 72.4
+prop: clover 33.8 35.7
+prop: flowers 33.8 36.7
+prop: well 33.8 55.8
+prop: smithy 33.9 47
+prop: dry_grass_2 34 73.4
+prop: clover 34.1 54.4
+prop: dead_tree_2 34.2 2.2
+prop: broken_wheel 34.4 42.6
+prop: pine 34.5 12.2
+prop: dry_grass 34.6 4
+prop: ruined_wall 34.6 30.4
+prop: tuft_3 34.7 55.4
+prop: tuft 34.8 27.6
+prop: dry_grass 34.9 72.5
+prop: pine 35.2 26.1
+prop: tuft_3 35.2 28.7
+prop: rocks_3 35.3 11.2
+prop: bones 35.4 1.2
+prop: oak_3 35.4 22.8
+prop: flowers 35.5 54.3
+prop: tuft_2 35.6 41.7
+prop: pine_2 36.3 9.8
+prop: oak 36.7 13.1
+prop: dead_tree_2 36.7 40.2
+prop: cart 36.7 63.2
+prop: pine_2 36.8 43.2
+prop: tuft_3 36.9 30.6
+prop: mine_mouth 37 69
+prop: dead_tree_2 37.3 37.8
+prop: oak_3 37.5 23.4
+prop: tuft_2 37.8 21.6
+prop: dead_tree_2 37.8 28.9
+prop: bush_2 37.9 41.1
+prop: dry_grass_2 38 30.4
+prop: fence 38 62.4
+prop: fence 38 64.3
+prop: tuft_2 38.3 65.7
+prop: pine 38.4 9
+prop: rocks_3 38.4 47.5
+prop: oak 38.6 11.7
+prop: bush_2 38.8 7.8
+prop: oak_2 38.8 25.9
+prop: pine_2 38.8 39.5
+prop: leaves 38.8 41.6
+prop: leaves 38.9 28.3
+prop: cottage_c 39.1 58
+prop: bush_2 39.3 22.4
+prop: rocks_2 39.5 30.6
+prop: tuft 39.7 4.2
+prop: dry_grass 39.7 63.7
+prop: tuft_2 39.8 9
+prop: flowers_2 39.8 62.6
+prop: bush 39.9 23.9
+prop: bush 39.9 40.1
+prop: thistles 39.9 65
+prop: bush 40.2 10.3
+prop: rocks_3 40.3 25.4
+prop: clover 40.3 67.4
+prop: tuft_3 40.5 69.1
+......................................XXXXXXXXXXXXRRRRRRRRRXXXXXXXXXXXXXXXXX
+......................................XGGGGGGGGGGGRRRRRRRRRGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGMGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGLGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGY
+......................................RGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGY
+......................................RGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGY
+......................................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRY
+......................................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRY
+......................................RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRY
+......................................RGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGY
+......................................RGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRR+GGGGGGGGGGGGGGGGGGGGGX
+......................................XGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+XXXXXXXXXXXXXGGGGGGGGXXXXXXXXXXXXXXXXXGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+XGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGX
+XGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGX
+XGRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGRGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGX
+XGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGO
+XGGGGGGGGGRGGGGGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGRRRGGGHGGGGGHGGGGGGGGGGGO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRRRRRRRRO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGRRRRRRRRRRRGGGGGGGGO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGRRRRRRRRRRRGGGGGGGGO
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRGGGGGGGGGGGRRRGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRGGGGGGGGGGGRRRGGGGGGX
+XGGGGTGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRGGGGGGGGGGGGRRMGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGRRRRGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGHGGGGGGGGGGGGGGGGX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGX
+XXXXXXXXXXXXXKKKKKKXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXKKKKKKKXXXXXXXXXXXXXXXXXXX

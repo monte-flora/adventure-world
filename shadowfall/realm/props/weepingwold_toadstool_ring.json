@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_toadstool_ring",
+ "size": [
+  44,
+  27
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  22,
+  27
+ ],
+ "base": 27
+}

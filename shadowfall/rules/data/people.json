@@ -11,8 +11,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 26,
-    "col": 50
+    "row": 32,
+    "col": 59
    },
    "talk": {
     "start": [
@@ -207,8 +207,8 @@
    "role": "smith",
    "place": {
     "land": "emberhold",
-    "row": 28,
-    "col": 53
+    "row": 36,
+    "col": 48
    },
    "talk": {
     "start": [
@@ -319,8 +319,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 28,
-    "col": 49
+    "row": 35,
+    "col": 66
    },
    "talk": {
     "start": [
@@ -388,8 +388,8 @@
    "look": "child",
    "place": {
     "land": "emberhold",
-    "row": 31,
-    "col": 44
+    "row": 34,
+    "col": 64
    },
    "talk": {
     "start": [
@@ -524,8 +524,8 @@
    ],
    "place": {
     "land": "weepingwold",
-    "row": 26,
-    "col": 16
+    "row": 33,
+    "col": 23
    },
    "talk": {
     "start": [
@@ -550,8 +550,8 @@
    ],
    "place": {
     "land": "weepingwold",
-    "row": 24,
-    "col": 14
+    "row": 28,
+    "col": 13
    },
    "talk": {
     "start": [
@@ -623,8 +623,8 @@
    ],
    "place": {
     "land": "drowned_mere",
-    "row": 3,
-    "col": 48
+    "row": 5,
+    "col": 56
    },
    "talk": {
     "start": [
@@ -696,8 +696,8 @@
    ],
    "place": {
     "land": "hollowcrown",
-    "row": 23,
-    "col": 8
+    "row": 29,
+    "col": 10
    },
    "talk": {
     "start": [
@@ -772,8 +772,8 @@
     "if": "flag:ending:mercy",
     "place": {
      "land": "shadowgate",
-     "row": 7,
-     "col": 5
+     "row": 14,
+     "col": 11
     },
     "gear": [
      "shield",
@@ -790,7 +790,7 @@
    ],
    "place": {
     "land": "wintermarch",
-    "row": 29,
+    "row": 37,
     "col": 6
    },
    "talk": {
@@ -921,7 +921,7 @@
    "place": {
     "land": "cinder_wastes",
     "row": 3,
-    "col": 73
+    "col": 93
    },
    "talk": {
     "start": [
@@ -991,8 +991,8 @@
    ],
    "place": {
     "land": "mirefen",
-    "row": 3,
-    "col": 41
+    "row": 13,
+    "col": 51
    },
    "talk": {
     "start": [
@@ -1082,8 +1082,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 23,
-    "col": 47
+    "row": 33,
+    "col": 71
    },
    "move": "pace",
    "talk": {
@@ -1139,8 +1139,8 @@
    ],
    "place": {
     "land": "emberhold",
-    "row": 30,
-    "col": 50
+    "row": 19,
+    "col": 65
    },
    "move": "idle",
    "talk": {
@@ -1185,8 +1185,8 @@
    "look": "peasant",
    "place": {
     "land": "emberhold",
-    "row": 24,
-    "col": 55
+    "row": 16,
+    "col": 63
    },
    "move": "pace",
    "talk": {
@@ -1242,8 +1242,8 @@
    ],
    "place": {
     "land": "weepingwold",
-    "row": 23,
-    "col": 15
+    "row": 26,
+    "col": 13
    },
    "move": "idle",
    "talk": {
@@ -1290,8 +1290,8 @@
    ],
    "place": {
     "land": "hollowcrown",
-    "row": 26,
-    "col": 9
+    "row": 34,
+    "col": 13
    },
    "move": "pace",
    "talk": {
@@ -1339,8 +1339,8 @@
    ],
    "place": {
     "land": "drowned_mere",
-    "row": 5,
-    "col": 53
+    "row": 6,
+    "col": 71
    },
    "move": "idle",
    "talk": {
@@ -1389,8 +1389,8 @@
    ],
    "place": {
     "land": "wintermarch",
-    "row": 32,
-    "col": 5
+    "row": 40,
+    "col": 6
    },
    "move": "pace",
    "talk": {
@@ -1438,8 +1438,8 @@
    ],
    "place": {
     "land": "cinder_wastes",
-    "row": 6,
-    "col": 78
+    "row": 7,
+    "col": 99
    },
    "move": "pace",
    "talk": {
@@ -1487,8 +1487,8 @@
    ],
    "place": {
     "land": "mirefen",
-    "row": 5,
-    "col": 41
+    "row": 14,
+    "col": 56
    },
    "move": "idle",
    "talk": {
@@ -1530,8 +1530,8 @@
    ],
    "place": {
     "land": "shadowgate",
-    "row": 1,
-    "col": 3
+    "row": 12,
+    "col": 6
    },
    "move": "idle",
    "talk": {
@@ -1587,8 +1587,8 @@
     "if": "flag:ending:mercy",
     "place": {
      "land": "emberhold",
-     "row": 30,
-     "col": 51
+     "row": 19,
+     "col": 66
     },
     "gear": []
    },

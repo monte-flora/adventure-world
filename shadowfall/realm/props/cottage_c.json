@@ -1,0 +1,33 @@
+{
+ "name": "cottage_c",
+ "size": [
+  150,
+  158
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   35,
+   105,
+   44
+  ],
+  [
+   109,
+   106,
+   44
+  ]
+ ],
+ "foot": [
+  8,
+  86,
+  134,
+  63
+ ],
+ "anchor": [
+  75,
+  149
+ ],
+ "base": 149
+}

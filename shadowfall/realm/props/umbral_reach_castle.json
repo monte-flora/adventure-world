@@ -1,0 +1,28 @@
+{
+ "name": "umbral_reach_castle",
+ "size": [
+  186,
+  193
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   92,
+   129,
+   44
+  ]
+ ],
+ "foot": [
+  9,
+  107,
+  168,
+  77
+ ],
+ "anchor": [
+  93,
+  184
+ ],
+ "base": 184
+}

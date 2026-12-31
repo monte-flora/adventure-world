@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_grave_slab_2",
+ "size": [
+  40,
+  35
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  20,
+  35
+ ],
+ "base": 35
+}
