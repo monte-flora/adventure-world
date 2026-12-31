@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ontss6e4wvlf"
-path="res://.godot/imported/gate.png-12f8678acbb5ef7108dbd7f5d491af55.ctex"
+uid="uid://6qgbtog7v70f"
+path="res://.godot/imported/prince_fall.png-52b1a633efacc4553e83592546942e93.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/intro/gate.png"
-dest_files=["res://.godot/imported/gate.png-12f8678acbb5ef7108dbd7f5d491af55.ctex"]
+source_file="res://ui/intro/prince_fall.png"
+dest_files=["res://.godot/imported/prince_fall.png-52b1a633efacc4553e83592546942e93.ctex"]
 
 [params]
 

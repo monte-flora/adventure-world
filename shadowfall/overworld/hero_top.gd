@@ -88,6 +88,7 @@ func _place_lantern() -> void:
 	var lamp: Array = ArtSheet.meta(SHEET)["lantern"][sprite.animation][sprite.frame]     # where this picture has it
 	var at := sprite.position + Vector2(-lamp[0] if sprite.flip_h else lamp[0], lamp[1])
 	light.position = at
+	light.gain = Story.lantern_gain()
 	embers.position = at
 
 

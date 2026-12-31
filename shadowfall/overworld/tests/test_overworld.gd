@@ -404,3 +404,20 @@ func test_props_leave_every_mine_waystone_and_gate_reachable() -> void:
 	for g in goals:
 		check(not w.path(w.home, g).is_empty(), "%s (%s, %s) is reachable" % [g, w.at(g), w.land(g)])
 	Game.reset()
+
+
+func test_a_land_shows_its_line_once_under_its_name() -> void:
+	Game.flags.erase("seen_land_woods")
+	Game.flags.erase("seen_land_weepingwold")
+	Scenes.goto("overworld")
+	await frames(3)
+	var ow = Scenes.screen
+	check(ow.banner_line.text.begins_with("The last hearth fire"), "Emberhold's line: " + ow.banner_line.text)
+	var c: Vector2i = ow.world.land_of.find_key("weepingwold")
+	ow._arrive(c)
+	check(ow.banner_line.text.begins_with("The trees weep"), "the Weepingwold's: " + ow.banner_line.text)
+	ow.show_banner("5 gold")
+	check_eq(ow.banner_line.text, "", "gold found has none")
+	ow._arrive(c)
+	check_eq(ow.banner.text, "5 GOLD", "once only")
+	check(WorldMap.load_nightfall().lands["nightfall"].says.begins_with("The same land"), "Shadowfall has one too")

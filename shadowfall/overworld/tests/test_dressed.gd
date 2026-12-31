@@ -50,6 +50,16 @@ func _check_world(w: WorldMap, what: String) -> void:
 						break
 
 
+## Where people.json puts everyone of the light realm, and where the story moves them later.
+func _people() -> Array:
+	var out := []
+	for d in RulesData.get_file("people").get("people", []):
+		for pl: Dictionary in [d.place, d.get("moved", {}).get("place", {})]:
+			if pl.get("land", "umbral_reach") != "umbral_reach":     # Shadowfall's stand by a Mine there (test_shadowfall.gd)
+				out.append({"id": d.id, "place": pl})
+	return out
+
+
 func test_everything_in_the_light_realm_can_be_walked_to() -> void:
 	_all_abilities()
 	var w := WorldMap.load_realm()
@@ -57,7 +67,7 @@ func test_everything_in_the_light_realm_can_be_walked_to() -> void:
 	var seen := _reached(w, w.home)
 	var ow = load("res://overworld/overworld.gd").new()
 	ow.world = w
-	for d in RulesData.get_file("people").get("people", []):
+	for d in _people():
 		var at: Vector2i = ow.person_cell(d)
 		check(seen.has(at), "%s can be reached" % d.id)
 		var want: Vector2i = w.lands[WorldMap.realm_id(d.place.land)].rect.position + Vector2i(int(d.place.col), int(d.place.row))
@@ -81,7 +91,7 @@ func test_no_picture_covers_a_thing_to_find() -> void:
 			if w.at(p) in "MSLT+":
 				things[p] = w.at(p)
 		if not w.nightfall:
-			for d in RulesData.get_file("people").get("people", []):
+			for d in _people():
 				things[w.lands[WorldMap.realm_id(d.place.land)].rect.position + Vector2i(int(d.place.col), int(d.place.row))] = d.id
 		for q in w.props:
 			if q.name in ALONE:

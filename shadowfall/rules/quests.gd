@@ -3,6 +3,7 @@ class_name Quests
 ## (rules/data/quests.json). A step is done by talking (dialogue does advance_quest) or by its goal,
 ## which other areas report with Quests.event("cave:home"), event("defeat:woods:skeleton"),
 ## event("lookout:frost"), event("found:ash"), event("portal"), event("castle"), event("king").
+## The map reports defeat, lookout (its waystone) and portal, a cave cave:, boss/boss.gd castle and king.
 ## stones:N and has:ITEM:N goals are checked by themselves. Rewards: gold, arrows, sun_ore, shard,
 ## sigil; a chapter's 'relic' is the Light Stone it gives (Game.take_stone).
 ## State: Game.flags["quests"] = {id: step number, or -1 when done}, ["quest_kills"] = {id: n}.
@@ -48,7 +49,7 @@ static func _step_dict(id: String, n: int) -> Dictionary:
 
 
 static func step_text(id: String) -> String:
-	return _step_dict(id, step(id)).get("text", "") if status(id) == "active" else ""
+	return str(_step_dict(id, step(id)).get("text", "")).format(Names.WORDS) if status(id) == "active" else ""
 
 
 ## Where the quest log's arrow points for the step you're on ("person:maera", "land:woods"...).
@@ -108,6 +109,47 @@ static func advance(id: String) -> bool:
 	return true
 
 
+## The chapter after `id`: the first in the story's order that isn't done. A save from when the Mere came
+## before Hollowcrown finishes the two in its own order, then the Wintermarch.
+static func _next_chapter(id: String) -> String:
+	if not quest(id).has("next"):
+		return ""
+	var c: String = RulesData.get_file("main_quest").get("first", "")
+	while status(c) == "done" and quest(c).has("next"):
+		c = quest(c)["next"]
+	return c
+
+
+## On Continue: a save from before the main quest started by itself gets it now; one where the Shadow
+## King has fallen has nothing of it open.
+static func catch_up() -> void:
+	if Game.flags.get("shadow_king_beaten", false):
+		king_fell()
+	else:
+		start_main()
+
+
+## The main quest is over. Stones can be had without their chapters, so one may still be open: it closes
+## with no reward.
+static func king_fell() -> void:
+	event("king")
+	for id in active():
+		if is_main(id) and id != "epilogue":
+			_state()[id] = DONE
+	_state()["main_gate"] = DONE
+	Game.changed.emit()
+
+
+## What the steps you are on ask you to defeat: [[land, kind or "any"], ...].
+static func hunts() -> Array:
+	var out := []
+	for id in active():
+		var g: PackedStringArray = str(_step_dict(id, step(id)).get("goal", "")).split(":")
+		if g[0] == "defeat":
+			out.append([g[1], g[2]])
+	return out
+
+
 ## Ends a quest: its reward, its Light Stone, and the next chapter starts.
 static func finish(id: String) -> bool:
 	if status(id) != "active":
@@ -118,8 +160,7 @@ static func finish(id: String) -> bool:
 	if q.has("relic"):
 		Game.take_stone(q["relic"])
 	Game.changed.emit()
-	if q.has("next"):
-		start(q["next"])
+	start(_next_chapter(id))
 	check_goals()
 	return true
 
@@ -169,6 +210,7 @@ static func check_goals() -> bool:
 ## Story cards: [[title, words, picture], ...] with {hero}, {relic} and {count} filled in.
 static func story(which: String, words := {}) -> Array:
 	var w := {"hero": Game.flags.get("hero_name", "Wanderer"), "count": Game.stones.size()}
+	w.merge(Names.WORDS)
 	w.merge(words, true)
 	var out := []
 	for card in RulesData.get_file("main_quest").get("story", {}).get(which, []):
