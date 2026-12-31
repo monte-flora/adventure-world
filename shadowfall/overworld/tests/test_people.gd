@@ -161,3 +161,34 @@ func test_the_pedlar_opens_her_shop_and_the_smith_his_forge() -> void:
 		ow.screen.close()
 		await frames(2)
 		check(not ow.talking and ow.screen == null, "and the walk goes on after")
+
+
+## A "!" over whoever the main story waits for, and over nobody else.
+func test_the_mark_is_over_whoever_the_story_waits_for() -> void:
+	Game.reset()
+	Quests.start_main()
+	var ow = await _open()
+	var marked := func() -> Array: return ow.people.filter(func(p): return p.mark.visible).map(func(p): return p.id)
+	check_eq(marked.call(), ["maera"], "a new game: Maera")
+	var maera := _person(ow, "maera")
+	maera.position = ow.hero.position + Vector2(0, -40)
+	ow.talk(maera)
+	check_eq(marked.call(), [], "none while they speak")
+	await _click_through(ow)
+	check(not ow.talking, "the talk is over")
+	check_eq(marked.call(), [], "she has told you: into the Mine")
+	Quests.advance("main_home")
+	check_eq(marked.call(), ["maera"], "back to Maera")
+	var chapters := 0
+	for id in RulesData.get_file("main_quest")["quests"]:                 # every step that sends you to someone marks them
+		for n in Quests.steps(id).size():
+			Game.flags["quests"] = {id: n}
+			var to: String = Quests.step_target(id)
+			if to.begins_with("person:"):
+				chapters += 1
+				ow._show_people()
+				check(to.substr(7) in marked.call(), "%s step %d: %s" % [id, n, to])
+	check(chapters >= 14, "%d such steps" % chapters)
+	Game.flags["quests"] = {"lost_hound": 0}
+	ow._show_people()
+	check_eq(marked.call(), [], "a side quest marks nobody")
