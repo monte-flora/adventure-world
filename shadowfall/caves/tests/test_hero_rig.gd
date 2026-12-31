@@ -4,7 +4,7 @@ extends TestCase
 
 const T := 32.0
 const Feel := preload("res://caves/tests/test_v3_feel.gd")
-const SWINGS := ["attack", "attack_up", "air_attack"]
+const SWINGS := ["attack", "attack_up", "air_attack", "attack_2", "air_attack_2"]
 var hero: HeroSide
 
 
@@ -83,6 +83,8 @@ func test_the_slash_is_a_big_sweep_and_hits_where_it_is_drawn() -> void:
 			var far: float = points.call("attack").map(func(p): return p.x).max()
 			var gap := far - (r.end.x - foot.x if way > 0 else foot.x - r.position.x)
 			check(gap >= 0.0 and gap < 8.0, "%s: hits as far as the point goes, no further (%.1f)" % [h.sheet, gap])
+			var second: float = points.call("attack_2").map(func(p): return p.x).max()
+			check(absf(second - far) < 8.0, "%s: the second slash goes as far as the first (%.1f)" % [h.sheet, second - far])
 			check(r.position.y < foot.y - HeroSide.STANDS[h.sheet] and r.position.y > foot.y + points.call("attack").map(func(p): return p.y).min(), "a little over his head")
 			check(absf(r.end.y - foot.y) < 2.0, "and down to the ground")
 		h.attack_dir = Vector2i(0, -1)
@@ -110,6 +112,30 @@ func test_the_slash_is_quick_and_the_next_follows() -> void:
 	check(first >= 2 and first <= 4, "it cuts within 4 ticks (%d)" % first)
 	check(blur.max() <= 10 and blur.min() == 3, "the blur is gone 3 ticks after the cut (%s)" % [blur])
 	check_eq(n, 2, "two slashes")
+
+
+## Whoever hammers the button sees two slashes in turn; after a rest it starts with the first again.
+func test_two_slashes_take_turns() -> void:
+	var h := await _open(Feel.room(20, 12))
+	var seen := []
+	for i in 70:
+		h.attack_pressed = i % 4 == 0
+		await physics_frames(1)
+		if h.attack_t == 5:
+			seen.append(String(h.sprite.animation))
+	check_eq(seen, ["attack", "attack_2", "attack", "attack_2"], "turn about")
+	h.attack_pressed = false
+	await physics_frames(HeroSide.COMBO_REST + 30)
+	h.attack_pressed = true
+	await physics_frames(6)
+	check_eq(h.sprite.animation, &"attack", "after a rest: the first")
+	await physics_frames(20)
+	h.jump_pressed = true
+	h.jump_held = true
+	await physics_frames(5)
+	h.attack_pressed = true
+	await physics_frames(6)
+	check_eq(h.sprite.animation, &"air_attack_2", "and in the air")
 
 
 func test_lantern_on_the_belt() -> void:
