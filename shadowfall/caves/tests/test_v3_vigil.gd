@@ -1,6 +1,5 @@
 extends TestCase
-## The Crumbling Vigil: what it is built on is needed (take it away and the robot stops at that beat), the way back
-## west holds without the Stone, and its bats and caps do what the cave needs of them. That the robot beats it five
+## The Crumbling Vigil's upper half: what it is built on is needed (take it away and the robot stops at that beat), and its bats and caps do what the cave needs of them. The lower half: test_v3_vigil_deep.gd. That the robot beats it five
 ## times is in test_v3_robot.gd.
 
 const VIGIL := "v3/stone_1_the_crumbling_vigil.txt"
@@ -66,13 +65,6 @@ func test_the_last_curtain_needs_its_cap() -> void:
 	await _stops("no cap on the pier", [[77, 10, "."]], 58, 78)
 
 
-## The whole way back to the door you came in by, with the Stone in hand and the way out past it closed.
-func test_there_is_a_way_back_west() -> void:
-	var bot := await _run([[109, 10, "#"], [109, 9, "#"]])
-	check(bot.beaten, "out by the first door\n%s" % "\n".join(bot.log.slice(maxi(0, bot.log.size() - 90))))
-	check_eq(Game.hearts, 5, "no heart lost")
-
-
 func _at(c: CaveV3, x: float, y: int, facing := 1) -> HeroSide:
 	var h := c.hero
 	h.set_meta("test", true)
@@ -120,7 +112,7 @@ func test_bats_over_the_piers_and_the_false_lamp() -> void:
 
 func test_the_true_lamp_speaks() -> void:
 	var c := await _open()
-	c.level.settings["says 3"] = "words"
+	c.level.settings["says 5"] = "words"
 	c.light_niche(Vector2i(58, 10))
 	check_eq(c.look._label.text, "words", "its line")
 	await physics_frames(60)
