@@ -7,7 +7,7 @@ const NICHES := [[33, 11], [54, 20], [58, 10], [93, 37], [63, 37], [18, 51], [56
 
 
 ## The robot from one niche, those before it lit; `changes`: [x0, x1, y0, y1, letter].
-func _from(at: Vector2i, changes := [], mantle := true) -> CaveRobot:
+func _from(at: Vector2i, changes := [], mantle := true, lit := true) -> CaveRobot:
 	var rows := LevelFile.load_file(Paths.level(VIGIL)).rows
 	for c in changes:
 		for r in range(c[2], c[3] + 1):
@@ -19,7 +19,7 @@ func _from(at: Vector2i, changes := [], mantle := true) -> CaveRobot:
 	await physics_frames(2)
 	var c: CaveV3 = Scenes.screen
 	for n in NICHES:
-		if Vector2i(n[0], n[1]) == at:
+		if Vector2i(n[0], n[1]) == at or not lit:
 			break
 		c.light_niche(Vector2i(n[0], n[1]))
 	c.hero.position = c._cell_spot(at)
@@ -49,6 +49,15 @@ func test_he_finishes_from_every_niche() -> void:
 		var bot := await _from(Vector2i(n[0], n[1]))
 		check(await bot.run(self), "from the niche %s\n%s" % [n, "\n".join(bot.log.slice(-30))])
 		check_eq(Game.hearts, 5, "from %s: no heart lost" % [n])
+
+
+## Every curtain, lid and drop works from its far side too: from the last niche back to the door he came in by, nothing
+## lit, the Stone gone and the way out past it closed.
+func test_the_whole_way_back() -> void:
+	var bot := await _from(Vector2i(99, 10), [[109, 109, 9, 10, "#"], [105, 105, 10, 10, "."]], true, false)
+	bot.v3.back = true
+	check(await bot.run(self), "out by the first door\n%s" % "\n".join(bot.log.slice(-40)))
+	check_eq(Game.hearts, 5, "no heart lost")
 
 
 func test_the_row_needs_its_lantern_its_bridge_and_its_cap() -> void:

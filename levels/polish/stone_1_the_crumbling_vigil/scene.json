@@ -373,7 +373,7 @@
     83.5,
     40.12
    ],
-   "scale": 0.85
+   "scale": 0.8
   },
   {
    "image": "pieces/bedroll.webp",
@@ -381,7 +381,6 @@
     78.5,
     38.12
    ],
-   "scale": 0.85,
    "flip": true
   },
   {
@@ -389,8 +388,7 @@
    "at": [
     71.5,
     38.12
-   ],
-   "scale": 0.85
+   ]
   },
   {
    "image": "pieces/bedroll.webp",
@@ -398,7 +396,6 @@
     41.5,
     38.12
    ],
-   "scale": 0.85,
    "flip": true
   },
   {
@@ -406,8 +403,7 @@
    "at": [
     19.5,
     38.12
-   ],
-   "scale": 0.85
+   ]
   },
   {
    "image": "pieces/bedroll.webp",
@@ -415,7 +411,6 @@
     86.5,
     52.12
    ],
-   "scale": 0.85,
    "flip": true
   },
   {
@@ -423,8 +418,7 @@
    "at": [
     100.5,
     52.12
-   ],
-   "scale": 0.85
+   ]
   },
   {
    "image": "pieces/bedroll.webp",
@@ -432,7 +426,7 @@
     108.0,
     20.12
    ],
-   "scale": 0.7,
+   "scale": 0.8,
    "flip": true
   },
   {
@@ -440,49 +434,7 @@
    "at": [
     104.5,
     16.12
-   ],
-   "scale": 0.85
-  },
-  {
-   "image": "pieces/trough.webp",
-   "at": [
-    31.5,
-    45.12
-   ],
-   "scale": 0.8
-  },
-  {
-   "image": "pieces/trough.webp",
-   "at": [
-    50.5,
-    45.12
-   ],
-   "scale": 0.8
-  },
-  {
-   "image": "pieces/trough.webp",
-   "at": [
-    87.5,
-    45.12
-   ],
-   "scale": 0.8
-  },
-  {
-   "image": "pieces/trough.webp",
-   "at": [
-    63.9,
-    45.12
-   ],
-   "scale": 0.8,
-   "alpha": 0.7
-  },
-  {
-   "image": "pieces/seat.webp",
-   "at": [
-    99.6,
-    28.12
-   ],
-   "scale": 0.8
+   ]
   },
   {
    "image": "pieces/candles.webp",

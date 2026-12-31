@@ -387,6 +387,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
 					break
+				if v3 and v3.back and kind == "walk" and i > 6 and absf(h.velocity.x) < 1.0 and h.is_on_floor():
+					h.jump_pressed = true                  # off a shelf that has sagged, over the edge of the next
 				if kind == "walk" and i > 30 and absf(h.velocity.x) < 1.0:
 					await _clear_ahead(signf(dx))
 					if _done():

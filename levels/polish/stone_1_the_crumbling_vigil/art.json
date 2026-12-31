@@ -209,7 +209,7 @@
    "grain": 224,
    "light": 0.3,
    "edge": 60,
-   "open": "l"
+   "open": "lr"
   }
  ],
  "paint": {
@@ -445,41 +445,15 @@
   },
   "bedroll": {
    "words": "A thin flat worn-out straw mat lying on the ground seen exactly from the side, very low and long, grey rags on it pressed flat, frayed ends, straw sticking out. Empty, nothing under the rags, no body, no pillow. Ten times wider than tall.",
-   "w": 70,
+   "w": 84,
    "seed": 241,
    "ramp": [
-    "bone",
-    0.4
-   ],
-   "size": [
-    832,
-    448
-   ]
-  },
-  "trough": {
-   "words": "A long shallow trough roughly cut from one grey stone, filled level with bare black soil, nothing growing in it, chipped rim. Wide and low.",
-   "w": 56,
-   "seed": 143,
-   "ramp": [
-    "stone",
+    "earth",
     0.55
    ],
    "size": [
     832,
     448
-   ]
-  },
-  "seat": {
-   "words": "A plain low stone bench without a back seen exactly from the side: one thick flat slab of grey limestone lying on two short rough stone feet, the top worn lower in the middle, one corner broken off, dust.",
-   "w": 44,
-   "seed": 249,
-   "ramp": [
-    "stone",
-    0.6
-   ],
-   "size": [
-    640,
-    640
    ]
   },
   "pillar": {
@@ -1237,7 +1211,7 @@
     "0a0a0d",
     0.2
    ],
-   "light": 0.5
+   "light": 0.4
   }
  ]
 }
