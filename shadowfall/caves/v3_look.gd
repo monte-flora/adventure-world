@@ -943,6 +943,11 @@ func _tint(deep: float, alpha: float) -> Color:
 	return Color(SHALLOW.lerp(WATER, clampf(deep / 4.0, 0.0, 1.0)), minf(alpha + minf(deep, DARKEST) * alpha * 0.10, 1.0))
 
 
+## Beside open air the water's top stays level with the surface next to it.
+func _bank(w: Vector2i) -> bool:
+	return [Vector2i(-1, -1), Vector2i(1, -1)].any(func(d): return not cave.water.has(w + d) and not cave.solid(cave.letter(w + d)))
+
+
 ## All the still water in one piece: hundreds of squares, one drawing, made when the water has moved.
 func _deep_water(ci: CanvasItem, alpha: float) -> void:
 	if _moving:
@@ -958,7 +963,7 @@ func _deep_water(ci: CanvasItem, alpha: float) -> void:
 		var k: PackedFloat32Array = _corner[w]
 		var to := p + Vector2(T, T)
 		if ci == deep_behind:                          # on into the rock, whose edge is ragged and lies over it
-			p -= Vector2(UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.UP) == "#" else 0.0)
+			p -= Vector2(UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.UP) == "#" and not _bank(w) else 0.0)
 			to += Vector2(UNDER if cave.letter(w + Vector2i.RIGHT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.DOWN) == "#" else 0.0)
 		v.append_array([p, Vector2(to.x, p.y), Vector2(p.x, to.y), to])
 		for i in 4:
