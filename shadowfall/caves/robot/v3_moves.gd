@@ -130,8 +130,10 @@ func moves(c: Vector2i) -> Array:
 			var t := c + Vector2i(dx, -dy)
 			if dx == 0 or (absi(dx) == 1 and dy == 0) or (dy == 0 and bot._walkable(c, t)):
 				continue
-			if back and t.y > c.y and _held(c, t):
+			if t.y > c.y and (_held(c, t) if back else range(c.y + 1, t.y + 1).any(func(y): return cave.ladder_top(Vector2i(t.x, y)))):
 				continue                                # a shelf or the top of roots on the way down holds him: he climbs down, or walks off
+			if not stands and dy < 0 and absi(dx) == 1 and _by_a_top(c):
+				continue                                # so near their top the jump lands him on it again: further down first
 			if dy <= 0 and range(1, absi(dx)).any(func(k): return cave.solid(cave.letter(c + Vector2i(k * signi(dx), -2)))):    # the lintel of a low door: walk in
 				continue
 			if lands(t) and _clear(c, t, maxi(dy, 0)):
@@ -435,6 +437,14 @@ func did(kind: String, t: Vector2i) -> bool:
 	h.ix = 0.0
 	h.iy = 0.0
 	return true
+
+
+## On roots, with a top he can stand on within 2 squares?
+func _by_a_top(c: Vector2i) -> bool:
+	for k in [1, 2]:
+		if not _root(c + Vector2i.UP * k):
+			return lands(c + Vector2i.UP * k)
+	return false
 
 
 ## Would a jump down from c to t end on something in between: a shelf, or the top of roots?

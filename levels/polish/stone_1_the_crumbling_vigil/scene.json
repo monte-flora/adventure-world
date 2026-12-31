@@ -26,26 +26,6 @@
    ]
   },
   {
-   "image": "layers/mid.webp",
-   "scroll": 0.55,
-   "clip": [
-    0,
-    0,
-    97,
-    29.2
-   ]
-  },
-  {
-   "image": "layers/mid.webp",
-   "scroll": 0.55,
-   "clip": [
-    97,
-    0,
-    110,
-    11.4
-   ]
-  },
-  {
    "image": "layers/far_row.webp",
    "scroll": 0.25,
    "clip": [
@@ -104,26 +84,6 @@
    "scale": 0.7
   },
   {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    3.6,
-    4.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    13.4,
-    5.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     15.6,
@@ -141,16 +101,6 @@
     10.4
    ],
    "alpha": 0.7
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    20.6,
-    6.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8
   },
   {
    "image": "pieces/rootlets_1.webp",
@@ -178,32 +128,12 @@
    "alpha": 0.8
   },
   {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    34.8,
-    6.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
-  },
-  {
    "image": "pieces/lamp_2.webp",
    "at": [
     35.8,
     19.6
    ],
    "alpha": 0.75
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    43.6,
-    3.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8
   },
   {
    "image": "pieces/rootlets_1.webp",
@@ -213,26 +143,6 @@
    ],
    "hang": true,
    "sway": 0.045
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    51.6,
-    3.8
-   ],
-   "hang": true,
-   "sway": 0.045
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    40.6,
-    3.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "flip": true,
-   "scale": 0.55
   },
   {
    "image": "pieces/candles.webp",
@@ -277,48 +187,9 @@
    "hang": true
   },
   {
-   "image": "pieces/curtain.webp",
-   "at": [
-    67.4,
-    5.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    71.0,
-    5.8
-   ],
-   "hang": true,
-   "sway": 0.045
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    84.2,
-    5.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "flip": true,
-   "scale": 0.9
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     88.4,
-    5.8
-   ],
-   "hang": true,
-   "sway": 0.045
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    92.4,
     5.8
    ],
    "hang": true,
@@ -356,16 +227,6 @@
    ],
    "hang": true,
    "sway": 0.045
-  },
-  {
-   "image": "pieces/curtain.webp",
-   "at": [
-    107.4,
-    5.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.5
   },
   {
    "image": "pieces/bedroll.webp",
@@ -556,42 +417,10 @@
    "scale": 0.8
   },
   {
-   "image": "pieces/curtain.webp",
-   "at": [
-    81.2,
-    31.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    74.6,
-    31.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8,
-   "flip": true
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     70.8,
     31.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6,
-   "flip": true
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    64.4,
-    30.8
    ],
    "hang": true,
    "sway": 0.045,
@@ -620,16 +449,6 @@
    "flip": true
   },
   {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    27.6,
-    31.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     20.6,
@@ -641,42 +460,9 @@
    "flip": true
   },
   {
-   "image": "pieces/curtain.webp",
-   "at": [
-    14.4,
-    31.7
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.7,
-   "flip": true
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    22.4,
-    41.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8,
-   "flip": true
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     42.6,
-    41.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.4,
-   "flip": true
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    54.4,
     41.8
    ],
    "hang": true,
@@ -693,16 +479,6 @@
    "hang": true,
    "sway": 0.045,
    "scale": 0.45
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    77.6,
-    41.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.4
   },
   {
    "image": "pieces/rootlets_1.webp",
@@ -725,40 +501,9 @@
    "scale": 0.7
   },
   {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    47.4,
-    45.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     60.6,
-    45.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.8,
-   "flip": true
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    85.4,
-    45.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    100.6,
     45.8
    ],
    "hang": true,
@@ -777,17 +522,6 @@
    "scale": 0.7
   },
   {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    104.4,
-    28.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.5,
-   "flip": true
-  },
-  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     100.4,
@@ -797,16 +531,6 @@
    "sway": 0.045,
    "scale": 0.5,
    "flip": true
-  },
-  {
-   "image": "pieces/rootlets_2.webp",
-   "at": [
-    103.8,
-    16.8
-   ],
-   "hang": true,
-   "sway": 0.045,
-   "scale": 0.6
   }
  ],
  "lights": [

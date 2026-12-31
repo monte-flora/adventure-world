@@ -209,7 +209,8 @@
    "grain": 224,
    "light": 0.3,
    "edge": 60,
-   "open": "lr"
+   "open": "lr",
+   "wrap": true
   }
  ],
  "paint": {
@@ -289,46 +290,6 @@
     768
    ]
   },
-  "column_1": {
-   "words": "One enormous broken round stone pillar of an ancient hall, plain smooth drums of grey limestone stacked, cracked, its top snapped off ragged, standing upright in the middle of the picture with wide empty space on both sides, much taller than wide.",
-   "w": 130,
-   "seed": 271,
-   "ramp": [
-    "stone",
-    0.7
-   ],
-   "size": [
-    512,
-    1088
-   ]
-  },
-  "column_2": {
-   "words": "One enormous square stone pier built of huge worn blocks, a big piece fallen out of its side, standing upright, much taller than wide.",
-   "w": 120,
-   "seed": 72,
-   "ramp": [
-    "stone",
-    0.7
-   ],
-   "size": [
-    416,
-    1088
-   ]
-  },
-  "pier": {
-   "words": "The massive foot of one pier of an ancient stone bridge seen exactly from the side, huge worn limestone blocks, wide flat top, narrowing below, two thick legs with a dark round arch between them, cracks, roots hanging from it, taller than wide.",
-   "w": 268,
-   "seed": 73,
-   "ramp": [
-    "stone",
-    0.75
-   ],
-   "size": [
-    704,
-    1024
-   ],
-   "h": 440
-  },
   "stump": {
    "words": "The broken end of an ancient stone bridge seen exactly from the side, big worn blocks, flat on top, the right side snapped off jagged in mid air, half an arch under it.",
    "w": 150,
@@ -377,19 +338,6 @@
     0.25
    ]
   },
-  "curtain": {
-   "words": "One narrow clump of old hanging tree roots in the middle of the picture, all growing straight down from the top edge side by side, a few thick as an arm, many thin as thread, wavy, forking near the ragged ends, clods of soil caught at the top. Wide empty background on the left and on the right, nothing touches the left or right side.",
-   "w": 44,
-   "seed": 71,
-   "ramp": [
-    "earth",
-    0.6
-   ],
-   "size": [
-    576,
-    896
-   ]
-  },
   "rootlets_1": {
    "words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.",
    "w": 46,
@@ -403,27 +351,14 @@
     768
    ]
   },
-  "rootlets_2": {
-   "words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.",
-   "w": 40,
-   "seed": 14,
-   "ramp": [
-    "earth",
-    0.5
-   ],
-   "size": [
-    384,
-    832
-   ]
-  },
   "far_row": {
    "kind": "texture",
    "size": [
     1216,
     704
    ],
-   "seed": 231,
-   "words": "A long rough wall of natural grey limestone deep underground, filled edge to edge, lumpy and cracked, with a few low shallow hollows scraped into it by hand at uneven heights and distances, each hollow soft edged, wide and low like a burial shelf, dark inside, rubble in some. Dust, a few dry roots. Not built, no blocks, no bricks, no beams, no straight lines. Very dark, low contrast, no people, no light, no border."
+   "seed": 412,
+   "words": "A rough natural grey limestone wall deep underground seen flat and straight on, filled edge to edge, the same all over: low lumps and folds worn by water, thin cracks running every way, wet stains. No ledges, no shelves, no holes, no hollows, no steps, no blocks, no bricks, no roots. Very dark, low contrast, no light, no border, no floor."
   },
   "far_garden": {
    "kind": "texture",
@@ -480,67 +415,6 @@
     0.12
    ],
    "light": 1.0,
-   "size": [
-    110,
-    30
-   ]
-  },
-  {
-   "name": "mid",
-   "scroll": 0.55,
-   "pieces": [
-    {
-     "piece": "pier",
-     "at": [
-      68.5,
-      28.2
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.15
-    },
-    {
-     "piece": "pier",
-     "at": [
-      91.5,
-      28.2
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.15,
-     "flip": true
-    },
-    {
-     "piece": "column_2",
-     "at": [
-      84,
-      29
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.8,
-     "flip": true
-    },
-    {
-     "piece": "column_1",
-     "at": [
-      100,
-      13
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.4,
-     "flip": true
-    }
-   ],
    "size": [
     110,
     30
