@@ -1118,7 +1118,8 @@ func _draw_rim() -> void:
 			var tex: Texture2D = m.sprite.sprite_frames.get_frame_texture(m.sprite.animation, m.sprite.frame)
 			if a > 0.02 and tex:
 				var box := rim_box(m.sprite, tex.get_size())
-				rim.draw_set_transform(m.position + m.sprite.position + Vector2(box.get_center().x, 0), 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
+				var at: Vector2 = m.position - m.get_position_delta() * (1.0 - Engine.get_physics_interpolation_fraction())      # where it is shown, between two steps
+				rim.draw_set_transform(at + m.sprite.position + Vector2(box.get_center().x, 0), 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
 				rim.draw_texture_rect(tex, Rect2(Vector2(-box.size.x / 2.0, box.position.y), box.size), false, Color(m.sprite.modulate, a * 0.7))
 				rim.draw_set_transform(Vector2.ZERO)
 	for r in runs("^"):
