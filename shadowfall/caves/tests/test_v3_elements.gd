@@ -431,6 +431,59 @@ func test_the_swing_to_the_first_pack() -> void:
 	check(landed[-1] is Vector2i and landed[-1].y == 7 and landed[-1].x < 32, "into the alcove: %s" % [landed])
 
 
+## The rope asks to be climbed, so it leads somewhere: a hollow in the side of the shaft, a chest, and what guards it.
+func test_the_well_rope_leads_up_to_a_chest() -> void:
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
+	await physics_frames(20)
+	var c := _cave()
+	var h: HeroSide = c.hero
+	h.set_meta("test", true)
+	_put(h, 53, 13)
+	h.facing = -1
+	await _break_dam(h)
+	_put(h, 70, 14)
+	h.state = HeroSide.NORMAL
+	await physics_frames(20)
+	h.ix = 1.0
+	await physics_frames(5)
+	h.jump_pressed = true
+	h.jump_held = true
+	for i in 60:
+		await physics_frames(1)
+		if h.state == HeroSide.ROPE:
+			break
+	check_eq(h.state, HeroSide.ROPE, "on the rope")
+	h.jump_held = false
+	h.ix = 0.0
+	h.iy = -1.0
+	await physics_frames(330)
+	h.iy = 0.0
+	h.ix = 1.0
+	h.jump_pressed = true
+	h.jump_held = true
+	await physics_frames(50)
+	h.jump_held = false
+	var at := c.cell_of(h.position)
+	check(h.is_on_floor() and at.x >= 74 and at.y <= 3, "in the hollow over the well (%s)" % at)
+	await physics_frames(60)
+	Game.gold = 0
+	h.ix = 0.0
+	h.interact_pressed = true
+	await physics_frames(2)
+	check_eq(Game.gold, 20, "the chest at its back")
+	check_eq(c.level.at(77, 1), "x", "a spider hangs before it")
+	h.ix = -1.0
+	for i in 150:
+		await physics_frames(1)
+		if h.state == HeroSide.ROPE:
+			break
+	h.ix = 0.0
+	h.iy = 1.0
+	await physics_frames(330)
+	check(c.cell_of(h.position).y > 12, "and down the rope again (%s)" % c.cell_of(h.position))
+	Game.flags.erase(c._chest_flag(Vector2i(80, 3)))
+
+
 func test_the_swing_on_the_well_rope() -> void:
 	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
 	await physics_frames(20)

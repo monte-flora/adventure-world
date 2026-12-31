@@ -50,7 +50,7 @@
   {"image": "pieces/rootlets_2.webp", "at": [60.4, 3.8], "hang": true, "sway": 0.05},
   {"image": "pieces/rootlets_1.webp", "at": [66.2, 3.8], "hang": true, "sway": 0.05},
   {"image": "pieces/rootlets_2.webp", "at": [68.9, 3.8], "hang": true, "sway": 0.05, "scale": 0.8},
-  {"image": "pieces/curtain.webp", "at": [75.2, 3.8], "hang": true, "scale": 0.7, "sway": 0.02, "flip": true},
+  {"image": "pieces/curtain.webp", "at": [75.2, 5.8], "hang": true, "scale": 0.7, "sway": 0.02, "flip": true},
   {"image": "pieces/stones.webp", "at": [60.6, 22.3], "scale": 0.8},
   {"image": "pieces/candles.webp", "at": [80.3, 16.1]},
   {"image": "pieces/rootlets_1.webp", "at": [79.6, 11.8], "hang": true, "sway": 0.04, "scale": 0.7},
