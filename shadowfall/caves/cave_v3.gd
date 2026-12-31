@@ -192,9 +192,16 @@ func _find_things() -> void:
 				"s":
 					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
-	for cell in level.find("*") + level.find("$") + level.find("H"):      # what lies or hangs in a pool is under water too
-		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
-			water[cell] = true
+	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
+	for ch in "*$Hrs" + CaveTiles.MONSTER:
+		in_pools.append_array(level.find(ch))
+	var wetter := true
+	while wetter:
+		wetter = false
+		for cell in in_pools:
+			if not water.has(cell) and [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP].any(func(d): return water.has(cell + d)):
+				water[cell] = true
+				wetter = true
 
 
 ## Each piece of sun ore is taken once: the first of a cave, the second, ...
