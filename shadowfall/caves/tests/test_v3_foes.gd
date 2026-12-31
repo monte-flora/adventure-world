@@ -106,3 +106,27 @@ func test_a_spider_killed_on_the_roof_falls() -> void:
 		for i in 45:
 			await physics_frames(1)
 		check(absf(poof.position.y - 6 * T) < 1.0, "it lies on the floor (%.1f)" % (poof.position.y / T))
+
+
+## The Taproot's second spider guards the root: it lands on it, and never presses the Hero into the ground.
+func test_a_dropping_spider_lands_on_the_root_and_never_pins_the_hero() -> void:
+	Game.max_hearts = 5
+	Game.hearts = 5
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt"})
+	await physics_frames(3)
+	var cave: CaveV3 = Scenes.screen
+	var h: HeroSide = cave.hero
+	h.set_meta("test", true)
+	h.position = cave._cell_spot(Vector2i(34, 24))
+	h.velocity = Vector2.ZERO
+	var spider: CaveMonster = null
+	for m in cave.monsters.get_children():
+		if m.kind == "x" and m.position.y > 600.0:
+			spider = m
+	var low := 0.0
+	for i in 110:
+		await physics_frames(1)
+		low = maxf(low, spider.position.y)
+		var feet := cave.cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4))
+		check(not cave.solid(cave.letter(feet)), "the Hero's feet are never in rock (%s)" % feet)
+	check(low > 700.0 and low < 25 * 32.0, "it dropped, and stopped on the root (%.1f)" % (low / 32.0))
