@@ -1,7 +1,7 @@
 class_name Intro
 extends Control
 ## The opening movie: five short shots, one line of words each (rules/data/main_quest.json
-## "story.opening": ["", line, shot]). A prince who loved the sun is cast out, falls into the dark, and
+## "story.opening": ["", line, shot]). A prince who basked in the sun is cast out, falls into the dark, and
 ## becomes the Shadow King; then his shadow comes for the lands. Where he came from and why is left for
 ## the game to tell. The title screen (ui/title.gd) plays it on New journey: SPACE/G the next shot, ESC
 ## skips them all; left alone, each shot moves on by itself after its SHOTS seconds.
@@ -267,7 +267,7 @@ func _place() -> void:
 
 # ---- the five shots ----
 
-## Once, there was a prince who loved the sun: his face in the light, at the edge of a bright city; then
+## Once, a prince basked in the glow of the sun: his face in the light, at the edge of a bright city; then
 ## he looks up and reaches for it. The one warm shot.
 func _shot_sun() -> void:
 	_pic("prince_sun")
@@ -356,8 +356,8 @@ func _shot_fall() -> void:
 	t.tween_callback(_dust_burst).set_delay(7.7)
 
 
-## In the dark, his heart turned to iron: the same man on his knees; years pass; the armour closes over
-## him; an arm out of the dark, whose is never seen, holds out a crown, and he reaches for it: the gem turns
+## In the dark, a voice turned his heart to iron: the same man on his knees; years pass;
+## the armour closes over him; an arm out of the dark, whose is never seen, holds out a crown, and he reaches for it: the gem turns
 ## violet, the eyes light. It ends on the Shadow King as he looks in the game.
 func _shot_iron() -> void:
 	_pic("kneel_1")
@@ -384,7 +384,7 @@ func _shot_iron() -> void:
 	_dust(ASH, 30, Vector2(-3, 14))
 
 
-## Now he is coming for the sun: his shadow rolls over the lands and their lights go out, one after
+## Now, he seeks to strip the light from the world: his shadow rolls over the lands and their lights go out, one after
 ## another, until one small fire is left: Emberhold. The hero heaves the heavy lantern onto a shoulder,
 ## the only light left. Then the title.
 func _shot_coming() -> void:

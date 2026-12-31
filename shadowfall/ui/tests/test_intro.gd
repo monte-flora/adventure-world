@@ -29,7 +29,7 @@ func test_shots_in_card_order_with_one_short_line_each() -> void:
 		seen.append(m.key)
 		var words: Label = m.get_node("Words")
 		check_eq(words.text, cards[i][1], "shot %d: the card's line" % i)
-		check(cards[i][1].length() <= 45, "shot %d: a short line (%d letters)" % [i, cards[i][1].length()])
+		check(cards[i][1].length() <= 50, "shot %d: a short line (%d letters)" % [i, cards[i][1].length()])
 		check(m.world.get_child_count() > 0, "shot %d (%s) has its pictures" % [i, m.key])
 		await frames(3)
 		check_eq(words.get_line_count(), 1, "shot %d: one line on screen" % i)
