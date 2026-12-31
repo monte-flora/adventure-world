@@ -199,15 +199,16 @@ func _go(goals: Array) -> bool:
 	return false
 
 
-## Every square there is a way to now.
+## Every square there is a way to now: how many moves away.
 func _reachable() -> Dictionary:
 	_lands.clear()
-	var seen := {bot.here(): true}
+	var seen := {bot.here(): 0}
 	var q := [bot.here()]
 	while not q.is_empty():
-		for m in moves(q.pop_back()):
+		var c: Vector2i = q.pop_front()
+		for m in moves(c):
 			if not seen.has(m[1]):
-				seen[m[1]] = true
+				seen[m[1]] = seen[c] + 1
 				q.append(m[1])
 	return seen
 
@@ -268,7 +269,7 @@ func open_way() -> bool:
 		return true
 	if await _by_a_cap(near):
 		return true
-	for r in _nearest_roots():
+	for r in _nearest_roots(ways):
 		if r.open <= 0.0 and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
 			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
@@ -344,11 +345,10 @@ func _quiet(spots: Array) -> Array:
 
 
 ## The closed roots in reach of a lantern or a cap, the shortest walk first: those behind you close again as you go.
-func _nearest_roots() -> Array:
+func _nearest_roots(ways: Dictionary) -> Array:
 	var far := {}
 	for r in cave.roots:
-		var way := bot.route(_quiet(_spots(r.cells)))
-		far[r.cells[0]] = way.size() if not way.is_empty() else 999
+		far[r.cells[0]] = _quiet(_spots(r.cells)).map(func(c): return ways.get(c, 999)).reduce(func(a, b): return mini(a, b), 999)
 	var out: Array = cave.roots.duplicate()
 	out.sort_custom(func(a, b): return far[a.cells[0]] < far[b.cells[0]])
 	return out
