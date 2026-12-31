@@ -39,6 +39,7 @@ const ATTACK_ACTIVE := 5
 const ATTACK_RECOVERY := 9
 const ATTACK_REACH := 1.3 * T                    # past the body box, for the 56 px Hero (reach()): as far as the blade is drawn
 const POGO_REACH := 1.5 * T
+const COMBO_REST := 30                           # as long as this without a swing, and it starts with the first again
 const ATTACK_BUFFER := 8                         # R pressed near the end of a swing: the next one follows at once
 const CUT_LAST := 6.0                            # the last picture of the cut (2 to 6)
 const POGO_SPEED := 15.5 * T                     # down strike hit: bounce up 2.46 tiles
@@ -115,6 +116,8 @@ var wall_dir := 0                                # -1/1 while wall sliding
 var attack_t := -1                               # frames into the swing, -1 when not swinging
 var attack_buffer := 0
 var attack_dir := Vector2i(1, 0)
+var attack_second := false                       # this swing is the rising one: strike again at once and they take turns
+var attack_rest := COMBO_REST                    # frames since the last swing ended
 var attack_hits: Array = []                      # what this swing has hit already
 var hurt_lock := 0
 var iframes := 0
@@ -255,6 +258,8 @@ func _animate() -> void:
 			anim = "attack_up"
 		else:
 			anim = "attack" if is_on_floor() else "air_attack"
+			if attack_second:
+				anim += "_2"
 			sprite.flip_h = attack_dir.x < 0         # he turned round in the middle: the cut goes on where it hits
 	elif wall_dir != 0:
 		anim = "wall_slide"
@@ -272,7 +277,7 @@ func _animate() -> void:
 	elif absf(velocity.x) > 10.0:
 		anim = "run" if absf(velocity.x) > feel.run * 0.7 else "walk"
 		frame = _pace(anim, absf(velocity.x))
-	if attack_t >= 0 and anim in ["attack", "attack_up", "air_attack", "pogo"] and Forge.tier() >= Forge.SUNFANG_TIER:
+	if attack_t >= 0 and ("attack" in anim or anim == "pogo") and Forge.tier() >= Forge.SUNFANG_TIER:
 		anim += "_sunfang"                           # Sunfang's runes glow along the blade
 	if sprite.animation != anim:
 		sprite.play(anim)
@@ -698,6 +703,9 @@ func _attack_step() -> void:
 		attack_t += 1
 		if attack_t >= feel.startup + feel.active + feel.recovery:
 			attack_t = -1
+			attack_rest = 0
+	else:
+		attack_rest += 1
 	attack_buffer = ATTACK_BUFFER if attack_pressed else maxi(0, attack_buffer - 1)
 	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0 and not diving:
 		attack_t = 0
@@ -709,6 +717,7 @@ func _attack_step() -> void:
 			attack_dir = Vector2i(0, -1)
 		else:
 			attack_dir = Vector2i(facing, 0)
+			attack_second = attack_rest < COMBO_REST and not attack_second
 
 
 func attacking() -> bool:
