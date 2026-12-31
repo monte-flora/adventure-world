@@ -132,7 +132,7 @@ func _find_things() -> void:
 					set_letter(cell, ".")
 				"T":
 					packs.append(cell)
-	for cell in level.find("*") + level.find("$"):  # what lies in a pool is under water too
+	for cell in level.find("*") + level.find("$") + level.find("H"):      # what lies or hangs in a pool is under water too
 		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
 			water[cell] = true
 
