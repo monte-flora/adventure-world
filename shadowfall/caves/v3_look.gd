@@ -494,10 +494,10 @@ func _glints(ci: CanvasItem) -> void:
 			var g := _glint_at(cell)
 			var k: int = (cave.clock + cell.x * 23) % 90
 			if k < 14:                                # only things to take glint
-				var s := 6.0 * sin(k / 14.0 * PI)
+				var s := sin(k / 14.0 * PI)
 				var p: Vector2 = g[0] + (Vector2.DOWN * 7.0 * g[2] + Vector2(3, 0)).rotated(g[1])
-				ci.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 0.93, 0.7), 1.0)
-				ci.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 0.93, 0.7), 1.0)
+				for q in [Rect2(-1, -1, 3, 2), Rect2(1, -3, 2, 2), Rect2(-3, 1, 2, 1), Rect2(3, -4, 1, 1)]:   # a lopsided fleck, never a plus sign
+					ci.draw_rect(Rect2(p + q.position, q.size), Color(1, 0.93, 0.7, s))
 
 
 ## A crack broken open in the rock with raw gold wedged in it. "seam_gold" is the gold alone.
