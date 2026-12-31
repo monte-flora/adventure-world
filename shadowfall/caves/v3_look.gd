@@ -364,12 +364,12 @@ func _draw_behind() -> void:
 	_weights()
 	_rootlets(behind, true)
 	for i in cave.roots.size():
-		if not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
+		if cave.water.has(cave.roots[i].cells[0]) or not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
 			continue
 		if V3Light.is_floor(cave.roots[i].cells):
 			V3Light.draw_root_floor(self, cave.roots[i])
 		else:
-			_pale(cave.roots[i], _curls[i])
+			_pale(behind, cave.roots[i], _curls[i])
 	for b in cave.roosts:
 		if b.state != V3Light.Roost.FLY and seen(b.at(), 200.0):
 			V3Light.draw_roost(self, behind, b, 1.0)
@@ -454,7 +454,7 @@ func _strands(cells: Array) -> Array:
 	return out
 
 
-func _pale(r: Dictionary, strands: Array) -> void:
+func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
 	var from: float = absf(cave.hero.position.x - (r.cells[0].x + 1) * T) + absf(cave.hero.position.y - cave.cell_rect(r.cells[-1]).position.y) * 0.5
 	var shy := 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))      # they shrink from the lantern at your belt: more light would open them
 	for s in strands:
@@ -472,11 +472,13 @@ func _pale(r: Dictionary, strands: Array) -> void:
 			a += bend * (1.0 - k) + k * s.side * 0.42 * t             # a curl: the bend grows to the tip
 			p += Vector2(cos(a), sin(a)) * length / n
 		var c := PALE.lerp(Color("5c5347"), 0.75 - 0.75 * s.shade)
-		strip(behind, pts, s.w, s.w * 0.45, c, "pale")
+		if ci == over:
+			c = c.lerp(SHALLOW, 0.4)
+		strip(ci, pts, s.w, s.w * 0.45, c, "pale")
 		if s.w > 6.0 and k < 0.6:                                    # fine hairs
 			for i in [4, 8, 12]:
 				var q := pts[i]
-				behind.draw_line(q, q + Vector2(s.side * (7.0 + 5.0 * s.shade), 6.0), Color(c, 0.6), 1.0)
+				ci.draw_line(q, q + Vector2(s.side * (7.0 + 5.0 * s.shade), 6.0), Color(c, 0.6), 1.0)
 
 
 func _stone(ci: CanvasItem, s: V3Props.Stone, tint: Color) -> void:
@@ -732,6 +734,9 @@ func _draw_over() -> void:
 	if not painted:
 		_plain_rock()
 	_rootlets(over, false)
+	for i in cave.roots.size():                      # pale roots under water, or its dark would hide what bars the way
+		if cave.water.has(cave.roots[i].cells[0]) and cave.roots[i].cells.any(func(c): return seen(_floor(c))):
+			_pale(over, cave.roots[i], _curls[i])
 	for r in cave.props.get_children():
 		if r is V3Props.Root and seen(r.position + Vector2(0, r.length / 2.0), r.length + 60.0):
 			_hanging(r)
@@ -953,8 +958,8 @@ func _deep_water(ci: CanvasItem, alpha: float) -> void:
 		var k: PackedFloat32Array = _corner[w]
 		var to := p + Vector2(T, T)
 		if ci == deep_behind:                          # on into the rock, whose edge is ragged and lies over it
-			p -= Vector2(UNDER if cave.solid(cave.letter(w + Vector2i.LEFT)) else 0.0, UNDER if cave.solid(cave.letter(w + Vector2i.UP)) else 0.0)
-			to += Vector2(UNDER if cave.solid(cave.letter(w + Vector2i.RIGHT)) else 0.0, UNDER if cave.solid(cave.letter(w + Vector2i.DOWN)) else 0.0)
+			p -= Vector2(UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.UP) == "#" else 0.0)
+			to += Vector2(UNDER if cave.letter(w + Vector2i.RIGHT) == "#" else 0.0, UNDER if cave.letter(w + Vector2i.DOWN) == "#" else 0.0)
 		v.append_array([p, Vector2(to.x, p.y), Vector2(p.x, to.y), to])
 		for i in 4:
 			col.append(_tint(k[i], alpha))
@@ -1021,8 +1026,8 @@ func _surface_square(ci: CanvasItem, w: Vector2i, alpha: float, lines: bool, ins
 		return p.y + T
 	var pts := top.duplicate()
 	if not lines and not _moving:
-		pts[0].x -= UNDER if cave.solid(cave.letter(w + Vector2i.LEFT)) else 0.0
-		pts[4].x += UNDER if cave.solid(cave.letter(w + Vector2i.RIGHT)) else 0.0
+		pts[0].x -= UNDER if cave.letter(w + Vector2i.LEFT) == "#" else 0.0
+		pts[4].x += UNDER if cave.letter(w + Vector2i.RIGHT) == "#" else 0.0
 	pts.append(Vector2(pts[4].x, p.y + T))
 	pts.append(Vector2(pts[0].x, p.y + T))
 	var k: PackedFloat32Array = _corner.get(w, PackedFloat32Array([0, 0, 1, 1]))
