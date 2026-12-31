@@ -1,0 +1,22 @@
+{
+ "name": "shadow_thorns_3",
+ "size": [
+  50,
+  69
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  31,
+  42,
+  31
+ ],
+ "anchor": [
+  25,
+  62
+ ],
+ "base": 62
+}

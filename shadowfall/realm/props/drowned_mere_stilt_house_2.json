@@ -1,0 +1,22 @@
+{
+ "name": "drowned_mere_stilt_house_2",
+ "size": [
+  104,
+  130
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  5,
+  70,
+  94,
+  51
+ ],
+ "anchor": [
+  52,
+  121
+ ],
+ "base": 121
+}

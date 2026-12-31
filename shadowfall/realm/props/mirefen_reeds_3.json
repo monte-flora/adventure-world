@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_reeds_3",
+ "size": [
+  30,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  32
+ ],
+ "base": 32
+}

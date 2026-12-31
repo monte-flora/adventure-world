@@ -1,0 +1,22 @@
+{
+ "name": "signpost",
+ "size": [
+  48,
+  36
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  16,
+  23,
+  15,
+  10
+ ],
+ "anchor": [
+  24,
+  33
+ ],
+ "base": 33
+}

@@ -1,0 +1,22 @@
+{
+ "name": "rocks_3",
+ "size": [
+  34,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  13,
+  28,
+  12
+ ],
+ "anchor": [
+  17,
+  25
+ ],
+ "base": 25
+}

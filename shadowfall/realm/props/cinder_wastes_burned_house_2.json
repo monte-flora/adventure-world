@@ -1,0 +1,22 @@
+{
+ "name": "cinder_wastes_burned_house_2",
+ "size": [
+  110,
+  110
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  6,
+  59,
+  98,
+  42
+ ],
+ "anchor": [
+  55,
+  101
+ ],
+ "base": 101
+}

@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_reeds_3",
+ "size": [
+  30,
+  34
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  34
+ ],
+ "base": 34
+}

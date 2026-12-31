@@ -1,0 +1,233 @@
+{
+  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx (at its `pitch`) and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black, but castle_windows is drawn by code. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
+  "relic_lines": {
+    "1": "The lantern, with a Stone hung beside it, is a little heavier than it was.",
+    "5": "The handle has left a mark across your palm that no longer fades overnight."
+  },
+  "scenes": {
+    "beacon_blue": {"title": "The Beacon burns blue", "over": 0.7, "do": ["set_flag:beacon_blue"], "lines": [
+      {"say": "For a heartbeat the Beacon burns blue-white, a colour no fire in the seven lands has."},
+      {"say": "Maera looks away, and goes on looking away."}
+    ]},
+    "morning": {"title": "Morning", "listed": false, "lines": [
+      {"pic": "hero_lantern"},
+      {"if": "not:stones:1", "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern, as one takes up a hat.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:1", "not:stones:3"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:3", "not:stones:5"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. The strap had found its place on the shoulder.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": ["stones:5", "not:stones:7"], "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. It weighed what a child weighs.", "say": "Hold [INTERACT]", "done": "checkpoint"},
+      {"if": "stones:7", "hold": "interact", "words": "In the morning the Lanternbearer took up the lantern. Nobody was making them.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
+    "morning_aldric": {"title": "Morning", "listed": false, "lines": [
+      {"pic": "hero_lantern"},
+      {"hold": "interact", "seconds": 0.3, "words": "In the morning the lantern was where he had set it down. The Lanternbearer took it up.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
+    "memory_dawn": {"title": "The Dawnstone", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_eight"},
+      {"say": "It is warm. It remembers."},
+      {"say": "Eight crowns round one guttering flame."},
+      {"say": "A queen says it carefully, like a sum someone else has worked: \"There is not enough for eight.\""},
+      {"say": "Behind her chair, where the firelight gives out, somebody is standing."},
+      {"say": "No one answers her. That is the answer."}
+    ]},
+    "memory_leaf": {"title": "Thornheart", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_shroud"},
+      {"say": "Weavers at work by firelight."},
+      {"say": "A black shroud, big enough for a doorway."},
+      {"say": "They sing, loudly, so that nobody has to ask what it is for."}
+    ]},
+    "voice_1": {"title": "By the fire", "over": 0.7, "lines": [
+      {"say": "Somebody is sharing your fire, sitting just where the light gives out."},
+      {"voice": "You look done in. Put it down a while. You've done more than most."},
+      {"voice": "Nobody would blame you."},
+      {"choice": ["Take up the lantern.", "Rest a while."],
+        "do": [[], ["give:hearts:99", "give:lumen:99", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "In the morning there is one set of boot-prints by the ashes."}],
+          [{"say": "You sleep well. In the morning there is one set of boot-prints by the ashes."}]]}
+    ]},
+    "memory_crown": {"title": "The Crown of Ash", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "cast_out"},
+      {"say": "A hedge of spears before a great gate."},
+      {"say": "A young man in a silver circlet walks out of the dusk into full sun. He laughs at the plain fact of it."},
+      {"say": "He holds out his empty hands. \"Only a little. Please. Only a little.\""},
+      {"say": "A captain lowers his spear to the young man's chest."},
+      {"say": "The captain's hands are steady. The Stone is particular about that."}
+    ]},
+    "aldric_carries": {"title": "Ser Aldric", "quiet": true, "lines": [
+      {"say": "He looks at what the strap has done to your shoulder, and takes the thing himself."},
+      {"say": "He carries it down the causeway as far as the water."},
+      {"say": "It is heavier than it looks. He does not remark on it."},
+      {"say": "He keeps the spear. Nobody else offers."}
+    ]},
+    "memory_tide": {"title": "The Drowned Pearl", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_bells"},
+      {"say": "A feast day. Bells for joy."},
+      {"say": "Louder. Then louder than joy requires."},
+      {"say": "Under them, for anyone inclined to listen, a fist on a great shut door."},
+      {"say": "Nobody is inclined."}
+    ]},
+    "voice_2": {"title": "In the reeds", "over": 0.7, "lines": [
+      {"say": "Somebody speaks from the reeds, quite gently."},
+      {"voice": "They lied to you. Every one of them, since you could walk. You owe them nothing."},
+      {"voice": "Nobody would blame you."},
+      {"choice": ["Say nothing.", "\"What do they owe me?\""],
+        "do": [[], ["give:gold:40", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "It is true, as far as it goes. There is nobody in the reeds."}],
+          [{"voice": "This, to begin with."}, {"say": "There is nobody in the reeds."}]]}
+    ]},
+    "memory_frost": {"title": "The Wintermark", "sfx": "stone", "music": "cave", "lines": [
+      {"say": "The winter kings pour frost into the Gate's last crack."},
+      {"say": "It seals with a sound like a heart breaking."},
+      {"pic": "prince_fall"},
+      {"say": "On the far side a man is shoved backwards off the head of a stair that has no bottom."},
+      {"say": "The bright doorway above him shrinks to a coin. To a star. To the memory of a star."},
+      {"voice": "Poor prince. Look what they have done to you."}
+    ]},
+    "memory_sun": {"title": "The Sunforge Ember", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_hammer"},
+      {"say": "An anvil, and on it the First Light, the one fire that lit every kingdom."},
+      {"say": "The hammer falls. You count, from habit."},
+      {"say": "Seven."},
+      {"say": "A pause, in which someone might have spoken."},
+      {"say": "Eight."},
+      {"say": "In your fist the lantern gutters, like a dog that hears its name."}
+    ]},
+    "voice_3": {"title": "In the fog", "over": 0.7, "lines": [
+      {"say": "The fog has a voice. You very nearly know it."},
+      {"voice": "Take the light. All of it. You'd use it well. Better than they did."},
+      {"say": "Which is also true, as far as it goes."},
+      {"choice": ["Walk on.", "Hold the lantern high."],
+        "do": [[], ["set_flag:lantern_wide", "gloom:0.06", "count_flag:voice_heeded"]],
+        "then": [[{"say": "The fog closes behind you."}],
+          [{"say": "The lantern burns wider. Somewhere behind you a window goes dark."}]]}
+    ]},
+    "memory_moon": {"title": "The Ravenmoon", "sfx": "stone", "music": "cave", "lines": [
+      {"pic": "mem_lamplighter"},
+      {"say": "A lamplighter lifts a single ember into an iron lantern."},
+      {"say": "The eighth share. Cut on the eighth stroke, and kept."},
+      {"say": "\"Hidden till the night is paid for,\" he swears."},
+      {"say": "He walks into the fog, carrying the lantern you are holding now."}
+    ]},
+    "night_at_gate": {"title": "The night at the Gate", "music": "", "lines": [
+      {"say": "The Deserter offers to keep watch. He is asleep within the hour."},
+      {"say": "You set the lantern down among the stones."},
+      {"choice": ["Ask that it be given to someone else."]},
+      {"say": "It is a reasonable request, reasonably put."},
+      {"wait": 5},
+      {"say": "Nothing answers."},
+      {"say": "Even the voice from the reeds has nothing to add. It could not have put the case better."},
+      {"say": "The Deserter sleeps on."},
+      {"pic": "hero_lantern"},
+      {"hold": "interact", "seconds": 2.4, "words": "In the morning the Lanternbearer took up the lantern. Nobody was making them.", "say": "Hold [INTERACT]", "done": "checkpoint"}
+    ]},
+    "vision_1": {"title": "The first shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people"},
+      {"say": "The shrine catches. In its light: the people of this place."},
+      {"say": "Grey, thin, patient, holding cold lamps."},
+      {"say": "They are not monsters. They are prisoners, most of them born to it."}
+    ]},
+    "vision_2": {"title": "The second shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people", "reach": 0.29},
+      {"say": "The same people. Fewer."},
+      {"say": "Cut into the stone: \"{evening} kept its lamps lit for a hundred winters, one wick at a time,"},
+      {"say": "until there were no wicks.\""}
+    ]},
+    "vision_3": {"title": "The third shrine", "sfx": "stone", "pitch": 0.6, "lines": [
+      {"pic": "vision_people", "reach": 0.18},
+      {"say": "Fewer again."},
+      {"say": "A hundred winters of stolen light, and not one lamp."},
+      {"pic": "castle_windows"},
+      {"say": "You look up at the castle. It burns violet at every window."},
+      {"say": "That is where it went."}
+    ]},
+    "last_forge": {"title": "The Last Forge", "lines": [
+      {"say": "The Last Forge, at the castle gate. Seven Stones in a ring round the lantern."},
+      {"say": "They catch from the ember: eight shares together for the first time since the hammer."},
+      {"say": "They run into one blade. {blade}.", "sfx": "sunfang"},
+      {"pic": "basket"},
+      {"say": "In the forge-flame, one more picture. A woman of {evening} on her knees at the Gate's first crack."},
+      {"say": "She works a basket through into the light. In it a baby, a spark shut in its fist."},
+      {"say": "She does not follow. The crack is not that wide."}
+    ]},
+    "throne_choice": {"title": "The throne", "music": "", "lines": [
+      {"pic": "kneel_old"},
+      {"say": "The armour comes away like ash. What is left is a man in a silver circlet, impossibly old."},
+      {"say": "The crown was holding the years off him, as a leash holds up a dog."},
+      {"who": "{prince}", "say": "I meant to bring it to them. I did mean to. It told me..."},
+      {"say": "He stops. He knows what it told him, and that he liked hearing it."},
+      {"voice": "Finish it. He has earned it ten thousand times over."},
+      {"voice": "Or leave him, and seal the door behind you, and give seven lands their noon."},
+      {"voice": "Either is just. Nobody would blame you."},
+      {"say": "You know the voice now. It shared a fire. It stood in the reeds. It worked a queen's sum for her."},
+      {"say": "And you have listened before.", "if": "flag:voice_heeded"},
+      {"voice": "There is not enough to pay for this."},
+      {"who": "{prince}", "say": "I have nothing to give you. I know that. Might I see the sun? Once?"},
+      {"choice": ["Strike.", "Seal the Gate.", "Take up the crown."], "do": [["set_flag:ending:kill"], ["set_flag:ending:seal"], ["set_flag:ending:mercy"]]}
+    ]},
+    "ending_kill": {"title": "Strike", "sfx": "die", "music": "", "lines": [
+      {"say": "{blade} does what it was made for. It is just."},
+      {"voice": "There. Was that so hard?"},
+      {"say": "Seven lands have their light back. The eighth has what it had."},
+      {"say": "In {evening} the cold lamps wait. Nobody comes up the stair."},
+      {"say": "In the morning the Lanternbearer took up the lantern. It was no lighter."},
+      {"say": "The Gate stands. Return to the throne from the Journey page to choose again."}
+    ]},
+    "ending_seal": {"title": "Seal the Gate", "sfx": "door_locked", "music": "", "lines": [
+      {"say": "You drive {blade} into the Weeping Throne. The Gate closes, stronger than before."},
+      {"voice": "Sensible."},
+      {"say": "Seven lands have bright noons again. Children skip to the old song."},
+      {"say": "On the coldest night of the year you stand at the Gate, and hear a knock."},
+      {"say": "In the morning the Lanternbearer took up the lantern. It was no lighter."},
+      {"say": "The Gate stands. Return to the throne from the Journey page to choose again."}
+    ]},
+    "ending_mercy": {"title": "Take up the crown", "music": "", "lines": [
+      {"say": "\"Hidden till the night is paid for.\""},
+      {"say": "The seven lands cannot pay. They spent it. He cannot. He has only what he stole."},
+      {"say": "That leaves one person in eight kingdoms who owes nothing to anybody."},
+      {"say": "It seems a poor reason. You cannot answer it."},
+      {"say": "\"Yes,\" you tell him. To the voice, nothing. It has no use for being answered, only obeyed."},
+      {"say": "The crown is cold, and heavier than the lantern ever was."},
+      {"say": "A hundred winters. Every cold lamp. A feast's worth of bells. One steady spear."},
+      {"say": "You put it on, since it has to be on somebody."},
+      {"pic": "stair_down", "pan": true},
+      {"hold": "interact", "seconds": 12, "say": "Hold [INTERACT] to go down", "voices": [[2, "You'd use it well."], [5, "Put it down. You have done enough."], [8, "They will not thank you. They will not even know."], [10, "There is not enough."]]},
+      {"pic": ""},
+      {"say": "At the bottom there is no light, and never has been.", "sfx": "land", "key": "attack"},
+      {"pic": "blade_breaks"},
+      {"say": "You break {blade} across the lantern.", "sfx": "boss_defeat"},
+      {"say": "All the fire in both runs out and up, into eight lands. The guilty with the rest."},
+      {"pic": ""},
+      {"say": "The lantern goes out. It has never done that before."},
+      {"voice": "There. Now there is not enough for anyone."}
+    ]},
+    "ending_mercy_days": {"title": "Three days", "music": "", "lines": [
+      {"say": "The first day. Every hearth in eight kingdoms died in the same hour.", "least": 4},
+      {"say": "Maera sits by the ashes of the watch-fire with her spear across her knees.", "least": 4},
+      {"say": "The second day. In the dark the grey people find their prince on the throne-room floor.", "least": 4},
+      {"say": "They owe him nothing either. They carry him up the long stair between them.", "least": 4},
+      {"say": "Isolde's brother goes ahead with a dead candle.", "least": 4},
+      {"say": "The third day.", "least": 4}
+    ]},
+    "ending_mercy_morning": {"title": "The third morning", "sfx": "stone", "music": "overworld", "do": ["start_quest:epilogue"], "lines": [
+      {"pic": "third_morning"},
+      {"say": "On the third morning the sun comes up, on eight lands. A little pale, and an hour late."},
+      {"say": "The Gate stands open. It was opened from the inside."},
+      {"say": "At the head of the stair {prince} holds out his empty hands, as he did once before a hedge of spears."},
+      {"say": "This time nothing is lowered at him."},
+      {"who": "{prince}", "say": "Oh."},
+      {"say": "He does not see noon."},
+      {"say": "The Deserter swears somebody came up out of the Gate at first light, walking easily, carrying nothing."},
+      {"say": "Nobody believes the Deserter."}
+    ]},
+    "ending_mercy_final": {"title": "The Ember Beacon", "do": ["set_flag:the_end", "finish_quest:epilogue"], "lines": [
+      {"pic": "beacon_lantern"},
+      {"say": "The lantern hangs at the Beacon, lit. Nobody lit it."},
+      {"say": "The seven lands were let off. There is no other word for it."},
+      {"say": "Some have taken it better than others."},
+      {"say": "The voice still says there is not enough. It never did understand what happened at the bottom of the stair."},
+      {"say": "In the mornings somebody takes the lantern up. Wren, as a rule, in one hand."},
+      {"say": "It weighs nothing at all.", "sfx": "victory"},
+      {"pic": ""},
+      {"say": "THE END", "logo": true}
+    ]}
+  }
+}

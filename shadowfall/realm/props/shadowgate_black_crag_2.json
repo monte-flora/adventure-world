@@ -1,0 +1,22 @@
+{
+ "name": "shadowgate_black_crag_2",
+ "size": [
+  56,
+  67
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  29,
+  48,
+  30
+ ],
+ "anchor": [
+  28,
+  59
+ ],
+ "base": 59
+}

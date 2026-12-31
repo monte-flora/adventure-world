@@ -6,7 +6,7 @@ class_name Forge
 ## State: Game.flags["forge_tier"] (0..4) and ["crit"] (0.0..).
 
 const DAMAGE := [2, 3, 4, 5, 7]                 # by tier; tier 4 is Sunfang
-const TIER_NAME := ["Wanderer's Blade", "Tempered Blade", "Emberforged Blade", "Dawnsteel Blade", "Sunfang"]
+const TIER_NAME := ["Wanderer's Blade", "Tempered Blade", "Emberforged Blade", "Dawnsteel Blade", Names.SUNFANG]
 const ORE_COST := [2, 4, 6]                     # to go from tier 0, 1, 2 to the next
 const GOLD_COST := [30, 60, 100]
 const SUNFANG_TIER := 4
@@ -49,7 +49,7 @@ static func problem() -> String:
 	if t >= SUNFANG_TIER:
 		return "This blade can be forged no further."
 	if t == SUNFANG_TIER - 1:
-		return "" if Game.stones.size() >= Game.STONES.size() else "Sunfang needs all seven Light Stones."
+		return "" if Game.stones.size() >= Game.STONES.size() else Names.SUNFANG + " needs all seven Light Stones."
 	if Vitals.count("sun_ore") < ORE_COST[t]:
 		return "You need %d sun ore." % ORE_COST[t]
 	if Game.gold < GOLD_COST[t]:

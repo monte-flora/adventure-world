@@ -1,0 +1,17 @@
+{
+ "name": "vent_2",
+ "size": [
+  34,
+  37
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  37
+ ],
+ "base": 37
+}

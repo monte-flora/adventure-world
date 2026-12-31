@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_broken_tower_2",
+ "size": [
+  96,
+  134
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  5,
+  73,
+  86,
+  52
+ ],
+ "anchor": [
+  48,
+  125
+ ],
+ "base": 125
+}

@@ -1,0 +1,17 @@
+{
+ "name": "vent",
+ "size": [
+  36,
+  60
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  18,
+  60
+ ],
+ "base": 60
+}

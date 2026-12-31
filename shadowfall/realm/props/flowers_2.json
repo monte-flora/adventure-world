@@ -1,0 +1,17 @@
+{
+ "name": "flowers_2",
+ "size": [
+  30,
+  46
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  46
+ ],
+ "base": 46
+}

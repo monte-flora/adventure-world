@@ -1,0 +1,17 @@
+{
+ "name": "leaves_2",
+ "size": [
+  32,
+  20
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  16,
+  20
+ ],
+ "base": 20
+}

@@ -1,16 +1,18 @@
 land: umbral_reach
 world: umbral_reach
-at: 17 60
+at: 21 76
 mirror: C2 D2 E2 C3 D3 E3 C4 D4 E4
 landmark: The Weeping Throne
-says: The same land, drowned in shadow. The castle of the Shadow King stands where the Gate stood.
+says: The same land, drowned in shadow. The same hills and shoreline, and no sky.
 about: Nightfall's place. The 3 x 3 mirror of the screens round the Shadowgate. You arrive at the Portal (P); the castle (C) is the Shadow King's (castle/1 to 5).
 dark: yes
-castle: castle/1_the_gate_and_the_lava_moat.txt 22 45
-mine: shadow/1_the_whisper_hollow.txt 8 10
-mine: shadow/2_the_hollow_stair.txt 8 80
-mine: shadow/3_the_shadow_throne_stairs.txt 44 12
+castle: castle/1_the_gate_and_the_lava_moat.txt 26 57
+mine: shadow/1_the_whisper_hollow.txt 48 89
+mine: shadow/2_the_hollow_stair.txt 14 28
+mine: shadow/3_the_shadow_throne_stairs.txt 31 98
 ground: painted
+open: 45 75 48 78
+paint: dirt_road umbral_reach_ground_shadow_rock
 paint: grass umbral_reach_ground_ash_grass
 paint: forest_floor umbral_reach_ground_ash_grass
 paint: ice umbral_reach_ground_shadow_rock
@@ -18,121 +20,431 @@ paint: cliff umbral_reach_ground_shadow_rock
 paint: rocky_ground umbral_reach_ground_shadow_rock
 paint: shallow_water umbral_reach_ground_black_water
 paint: deep_water umbral_reach_ground_black_water
-forest: umbral_reach_shadow_tree umbral_reach_shadow_tree dead_tree
-crags: umbral_reach_shadow_crag umbral_reach_shadow_crag crag
-prop: mine_mouth 11 22
-prop: mine_mouth 24 77
-prop: mine_mouth 41 69
-prop: umbral_reach_weeping_throne 2.6 50
-prop: umbral_reach_ruined_arch 25.5 46
-prop: umbral_reach_wisp_fire 24 44
-prop: umbral_reach_wisp_fire 24 48
-prop: umbral_reach_wisp_fire 28 44
-prop: umbral_reach_wisp_fire 28 48
-prop: umbral_reach_king_banner 29 42
-prop: umbral_reach_king_banner 29 50
-prop: umbral_reach_king_banner 23 41
-prop: umbral_reach_king_banner 23 51
-prop: umbral_reach_king_banner 26 40
-prop: umbral_reach_king_banner 26 52
-prop: umbral_reach_ruined_shrine 44 82
-prop: umbral_reach_ruined_shrine 6 64
-prop: umbral_reach_ruined_shrine 30 5
-prop: umbral_reach_ruined_shrine 5 33
-prop: umbral_reach_ruined_shrine 3 10
-prop: umbral_reach_ruined_shrine 10 80
-prop: umbral_reach_ruined_shrine 48 68
-prop: umbral_reach_ruined_shrine 43 47
-prop: umbral_reach_wisp_fire 10 7
-prop: umbral_reach_wisp_fire 3 33
-prop: umbral_reach_wisp_fire 3 73
-prop: umbral_reach_wisp_fire 7 21
-prop: umbral_reach_wisp_fire 26 75
-prop: umbral_reach_wisp_fire 1 64
-prop: umbral_reach_wisp_fire 27 4
-prop: umbral_reach_wisp_fire 19 20
-prop: umbral_reach_wisp_fire 43 61
-prop: umbral_reach_wisp_fire 6 47
-prop: umbral_reach_king_banner 29 52
-prop: umbral_reach_king_banner 5 61
-prop: umbral_reach_king_banner 47 64
-prop: umbral_reach_king_banner 42 78
-prop: umbral_reach_shadow_tree 8 27
-prop: umbral_reach_shadow_tree 38 78
-prop: umbral_reach_shadow_tree 5 70
-prop: umbral_reach_shadow_tree 39 49
-prop: umbral_reach_shadow_tree 49 8
-prop: umbral_reach_shadow_tree 24 80
-prop: umbral_reach_shadow_tree 6 82
-prop: umbral_reach_shadow_tree 36 83
-prop: umbral_reach_shadow_tree 49 79
-prop: umbral_reach_shadow_tree 13 76
-prop: umbral_reach_shadow_tree 45 81
-prop: umbral_reach_shadow_tree 19 18
-prop: umbral_reach_shadow_tree 28 5
-prop: umbral_reach_shadow_tree 3 43
-prop: umbral_reach_shadow_tree 15 5
-prop: umbral_reach_shadow_tree 4 21
-prop: umbral_reach_shadow_tree 22 3
-prop: umbral_reach_shadow_tree 8 65
-prop: umbral_reach_shadow_tree 8 2
-prop: umbral_reach_shadow_tree 43 3
-prop: umbral_reach_shadow_crag 47 6
-prop: umbral_reach_shadow_crag 27 70
-prop: umbral_reach_shadow_crag 19 35
-prop: umbral_reach_shadow_crag 10 1
-prop: umbral_reach_shadow_crag 6 32
-prop: umbral_reach_shadow_crag 48 73
-prop: umbral_reach_shadow_crag 38 68
-prop: umbral_reach_shadow_crag 3 22
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGFGGGGGGGGGGGGFGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFGGGGGGFFGGGGGGGGGGGFFGGGGGGGGGGX
-XGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFFGGGGGGFXGGGGGGGGGGWWGGGGGGGGGGGX
-XGGGBBBGGGGGXGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGGX
-XGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBWBBBGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGWWGMGFGGGGGGGGGGGGGGGGGGGGXXXGGGGGBBGGGGGGGGGGGGGGGGGGGGGGBBGGGGGGGGGGGGGMGGGGGGGGX
-XGGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGXFFFGGGGBBGGGGGGGGGGGGGGGGGGGGGGBGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGBGWWWGGGGGGGGFGGGGGGGGGGGGGGXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGFGGGGGGGGGX
-XGGGFBBGGGGGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGGGGGGXXXGGGGGGFGGGGGGGGGX
-XGGGFFGGGGBBBGGGGGFFFGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXFGGGGGGGGGXGGGGGGGX
-XGGGFGGGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGBBBGGFGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGFFFFGGGGGGWWGGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGFGGGGGGGGGGGGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGFGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGXGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGFFGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGWGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGFGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGBGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGFFGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGFGGGGGGGX
-XGGGGGGGGGGGGGFFFGGGGGGGGGGGWWWGGGGGGGGGGGGGGCGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGFFFGGGGGX
-XGGGGGGGGGGGGGGGGGGGGBBBGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGFFFGGGGGX
-XGGGGGGGGGGGGGGGGGFFGBBBGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGFFGBBGGGGG###GGGGGGGPGGGGGGGGGGGGGGGGGGGG###GGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGBBGGGGGGGGGGGGGGGGGGGGGG###GGGGGGGGGGGGGGGGGGGGGGGGGGGG###GGGGGGGGGGGGGGGGGGGGFGGGGGGX
-XGGGBBGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGFFGGGGGGX
-XGGGGGGGGGBBGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGLGGGGGGGGWWWGGGGGGGGGGFFFGGGGGGFGGGGGGGX
-XGGGXXGFFGBBGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGXBBFGGGGFFFGBGGGX
-XGGGXXGGGGBBGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGFFGGGGGGGGGBBBGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGBBWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGFFFGGGGGGGGGGGGX
-XGGGGGBGGGGGGGGGGGGGGGGGGGBGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGBGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGFFGGGGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGFGGWWGGGGGGGGGGGGGGGFFFFGGWWWWWWWWWWWWWWWW##WWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGFFGWWGGGGGGGGGGGGGGGGGFFGGGXXGGGGGGGGFXXGGGGGGGGGGGGGGGGGGGGGGGGGWGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGFFFFGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGGGGGGGGGBBBGGGGGGGGGGGGGGGGGGGX
-XGGGGGBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGGGGGGWWWBFFFGGGGGGGGGGGGGGGGGGX
-XGGGGGBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXBBGGGGGGGGGGGX
-XGGGGGBGGGBBBGGGGGGGGGGGGGGGGGGGBBBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFFGGGGGGGGGGGGGGX
-XGGGGGGGGGBGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGX
-XGGGGGGGGGBGGFGGGGGGGGGGGGGGGGGGGGGBBBGGGGGGGGGGGWWWGGGGFFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGBBBGGGGGGGGGGGWGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGMGFFGGGGWGGGGGGGGGGGGGGBGGGGGGGGGGGGGWWWGGGGFFFGGGGGGGGGGGGGGGGGGGGGTGGGGGGGGX
-XGGGGGGGGGGGGGGGGFFGWWFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGBBBGGGGGGGGFFGGFGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGFFGGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGBGGGGGGGGGGFFFGGGGGGGGGGGGGFGGFFFGGGGGGGGGGGGGGGGGGGGGGGFGFFFGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGFGGFFGGGGGGGGGGGGGGGGGGGGGGGGFFFGGGGGGGGGGGGGGGGGGGGGGGGX
-XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGX
-XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+forest: none
+prop: umbral_reach_dead_grass_2 0.8 105.2
+prop: umbral_reach_bone_field 1 35.6
+prop: umbral_reach_grave 1.2 31.8
+prop: umbral_reach_shadow_tree_2 1.2 97.5
+prop: umbral_reach_dead_grass_2 1.3 71
+prop: umbral_reach_grave_2 1.4 30.3
+prop: umbral_reach_cracked_bell 1.4 106.7
+prop: umbral_reach_dead_grass 1.6 3
+prop: umbral_reach_dead_grass 1.6 103.9
+prop: umbral_reach_shadow_crag_3 1.8 66
+prop: umbral_reach_fallen_blocks 1.8 108.5
+prop: umbral_reach_dead_grass_2 1.9 70.3
+prop: umbral_reach_dead_grass 1.9 93.9
+prop: umbral_reach_dead_grass 2.1 40.2
+prop: umbral_reach_dead_grass_2 2.1 45.3
+prop: umbral_reach_shadow_crag_3 2.1 58.5
+prop: umbral_reach_shadow_crag 2.2 63.7
+prop: umbral_reach_bone_field 2.3 82.1
+prop: umbral_reach_ash_bush 2.3 105.2
+prop: umbral_reach_shadow_tree_3 2.4 41.8
+prop: umbral_reach_dead_grass 2.5 47.3
+prop: umbral_reach_bone_field 2.5 56.9
+prop: umbral_reach_shadow_tree 2.6 17.6
+prop: umbral_reach_bone_field 2.6 25
+prop: umbral_reach_ash_bush 2.7 72
+prop: umbral_reach_shadow_tree_2 2.8 95.7
+prop: umbral_reach_shadow_crag_3 3.6 106.3
+prop: umbral_reach_shadow_crag_3 3.7 23.4
+prop: umbral_reach_ash_bush 3.7 80.7
+prop: umbral_reach_ash_bush 3.9 41.8
+prop: umbral_reach_shadow_crag_3 4 82
+prop: umbral_reach_shadow_tree_3 4.2 40.3
+prop: umbral_reach_ash_bush 4.3 93.4
+prop: umbral_reach_dead_grass_2 4.3 98.1
+prop: umbral_reach_dead_grass 4.4 16.8
+prop: umbral_reach_wisp_fire_2 4.5 77.6
+prop: umbral_reach_bone_field 4.8 107.4
+prop: umbral_reach_bone_field 4.9 11.1
+prop: umbral_reach_shadow_tree_2 4.9 96.3
+prop: umbral_reach_grave_3 5.1 79.1
+prop: umbral_reach_bone_field_2 5.2 10
+prop: umbral_reach_bone_field 5.4 8.8
+prop: umbral_reach_ruined_shrine 5.4 13.6
+prop: umbral_reach_shadow_tree_3 5.5 4.3
+prop: umbral_reach_dead_grass_2 5.7 1.5
+prop: umbral_reach_cage 5.8 6.5
+prop: umbral_reach_bone_field_2 6.3 9.9
+prop: umbral_reach_cracked_bell 6.4 57.6
+prop: umbral_reach_fallen_blocks 6.8 59.4
+prop: umbral_reach_bone_field_2 6.9 5.1
+prop: umbral_reach_dead_grass 7 2.1
+prop: umbral_reach_ruined_shrine 7 85.6
+prop: umbral_reach_grave 7.1 110.4
+prop: umbral_reach_king_banner_2 7.3 26.3
+prop: umbral_reach_ash_bush 7.3 56.1
+prop: umbral_reach_grave_2 7.3 108.9
+prop: umbral_reach_bone_field 7.4 30.8
+prop: umbral_reach_ash_bush 7.4 39.4
+prop: umbral_reach_dead_grass 7.7 107.3
+prop: umbral_reach_dead_grass_2 7.8 38.2
+prop: umbral_reach_fallen_blocks 8.2 24.7
+prop: umbral_reach_shadow_tree_3 8.3 93.7
+prop: umbral_reach_ruined_arch_2 8.4 68.4
+prop: umbral_reach_dead_grass_2 8.4 80.6
+prop: umbral_reach_statue 8.5 35.2
+prop: umbral_reach_candle_ring 8.5 108.2
+prop: umbral_reach_bone_field_2 8.6 26
+prop: umbral_reach_bone_field_2 8.6 27.3
+prop: umbral_reach_ruined_shrine 8.6 47.6
+prop: umbral_reach_cage 8.6 91.5
+prop: umbral_reach_shadow_crag_3 8.6 103
+prop: umbral_reach_grave_3 8.6 109.7
+prop: umbral_reach_bone_field_2 8.7 23.5
+prop: umbral_reach_dead_grass 8.7 101
+prop: umbral_reach_dead_grass_2 8.7 111.2
+prop: umbral_reach_ash_bush 9 39.8
+prop: umbral_reach_dead_grass 9 79.2
+prop: umbral_reach_dead_grass_2 9 106.4
+prop: umbral_reach_dead_grass 9.2 38.4
+prop: umbral_reach_bone_field 9.5 26.1
+prop: umbral_reach_bone_field 9.6 24.2
+prop: umbral_reach_dead_grass 9.6 107.6
+prop: umbral_reach_bone_field 9.7 34
+prop: umbral_reach_bone_field_2 9.7 92.9
+prop: umbral_reach_dead_grass 9.9 35.5
+prop: umbral_reach_dead_grass 10 80.6
+prop: umbral_reach_bone_field 10.1 85.5
+prop: umbral_reach_bone_field_2 10.9 84.5
+prop: umbral_reach_bone_field 11.1 86.8
+prop: umbral_reach_shadow_crag 11.4 103.2
+prop: umbral_reach_bone_field 11.7 95.6
+prop: umbral_reach_shadow_crag_3 11.8 101.4
+prop: umbral_reach_shadow_crag_2 12.3 105.2
+prop: umbral_reach_bone_field_2 12.4 36
+prop: umbral_reach_weeping_throne 12.6 60.2
+prop: umbral_reach_dead_grass 12.9 103.6
+prop: umbral_reach_bone_field 13 34.8
+prop: umbral_reach_shadow_tree_3 13.4 92.6
+prop: umbral_reach_dead_grass_2 13.5 91.3
+prop: umbral_reach_cracked_bell 13.8 18
+prop: umbral_reach_bone_field 13.8 34.6
+prop: mine_mouth 14 28
+prop: umbral_reach_shadow_tree_3 14.1 80.6
+prop: umbral_reach_dead_grass_2 14.2 106.7
+prop: umbral_reach_ash_bush 14.7 16.5
+prop: umbral_reach_shadow_tree_3 14.7 77.9
+prop: umbral_reach_dead_grass 14.7 105
+prop: umbral_reach_shadow_tree_2 14.9 94.4
+prop: umbral_reach_shadow_tree_3 15.5 91.2
+prop: umbral_reach_dead_grass_2 15.6 80
+prop: umbral_reach_shadow_tree_3 15.8 82.3
+prop: umbral_reach_shadow_tree 15.9 32.7
+prop: umbral_reach_ash_bush 15.9 105.9
+prop: umbral_reach_shadow_tree 16.1 2.8
+prop: umbral_reach_ash_bush 16.2 18.8
+prop: umbral_reach_shadow_tree 16.4 7.8
+prop: umbral_reach_ash_bush 16.5 17.2
+prop: drowned_mere_sunken_spire 16.9 50.9
+prop: umbral_reach_bone_field 16.9 65.3
+prop: umbral_reach_shadow_crag_3 17.1 112.7
+prop: umbral_reach_ash_bush 17.3 80.9
+prop: umbral_reach_dead_grass 17.3 82.4
+prop: umbral_reach_king_banner_2 17.3 110.5
+prop: umbral_reach_shadow_tree_3 17.5 34.3
+prop: umbral_reach_dead_grass_2 17.7 18.6
+prop: umbral_reach_bone_field 17.7 67
+prop: umbral_reach_bone_field_2 17.8 65.2
+prop: umbral_reach_shadow_tree_2 17.9 78.3
+prop: umbral_reach_ash_bush 18 6.5
+prop: umbral_reach_fallen_blocks 18 108.4
+prop: umbral_reach_dead_grass_2 18.2 5.3
+prop: umbral_reach_dead_grass_2 18.2 17.8
+prop: drowned_mere_rooftops 18.3 54.3
+prop: umbral_reach_bone_field 18.3 80
+prop: umbral_reach_bone_field 18.4 27.8
+prop: umbral_reach_dead_grass 18.4 30.1
+prop: umbral_reach_bone_field_2 18.4 112.4
+prop: umbral_reach_shadow_tree_3 18.6 3.1
+prop: umbral_reach_shadow_tree_3 18.7 8.3
+prop: umbral_reach_ash_bush 19.1 91.8
+prop: umbral_reach_dead_grass 19.4 5.7
+prop: umbral_reach_shadow_tree 19.4 32.1
+prop: drowned_mere_rooftops 19.4 60.8
+prop: drowned_mere_sunken_spire_3 19.5 49.1
+prop: umbral_reach_bone_field 19.5 98.4
+prop: umbral_reach_bone_field 19.6 7.7
+prop: umbral_reach_dead_grass 19.6 96.7
+prop: umbral_reach_bone_field 20.2 41.9
+prop: umbral_reach_bone_field 20.2 43
+prop: umbral_reach_bone_field_2 21.1 43
+prop: drowned_mere_sea_crag 21.8 70.1
+prop: umbral_reach_shadow_tree 21.9 29.6
+prop: drowned_mere_sea_crag_2 22 72.9
+prop: umbral_reach_shadow_tree_3 22.3 32.8
+prop: umbral_reach_dead_grass_2 22.5 8.1
+prop: umbral_reach_shadow_crag_3 22.5 11.6
+prop: umbral_reach_bone_field_2 22.5 27.4
+prop: umbral_reach_ash_bush 22.6 6
+prop: drowned_mere_sea_crag_3 23.1 67.7
+prop: umbral_reach_ash_bush 23.3 45
+prop: umbral_reach_wisp_fire_2 23.5 44.1
+prop: drowned_mere_sea_crag 23.9 104.3
+prop: umbral_reach_grave_3 24.1 42.6
+prop: drowned_mere_sea_crag_3 25.2 106.7
+prop: umbral_reach_ash_bush 25.9 1.4
+prop: umbral_reach_grave 25.9 2.6
+prop: umbral_reach_shadow_crag_3 26 64.5
+prop: umbral_reach_grave_2 26.1 4.1
+prop: umbral_reach_bone_field 26.1 62.1
+prop: umbral_reach_dead_grass_2 26.3 12.4
+prop: umbral_reach_castle 26.4 57
+prop: umbral_reach_dead_grass 26.6 32.5
+prop: umbral_reach_dead_grass_2 26.8 1.7
+prop: umbral_reach_dead_grass_2 26.8 9.7
+prop: umbral_reach_dead_grass 27.1 10.9
+prop: umbral_reach_dead_grass_2 27.1 61.7
+prop: umbral_reach_grave 27.2 88.6
+prop: umbral_reach_grave_3 27.4 3.3
+prop: drowned_mere_rooftops 27.6 19.2
+prop: umbral_reach_wisp_fire_2 27.6 52.8
+prop: umbral_reach_ash_bush 27.6 60.7
+prop: umbral_reach_grave_3 28.7 87.9
+prop: umbral_reach_king_banner 28.8 51
+prop: umbral_reach_dead_grass_2 28.8 89.4
+prop: umbral_reach_bone_field 29.1 102.1
+prop: drowned_mere_sunken_spire 29.4 21.8
+prop: drowned_mere_rooftops 29.8 110.6
+prop: umbral_reach_bone_field_2 29.9 101.2
+prop: drowned_mere_sunken_spire 30.1 34.8
+prop: umbral_reach_dead_grass 30.2 88.4
+prop: umbral_reach_dead_grass_2 30.4 95.3
+prop: umbral_reach_dead_grass_2 30.6 87.5
+prop: umbral_reach_king_banner 30.8 68
+prop: umbral_reach_bone_field 30.8 101.6
+prop: mine_mouth 31 98
+prop: umbral_reach_bone_field 31.2 103
+prop: umbral_reach_dead_grass 31.5 29.9
+prop: drowned_mere_rooftops 31.5 38.2
+prop: drowned_mere_sunken_spire 31.6 108
+prop: umbral_reach_grave 31.8 8.6
+prop: umbral_reach_bone_field 32.2 50.9
+prop: umbral_reach_dead_grass_2 32.2 67.6
+prop: umbral_reach_dead_grass 32.4 29
+prop: umbral_reach_dead_grass_2 32.5 32.2
+prop: drowned_mere_sunken_spire 32.6 75
+prop: umbral_reach_dead_grass 32.7 31
+prop: umbral_reach_wisp_fire_2 33 55.4
+prop: umbral_reach_wisp_fire_2 33 62.6
+prop: umbral_reach_dead_grass_2 33 64.2
+prop: drowned_mere_wreck_mast 33.2 44
+prop: umbral_reach_grave_3 33.3 8.5
+prop: umbral_reach_dead_grass_2 33.4 9.4
+prop: umbral_reach_dead_grass 34 2
+prop: umbral_reach_dead_grass 34.5 62.9
+prop: umbral_reach_shadow_crag 34.9 91.6
+prop: drowned_mere_sea_crag_2 35 19.6
+prop: umbral_reach_dead_grass 35.2 64.1
+prop: drowned_mere_sunken_spire_3 35.2 76.8
+prop: umbral_reach_dead_grass 35.4 2.2
+prop: drowned_mere_sea_crag 35.6 22.2
+prop: umbral_reach_grave_2 35.6 50
+prop: umbral_reach_bone_field 36.2 3
+prop: umbral_reach_bone_field 36.2 65.5
+prop: umbral_reach_dead_grass_2 36.4 51.8
+prop: umbral_reach_dead_grass 36.4 92
+prop: drowned_mere_sea_crag_3 36.9 24.6
+prop: umbral_reach_ash_bush 37.3 80.9
+prop: umbral_reach_ash_bush 37.4 76
+prop: umbral_reach_dead_grass 37.4 82
+prop: drowned_mere_drowned_statue_2 38 106.6
+prop: umbral_reach_dead_grass 38.6 77.2
+prop: umbral_reach_cracked_bell 38.7 2.4
+prop: umbral_reach_statue 38.8 55.6
+prop: umbral_reach_statue 38.8 62.4
+prop: drowned_mere_drowned_statue_2 39 35
+prop: drowned_mere_sunken_spire_2 39.2 103.4
+prop: umbral_reach_ash_bush 39.7 1
+prop: drowned_mere_sunken_spire_2 40.2 31.8
+prop: drowned_mere_wreck_mast 40.9 74.8
+prop: drowned_mere_sea_crag_2 41.9 46.5
+prop: drowned_mere_boat 42.2 72.6
+prop: drowned_mere_sea_crag 42.5 49.1
+prop: umbral_reach_shadow_crag 42.8 9.7
+prop: drowned_mere_rooftops 42.9 65.1
+prop: umbral_reach_shadow_tree_2 43.1 84.3
+prop: umbral_reach_shadow_crag_3 43.2 11.5
+prop: umbral_reach_ash_bush 43.3 2.1
+prop: umbral_reach_shadow_crag_2 43.7 7.7
+prop: umbral_reach_shadow_tree_2 43.7 80.2
+prop: umbral_reach_shadow_tree_3 43.7 86.8
+prop: drowned_mere_sea_crag_3 43.8 51.5
+prop: umbral_reach_bone_field 44.1 91.4
+prop: umbral_reach_bone_field 44.3 1.1
+prop: umbral_reach_dead_grass 44.3 9.3
+prop: umbral_reach_shadow_crag_3 44.4 104.5
+prop: drowned_mere_sunken_spire 44.7 67.7
+prop: umbral_reach_bone_field 44.7 88.1
+prop: umbral_reach_shadow_tree_2 44.9 82.5
+prop: umbral_reach_ash_bush 45.1 92.6
+prop: umbral_reach_dead_grass_2 45.1 106
+prop: umbral_reach_dead_grass 45.3 80.2
+prop: drowned_mere_wreck_mast 45.8 19.9
+prop: umbral_reach_dead_grass_2 45.8 103.8
+prop: umbral_reach_shadow_tree_2 45.9 85.2
+prop: umbral_reach_shadow_tree 46.1 96.6
+prop: umbral_reach_ash_bush 46.4 104.9
+prop: umbral_reach_ruined_arch 46.6 108
+prop: umbral_reach_shadow_tree 46.9 101.5
+prop: umbral_reach_king_banner_2 47 2.6
+prop: umbral_reach_bone_field_2 47.2 9.6
+prop: umbral_reach_dead_grass 47.7 96.9
+prop: umbral_reach_bone_field 47.7 99.7
+prop: mine_mouth 48 89
+prop: umbral_reach_shadow_tree_3 48 98.3
+prop: umbral_reach_bone_field 48.1 111.7
+prop: umbral_reach_bone_field 48.2 8.1
+prop: umbral_reach_dead_grass_2 48.2 101.3
+prop: umbral_reach_ash_bush 48.2 107.4
+prop: umbral_reach_fallen_blocks 48.4 1.6
+prop: drowned_mere_sunken_spire 48.5 35.7
+prop: umbral_reach_bone_field_2 49.2 100.4
+prop: drowned_mere_drowned_statue_2 49.3 72.3
+prop: umbral_reach_ruined_shrine 49.4 57
+prop: umbral_reach_ash_bush 49.4 99.3
+prop: umbral_reach_statue 49.5 9.5
+prop: umbral_reach_dead_grass_2 49.6 107.9
+prop: umbral_reach_dead_grass 49.7 113.1
+prop: drowned_mere_rooftops 49.9 39.1
+prop: umbral_reach_wisp_fire 50 7.8
+prop: umbral_reach_statue 50.4 111.7
+prop: drowned_mere_sunken_spire_2 50.5 69.1
+prop: umbral_reach_king_banner_2 50.5 103.8
+prop: umbral_reach_bone_field 50.7 10.7
+prop: umbral_reach_ash_bush 50.8 2.5
+prop: umbral_reach_dead_grass 51.3 9.6
+prop: umbral_reach_fallen_blocks 51.4 102.2
+prop: umbral_reach_bone_field 51.6 1.5
+prop: umbral_reach_bone_field_2 51.8 104.8
+prop: umbral_reach_shadow_tree_3 53 3.1
+prop: umbral_reach_shadow_tree_3 53 83.1
+prop: drowned_mere_sea_crag_2 53.2 29.3
+prop: umbral_reach_cage 53.3 85.3
+prop: umbral_reach_dead_grass_2 53.4 86.7
+prop: umbral_reach_shadow_tree 53.5 110.3
+prop: umbral_reach_ruined_shrine 53.6 98.6
+prop: umbral_reach_dead_grass_2 54.2 1.7
+prop: drowned_mere_sea_crag 54.3 27.1
+prop: umbral_reach_bone_field_2 54.4 83.9
+prop: drowned_mere_sunken_spire 54.9 42.5
+prop: umbral_reach_shadow_tree_3 55 108.5
+prop: umbral_reach_wisp_fire_2 55.1 64.4
+prop: umbral_reach_ash_bush 55.5 103.4
+prop: umbral_reach_shadow_tree_3 55.6 3
+prop: drowned_mere_sea_crag_3 55.6 24.7
+prop: umbral_reach_dead_grass 55.6 107.2
+prop: umbral_reach_grave_3 55.7 62.9
+prop: umbral_reach_bone_field 55.8 106.1
+prop: umbral_reach_dead_grass_2 55.9 112.7
+prop: umbral_reach_dead_grass 56 78.1
+prop: umbral_reach_dead_grass 56.1 9.9
+prop: umbral_reach_shadow_tree_3 56.1 98.7
+prop: umbral_reach_shadow_tree_3 56.2 111.1
+prop: umbral_reach_dead_grass_2 56.3 11.7
+prop: drowned_mere_rooftops 56.3 45.9
+prop: umbral_reach_bone_field 56.3 107.4
+prop: umbral_reach_shadow_tree 56.5 101.5
+prop: umbral_reach_ash_bush 56.5 109.1
+prop: umbral_reach_dead_grass 56.6 104.5
+prop: umbral_reach_cracked_bell 56.9 53.6
+prop: umbral_reach_wisp_fire_2 57.1 87.6
+prop: umbral_reach_dead_grass_2 57.2 12.1
+prop: umbral_reach_dead_grass 57.4 9.6
+prop: umbral_reach_ash_bush 57.4 54.8
+prop: umbral_reach_dead_grass 57.5 11
+prop: drowned_mere_sunken_spire_3 57.5 40.7
+prop: umbral_reach_shadow_tree_3 57.5 82.4
+prop: umbral_reach_shadow_tree_3 57.9 78.6
+prop: umbral_reach_dead_grass 58.2 80.1
+prop: umbral_reach_dead_grass 58.3 76.9
+prop: umbral_reach_bone_field 58.4 82.7
+prop: umbral_reach_grave_3 58.5 88.3
+prop: umbral_reach_dead_grass_2 58.7 81.5
+prop: drowned_mere_wreck_mast 59 72.1
+prop: umbral_reach_shadow_tree 59.3 85.4
+prop: umbral_reach_bone_field 59.7 2.4
+prop: umbral_reach_ash_bush 59.7 78.3
+prop: umbral_reach_shadow_tree_3 60.1 79.7
+prop: umbral_reach_shadow_crag 60.2 92.3
+prop: umbral_reach_dead_grass 60.3 7
+prop: drowned_mere_boat 60.3 69.9
+prop: umbral_reach_wisp_fire_2 60.4 9.9
+prop: umbral_reach_grave_3 60.4 11.3
+prop: umbral_reach_shadow_tree_3 60.4 82.7
+prop: umbral_reach_ash_bush 60.5 77.1
+prop: drowned_mere_rooftops 60.6 20.4
+prop: umbral_reach_cracked_bell 60.7 106.5
+prop: drowned_mere_drowned_statue_2 60.8 35.1
+prop: umbral_reach_ash_bush 61 8.5
+prop: umbral_reach_shadow_crag_2 61.1 94.3
+prop: umbral_reach_fallen_blocks 61.1 104.7
+prop: drowned_mere_sunken_spire_2 61.4 32
+prop: umbral_reach_ash_bush 61.6 108
+prop: umbral_reach_dead_grass 61.9 80.1
+prop: umbral_reach_shadow_crag_3 62 77.5
+XXXXXXXXXXXGGGGGGGGGRRRGGGGGGGGGGGGGGXXXXXXXXXXXXXOOOOOOOXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGGGGIIIGGGGGGRRRRGGGGGGIIIII
+XXGGGXXXXXGGGGGGGGGGRRRGGGGGGGGGGGGGGXXGGGGGGGGGGGGGGGGGGGGGXXXGGGGGGGGGXXXXXXXXXXXGGGGGGIIIGGGGGGGRRRRGGGGGGIIIII
+XXGGGGGGGGGGGGGGGGGGRRRGGGGGXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXXXXXXXGGGGGGIIIIGGGGGGGRRRRGGGGGGIIIII
+XXGGGGGGGGGGGGGGGGGGRRRGGGXXXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXXGGGGGGGGGGIIIIGGGGGGGRRRXXXGGGIIIIII
+XGGGGGGGGGGGGGGGGGGRRRRGGGXXXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGXXGGGGGGGGGGGIIIIGGGGGGGRRXXXXXGGGIIIIG
+XGGGGGGGGGGGGGGGGGGRRRGGGGGGXXXXXXXXXXGGGGGGGGGGGGGGGGGGGGGGGGGLGGGGGGGGGGGXXGGGGGGGGGGGIIIGGGGGGGRRRXXXXXGGGIIIIG
+XGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGXGGGXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWXXGGGGGGGGGGGGGGGGGGGGGRRRXXXXGGGGIIIIG
+YGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWXXGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGGIIIIIG
+YGGGGGGGLGGGGGGGGGGRRRGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGWXXGGGGGGGGGGGGGGGGGGGGGRRRGGGGGGIIIIIII
+YRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGGWXXXGGGGGGGGGGGGGGGGGGGGRRRGGGGGIIIIIIII
+YRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGGGWWWGGGGGGWWGGGGGWWWWXXGGGGGGGGGGGGGGGGGGGGGRRGGGGGGIIIIIIII
+YRRRRRRRRRRRRRRRRRRRRRRGGGGGGGGGGGGGGXGGGGGGGGGGGGGGGWWWWWGGGGGGWWWWWWWWWWWXXGGGGGGGGGGGGGGGGGGGGGRRGGGGGGIIIIIIII
+YGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGGGGGXGGGGGGGGGGGGGGWWWWWWGGGGGGWWWWWWWWWWWXXGGGGGGGGRRGGGGGGGGGGRRRGGGGGGGIIIIIII
+YGGGGGGGGGGGGGGGGGGGRRRGGGGGGGGGGGGGXXGGGGGGGWWWWWWWWWWWWWGGGGGGWWWWWWWWWWWXXGGGGGGGGRRGGGGGGGGGRRRRGGGGIIIIIIIIII
+XGGGGGGGGGGGGGGGGGGGRRRRGGGGMGGGGGGGXXGGGGGGWWWWWWWWWWWWWWGGGGGWWWWWWWWWWWWXXGGGGGGGGRRGGGGGGGGGRRRRGGIIIIIIIIIIGG
+XGGGGGGGGGGGGGGGGGGGRRRRGGGGGGGGGGGGXXGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXGGGGGGGGRRGGGGGGGGGRRRRGGIIIIIIIIIIGG
+XGGGGTGGGGGGXXGGGGGGRRRRGGGGGGGGGGGXXXGGGGGGWWWWWWWWWWWWWWWWWWWWGGGGGGWWWWWXXGGGGGGGGRLRRRRGGRRRRRRRGXXXXIIIIIGGGG
+XGGGGGGGGXXXXXXXGGGGRRRRGGGGGGGGGGGXXXGGGGGGWWWWWWWWWWWWWWWWWWWWGGGGGGWWWWXXXGGGGGGGGRRRRRRRRRRRRRRGXXXXXXXIIGGGGG
+XGGGGGGGGXXXXXXXGGGGGRRRGGGGGGGGGGXXXXGGGGGGWWWWWWWWWWWWWWWWWWWWGGGGGGWWWWXXXGGGGRRRRRRRRRRGGRRRRRRGXXXXXXXGGGXXGG
+XGGGGGGGGXXXXXXXGGGGGRRRGGGGGGGGGXXXXXGGGGGGGWWWWWWWWWWWWWWWWWWWWGGGGGWWWWXXXGGGGRRRRRRRRRRGGGGGGGGGXXXXXXXXXXXXXG
+XXXXXXXXXXXXXXXXXXXOOOOOOOXXXXXXXXXXXXGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXX
+XXXGGGGGGGGGGXXXXXXOOOOOOOXXXXXXXXXXXXGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXX
+XXGGGGGGGGGGGXXXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXWWWWWXXXXWWWWWWWWWWWX
+XXGGGGGGGGGGGXGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGWWWGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XGGGGGGGGGGGGGGGGWWWGGGGGGGGGGGGGGGWGGGWWWGGGWWWWWWWWWGGGGGGGWWWGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXX
+XGGGGGGGGGGGGGGWWWWWWWGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWGGGGGCGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWGGGGWWWWWWWWWWWWWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGXXXXXXXXXXXGGGGGGWWWWWWWWWWWWWWWWGGGGGGGGGGGGGWWWWWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWWGGGGWWWWWWWWWWWWWWWGGGGGGXXXXXXXXXXXGGGGGGWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWGGGGGGWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWGGGGGGWWWWWWWWWWWWWGGGGGGXGGGGGGGGGGGXGGGGGWWWWWWWWWWWWWWWWWWWGGGGGGGGMGGGGGWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWGGGGGGWWWWWWWWWWWWWGGGGGXXGGGGGGGGGGGXXGGGGGWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWGGGGGWWWWWWWWWWWWWGGGGGGXGGGGGGPGGGGGGXGGGGGWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGWWWWWWWWWX
+OGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGXXGGGGGGGGGGGXXGGGGGWWWWWWWWWWWWWWWWWWWGGGGGGWWGGGGWWWWWWWWWWX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGXGGGGGGGGGGGXGGGGWWWWWWWWWWWWWWWWWWWWWGGGGGWWWWWWWWWWWWWWWWWX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGXXXXGGGXXXXGGGGGWWWWWWGGGGGGGWWWWWWWWWGGGWWWWWWWWWWWWWWWWWWX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGXXXXXXXXXXXGGGGWWWWWWWGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGWGGGGGGGGGGGGGGGGWWWWWWWWGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWWXXGGGWWWXXXWWWWWWWWWWWWWWWWWWWWWWWWXX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXXXXWWWWWWWWWWWWWXXXXXXXWWWXX
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGGGWWWWWWWWWWGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGGGWWWWWWWWWWGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXXGGGGGGGGGGVGGGXXXXXXXXXXXXXXXXXXXXX
+XGGGGGGGGGGGGWWWWWWWWWGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXXGGGGGGGGGGGGGGGGXXXXXXXXXGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGXXXXXXGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWGGGGGGGGGGGGGGMGGGGGGGGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWXXXGGGGGGGGGGRRRGGGGGGGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWGGGGWWWWWWWWWWWWWWGGGGGGGGGGGGGGGWWWWWWWWWWWXXXXXXXXGGGGGRRRRRGGGGGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWGGGGGGGWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWXXXXXXXXXGGGGRRRRRRGGGGGGGGGGGGGGGGGGXX
+XGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWGGGGGGGWWWWWWWWWWWGGGGGGGGGGGGGGGGWWWWWWWWWWXXXXXXXXXGGGGGRRRRRRGGGGGGGGGGGGGGGGGXX
+XGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWGGGGGGGWWWWWWWWWWWGTGGGGGGGGGGGGGGGWWWWWWWWWXXXXXXXXGGGGGGRRRRRRRGGGGGGGGGGGGGGGGXX
+XGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWGGGGGGWWWWWWWWWWWGGGGGGGGWWGGGGGGGWWWWWWWWWXXXXXXXXGGGGGGGRRRRRRGGGGGGGGGGGGGGGGXX
+XGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGGGGWWWGGGGGGWWWWWWWWWXXGGGXXGGGGGGGGGRRRRRRGGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGGGWWWWGGGGGWWWWWWWWWWXXGGGGGGGGGGGGGGGRRRRRRGGGGGGGGGGGGGGGG
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWGGGWWWWWWWWWWWWWWWWWWWXXGGGGGGGGGGGGGGGGGRRRRRGGGGGGRRRRRRRRR
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXGGGGGGGGGGGGGVGGGGRRRRRRRRRRRRRRRRRRR
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXGGGGGGGGGGGGGGGGGGGRRRRRRRRRRRRRRRRRR
+XGGGGGGGGGGGGWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWXXWWWWWWWXWWWWWWWWWWWWWWWWXXXXGGGGGGGGGGGGGGGGGGGGRRRRRRGGGGGGGGGGG
+XGGGGGGGGGXWWWWWWXXWWWWWWXXXXXXWWWWWWWXXWWWWWWXXXXXWWXXXXXWWWWWWXXWWWWWWXXXXXGGGGGGGXXXXXXXXGGGGRRRGGGGGGGGGGGGGGG
+XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXGGGGXXXXXXXXXXXXGGGRRRGGGGVGGGGGGGGGG

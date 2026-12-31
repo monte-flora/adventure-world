@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_ash_drift",
+ "size": [
+  48,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  24,
+  30
+ ],
+ "base": 30
+}

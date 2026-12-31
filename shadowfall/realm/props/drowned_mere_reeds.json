@@ -1,17 +1,17 @@
 {
  "name": "drowned_mere_reeds",
  "size": [
-  48,
-  24
+  40,
+  50
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  24,
-  24
+  20,
+  50
  ],
- "base": 24
+ "base": 50
 }

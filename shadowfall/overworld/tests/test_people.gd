@@ -34,7 +34,7 @@ func _click_through(ow: Node, pick := -1) -> void:
 func test_everyone_has_a_place_and_a_look() -> void:
 	var ow = await _open()
 	var all: Array = RulesData.get_file("people").get("people", [])
-	check_eq(ow.people.size(), all.size(), "everyone in people.json is in the realm")
+	check_eq(ow.people.size(), all.filter(func(d): return d.place.land != "umbral_reach").size(), "everyone of the light realm in people.json is in it")
 	var cells := {}
 	for p in ow.people:
 		check(ow._can_stand(p.cell), "%s stands on an open square" % p.id)
@@ -86,6 +86,38 @@ func test_face_maera_press_talk_and_she_speaks() -> void:
 	check(not ow.talking and not ow.box.is_open(), "the talk ends")
 	check(not Audio.ducked, "the music comes back")
 	check(Game.flags.has("met:maera"), "she remembers you")
+
+
+func test_talking_from_below_hides_nobody() -> void:
+	var ow = await _open()
+	for m in ow.monsters:
+		m.queue_free()
+	ow.monsters.clear()
+	var tried := 0
+	for p: Person in ow.people:
+		if not p.visible or not ow._can_stand(p.cell + Vector2i.DOWN):
+			continue
+		tried += 1
+		ow.hero.position = p.position + Vector2(5, 26)      # as close as a player gets, and a little to one side
+		ow.hero.facing = Vector2.UP
+		ow.last_cell = ow.hero.cell()
+		var stood: Vector2 = ow.hero.position
+		ow.talk(p)
+		await physics_frames(15)
+		var top: float = ow.hero.position.y + ow.hero.sprite.position.y - 52.0     # the tip of his hood, the painted one too
+		check(top >= p.position.y + 4.0, "%s: seen from head to knees above the hero" % p.id)
+		check(ow.hero.z_index > 0 and p.z_index == ow.hero.z_index, p.id + ": both over roofs and trees")
+		check_eq(ow.last_cell, Vector2i((stood / TILE).floor()), p.id + ": the step back is no step on the map")
+		await _click_through(ow, 0)
+		if ow.screen:
+			ow.screen.close()
+			await frames(2)
+		check_eq([ow.hero.z_index, p.z_index], [0, 0], p.id + ": in their places again")
+		check_eq(ow.hero.position, stood, p.id + ": and he is back where he stood")
+	check(tried > 10, "most people can be talked to from below (%d)" % tried)
+	var m: Person = _person(ow, "maera")
+	ow.hero.position = m.position + Vector2(TILE, 0)
+	check(ow._step_back(m) == null, "beside her he covers nobody: he stays")
 
 
 func test_lines_change_with_the_gloom() -> void:

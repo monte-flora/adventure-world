@@ -1,0 +1,22 @@
+{
+ "name": "waystone_unlit",
+ "size": [
+  32,
+  70
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  33,
+  26,
+  32
+ ],
+ "anchor": [
+  16,
+  65
+ ],
+ "base": 65
+}

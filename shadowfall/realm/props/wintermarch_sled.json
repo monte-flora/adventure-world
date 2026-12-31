@@ -1,0 +1,22 @@
+{
+ "name": "wintermarch_sled",
+ "size": [
+  60,
+  58
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  5,
+  25,
+  50,
+  25
+ ],
+ "anchor": [
+  30,
+  50
+ ],
+ "base": 50
+}

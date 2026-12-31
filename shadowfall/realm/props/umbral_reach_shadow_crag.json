@@ -1,17 +1,22 @@
 {
  "name": "umbral_reach_shadow_crag",
  "size": [
-  72,
-  80
+  64,
+  90
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  36,
-  80
+ "foot": [
+  5,
+  41,
+  54,
+  40
  ],
- "base": 80
+ "anchor": [
+  32,
+  81
+ ],
+ "base": 81
 }

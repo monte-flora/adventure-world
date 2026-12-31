@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_sunken_spire_3",
+ "size": [
+  76,
+  49
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  38,
+  49
+ ],
+ "base": 49
+}

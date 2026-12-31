@@ -20,6 +20,10 @@ static var _tex: GradientTexture2D
 
 var base_energy := 1.0
 var radius := 100.0
+var gain := 1.0:                            # burns this many times wider (the hero's: Story.lantern_gain)
+	set(v):
+		gain = v
+		texture_scale = radius * gain * 2.0 / TEX
 var base_color := Color.WHITE
 var dusk: CanvasModulate
 var _look := 0.0

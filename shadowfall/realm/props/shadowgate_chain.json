@@ -1,0 +1,17 @@
+{
+ "name": "shadowgate_chain",
+ "size": [
+  36,
+  34
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  18,
+  34
+ ],
+ "base": 34
+}

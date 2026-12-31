@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_willow_3",
+ "size": [
+  84,
+  116
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  33,
+  97,
+  18,
+  12
+ ],
+ "anchor": [
+  42,
+  109
+ ],
+ "base": 109
+}

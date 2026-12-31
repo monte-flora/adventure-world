@@ -1,0 +1,23 @@
+{
+ "name": "shadowgate_rune_slab_2",
+ "size": [
+  36,
+  34
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   16,
+   16,
+   30
+  ]
+ ],
+ "foot": [],
+ "anchor": [
+  18,
+  34
+ ],
+ "base": 34
+}

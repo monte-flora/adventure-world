@@ -3,6 +3,8 @@ extends TestCase
 ## changes, collision never does. Uses a made-up painting in user://, not levels/polish/.
 
 const B3 := Vector2i(1, 2)
+const SIZE := Vector2(WorldMap.SCREEN * LevelFile.TILE)          # a screen in px (1216 × 672)
+const LINE := "ground: painted\npainted_screen: B3\n"            # Emberhold opted in until the map grew (2026-12-29)
 const RED := Color(1, 0, 0)
 
 
@@ -20,7 +22,7 @@ func _realm(without_line := false) -> WorldMap:
 	for f in Paths.level_files(WorldMap.land_folder()):
 		var text := FileAccess.get_file_as_string(Paths.level(f))
 		if LevelFile.from_text(text).setting("world") == "":
-			texts[f] = text.replace("painted_screen: B3\n", "") if without_line else text
+			texts[f] = text if without_line or "land: emberhold" not in text else text.replace("ground: painted\n", LINE)
 	var w := WorldMap.new()
 	w.stitch(texts)
 	return w
@@ -32,7 +34,8 @@ func test_the_line_names_a_screen() -> void:
 	check_eq(w.painted_screens, {B3: "realm_B3", Vector2i(0, 0): "realm_A1"}, "B3 and A1")
 	check_eq(w.errors.size(), 1, "Z9 is reported")
 	check_eq(WorldMap.screen_name(B3), "B3", "and back")
-	check_eq(_realm().painted_screens, {B3: "realm_B3"}, "Emberhold opts in Emberwick's screen")
+	check_eq(_realm().painted_screens, {B3: "realm_B3"}, "a land file's line opts a screen in")
+	check_eq(WorldMap.load_realm().painted_screens, {}, "no screen is painted now: the 30 × 17 painting does not fit")
 
 
 func test_collision_is_the_level_files() -> void:
@@ -63,8 +66,8 @@ func test_the_painting_and_its_cut_outs_only_on_that_screen() -> void:
 	CaveArt.polish_root = ""
 	check_eq(ps.backgrounds.size(), 1, "one painting")
 	var bg := ps.backgrounds[0]
-	check_eq(bg.position, Vector2(960, 1088), "at B3's top-left")
-	check_eq(bg.texture.get_size(), Vector2(960, 544), "stretched to the screen, 1 px = 1 game px")
+	check_eq(bg.position, Vector2(B3) * SIZE, "at B3's top-left")
+	check_eq(bg.texture.get_size(), SIZE, "stretched to the screen, 1 px = 1 game px")
 	var holder := Node2D.new()
 	var sprites := RealmProps.build(w, holder)
 	var decor := RealmProps.scatter(w, holder)
@@ -79,7 +82,7 @@ func test_the_painting_and_its_cut_outs_only_on_that_screen() -> void:
 	tiles.paint(map, objects)
 	var n := ps.apply(sprites + decor.sprites, decor.gates, objects)
 	check(n > 20, "Emberwick's props re-skinned (%d)" % n)
-	var screen := Rect2(Vector2(960, 1088), Vector2(960, 544))
+	var screen := Rect2(Vector2(B3) * SIZE, SIZE)
 	var inside := 0
 	for s: Sprite2D in sprites + decor.sprites:
 		var art := Rect2(Vector2i((s.position + s.offset).round()), before[s].get_size())
@@ -117,11 +120,11 @@ func test_layout_is_the_screen_as_a_map() -> void:
 	var w := _realm()
 	var got := PaintedRealmScreen.layout(w, B3)
 	var img: Image = got.image
-	check_eq(img.get_size(), Vector2i(960, 544), "the screen's size")
+	check_eq(img.get_size(), Vector2i(SIZE), "the screen's size")
 	for name in ["cottage_a", "cottage_b", "campfire", "well", "smithy", "tavern", "lamppost", "mine_mouth"]:
 		check(got.props.has(name), "%s is on the map" % name)
 	check(not got.props.has("waystone"), "B2's waystone is not")
-	check_eq(got.gates, {"O": 5, "K": 5}, "the rubble and the thorns")
+	check_eq(got.gates, {"O": 7, "K": 7}, "the rubble and the thorns (5 squares each before the map grew)")
 	var magenta := 0
 	for y in range(0, img.get_height(), 4):
 		for x in range(0, img.get_width(), 4):
@@ -136,9 +139,8 @@ func test_the_overworld_shows_it() -> void:
 	await physics_frames(2)
 	CaveArt.polish_root = ""
 	var ow = Scenes.screen
-	check_eq(ow.painted.backgrounds.size(), 1, "B3's painting is in the game")
-	check(ow.painted.get_index() < ow.entities.get_index(), "under the hero and the props")
-	check(ow.painted.backgrounds[0].material == ow.prop_sprites[0].material, "darkens like the props")
+	check(ow.painted.backgrounds.is_empty(), "B3's painting is off since the map grew (no painted_screen: line)")
+	check(ow.painted.get_index() < ow.entities.get_index(), "its layer stays under the hero and the props")
 	CaveArt.polish_root = ProjectSettings.globalize_path("user://realm_screen_none")
 	Scenes.goto("overworld")
 	await physics_frames(2)

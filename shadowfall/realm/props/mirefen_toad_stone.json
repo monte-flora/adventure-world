@@ -1,0 +1,22 @@
+{
+ "name": "mirefen_toad_stone",
+ "size": [
+  34,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  13,
+  28,
+  14
+ ],
+ "anchor": [
+  17,
+  27
+ ],
+ "base": 27
+}

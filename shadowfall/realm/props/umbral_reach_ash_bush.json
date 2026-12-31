@@ -1,0 +1,17 @@
+{
+ "name": "umbral_reach_ash_bush",
+ "size": [
+  40,
+  42
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  20,
+  42
+ ],
+ "base": 42
+}

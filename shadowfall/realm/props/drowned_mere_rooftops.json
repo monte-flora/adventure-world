@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_rooftops",
+ "size": [
+  120,
+  57
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  60,
+  57
+ ],
+ "base": 57
+}

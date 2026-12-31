@@ -1,22 +1,22 @@
 {
  "name": "well",
  "size": [
-  55,
-  64
+  54,
+  66
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  3,
-  38,
-  50,
-  26
+  4,
+  29,
+  46,
+  29
  ],
  "anchor": [
-  28,
-  64
+  27,
+  58
  ],
- "base": 64
+ "base": 58
 }

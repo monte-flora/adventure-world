@@ -1,8 +1,8 @@
 class_name RealmGround
 extends Sprite2D
-## The painted ground under lands whose file says `ground: painted`: realm/ground/ textures blended
-## square by square from the level letters (realm_ground.gdshader), soft wobbly edges, no seams
-## between screens (one quad for the whole realm). Squares of other lands, and materials whose
+## The painted ground under lands whose file says `ground: painted`: realm/ground/ textures picked
+## square by square from the level letters (realm_ground.gdshader), crisp wobbly edges with a thin
+## dark rim on the lower ground, walls drawn as raised cliffs, no seams between screens (one quad for the whole realm). Squares of other lands, and materials whose
 ## texture is missing, are see-through: today's tiles (RealmTiles) show there.
 
 const TILE := LevelFile.TILE
@@ -15,8 +15,19 @@ const FALLBACK := {"cliff": "rocky_ground", "deep_water": "shallow_water", "fore
 	"ice": "rocky_ground"}
 const WATER := ["shallow_water", "deep_water"]   # these ripple (the shader moves them with TIME)
 const DIR := "res://realm/ground/"
-const VILLAGE_COBBLES := 3.5          # squares from a village's middle where the road is cobbled
-const COLS := 8                       # atlas textures per row
+const VILLAGE_COBBLES := 5.0          # squares from a village's middle where the road is cobbled
+## Red-brown earth turns pink under the dusk's violet (RealmLight.TINT), so these textures are drawn browner: less blue.
+const EARTH := {"dirt_road": Color(1.0, 0.95, 0.8), "weepingwold_ground_leaf_litter": Color(0.94, 0.98, 0.76),
+	"cinder_wastes_ground_trail": Color(0.98, 0.95, 0.8)}
+const MAX_TEXTURES := 48              # the size of the shader's `earth` list
+const VARIANTS := 3                   # atlas columns: each texture's variants (<name>.png, <name>_2.png, <name>_3.png)
+## How high each role lies: where two grounds meet, the lower one gets the dark rim (the same height: none).
+const RANK := {"deep_water": 0, "shallow_water": 1, "mud": 2, "ice": 2, "dirt_road": 3, "cobblestone": 4,
+	"rocky_ground": 5, "grass": 6, "forest_floor": 6, "cliff": 7}
+const CHUNK := 2.0                    # px: an edge is made of blocks this size (the shader's `chunk`)
+const RIM := 0.74                     # the lower ground's brightness in the rim (the shader's `rim`)
+const WOBBLE := 0.35                  # squares the noise moves an edge (the shader's `wobble`)
+const VARY := 150.0                   # px across a patch of one variant (the shader mixes them: no repeat shows)
 
 var world: WorldMap
 var have := {}                        # texture name -> its index in the atlas (1..)
@@ -44,6 +55,7 @@ func build() -> bool:
 	var villages := _villages()
 	var names := {}                       # (land, role) texture picks, so each square is one lookup
 	var cell_tex := {}
+	var cell_rank := {}
 	var water := {}
 	for r in world.size.y:
 		for c in world.size.x:
@@ -57,6 +69,7 @@ func build() -> bool:
 				if not names.has(key):
 					names[key] = texture_for(id, role)
 				cell_tex[p] = names[key]
+				cell_rank[p] = (RANK[role] + 1) * 20
 				if role in WATER:
 					water[names[key]] = true
 	var order: Array = []                 # still ground first, then water (the shader ripples from water_first)
@@ -68,28 +81,45 @@ func build() -> bool:
 		if water.has(t) and t not in order:
 			order.append(t)
 	var size := 256
-	var rows := ceili(order.size() / float(COLS))
-	atlas_image = Image.create(size * mini(order.size(), COLS), size * rows, false, Image.FORMAT_RGBA8)
+	atlas_image = Image.create(size * VARIANTS, size * order.size(), false, Image.FORMAT_RGBA8)    # a row per texture
 	for i in order.size():
-		var img: Image = (load(DIR + order[i] + ".png") as Texture2D).get_image()
-		img.decompress()
-		img.convert(Image.FORMAT_RGBA8)
-		atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(i % COLS, i / COLS) * size)
+		for v in VARIANTS:
+			var file: String = DIR + order[i] + ("" if v == 0 else "_%d" % (v + 1)) + ".png"
+			if not ResourceLoader.exists(file):
+				file = DIR + order[i] + ".png"               # no such variant: the first one again
+			var img: Image = (load(file) as Texture2D).get_image()
+			img.decompress()
+			img.convert(Image.FORMAT_RGBA8)
+			atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(v, i) * size)
 		have[order[i]] = i + 1
-	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_R8)
+	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RGB8)     # r: the texture, g: 1 = a cliff top, b: its height (RANK)
 	for p in cell_tex:
-		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 0, 0))
+		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else 0, cell_rank[p]))
 	texture = ImageTexture.create_from_image(map_image)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://overworld/realm_ground.gdshader")
 	mat.set_shader_parameter("atlas", ImageTexture.create_from_image(atlas_image))
 	mat.set_shader_parameter("count", order.size())
-	mat.set_shader_parameter("cols", COLS)
+	var earth := PackedVector3Array()
+	for i in MAX_TEXTURES:
+		var e: Color = EARTH.get(order[i], Color.WHITE) if i < order.size() else Color.WHITE
+		earth.append(Vector3(e.r, e.g, e.b))
+	mat.set_shader_parameter("earth", earth)
+	mat.set_shader_parameter("vary", VARY)
+	mat.set_shader_parameter("chunk", CHUNK)
+	mat.set_shader_parameter("rim", RIM)
+	mat.set_shader_parameter("wobble", WOBBLE)
 	mat.set_shader_parameter("water_first", water_first)
 	mat.set_shader_parameter("tex_size", float(size))
 	mat.set_shader_parameter("tile", float(TILE))
 	material = mat
 	return true
+
+
+## Is p a wall square (X, not a gate rock)? The shader draws a rock face under its south edge, so
+## walls read as one raised cliff that joins up, not as a row of stamps.
+func is_cliff(p: Vector2i) -> bool:
+	return world.at(p) == "X" and not world.gates.has(p)
 
 
 ## The texture a land draws a role with: its `paint:` pick, else the shared one, else the fallback.
@@ -98,6 +128,10 @@ func texture_for(land_id: String, role: String) -> String:
 		var parts: PackedStringArray = line.split(" ", false)
 		if parts.size() == 2 and parts[0] == role and ResourceLoader.exists(DIR + parts[1] + ".png"):
 			return parts[1]
+	if role == "forest_floor" and land_id != "emberhold":          # a land with its own grass has it under its trees too
+		var own := texture_for(land_id, "grass")
+		if own != "grass":
+			return own
 	if ResourceLoader.exists(DIR + role + ".png"):
 		return role
 	return texture_for(land_id, FALLBACK[role]) if FALLBACK.has(role) else "grass"
@@ -123,10 +157,10 @@ func role_at(p: Vector2i, villages: Array = []) -> String:
 		return "deep_water"
 	if ch == "I":
 		return "ice"
-	if ch == "F":
-		return "forest_floor"
 	if ch == "B" or WorldMap.realm_id(world.land(p)) == "mirefen":
 		return "mud"
+	if ch == "F":
+		return "forest_floor"
 	return "grass"
 
 
@@ -154,24 +188,35 @@ func _villages() -> Array:
 ## The shader's colour at realm pixel px at gloom `stage`, worked out on the CPU (tests check seams
 ## and the gloom with it). Keep in step with realm_ground.gdshader.
 func color_at(px: Vector2, stage := 0) -> Color:
-	var atlas := atlas_image
-	var cells := map_image.get_size()
-	var n := Vector2(_noise(px / 23.0), _noise(px / 23.0 + Vector2(17.3, 17.3))) - Vector2(0.5, 0.5)
-	var n2 := Vector2(_noise(px / 7.0 + Vector2(3.1, 3.1)), _noise(px / 7.0 + Vector2(9.7, 9.7))) - Vector2(0.5, 0.5)
-	var q := px / TILE + (n * 2.0 + n2 * 0.6) * 0.35 - Vector2(0.5, 0.5)
-	var b := Vector2i(floori(q.x), floori(q.y))
-	var fr := q - Vector2(b)
-	var f := Vector2(smoothstep(0.2, 0.8, fr.x), smoothstep(0.2, 0.8, fr.y))
-	var col := Color(0, 0, 0, 0)
-	for j in 2:
-		for i in 2:
-			var c := (b + Vector2i(i, j)).clamp(Vector2i.ZERO, cells - Vector2i.ONE)
-			var m := roundi(map_image.get_pixelv(c).r * 255.0)
-			var w := (1.0 - f.x if i == 0 else f.x) * (1.0 - f.y if j == 0 else f.y)
-			if m > 0:                    # the still frame: water's ripple is not worked out here
-				var t := Vector2i(int(fposmod(px.x, 256.0)), int(fposmod(px.y, 256.0))) + Vector2i((m - 1) % COLS, (m - 1) / COLS) * 256
-				col += atlas.get_pixelv(t) * w
+	px = px.floor()
+	var pb := (px / CHUNK).floor() * CHUNK + Vector2(CHUNK, CHUNK) * 0.5
+	var t := _map_of(pb)
+	var m := roundi(t.r * 255.0)
+	var col := _variants_at(m, px) if m > 0 else Color(0, 0, 0, 0)    # the still frame: no water ripple and no cliff face here
+	for d in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1)]:
+		if _map_of(pb + d * CHUNK).b > t.b + 0.01:                   # a higher ground beside it: the rim
+			col = Color(col.r * RIM, col.g * RIM, col.b * RIM, col.a)
+			break
 	return PaintedGloom.grade(col, stage)
+
+
+## The map texel of the square pixel block pb shows (the shader's map_of: the noise pushes the edges about).
+func _map_of(pb: Vector2) -> Color:
+	var n := Vector2(_noise(pb / 23.0), _noise(pb / 23.0 + Vector2(17.3, 17.3))) - Vector2(0.5, 0.5)
+	var n2 := Vector2(_noise(pb / 7.0 + Vector2(3.1, 3.1)), _noise(pb / 7.0 + Vector2(9.7, 9.7))) - Vector2(0.5, 0.5)
+	var q := pb / TILE + (n * 2.0 + n2 * 0.6) * WOBBLE
+	return map_image.get_pixelv(Vector2i(q.floor()).clamp(Vector2i.ZERO, map_image.get_size() - Vector2i.ONE))
+
+
+## Texture m's colour at px: one of its 3 variants, in big crisp-edged patches (the shader's tex_at).
+func _variants_at(m: int, px: Vector2) -> Color:
+	var pb := (px / CHUNK).floor() * CHUNK
+	var rag := (_noise(pb / 5.0 + Vector2(5.3, 5.3)) - 0.5) * 0.1
+	var na := _noise(pb / VARY + Vector2(m * 7.1, m * 7.1)) + rag
+	var nb := _noise(pb / VARY + Vector2(m * 3.7 + 40.0, m * 3.7 + 40.0)) + rag
+	var v := 2 if nb > 0.62 else (1 if na > 0.5 else 0)
+	var t := Vector2i(int(fposmod(px.x + v * 97.0, 256.0)), int(fposmod(px.y + v * 53.0, 256.0))) + Vector2i(v, m - 1) * 256
+	return atlas_image.get_pixelv(t) * EARTH.get(have.find_key(m), Color.WHITE)
 
 
 static func _hash(p: Vector2) -> float:

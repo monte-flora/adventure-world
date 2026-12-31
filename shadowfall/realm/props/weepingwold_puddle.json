@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_puddle",
+ "size": [
+  28,
+  16
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  14,
+  16
+ ],
+ "base": 16
+}

@@ -1,17 +1,22 @@
 {
  "name": "cinder_wastes_beast_skull",
  "size": [
-  72,
-  51
+  54,
+  82
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  36,
-  51
+ "foot": [
+  4,
+  37,
+  46,
+  37
  ],
- "base": 51
+ "anchor": [
+  27,
+  74
+ ],
+ "base": 74
 }
