@@ -131,7 +131,8 @@ func test_the_true_lamp_speaks() -> void:
 func test_no_safe_spot_where_roots_grow() -> void:
 	var c := await _open()
 	var h := _at(c, 19.5, 11)
-	await _hold_up(h, 40)
+	await _hold_up(h, 90)
+	check_eq(c.letter(Vector2i(17, 11)), ".", "they are open")
 	h.position.x = 17.6 * T
 	await physics_frames(8)
 	check(h.is_on_floor() and not c.is_safe_ground(h), "not between the roots")

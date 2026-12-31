@@ -395,9 +395,9 @@ func _light_through(r: Dictionary) -> void:
 			break
 	_lands.clear()
 	var beyond := Vector2i(int(past) + side, bot.here().y)
-	if not lands(beyond):                            # a pit right behind them: to its edge
+	while beyond.x != bot.here().x and not bot._walkable(bot.here(), beyond):      # a pit or a step behind them: to its edge
 		beyond.x -= side
-	if not bot._walkable(bot.here(), beyond):        # not on this level: the way is planned anew while they are open
+	if beyond == bot.here():                         # not on this level: the way is planned anew while they are open
 		h.tool_held = false
 		await bot._frames(2)
 		return
