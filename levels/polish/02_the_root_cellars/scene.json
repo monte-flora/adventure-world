@@ -404,6 +404,15 @@
    "scale": 1.42
   },
   {
+   "image": "pieces/stake_2.webp",
+   "at": [
+    37.9,
+    33.3
+   ],
+   "scale": 0.68,
+   "flip": true
+  },
+  {
    "image": "pieces/rootlets_1.webp",
    "at": [
     43.4,
