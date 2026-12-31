@@ -15,7 +15,7 @@ const STOP := WALK / (3.0 / 60.0)
 const ROLL_SPEED := 17.5 * TILE             # 12 f = 3.5 squares
 const ROLL_FRAMES := 12
 const ROLL_COOLDOWN := 27
-const ATTACK := [3, 6, 8]                   # startup, active, recovery frames
+const ATTACK := [3, 5, 9]                   # startup, active, recovery frames
 const REACH := 1.25 * TILE
 const ARC := deg_to_rad(150.0)
 const HURT_IFRAMES := 60
@@ -50,6 +50,7 @@ func _ready() -> void:
 	sprite.position = Vector2(0, HALF.y + 2)          # the feet, just below the box's middle
 	add_child(sprite)
 	sprite.add_child(smear)
+	smear.gain = 1.6                                  # the realm is brighter than a cave
 	sprite.play("idle_down")
 	light = LanternLight.new(LanternLight.HERO)
 	light.name = "LanternLight"

@@ -15,6 +15,7 @@ const STEPS := 8                                 # to a picture
 var keys: Array = []                             # [hand, point] of each picture, from the feet
 var clock := -1.0                                # pictures into the swing; it runs on after the cut
 var side := 1.0
+var gain := 1.0                                  # more than 1 on pale ground
 
 
 ## The slash is this far along (HeroSide.swing_clock); -1: none.
@@ -52,13 +53,13 @@ func _draw() -> void:
 		var u := lerpf(tail, head, float(i) / maxi(1, n))
 		var b := blade_at(u)
 		var fan := clampf(1.0 - (clock - u) / FAN, 0.0, 1.0)
-		var now := [b[1], b[0].lerp(b[1], ROOT), Color(STEEL, FAN_ALPHA * fan * fan)]
+		var now := [b[1], b[0].lerp(b[1], ROOT), Color(STEEL, minf(1.0, FAN_ALPHA * gain) * fan * fan)]
 		if not old.is_empty() and now[0].distance_to(old[0]) > 0.1:
 			var fresh := clampf(1.0 - (clock - u) / LAST, 0.0, 1.0)
 			if fan > 0.0:
 				_piece(old[0], now[0], old[1], old[2], now[2])
 				_piece(now[0], old[1], now[1], now[2], Color(STEEL, 0.0))
-			draw_line(old[0], now[0], Color(STEEL, LINE_ALPHA * fresh * fresh), 0.5 + fresh)
+			draw_line(old[0], now[0], Color(STEEL, LINE_ALPHA * gain * fresh * fresh), 0.5 + fresh)
 		old = now
 
 

@@ -81,7 +81,7 @@ An input buffer covers jump (8 f), attack (6 f) and dash (6 f). The stick dead z
 | | Value |
 |---|---|
 | Walk | 5.5 sq/s (now 5.0); diagonals normalized; 0→max 5 f, stop 3 f |
-| Sword arc | 3 + 6 + 8 f; reach 1.25 sq; 150° arc |
+| Sword arc | 3 + 5 + 9 f; reach 1.25 sq; 150° arc |
 | Spin | hold R 48 f (walk ×0.6 while charging); 360°, 1.5 sq reach, 2× damage |
 | Roll (Dash ability) | 17.5 sq/s for 12 f = 3.5 sq; i-frames f2–f9; 27 f cooldown |
 | Enemy hit | knockback 1.5 sq over 6 f (heavy enemies 0.5) |
