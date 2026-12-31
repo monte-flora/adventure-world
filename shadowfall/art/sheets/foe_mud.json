@@ -1,0 +1,62 @@
+{
+ "image": "foe_mud.png",
+ "kind": "sprite",
+ "cell": [
+  128,
+  116
+ ],
+ "origin": [
+  62,
+  108
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "col": 0,
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "move": {
+   "row": 1,
+   "col": 0,
+   "frames": 10,
+   "fps": 11,
+   "loop": true
+  },
+  "tell": {
+   "row": 2,
+   "col": 0,
+   "frames": 8,
+   "fps": 12,
+   "loop": false
+  },
+  "attack": {
+   "row": 3,
+   "col": 0,
+   "frames": 5,
+   "fps": 24,
+   "loop": false
+  },
+  "hurt": {
+   "row": 4,
+   "col": 0,
+   "frames": 3,
+   "fps": 14,
+   "loop": false
+  },
+  "poof": {
+   "row": 5,
+   "col": 0,
+   "frames": 12,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "travel": {
+  "move": 52.0
+ },
+ "hold": {
+  "tell": 2
+ }
+}

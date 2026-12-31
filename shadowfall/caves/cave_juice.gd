@@ -86,6 +86,7 @@ func hit(m: CaveMonster, killed: bool) -> void:
 	poof.animation_finished.connect(poof.queue_free)
 	cave.add_child(poof)
 	poof.play("poof")
+	m.laid_to_rest(poof)
 	Juice.burst(cave, m.position, MOTE, 16, 70.0, 0.9, 2.0, -40.0)
 
 

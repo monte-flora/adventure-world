@@ -1,0 +1,62 @@
+{
+ "image": "foe_bone.png",
+ "kind": "sprite",
+ "cell": [
+  112,
+  100
+ ],
+ "origin": [
+  54,
+  92
+ ],
+ "anims": {
+  "idle": {
+   "row": 0,
+   "col": 0,
+   "frames": 6,
+   "fps": 6,
+   "loop": true
+  },
+  "move": {
+   "row": 1,
+   "col": 0,
+   "frames": 10,
+   "fps": 12,
+   "loop": true
+  },
+  "tell": {
+   "row": 2,
+   "col": 0,
+   "frames": 10,
+   "fps": 8,
+   "loop": false
+  },
+  "attack": {
+   "row": 3,
+   "col": 0,
+   "frames": 4,
+   "fps": 10,
+   "loop": false
+  },
+  "hurt": {
+   "row": 4,
+   "col": 0,
+   "frames": 3,
+   "fps": 14,
+   "loop": false
+  },
+  "poof": {
+   "row": 5,
+   "col": 0,
+   "frames": 11,
+   "fps": 12,
+   "loop": false
+  }
+ },
+ "travel": {
+  "move": 48.0
+ },
+ "hold": {
+  "tell": 2
+ }
+}
