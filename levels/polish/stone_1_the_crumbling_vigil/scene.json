@@ -1,0 +1,567 @@
+{
+ "_": "The Crumbling Vigil, layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd draws the elements themselves. Made by hand.",
+ "size": [
+  110,
+  30
+ ],
+ "layers": [
+  {
+   "image": "layers/far.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/mid.webp",
+   "scroll": 0.55
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/lamps.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [
+  {
+   "image": "pieces/door.webp",
+   "at": [
+    1.9,
+    9.2
+   ]
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    4.6,
+    9.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    6.2,
+    4.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    3.6,
+    4.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    12.8,
+    12.2
+   ],
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    13.4,
+    5.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.6
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    15.6,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "flip": true,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/lamp_1.webp",
+   "at": [
+    20.3,
+    10.4
+   ],
+   "alpha": 0.7
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    20.6,
+    6.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/blocks.webp",
+   "at": [
+    28.2,
+    15.2
+   ],
+   "scale": 0.45
+  },
+  {
+   "image": "pieces/bones.webp",
+   "at": [
+    24.5,
+    15.2
+   ],
+   "scale": 0.5
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    28.6,
+    6.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/tools.webp",
+   "at": [
+    28.6,
+    12.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    34.3,
+    12.1
+   ]
+  },
+  {
+   "image": "pieces/lamp_3.webp",
+   "at": [
+    35.4,
+    10.6
+   ],
+   "alpha": 0.8
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    34.8,
+    6.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/tools.webp",
+   "at": [
+    34.6,
+    21.1
+   ]
+  },
+  {
+   "image": "pieces/lamp_2.webp",
+   "at": [
+    35.8,
+    19.6
+   ],
+   "alpha": 0.75
+  },
+  {
+   "image": "pieces/blocks.webp",
+   "at": [
+    41.6,
+    21.25
+   ]
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    44.2,
+    21.2
+   ],
+   "scale": 0.6,
+   "flip": true
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    43.6,
+    3.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    48.6,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    51.6,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    40.6,
+    3.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "flip": true,
+   "scale": 0.55
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    53.3,
+    21.1
+   ],
+   "scale": 0.9
+  },
+  {
+   "image": "pieces/lamp_cold.webp",
+   "at": [
+    57.05,
+    16.95
+   ],
+   "scale": 0.84
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    57.2,
+    11.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    57.4,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/stump.webp",
+   "at": [
+    65.2,
+    11.0
+   ],
+   "hang": true
+  },
+  {
+   "image": "pieces/blocks.webp",
+   "at": [
+    70.8,
+    28.25
+   ],
+   "flip": true
+  },
+  {
+   "image": "pieces/bones.webp",
+   "at": [
+    66.8,
+    28.2
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/beam.webp",
+   "at": [
+    89.6,
+    28.3
+   ],
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    84.9,
+    28.2
+   ],
+   "scale": 0.6
+  },
+  {
+   "image": "pieces/bramble.webp",
+   "at": [
+    88.8,
+    28.3
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/blocks.webp",
+   "at": [
+    94.2,
+    28.2
+   ],
+   "scale": 0.5
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    67.4,
+    5.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    71.0,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    84.2,
+    5.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "flip": true,
+   "scale": 0.9
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    88.4,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    92.4,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    81.8,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    80.9,
+    11.2
+   ],
+   "scale": 0.35
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    98.4,
+    11.1
+   ]
+  },
+  {
+   "image": "pieces/arch.webp",
+   "at": [
+    104.8,
+    11.35
+   ]
+  },
+  {
+   "image": "pieces/bramble.webp",
+   "at": [
+    101.2,
+    11.25
+   ],
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/bramble.webp",
+   "at": [
+    107.6,
+    11.25
+   ],
+   "scale": 0.6,
+   "flip": true
+  },
+  {
+   "image": "pieces/bones.webp",
+   "at": [
+    107.0,
+    11.15
+   ],
+   "scale": 0.6
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    99.8,
+    5.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    107.4,
+    5.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.5
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    105.4,
+    9.9
+   ],
+   "radius": 3.2,
+   "color": "c8d4dc",
+   "alpha": 0.2,
+   "flicker": 0.08
+  }
+ ],
+ "shafts": [
+  {
+   "at": [
+    0.7,
+    4.6
+   ],
+   "size": [
+    3.4,
+    4.6
+   ],
+   "color": "9fb0b8",
+   "alpha": 0.6,
+   "lean": 0.15
+  },
+  {
+   "at": [
+    109.0,
+    6.0
+   ],
+   "size": [
+    2.4,
+    5.2
+   ],
+   "color": "9fb0b8",
+   "alpha": 0.5,
+   "lean": -0.15
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    0,
+    5,
+    4,
+    4
+   ],
+   "kind": "dust",
+   "count": 12,
+   "color": "b8c4c8",
+   "alpha": 0.4
+  },
+  {
+   "rect": [
+    40,
+    5,
+    16,
+    15
+   ],
+   "kind": "dust",
+   "count": 26,
+   "color": "a39480",
+   "alpha": 0.35
+  },
+  {
+   "rect": [
+    66,
+    7,
+    26,
+    19
+   ],
+   "kind": "dust",
+   "count": 34,
+   "color": "85796a",
+   "alpha": 0.35
+  },
+  {
+   "rect": [
+    98,
+    6,
+    10,
+    5
+   ],
+   "kind": "dust",
+   "count": 12,
+   "color": "c8d4dc",
+   "alpha": 0.4
+  },
+  {
+   "rect": [
+    49.5,
+    4.2,
+    0.6,
+    0.4
+   ],
+   "kind": "drip",
+   "count": 2,
+   "color": "9fb0b8",
+   "alpha": 0.6
+  },
+  {
+   "rect": [
+    86.6,
+    6.2,
+    0.6,
+    0.4
+   ],
+   "kind": "drip",
+   "count": 2,
+   "color": "9fb0b8",
+   "alpha": 0.6
+  }
+ ]
+}
