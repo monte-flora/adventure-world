@@ -281,13 +281,13 @@ func open_way() -> bool:
 	var closed := _nearest_roots(ways)
 	var first := 999                                 # how far to the nearest roots a lantern opens
 	for r in closed:
-		if r.open <= 0.0 and not V3Light.is_floor(r.cells):
+		if _shut(r) and not V3Light.is_floor(r.cells):
 			first = _far(ways, _quiet(_spots(r.cells)))
 			break
 	if await _by_a_cap(near, ways, first):
 		return true
 	for r in closed:
-		if r.open <= 0.0 and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
+		if _shut(r) and not V3Light.is_floor(r.cells):      # light would take a floor of roots away
 			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
 				bot.log.append("light the roots %s" % str(r.cells[0]))
@@ -368,6 +368,11 @@ func _bait(s: V3Props.Stone) -> void:
 		await bot._frames()
 
 
+## No way through these roots. Not `open <= 0`: half open they wait for whoever stands against them (0.7), and stay a wall.
+func _shut(r: Dictionary) -> bool:
+	return cave.letter(r.cells[0]) == "r"
+
+
 ## Where a raised lantern reaches these roots. Not from over them: roots under your feet are a floor.
 func _spots(cells: Array) -> Array:
 	var out := []
@@ -412,7 +417,7 @@ func _far(ways: Dictionary, spots: Array) -> int:
 ## roots are nearer (`first`): those are the way he is going.
 func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
 	for r in cave.roots:
-		if r.open > 0.0 or V3Light.is_floor(r.cells):
+		if not _shut(r) or V3Light.is_floor(r.cells):
 			continue
 		for c in cave.caps:
 			var from := cave.cell_rect(c.cell).get_center()
