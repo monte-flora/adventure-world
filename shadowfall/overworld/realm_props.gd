@@ -19,6 +19,7 @@ const EMBER := {"energy": 0.6, "color": Color("f0784a"), "amount": 0.15, "speed"
 const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 10.0}
 ## Props that lie flat on the ground: the hero walks over them, so they sort by their TOP edge.
 const FLAT := ["mirefen_boardwalk", "mirefen_boardwalk_2"]
+const WELL_FILLS := "cave_done:caves/01_the_easy_moss_cave.txt"      # The Taproot sets it too (CaveV3)
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
 	"lamppost": LAMP, "campfire": FIRE,
@@ -68,7 +69,29 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			s.set_meta("front", f)
 		for l in m.get("lights", []):
 			light(s, p.name, Vector2(l[0], l[1]) - anchor, float(l[2]))
+		if p.name == "well" and Game.flags.get(WELL_FILLS, false):
+			var water := WellWater.new()
+			water.position = Vector2(28, 32) - anchor
+			water.use_parent_material = true
+			s.add_child(water)
 	return out
+
+
+## The village well has water again once The Taproot under it is done: a grey gleam where it was black.
+class WellWater extends Node2D:
+	var clock := 0.0
+
+	func _process(dt: float) -> void:
+		clock += dt
+		queue_redraw()
+
+	func _draw() -> void:
+		for y in range(-3, 4):                          # whole pixels, like the picture
+			var w := roundf(12.0 * sqrt(1.0 - y * y / 12.5))
+			draw_rect(Rect2(-w, y, w * 2.0, 1), Color("3d5860") if y > -2 else Color("22343c"))
+		for i in 3:
+			var x := roundf(-7.0 + i * 5.0 + 2.0 * sin(clock * (0.7 + 0.2 * i) + i * 2.0))
+			draw_rect(Rect2(x, -1 + i, 4, 1), Color("9fb8bc"))
 
 
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):

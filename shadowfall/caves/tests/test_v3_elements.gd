@@ -286,3 +286,26 @@ func test_the_new_cave_waits_for_its_flag() -> void:
 	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
 	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
 	Game.flags.erase("caves_v3")
+
+
+func test_each_pack_has_its_own_words_and_ore_in_a_pool_is_wet() -> void:
+	Game.hearts = Game.max_hearts
+	Scenes.goto("cave", {"text": HEAD + "pack: one\npack 2: two\n\n##########\n#........#\n#........#\n#S.T..T..#\n####w$w###\n##########"})
+	await physics_frames(5)
+	var cave := _cave()
+	check(cave.water.has(Vector2i(5, 4)), "the ore lies under water")
+	check_eq(cave.packs, [Vector2i(3, 3), Vector2i(6, 3)] as Array[Vector2i], "packs in reading order")
+	cave._take(Vector2i(6, 3), "T")
+	check_eq(cave.look._label.text, "two", "the second pack, though it is taken first")
+	cave._take(Vector2i(3, 3), "T")
+	check_eq(cave.look._label.text, "one", "the first")
+
+
+## Under The Taproot lies the village well: do the cave, and it holds water (either cave file sets the flag).
+func test_the_taproot_fills_the_village_well() -> void:
+	Game.reset()
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
+	await physics_frames(3)
+	check(not Game.flags.has(RealmProps.WELL_FILLS), "dry before")
+	_cave()._take(_cave().level.find("*")[0], "*")
+	check(Game.flags.get(RealmProps.WELL_FILLS, false), "the lode taken: the flag the well and the people look at")

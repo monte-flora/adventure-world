@@ -257,6 +257,20 @@
     "earth",
     0.5
    ]
+  },
+  "bucket": {
+   "words": "A dented old wooden well bucket with rusty iron hoops and an iron handle standing up, hanging, wet, moss on it, taller than wide.",
+   "w": 44,
+   "seed": 7,
+   "size": [
+    512,
+    576
+   ],
+   "ramp": [
+    "earth",
+    0.3
+   ],
+   "h": 48
   }
  }
 }

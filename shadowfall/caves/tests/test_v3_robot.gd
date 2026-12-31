@@ -34,21 +34,27 @@ func test_every_v3_cave_beaten_five_times_without_a_scratch() -> void:
 				break
 
 
-func _without(from: String, to: String, once := false) -> Dictionary:
+## The Taproot's text with one square written over ("at"), or every `from` made `to`.
+func _changed(change: Callable) -> Dictionary:
 	var text := FileAccess.get_file_as_string(Paths.level(TAPROOT))
-	var cut := text.find("\n\n")
-	var grid := text.substr(cut)
-	if once:
-		var i := grid.find(from)
-		grid = grid.substr(0, i) + to + grid.substr(i + 1)
-	else:
-		grid = grid.replace(from, to)
-	return {"text": text.substr(0, cut) + grid}
+	var cut := text.find("\n\n") + 2
+	var rows := text.substr(cut).strip_edges().split("\n")
+	change.call(rows)
+	return {"text": text.substr(0, cut) + "\n".join(rows)}
 
 
-func _stops(what: String, bot: CaveRobot, x0: int, x1: int) -> void:
+func _without(from: String, to: String) -> Dictionary:
+	return _changed(func(rows): for i in rows.size(): rows[i] = rows[i].replace(from, to))
+
+
+func _square(cells: Array, to: String) -> Dictionary:
+	return _changed(func(rows): for c in cells: rows[c.y][c.x] = to)
+
+
+func _stops(what: String, bot: CaveRobot, x0: int, x1: int, y0 := 0, y1 := 99) -> void:
 	var at := bot.here()
-	check(not bot.beaten and at.x >= x0 and at.x <= x1, "%s: stops between columns %d and %d (beaten %s, at %s)\n%s" % [what, x0, x1, bot.beaten, at, _log(bot)])
+	check(not bot.beaten and Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1).has_point(at),
+		"%s: stops in columns %d to %d, rows %d to %d (beaten %s, at %s)\n%s" % [what, x0, x1, y0, y1, bot.beaten, at, _log(bot)])
 
 
 func test_no_mantle_stops_at_the_first_step() -> void:
@@ -58,36 +64,49 @@ func test_no_mantle_stops_at_the_first_step() -> void:
 
 
 func test_roots_as_rock_stop_at_the_tunnel() -> void:
-	_stops("roots made rock", await _run(_without("r", "#")), 9, 26)
+	_stops("roots made rock", await _run(_without("r", "#")), 9, 30, 0, 18)
 
 
 func test_no_first_stalactite_stops_in_the_chamber() -> void:
-	_stops("no first stalactite", await _run(_without("!", ".", true)), 31, 43)
+	_stops("no first stalactite", await _run(_square([Vector2i(36, 3)], ".")), 31, 43, 0, 18)
 
 
-func test_dam_as_rock_stops_on_the_ledge() -> void:
-	_stops("dam made rock", await _run(_without("d", "#")), 53, 61)
+func test_dam_as_rock_stops_at_the_well_hollow() -> void:
+	_stops("dam made rock", await _run(_without("d", "#")), 53, 74, 0, 21)
 
 
-## The dry sump can't be jumped, not even with the last coyote frame and a mantle at the far lip.
-func test_the_dry_sump_is_too_wide() -> void:
-	for late in range(0, 8):
-		Scenes.goto("cave", {"file": TAPROOT, "foes": false})
-		await physics_frames(3)
-		var h: HeroSide = Scenes.screen.hero
-		h.set_meta("test", true)
-		h.position = Scenes.screen._cell_spot(Vector2i(53, 13))
-		await physics_frames(10)
-		h.ix = 1.0
-		for i in 120:
-			await physics_frames(1)
-			if h.position.x > 57 * 32.0 + 6.0 or not h.is_on_floor():
-				break
-		await physics_frames(late)
-		h.jump_pressed = true
-		h.jump_held = true
-		for i in 70:
-			await physics_frames(1)
-			if h.state == HeroSide.MANTLE or not is_instance_valid(h):
-				break
-		check(h.state != HeroSide.MANTLE and Scenes.screen.cell_of(h.position).y > 13, "jump %d frames late: got across dry (%s)" % [late, h.position / 32.0])
+func test_no_stone_over_the_hall_stops_before_the_trench() -> void:
+	_stops("no first stone in the hall", await _run(_square([Vector2i(72, 26)], ".")), 71, 81)
+
+
+func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
+	_stops("the lid made rock", await _run(_square([Vector2i(16, 19), Vector2i(17, 19)], "#")), 16, 28, 20)
+
+
+## Dry, the hollow can't be crossed: not from the root top over the west basin, not from the island to the east
+## shelf, not even with the last coyote frame and a mantle at the far lip.
+func test_the_dry_hollow_is_too_wide() -> void:
+	for from: Vector2i in [Vector2i(56, 14), Vector2i(67, 15)]:
+		var edge := 58.0 if from.x == 56 else 69.0
+		for late in range(0, 8):
+			Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+			await physics_frames(3)
+			var h: HeroSide = Scenes.screen.hero
+			h.set_meta("test", true)
+			h.position = Scenes.screen._cell_spot(from)
+			await physics_frames(10)
+			h.ix = 1.0
+			for i in 120:
+				await physics_frames(1)
+				if h.position.x > edge * 32.0 + 6.0 or not h.is_on_floor():
+					break
+			await physics_frames(late)
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 70:
+				await physics_frames(1)
+				if h.state == HeroSide.MANTLE or not is_instance_valid(h):
+					break
+			var at: Vector2i = Scenes.screen.cell_of(h.position)
+			var far := 63 if from.x == 56 else 75
+			check(at.x < far and h.state != HeroSide.MANTLE, "from %s, %d frames late: got across dry (%s)" % [from, late, h.position / 32.0])

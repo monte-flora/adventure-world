@@ -32,6 +32,7 @@ var _label: Label
 var _label_t := 0
 var _level := {}                                 # water square -> how full it looks, 0..1
 var _curls: Array = []                           # one entry per root patch: its strands
+var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
 func setup(c) -> void:
@@ -84,6 +85,18 @@ func setup(c) -> void:
 		_curls.append(_strands(r.cells))
 	for w in c.water:
 		_level[w] = 1.0
+	if not c.marks.is_empty():
+		var row: int = c.marks.map(func(m): return m.y).min()
+		var x0: int = c.marks.map(func(m): return m.x).min()
+		var x1: int = c.marks.map(func(m): return m.x).max()
+		while not c.solid(c.letter(Vector2i(x0 - 1, row))):
+			x0 -= 1
+		var from := x0
+		for x in range(x0, x1 + 2):
+			if c.solid(c.letter(Vector2i(x, row))):
+				if x > from:
+					_scum.append([Vector2(from * T, row * T + 2.0), Vector2(x * T, row * T + 2.0)])
+				from = x + 1
 	c.add_child(self)
 
 
@@ -391,6 +404,9 @@ func _tangles(ci: CanvasItem) -> void:
 			n += 1
 		var x0 := cell.x * T
 		var w: float = r[1] * T
+		if w > 2.0 * n * T:
+			_lying(ci, cell, w, n * T)
+			continue
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
 		var many := int(w / 13.0) + (1 if w > T else 2)
@@ -422,6 +438,31 @@ func _tangles(ci: CanvasItem) -> void:
 			j += 1
 
 
+## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
+func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
+	var at := Vector2(cell) * T
+	for i in range(4, -1, -1):                       # 3 thick ones over 2 thin, tapering to their ends
+		var key := Vector2i(cell.x + i * 5, cell.y)
+		var thick: float = [24.0, 19.0, 16.0, 9.0, 7.0][i]
+		var y: float = [11.0, 27.0, 41.0, 33.0, 52.0][i] * deep / 64.0
+		var in0 := 40.0 * rnd(key, 1) * i / 3.0
+		var in1 := 70.0 * rnd(key, 2) * i / 3.0
+		var steps := int(w / 12.0)
+		for half in 2:                                 # each half from its thick middle outward
+			var pts := PackedVector2Array()
+			for k in steps / 2 + 1:
+				var t := 0.5 + (float(k) / steps) * (1.0 if half == 0 else -1.0)
+				pts.append(at + Vector2(lerpf(in0 - 12.0, w + 12.0 - in1, t), y + sin(t * (5.0 + 3.0 * rnd(key, 3)) + rnd(key, 4) * TAU) * (1.5 if i == 0 else 7.0)))
+			strip(ci, pts, thick, thick * (0.75 if i == 0 else 0.4), _wood(0.8 - 0.12 * i), "bark", rnd(key, 5) * 90.0)
+	for i in int(w / 22.0):                          # rootlets that hang out of them
+		var key := Vector2i(cell.x + i, cell.y + 9)
+		var p := at + Vector2(i * 22.0 + 14.0 * rnd(key), deep * 0.6)
+		var pts := PackedVector2Array()
+		for k in 7:
+			pts.append(p + Vector2(sin(k * 1.1 + rnd(key, 1) * TAU + clock * 0.012) * 2.5, k * (4.0 + 5.0 * rnd(key, 2))))
+		strip(ci, pts, 4.0, 1.5, _wood(0.35), "bark", i * 17.0)
+
+
 ## What your hands can hold is warmer and lighter than the wall (the bark picture darkens it).
 func _wood(k: float) -> Color:
 	var c := ramp[4].lerp(ramp[5], k)
@@ -437,6 +478,12 @@ func _draw_over() -> void:
 	for r in cave.props.get_children():
 		if r is V3Props.Root:
 			_hanging(r)
+	for s in _scum:                                 # a pale, crusted line in the rock, and a trace of it behind
+		over.draw_line(s[0], s[1], Color(BONE, 0.10), 2.0)
+		for side in [[s[0], -1.0], [s[1], 1.0]]:
+			for i in 5:
+				var y: float = side[0].y + rnd(Vector2i(int(side[0].x), i)) * 2.0 - 1.0
+				over.draw_line(Vector2(side[0].x + side[1] * (i * 3.0 - 4.0), y), Vector2(side[0].x + side[1] * (i * 3.0 + 0.5), y), Color(BONE, 0.7 - 0.1 * i), 3.0)
 	for c in cave.stubs:
 		var at := _floor(c)
 		if not stamp(over, "stub", at + Vector2(0, 5), c, {}):
@@ -466,8 +513,19 @@ func _hanging(r: V3Props.Root) -> void:
 		var t := (i + 1) / 15.0
 		var a: float = r.angle * (0.75 + 0.25 * t) + sin(clock * 0.02 + t * 2.0) * 0.012 * t
 		pts.append(r.position + Vector2(sin(a), cos(a)) * long * t + Vector2(sin(t * 14.0) * 2.0, 0))
-	strip(over, pts, 11.0, 6.0, _wood(0.6), "bark")
 	var tip := pts[-1]
+	if cave.level.setting("well") == str(int(r.position.x / T)):      # the village well: a rope, and its bucket
+		over.draw_polyline(pts, ramp[1], 6.0)
+		over.draw_polyline(pts, Color("a08a62"), 4.0)
+		for i in int(long / 7.0):
+			var p := pts[0].lerp(tip, (i + 0.5) * 7.0 / long) if absf(r.angle) < 0.02 else pts[mini(15, i * 7 / int(long / 15.0 + 1.0))]
+			over.draw_line(p + Vector2(-2, -1.5), p + Vector2(2, 1.5), ramp[2], 1.0)
+		if not stamp(over, "bucket", tip + Vector2(0, -6), Vector2i(1, 1), {"hang": true, "flip": false, "turn": -r.angle}):
+			over.draw_colored_polygon(PackedVector2Array([tip + Vector2(-15, 6), tip + Vector2(15, 6), tip + Vector2(11, 34), tip + Vector2(-11, 34)]), ramp[3])
+			over.draw_line(tip + Vector2(-15, 12), tip + Vector2(15, 12), ramp[4], 2.0)
+			over.draw_polyline(PackedVector2Array([tip + Vector2(-14, 6), tip, tip + Vector2(14, 6)]), ramp[4], 2.0)
+		return
+	strip(over, pts, 11.0, 6.0, _wood(0.6), "bark")
 	for i in 3:
 		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
 
@@ -500,6 +558,8 @@ func _glints(ci: CanvasItem, alpha: float) -> void:
 func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
 	var at := _floor(cell)
 	var glow := 0.75 + 0.25 * sin(clock * 0.04)
+	for g in 5:
+		ci.draw_circle(at + Vector2(0, -14), 110.0 - g * 14.0, Color(0.78, 0.86, 0.9, 0.014 * glow * alpha))
 	for g in 6:
 		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
 	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):

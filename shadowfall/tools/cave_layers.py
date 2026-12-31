@@ -501,9 +501,15 @@ def back_layer(cave, art, spec, pieces, size):
     out = np.zeros((h, w, 4), dtype=np.float32)
     if spec.get("image") and os.path.exists(os.path.join(polish(cave), "raw", spec["image"] + ".png")):
         img = Image.open(os.path.join(polish(cave), "raw", spec["image"] + ".png")).convert("RGB")
-        k = max(w / img.width, h / img.height)
+        k = spec["w"] / img.width if "view" in spec else max(w / img.width, h / img.height)
         img = img.resize((round(img.width * k) + 1, round(img.height * k) + 1), Image.LANCZOS)
+        if "view" in spec:                                     # its middle shows when you stand there
+            sky = Image.new("RGB", (w, h), tuple(rgb(art.get("sky", "0b0a12"))))
+            sky.paste(img, tuple(round(spec["view"][i] * T * s + VIEW[i] / 2 * (1 - s) - img.size[i] / 2) for i in (0, 1)))
+            img = sky
         x0, y0 = (img.width - w) // 2, (img.height - h) // 2
+        if "ramp" in spec:
+            img = graded(img.convert("RGBA"), {"ramp": spec["ramp"]}, art.get("ramps")).convert("RGB")
         a = np.asarray(img).astype(np.float32)[y0:y0 + h, x0:x0 + w]
         if "tint" in spec:
             a += (np.array(rgb(spec["tint"][0])) - a) * spec["tint"][1]

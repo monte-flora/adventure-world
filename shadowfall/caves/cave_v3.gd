@@ -36,6 +36,7 @@ var filling: Array = []                          # rows still to fill, bottom fi
 var water_t := 0
 var stubs: Array[Vector2i] = []
 var tread := 0
+var packs: Array[Vector2i] = []                  # every pack in reading order: the second says `pack 2:`
 var look: V3Look
 var down_t := 0
 var ahead := 0.0
@@ -126,7 +127,9 @@ func _find_things() -> void:
 				",":
 					marks.append(cell)
 					set_letter(cell, ".")
-	for cell in level.find("*"):                    # the lode in a pool is under water too
+				"T":
+					packs.append(cell)
+	for cell in level.find("*") + level.find("$"):  # what lies in a pool is under water too
 		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
 			water[cell] = true
 
@@ -559,8 +562,11 @@ func _take(cell: Vector2i, ch: String) -> void:
 	if ch == "*" and level.setting("replaces") != "":
 		Game.flags["cave_done:" + level.setting("replaces")] = true      # a save moves between the old cave and this one
 		Game.save()
-	if ch == "T" and level.setting("pack") != "":
-		look.say(level.setting("pack"))
+	if ch == "T":
+		var n := packs.find(cell)
+		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))
+		if words != "":
+			look.say(words)
 
 
 func _strike(cell: Vector2i) -> bool:
