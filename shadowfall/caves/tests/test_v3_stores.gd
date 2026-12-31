@@ -77,10 +77,12 @@ func test_rubble_5_as_rock() -> void:
 
 ## Over the old shaft floor and down the hoist with nothing done: the lode is not to be had that way, and he is not shut in.
 func test_down_the_hoist_first_finds_no_lode_and_a_way_back() -> void:
-	var bot := await _run([], Vector2i(51, 32))
-	check(not bot.beaten, "not that way")
-	var at := bot.here()
-	check(not (at.y >= 48 and at.y <= 60 and at.x < 48), "never in the stores (%s)" % at)
+	var h := await _open()
+	h.position = _cave()._cell_spot(Vector2i(51, 32))
+	await physics_frames(10)
+	var ways := CaveRobot.new(_cave()).v3._reachable()
+	check(ways.has(Vector2i(48, 68)), "the Last Road is open to him")
+	check(not ways.keys().any(func(c): return c.x < 48 and c.y >= 37 and c.y <= 60), "the stores are not")
 
 
 func test_from_the_road_the_last_stone_brings_him_out() -> void:

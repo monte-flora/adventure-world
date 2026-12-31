@@ -39,7 +39,7 @@
    "image": "layers/far_last.webp",
    "scroll": 0.25,
    "clip": [
-    13.4,
+    8.2,
     61,
     50.8,
     69.6
@@ -59,7 +59,7 @@
    "image": "layers/mid_low.webp",
    "scroll": 0.55,
    "clip": [
-    13.4,
+    8.2,
     61,
     49.4,
     69.6
@@ -755,7 +755,11 @@
    "radius": 3.0,
    "color": "d8e4e8",
    "alpha": 0.35,
-   "flicker": 0.05
+   "flicker": 0.05,
+   "of": [
+    36,
+    60
+   ]
   },
   {
    "at": [

@@ -81,6 +81,8 @@ func step() -> void:
 
 
 func wanted() -> String:
+	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
+		return "stuck"                              # not one that has fallen: that did its work
 	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
 		return "chest"
 	if cave.deep(cave.hero):
@@ -93,8 +95,6 @@ func wanted() -> String:
 		return "lantern"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"
-	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
-		return "stuck"                              # not one that has fallen: that did its work
 	if not learned("strike") and cave.rubble.any(func(b): return b.hits == 0 and _near(b.cells, "strike")):
 		return "strike"
 	if not learned("push") and cave.hero.is_on_floor() and cave.boulders.any(func(b): return _beside(b)):

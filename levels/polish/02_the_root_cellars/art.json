@@ -529,7 +529,8 @@
    "grain": 224,
    "light": 0.42,
    "edge": 70,
-   "open": "r"
+   "open": "r",
+   "wrap": true
   },
   {
    "rect": [
@@ -543,7 +544,8 @@
    "grain": 224,
    "light": 0.38,
    "edge": 70,
-   "open": "rb"
+   "open": "rb",
+   "wrap": true
   },
   {
    "rect": [
@@ -555,7 +557,8 @@
    "texture": "tex_fitted",
    "ramp": "stone",
    "grain": 224,
-   "light": 0.42
+   "light": 0.42,
+   "wrap": true
   },
   {
    "rect": [
@@ -569,7 +572,8 @@
    "grain": 224,
    "light": 0.38,
    "edge": 80,
-   "open": "lr"
+   "open": "lr",
+   "wrap": true
   },
   {
    "rect": [
@@ -583,7 +587,8 @@
    "ramp": "stone",
    "grain": 224,
    "edge": 70,
-   "light": 0.38
+   "light": 0.38,
+   "wrap": true
   },
   {
    "rect": [
@@ -597,21 +602,23 @@
    "grain": 224,
    "edge": 70,
    "light": 0.38,
-   "open": "l"
+   "open": "l",
+   "wrap": true
   },
   {
    "rect": [
     21,
     49,
     39,
-    65
+    63
    ],
    "texture": "tex_fitted",
    "ramp": "stone",
    "grain": 224,
    "light": 0.34,
    "edge": 70,
-   "open": "lrb"
+   "open": "lrb",
+   "wrap": true
   }
  ],
  "back": [
