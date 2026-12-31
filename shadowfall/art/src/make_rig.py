@@ -99,8 +99,10 @@ def side_moves(wall):
                        swing=22 - 6 * k) for k in (0, 1)], 8, True)
     m["land"] = ([dict(hip=(-3, -18), lean=34, head=4, near=(-9, 0, 20), far=(7, 0, 0), arm={"hand": (13, -4), "bend": -1}, off=(20, 70), cloak=(-30, -34, -48, -70), swing=20),
                   dict(hip=(-1, -24), lean=18, near=(-7, 0, 0), far=(6, 0, 0), arm=(-10, 30), off=(12, 50), cloak=(-14, -16, -20, -26), swing=-8)], 12, False)
-    m["tuck"] = ([dict(hip=(-6, -27), lean=56, head=-14, near=(-10, -8, 44), far=(7, -10, 4), arm=(-10, 60), off=(20, 95), cloak=(-40, -50, -60, -66), swing=-20),
-                  dict(hip=(-11, -15), lean=78, head=-20, near=(-16, -1, 50), far=(3, -2, 10), arm=(0, 80), off=(20, 95), cloak=(-68, -72, -74, -70), swing=-50, headoff=(-3, 0))], 8, True)
+    # a jump under a low roof: knees up under him, the lower the roof the smaller
+    m["tuck"] = ([dict(hip=(-4, -27), lean=20, head=0, near=(-9, -1, 40), far=(8, -5, 4), arm=(-30, 15), off=(45, 105), cloak=(-22, -34, -44, -50), swing=0),
+                  dict(hip=(-6, -20), lean=34, head=0, near=(-10, 0, 40), far=(7, -3, 4), arm=(-20, 35), off=(35, 95), cloak=(-34, -44, -54, -60), swing=-10),
+                  dict(hip=(-9, -13), lean=54, head=-8, near=(-13, 0, 40), far=(5, -1, 4), arm=(5, 60), off=(25, 85), cloak=(-52, -58, -64, -66), swing=-30, headoff=(-2, 0))], 8, True)
     for gold in (False, True):
         tag = "_sunfang" if gold else ""
         m["attack" + tag] = (swing(CUT, gold), 28, False)

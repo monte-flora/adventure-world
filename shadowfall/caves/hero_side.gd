@@ -262,7 +262,7 @@ func _animate() -> void:
 		var room := _room()
 		if room < STANDS[sheet]:
 			anim = "tuck"
-			frame = 0 if room > 66.0 else 1
+			frame = 0 if room > 73.0 else 1 if room > 60.0 else 2
 			sprite.play(anim)
 	if frame >= 0:
 		sprite.pause()
