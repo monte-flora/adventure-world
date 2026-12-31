@@ -64,8 +64,12 @@ func test_a_bell_of_air_says_so_once_and_the_lost_are_told_again() -> void:
 
 func test_a_pad_is_told_its_own_buttons() -> void:
 	var c := await _open("########\n#.S....#\n########")
-	c.hints.pad = true
+	Controls.pad = true
 	check_eq(c.hints.words("lantern"), "Hold LT to raise your lantern", "the trigger")
+	Controls.sony = true
+	check_eq(c.hints.words("lantern"), "Hold L2 to raise your lantern", "a PlayStation one")
+	Controls.pad = false
+	Controls.sony = false
 
 
 ## The cave ran at 6 frames a second because every step drew everything anew (2026-12-31).

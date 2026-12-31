@@ -45,7 +45,7 @@ func _ready() -> void:
 	_bar = Control.new()
 	_bar.draw.connect(_draw_bar)
 	add_child(_bar)
-	var hint := UiStyle.label("SPACE start / strike   ESC leave", "small", UiStyle.INK4)
+	var hint := Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{jump} start / strike   {pause} leave")
 	hint.position = BOX.position + Vector2(16, BOX.size.y - 20)
 	add_child(hint)
 	refresh()
@@ -75,7 +75,7 @@ func refresh() -> void:
 	elif result == "cooled":
 		_note.text = "A miss. The metal cools; nothing is lost. Try again."
 	else:
-		_note.text = why if why != "" else "Press SPACE to heat the steel."
+		_note.text = why if why != "" else Controls.words("Press {jump} to heat the steel.")
 	_bar.queue_redraw()
 
 

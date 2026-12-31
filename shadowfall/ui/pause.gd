@@ -45,7 +45,7 @@ func _ready() -> void:
 	_content.size = Vector2(BOX.size.x - 48, BOX.size.y - 80)
 	_content.add_theme_constant_override("separation", 4)
 	add_child(_content)
-	_hint = UiStyle.label("Q/E tab   UP/DOWN choose   LEFT/RIGHT change   SPACE ok   ESC back", "small", UiStyle.INK4)
+	_hint = Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{heal}/{tool} tab   {move_up}/{move_down} choose   {move_left}/{move_right} change   {jump} ok   {pause} back")
 	_hint.position = BOX.position + Vector2(16, BOX.size.y - 20)
 	add_child(_hint)
 	_portrait = TextureRect.new()
@@ -300,7 +300,7 @@ func _reset_controls() -> void:
 
 func begin_remap(action: String) -> void:
 	remapping = action
-	rows[cursor].value = "press a key or button... (ESC cancels)"
+	rows[cursor].value = Controls.words("press a key or button... ({pause} cancels)")
 	_draw_rows()
 
 

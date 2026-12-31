@@ -190,7 +190,7 @@ func advance() -> void:
 
 
 func _show_page() -> void:
-	text.text = _bbcode(pages[page])
+	text.text = _bbcode(Controls.words(pages[page]))
 	_shown_chars = 0.0
 	text.visible_characters = 0
 

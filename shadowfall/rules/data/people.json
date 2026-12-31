@@ -193,7 +193,7 @@
      {
       "say": [
        "Strike your foes and your lantern drinks their light: that is Lumen.",
-       "Stand still, hold Q, and it will close a wound. Take a blow while you do it and the light is wasted."
+       "Stand still, hold {heal}, and it will close a wound. Take a blow while you do it and the light is wasted."
       ],
       "next": "menu"
      }

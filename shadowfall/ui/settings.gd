@@ -65,8 +65,10 @@ static func remap_button(action: String, button: JoyButton) -> void:
 	InputMap.action_add_event(action, b)
 
 
-## The key shown in menus for an action ("R", "Space", "Left").
+## The key shown in menus for an action ("R", "Space", "Left"), or the button when you hold a gamepad ("SQUARE").
 static func key_name(action: String) -> String:
+	if Controls.pad:
+		return Controls.key(action)
 	for e in InputMap.action_get_events(action):
 		if e is InputEventKey:
 			return OS.get_keycode_string(e.physical_keycode)

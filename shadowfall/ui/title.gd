@@ -53,7 +53,7 @@ func _ready() -> void:
 		var row := UiStyle.label("", "body", UiStyle.INK6, UiStyle.BODY * 2)
 		_center(row, 340 + i * UiStyle.BODY * 2 + i * 4)
 		_rows.append(row)
-	var hint := UiStyle.label("UP/DOWN choose   SPACE confirm", "small", UiStyle.INK4)
+	var hint := Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{move_up}/{move_down} choose   {jump} confirm")
 	_center(hint, UiStyle.VIEW.y - 24)
 	get_tree().root.size_changed.connect(_draw_menu)     # ALT+ENTER changes the Screen row
 	_draw_menu()
