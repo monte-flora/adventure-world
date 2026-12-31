@@ -233,3 +233,16 @@ func test_old_saves_inside_the_first_chapter() -> void:
 		Quests.catch_up()
 		check(_says("maera").begins_with("You came back"), "step %d with the Stone: she ends it" % n)
 		check_eq([Quests.status("main_home"), Quests.status("main_woods")], ["done", "active"], "on to the Weepingwold")
+
+
+## Straight into a cave (`-- --scene=cave --file=...`), then out: beside its own Mine, not in the village (user, 2026-12-31).
+func test_out_of_a_cave_is_beside_its_mine_however_you_came_in() -> void:
+	for old in NEW:
+		for args: Dictionary in [{"file": NEW[old]}, {"file": old}]:
+			Scenes.goto("cave", args)
+			await physics_frames(2)
+			Scenes.screen.leave()
+			await physics_frames(3)
+			var mine: Vector2i = Scenes.screen.world.cave_of.find_key(old)
+			var at: Vector2i = Scenes.screen.hero.cell()
+			check(Vector2(at - mine).length() < 1.5, "%s: %s, the Mine is at %s" % [args.file, at, mine])

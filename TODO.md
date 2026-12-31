@@ -50,6 +50,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 The sword: a quick, big swipe, not a stab.
   - [x] 2026-12-31 Bigger screen: large window and full screen. Title: only the name. People on the map 30% bigger.
   - [x] 2026-12-31 Water: he floats at the top for ever; DOWN dives and he swims under water; five pale blue dots are his breath.
+  - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
+  - [~] The Taproot lasts 5-7 minutes (it was 2-3): new acts, with diving.
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 

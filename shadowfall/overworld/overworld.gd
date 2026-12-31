@@ -134,6 +134,10 @@ func build(w: WorldMap) -> void:
 			var p: PackedStringArray = at.split(",")
 			at = Vector2i(int(p[0]), int(p[1]))
 		start = _beside(at)
+	elif Scenes.args.has("from_cave"):       # out of a cave the map didn't send him into (-- --scene=cave --file=...)
+		var mine: Variant = _mine_of(str(Scenes.args["from_cave"]))
+		if mine != null:
+			start = _beside(mine)
 	_stand(start)
 	last_cell = hero.cell()
 	_fit_save()
@@ -708,6 +712,14 @@ func _see(dt: float) -> void:
 	if not talking:                           # talk() draws the two over the roofs
 		hero.z_index = 1 if top else 0
 	see.step(hero.position, dt, c if top else Vector2i(-1, -1))
+
+
+## The Mine that leads to this cave file, or null.
+func _mine_of(file: String) -> Variant:
+	for c: Vector2i in world.cave_of:
+		if file in [world.cave_of[c], CaveV3.swap({"file": world.cave_of[c]})["file"]]:
+			return c
+	return null
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).
