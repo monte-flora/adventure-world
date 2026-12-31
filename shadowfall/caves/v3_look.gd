@@ -126,6 +126,8 @@ func step() -> void:
 			_level[w] -= 1.0 / CaveV3.WATER_ROW
 			if _level[w] <= 0.0:
 				_level.erase(w)
+	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
+		return
 	for n in [behind, over, front, rim]:
 		n.queue_redraw()
 
