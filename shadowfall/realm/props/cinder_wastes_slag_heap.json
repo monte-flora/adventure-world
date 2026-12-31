@@ -1,0 +1,22 @@
+{
+ "name": "cinder_wastes_slag_heap",
+ "size": [
+  50,
+  45
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  19,
+  42,
+  19
+ ],
+ "anchor": [
+  25,
+  38
+ ],
+ "base": 38
+}

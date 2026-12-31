@@ -1,23 +1,23 @@
 {
  "name": "shadowgate_portal_arch",
  "size": [
-  224,
-  144
+  176,
+  190
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   112,
-   89,
-   120
+   31,
+   95,
+   100
   ]
  ],
  "foot": [],
  "anchor": [
-  112,
-  144
+  88,
+  181
  ],
- "base": 144
+ "base": 181
 }

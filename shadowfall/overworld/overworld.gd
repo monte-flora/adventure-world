@@ -11,7 +11,7 @@ extends Node2D
 ## (interact) to talk; the talk runs in ui/dialogue_box (music ducked), then may open the shop or forge.
 
 const TILE := LevelFile.TILE
-const MONSTERS_PER_LAND := 3
+const MONSTERS_PER_LAND := 4                 # 3 on the smaller map (30 × 17 screens): about as many per walk
 var world: WorldMap
 var realm := "light"
 var map: TileMapLayer                         # the ground: grass, path, water
@@ -24,6 +24,8 @@ var prop_sprites: Array[Sprite2D] = []        # realm/props/ art from `prop:` li
 var decor := {}                               # painted lands' trees, crags and gates (RealmProps.scatter)
 var entities: Node2D                          # y-sorted: objects, hero, people, monsters
 var dusk: RealmLight                          # CanvasModulate tint + warm PointLight2Ds
+var see: SeeThrough                            # tall props fade while the hero is behind them
+var chest_hint: PanelContainer                # "[G] Open" beside a shut chest (MapChest)
 var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
@@ -35,12 +37,15 @@ var people: Array[Person] = []
 var box: CanvasLayer                          # ui/dialogue_box.tscn
 var talking := false
 var screen: CanvasLayer                       # the shop or forge, while open (ui/)
+const ON_TOP := "HL+TVPC"                    # on these squares he stands in front of the picture (a door, a waystone ...)
 const TALK_REACH := 1.4 * TILE                # px from the hero to a person you face
 var heal := LumenHeal.new()                   # Q, standing still: a Lumen charge becomes a heart
 ## Game feel (docs/teen/gameplay §4): hit-stop freezes hero and monsters for a few frames.
 const STOP_HIT := 3
 const STOP_KILL := 6
 const STOP_HURT := 10
+const ROOM_PER_MONSTER := 70.0                # open squares each one needs: a small island gets fewer
+const APART := 8.0                            # squares between a monster's home and the next one's, a person or the Portal
 const LOOK_AHEAD := 0.12                      # s of the hero's speed the camera leads by
 const LOOK_MAX := 40.0                        # px
 var stop := 0                                 # hit-stop frames left
@@ -100,26 +105,31 @@ func build(w: WorldMap) -> void:
 	add_child(entities)
 	prop_sprites = RealmProps.build(w, entities, canopy)
 	decor = RealmProps.scatter(w, entities)
+	MapChest.refresh(self)
 	painted.apply(prop_sprites + decor.sprites, decor.gates, objects)
+	see = SeeThrough.new(prop_sprites + decor.sprites)
 	Game.changed.connect(_on_game_changed)
 	tiles.refresh(objects, waystone_lit)
 	hero = HeroTop.new()
 	hero.world = w
 	hero.hurt.connect(_on_hurt)
 	hero.swung.connect(_on_swing)
-	var start: Vector2i = w.home
+	respawn = _beside(w.home) if w.at(w.home) == "P" else w.home      # the dark land's home is its Portal
+	var start := respawn
 	if Scenes.args.has("at"):
 		var at = Scenes.args["at"]
 		if at is String:                    # play-testing: -- --scene=overworld --at=col,row
 			var p: PackedStringArray = at.split(",")
 			at = Vector2i(int(p[0]), int(p[1]))
 		start = _beside(at)
-	hero.place(start)
+	_stand(start)
 	last_cell = hero.cell()
-	respawn = w.home
+	_fit_save()
 	entities.add_child(hero)
 	_spawn_monsters()
 	_spawn_people()
+	if not Scenes.args.has("at"):
+		_face_someone()
 	add_child(canopy)
 	cam = Camera2D.new()
 	cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
@@ -163,6 +173,8 @@ func build(w: WorldMap) -> void:
 	ui.add_child(banner)
 	hurt_edge = _hurt_edge()
 	ui.add_child(hurt_edge)
+	chest_hint = MapChest.make_hint()
+	ui.add_child(chest_hint)
 	add_child(ui)
 	box = preload("res://ui/dialogue_box.tscn").instantiate()
 	add_child(box)
@@ -173,6 +185,8 @@ func _physics_process(_dt: float) -> void:
 	if hero == null:
 		return
 	cam.offset = shake.step(_dt)
+	_see(_dt)
+	MapChest.show_hint(self, chest_hint)
 	if stop > 0:
 		stop -= 1
 		if stop == 0 and not talking:
@@ -190,6 +204,7 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	if c == lost_light_cell():
 		Vitals.recover_lost_light()
 	var id := world.land(c)
+	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
 		show_banner(world.land_name(id))
@@ -244,7 +259,7 @@ func travel_from(c: Vector2i) -> bool:
 		return false
 	lit.sort()
 	var to := lit[(lit.find(c) + 1) % lit.size()]
-	hero.place(to)
+	_stand(to)
 	last_cell = to
 	respawn = to
 	cam.position = hero.position
@@ -259,6 +274,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if p != null:
 		get_viewport().set_input_as_handled()
 		talk(p)
+	elif MapChest.open_near(self):
+		get_viewport().set_input_as_handled()
 	elif world.at(hero.cell()) == "L":
 		travel_from(hero.cell())
 
@@ -340,6 +357,29 @@ func _show_people() -> void:
 		p.visible = Conversation.visible(p.id)
 
 
+## A save from the smaller map (30 × 17 screens) holds squares of that map. A lit waystone that is
+## no longer on a waystone lights the nearest one to where it went; a Lost Light on a square you can
+## no longer stand on waits at the nearest waystone (or home).
+func _fit_save() -> void:
+	var lead := "waystone_%s_" % realm
+	for key: String in Game.flags.keys():
+		var xy := key.trim_prefix(lead).split("_")
+		if not key.begins_with(lead) or xy.size() != 2:
+			continue
+		var c := Vector2i(int(xy[0]), int(xy[1]))
+		if world.at(c) != "L":
+			Game.flags.erase(key)
+			if not world.waystones.is_empty():
+				var to := world.nearest_waystone(WorldMap.moved(c))
+				Game.flags["waystone_%s_%d_%d" % [realm, to.x, to.y]] = true
+	var ll := lost_light_cell()
+	if ll.x >= 0 and not world.walkable(ll):
+		var to := world.nearest_waystone(WorldMap.moved(ll))
+		var where: Dictionary = Game.flags["lost_light"]["where"]
+		where["x"] = to.x
+		where["y"] = to.y
+
+
 ## Where this realm's Lost Light waits, or (-1, -1).
 func lost_light_cell() -> Vector2i:
 	var w: Dictionary = Vitals.lost_light().get("where", {})
@@ -357,7 +397,7 @@ func _on_hurt(hearts_left: int) -> void:
 	if hearts_left <= 0:                      # no lives: the gold stays as a Lost Light; wake at the last lantern
 		var c := hero.cell()
 		Vitals.die({"scene": "overworld", "realm": realm, "x": c.x, "y": c.y})
-		hero.place(respawn)
+		_stand(respawn)
 		hero.iframes = HeroTop.HURT_IFRAMES
 		last_cell = respawn
 		Game.changed.emit()
@@ -437,19 +477,54 @@ func _spawn_monsters() -> void:
 	spots.sort()
 	for p in spots:
 		var ch: String = world.cells[p]
-		if ch in "GF" and (p - world.home).length() > 8.0:
+		if ch in "GFB" and world.walkable(p) and (p - world.home).length() > 8.0:    # B: the Mirefen is all bog
 			by_land.get_or_add(world.land(p), []).append(p)
+	var born: Array[Vector2i] = [world._first("P")]
+	for d in RulesData.get_file("people").get("people", []) if realm == "light" else []:
+		born.append(person_cell(d))
 	var lands := by_land.keys()
 	lands.sort()
 	for id in lands:
 		var pool: Array = by_land[id]
-		for i in mini(MONSTERS_PER_LAND, pool.size()):
+		for i in mini(MONSTERS_PER_LAND, ceili(pool.size() / ROOM_PER_MONSTER)):
 			var kind := MapMonster.kind_for("umbral_reach" if realm == "nightfall" else id, i)
 			var m := MapMonster.new()
-			m.setup(world, hero, kind, pool[rng.randi_range(0, pool.size() - 1)], rng.randi())
+			var at: Vector2i = pool[rng.randi_range(0, pool.size() - 1)]
+			for tries in 40:                  # apart from each other, and not on top of the Portal or a person
+				if born.all(func(q): return (at - q).length() >= APART):
+					break
+				at = pool[rng.randi_range(0, pool.size() - 1)]
+			born.append(at)
+			m.setup(world, hero, kind, at, rng.randi())
 			m.died.connect(func(dead): monsters.erase(dead))
 			monsters.append(m)
 			entities.add_child(m)
+
+
+## Puts the hero on square c; on a waystone at its foot, in front of the stone.
+func _stand(c: Vector2i) -> void:
+	hero.place(c)
+	var foot := hero.position + Vector2(0, TILE / 2.0 - 2.0)
+	if world.at(c) == "L" and hero._fits(foot):
+		hero.position = foot
+
+
+## A new game: he looks at the person nearest to him (Maera, in the square).
+func _face_someone() -> void:
+	var best := 6.0 * TILE
+	for p in people:
+		var d := p.position - hero.position
+		if p.visible and d.length() < best:
+			best = d.length()
+			hero.facing = Vector2(signf(d.x), 0) if absf(d.x) >= absf(d.y) else Vector2(0, signf(d.y))
+
+
+## Tall props fade while he is behind them; at a door or on a waystone he is drawn in front of it instead.
+func _see(dt: float) -> void:
+	var c := hero.cell()
+	var top := world.at(c) in ON_TOP
+	hero.z_index = 1 if top else 0
+	see.step(hero.position, dt, c if top else Vector2i(-1, -1))
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).
@@ -504,6 +579,7 @@ func _waystone_glows() -> void:
 func _on_game_changed() -> void:
 	_waystone_glows()
 	tiles.refresh(objects, waystone_lit)
+	MapChest.refresh(self)
 	RealmProps.refresh_gates(world, decor.get("gates", {}))
 	_show_people()
 	gates_layer.queue_redraw()

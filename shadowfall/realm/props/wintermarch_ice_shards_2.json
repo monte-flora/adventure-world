@@ -1,0 +1,17 @@
+{
+ "name": "wintermarch_ice_shards_2",
+ "size": [
+  24,
+  26
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  12,
+  26
+ ],
+ "base": 26
+}

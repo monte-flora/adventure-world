@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_cairn",
+ "size": [
+  34,
+  36
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  15,
+  28,
+  16
+ ],
+ "anchor": [
+  17,
+  31
+ ],
+ "base": 31
+}

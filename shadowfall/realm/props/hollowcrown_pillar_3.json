@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_pillar_3",
+ "size": [
+  50,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  13,
+  42,
+  12
+ ],
+ "anchor": [
+  25,
+  25
+ ],
+ "base": 25
+}

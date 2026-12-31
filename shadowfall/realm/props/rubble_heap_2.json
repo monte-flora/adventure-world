@@ -1,0 +1,22 @@
+{
+ "name": "rubble_heap_2",
+ "size": [
+  48,
+  41
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  17,
+  40,
+  17
+ ],
+ "anchor": [
+  24,
+  34
+ ],
+ "base": 34
+}

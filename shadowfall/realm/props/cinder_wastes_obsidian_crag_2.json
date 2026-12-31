@@ -1,0 +1,22 @@
+{
+ "name": "cinder_wastes_obsidian_crag_2",
+ "size": [
+  54,
+  64
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  28,
+  46,
+  28
+ ],
+ "anchor": [
+  27,
+  56
+ ],
+ "base": 56
+}

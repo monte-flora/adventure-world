@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_wind_pine_2",
+ "size": [
+  70,
+  89
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  27,
+  71,
+  15,
+  12
+ ],
+ "anchor": [
+  35,
+  83
+ ],
+ "base": 83
+}

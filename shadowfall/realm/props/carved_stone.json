@@ -1,0 +1,22 @@
+{
+ "name": "carved_stone",
+ "size": [
+  34,
+  39
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  17,
+  28,
+  17
+ ],
+ "anchor": [
+  17,
+  34
+ ],
+ "base": 34
+}

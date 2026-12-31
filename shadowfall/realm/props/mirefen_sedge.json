@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_sedge",
+ "size": [
+  36,
+  36
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  18,
+  36
+ ],
+ "base": 36
+}

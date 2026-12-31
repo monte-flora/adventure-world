@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_steam_vent",
+ "size": [
+  34,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  30
+ ],
+ "base": 30
+}

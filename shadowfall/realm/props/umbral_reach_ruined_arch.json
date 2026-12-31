@@ -1,23 +1,28 @@
 {
  "name": "umbral_reach_ruined_arch",
  "size": [
-  128,
-  84
+  104,
+  125
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   64,
-   50,
-   70
+   48,
+   15,
+   50
   ]
  ],
- "foot": [],
- "anchor": [
-  64,
-  84
+ "foot": [
+  8,
+  58,
+  88,
+  58
  ],
- "base": 84
+ "anchor": [
+  52,
+  116
+ ],
+ "base": 116
 }

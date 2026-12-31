@@ -1,0 +1,17 @@
+{
+ "name": "old_tool",
+ "size": [
+  32,
+  38
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  16,
+  38
+ ],
+ "base": 38
+}

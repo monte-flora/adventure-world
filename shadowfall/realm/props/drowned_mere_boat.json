@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_boat",
+ "size": [
+  76,
+  59
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  38,
+  59
+ ],
+ "base": 59
+}

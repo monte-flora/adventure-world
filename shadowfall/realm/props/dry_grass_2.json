@@ -1,0 +1,17 @@
+{
+ "name": "dry_grass_2",
+ "size": [
+  16,
+  16
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  8,
+  16
+ ],
+ "base": 16
+}

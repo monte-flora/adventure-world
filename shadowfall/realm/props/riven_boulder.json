@@ -1,17 +1,22 @@
 {
  "name": "riven_boulder",
  "size": [
-  44,
-  48
+  46,
+  52
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  22,
-  48
+ "foot": [
+  4,
+  23,
+  38,
+  22
  ],
- "base": 48
+ "anchor": [
+  23,
+  45
+ ],
+ "base": 45
 }

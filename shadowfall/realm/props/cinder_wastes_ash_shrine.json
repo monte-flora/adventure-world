@@ -1,28 +1,28 @@
 {
  "name": "cinder_wastes_ash_shrine",
  "size": [
-  31,
-  88
+  36,
+  65
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   16,
-   62,
-   80
+   17,
+   11,
+   56
   ]
  ],
  "foot": [
-  5,
-  76,
-  22,
-  12
+  3,
+  30,
+  30,
+  30
  ],
  "anchor": [
-  16,
-  88
+  18,
+  60
  ],
- "base": 88
+ "base": 60
 }

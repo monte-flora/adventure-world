@@ -1,17 +1,22 @@
 {
  "name": "ivy_cliff",
  "size": [
-  34,
-  60
+  44,
+  61
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  17,
-  60
+ "foot": [
+  4,
+  27,
+  36,
+  28
  ],
- "base": 60
+ "anchor": [
+  22,
+  55
+ ],
+ "base": 55
 }

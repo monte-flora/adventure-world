@@ -1,0 +1,22 @@
+{
+ "name": "pine_2",
+ "size": [
+  54,
+  84
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  21,
+  67,
+  12,
+  12
+ ],
+ "anchor": [
+  27,
+  79
+ ],
+ "base": 79
+}

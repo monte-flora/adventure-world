@@ -1,38 +1,28 @@
 {
  "name": "cinder_wastes_forge_temple",
  "size": [
-  160,
-  144
+  168,
+  186
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   48,
-   101,
-   70
-  ],
-  [
-   112,
-   101,
-   70
-  ],
-  [
-   80,
-   58,
-   60
+   83,
+   154,
+   90
   ]
  ],
  "foot": [
-  6,
-  79,
-  147,
-  65
+  8,
+  103,
+  152,
+  74
  ],
  "anchor": [
-  79,
-  144
+  84,
+  177
  ],
- "base": 144
+ "base": 177
 }
