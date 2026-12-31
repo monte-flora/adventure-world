@@ -69,8 +69,10 @@ func test_roots_as_rock_stop_at_the_tunnel() -> void:
 	_stops("roots made rock", await _run(_without("r", "#")), 9, 30, 0, 18)
 
 
-func test_no_first_stalactite_stops_in_the_chamber() -> void:
-	_stops("no first stalactite", await _run(_square([Vector2i(36, 3)], ".")), 31, 43, 0, 18)
+## The great root comes down far enough to jump for: nobody has to find the loose stone first (user, 2026-12-31).
+func test_the_great_root_needs_no_stone_to_stand_on() -> void:
+	var bot := await _run(_square([Vector2i(36, 3)], "."))
+	check(bot.beaten, "no first stalactite: still beaten\n" + _log(bot))
 
 
 func test_dam_as_rock_stops_at_the_well_hollow() -> void:

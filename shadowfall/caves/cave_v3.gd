@@ -47,6 +47,7 @@ var roosts: Array = []
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var look: V3Look
+var hints: V3Hints
 var down_t := 0
 var ahead := 0.0
 
@@ -115,6 +116,8 @@ func build(lf: LevelFile, from_file := "") -> void:
 	_find_things()
 	look = V3Look.new()
 	look.setup(self)
+	hints = V3Hints.new(self)
+	add_child(hints)
 	if guardian:
 		add_child(guardian)
 		move_child(guardian, hero.get_index())
@@ -776,6 +779,7 @@ func _physics_process(dt: float) -> void:
 		r *= 0.55 + 0.15 * sin(clock * 0.9)              # the lantern gutters: get out
 	light.lantern.radius = r
 	_look_about()
+	hints.step()
 	if look:
 		look.step()
 

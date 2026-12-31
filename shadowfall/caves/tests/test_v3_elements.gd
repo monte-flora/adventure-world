@@ -145,14 +145,14 @@ func test_a_falling_stone_kills_a_zombie_and_wakes_its_neighbour() -> void:
 	check_eq(_l(7, 4), "q", "the crash (5 squares) shook the next one loose")
 
 
-func test_root_tangle_climbs_any_shape_at_3_and_a_half() -> void:
+func test_root_tangle_climbs_any_shape_at_5() -> void:
 	var h := await _open("#........#\n#........#\n#..HHH...#\n#..HHH...#\n#....H...#\n#....H...#\n#.S..H...#\n##########")
 	_put(h, 5, 6)
 	h.iy = -1.0
-	await physics_frames(20)
+	await physics_frames(10)
 	var y := h.position.y
 	await physics_frames(30)
-	check(absf((y - h.position.y) / T - 1.75) < 0.1, "3.5 squares a second (%.2f)" % ((y - h.position.y) / T))
+	check(absf((y - h.position.y) / T - 2.5) < 0.1, "5 squares a second (%.2f in half of one)" % ((y - h.position.y) / T))
 	h.iy = 0.0
 	h.ix = -1.0
 	await physics_frames(60)

@@ -104,7 +104,7 @@ func test_down_lets_go_of_the_lip() -> void:
 
 
 func test_a_long_fall_lands_heavily_without_a_wound() -> void:
-	var h := await _open(HEAD + "########\n#..S...#\n" + "#......#\n".repeat(7) + "########")
+	var h := await _open(HEAD + "########\n#..S...#\n" + "#......#\n".repeat(9) + "########")
 	var hearts: int = Game.hearts
 	h.ix = 1.0
 	for i in 120:

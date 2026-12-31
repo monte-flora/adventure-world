@@ -1,0 +1,63 @@
+extends TestCase
+## What a new player is told in a `format: 3` cave (v3_hints.gd), and that the drawing keeps up (v3_look.gd).
+
+const HEAD := "format: 3\nkit: earth\n"
+
+
+func _open(text: String) -> CaveV3:
+	for k in Game.flags.keys():
+		if str(k).begins_with("learned:"):
+			Game.flags.erase(k)
+	Scenes.goto("cave", {"text": HEAD + text})
+	await physics_frames(20)
+	Scenes.screen.hero.set_meta("test", true)
+	return Scenes.screen
+
+
+func test_pale_roots_say_hold_e_until_you_have_done_it() -> void:
+	var c := await _open("################\n#.S..........r.#\n#............r.#\n################")
+	await physics_frames(30)
+	check(not c.hints.label.visible, "nothing to say far from them")
+	c.hero.position = c._cell_spot(Vector2i(10, 2))
+	await physics_frames(30)
+	check(c.hints.label.visible and c.hints.label.text == "Hold E to raise your lantern", "beside them (%s)" % c.hints.label.text)
+	c.hero.tool_held = true
+	await physics_frames(60)
+	check_eq(c.letter(Vector2i(13, 2)), ".", "they open")
+	check(V3Hints.learned("lantern") and not c.hints.label.visible, "learned, and gone")
+
+
+func test_a_root_says_up_until_you_climb() -> void:
+	var c := await _open("########\n#....H.#\n#....H.#\n#....H.#\n#.S..H.#\n########")
+	c.hero.position = c._cell_spot(Vector2i(4, 4))
+	await physics_frames(30)
+	check_eq(c.hints.label.text, "UP to climb", "beside a root")
+	c.hero.position = c._cell_spot(Vector2i(5, 4))
+	c.hero.iy = -1.0
+	await physics_frames(5)
+	check(V3Hints.learned("climb") and c.hints.now != "climb", "and not once you have")
+
+
+func test_a_pad_is_told_its_own_buttons() -> void:
+	var c := await _open("########\n#.S....#\n########")
+	c.hints.pad = true
+	check_eq(c.hints.words("lantern"), "Hold LT to raise your lantern", "the trigger")
+
+
+## The cave ran at 6 frames a second because every step drew everything anew (2026-12-31).
+func test_it_draws_once_a_frame_and_only_what_is_seen() -> void:
+	Scenes.goto("cave", {"file": "v3/01_the_taproot.txt", "foes": false})
+	await physics_frames(5)
+	var look: V3Look = Scenes.screen.look
+	var n := [0, 0]
+	look.over.draw.connect(func(): n[0] += 1)
+	look.still_over.draw.connect(func(): n[1] += 1)
+	for i in 8:                                      # eight steps in one frame: a slow computer catching up
+		look.clock = 29
+		look.step()
+	check_eq(n[0], 0, "a step only marks it")
+	for i in 3:
+		await get_tree().process_frame
+	check(n[0] <= 3, "then at most one drawing a frame (%d)" % n[0])
+	check_eq(n[1], 0, "the roots that never move are not drawn again")
+	check(look.view.size.x > 0.0 and not look.seen(look.view.end + Vector2(400, 0)), "what is off the screen is left out")

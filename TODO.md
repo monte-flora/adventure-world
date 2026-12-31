@@ -42,6 +42,13 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] 5. Shadowfall: visions, the brother, the Last Forge.
   - [~] Hrefna offers the side quest "Wolves of the Pass" once her chapter is done (asked 2026-12-30).
   - [ ] 6. The seven guardians (after the new caves' slice).
+- [~] Play notes on the joined build (user, 2026-12-31):
+  - [x] 2026-12-31 The first cave is slow: it drew everything 60 times a second, seen or not (162 ms a frame, now 4).
+  - [x] 2026-12-31 The cave feels clunky: quicker start, stop, air steering, climb and pull-up; only long falls crouch.
+  - [x] 2026-12-31 The first big root is too high: it hangs within a jump of the floor.
+  - [x] 2026-12-31 What to do next is unclear: the first root, pale roots and dam say their key.
+  - [~] The sword: a quick, big swipe, not a stab.
+  - [~] Bigger screen: large window and full screen. Title: only the name. People on the map 30% bigger.
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 

@@ -65,16 +65,16 @@ const FEEL_2 := {
 	"mantle": 0, "land_from": INF, "land_far": INF, "land_frames": 0, "land_far_frames": 0,
 }
 const FEEL_3 := {
-	"run": 6.5 * T, "run_frames": 8, "stop_frames": 6, "air": 0.6, "ice": 0.25,
+	"run": 6.5 * T, "run_frames": 5, "stop_frames": 4, "air": 0.8, "ice": 0.25,
 	"gravity": 2.0 * 2.8 * T / (0.35 * 0.35),      # jump: 2.8 tiles in 0.35 s, measured 2.69 (see test_v3_feel.gd)
 	"jump": 2.0 * 2.8 * T / 0.35, "fall": 1.8, "apex": 0.7, "max_fall": 22.0 * T,
 	"double_jump": 2.0, "dash": 26.0 * T, "dash_frames": 10, "dash_cooldown": 21,
 	"wall_slide": 2.0 * T, "wall_out": 8.0 * T, "wall_up": 14.0 * T, "wall_climb": 2.5 * T,
 	"pogo": 14.5 * T, "startup": 3, "active": 5, "recovery": 9,
-	"climb_up": 3.5 * T, "climb_down": 4.5 * T, "climb_side": 2.5 * T,
-	"mantle": 24,                                  # frames to pull up onto a lip from a full hang (0: can't)
-	"land_from": 5.0, "land_far": 9.0,             # a fall of this many tiles is a heavy landing...
-	"land_frames": 8, "land_far_frames": 14,       # ...and you crouch this long (a buffered jump still fires)
+	"climb_up": 5.0 * T, "climb_down": 6.0 * T, "climb_side": 3.2 * T,
+	"mantle": 18,                                  # frames to pull up onto a lip from a full hang (0: can't)
+	"land_from": 7.0, "land_far": 11.0,            # a fall of this many tiles is a heavy landing...
+	"land_frames": 5, "land_far_frames": 10,       # ...and you crouch this long (a buffered jump still fires)
 }
 const LIP_LOW := 16.0                            # grab a lip this far over your feet...
 const LIP_HIGH := 36.0                           # ...to this far, once you rise no faster than MANTLE_RISE...

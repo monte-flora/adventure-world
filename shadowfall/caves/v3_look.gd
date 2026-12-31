@@ -24,6 +24,14 @@ var behind := Node2D.new()
 var over := Node2D.new()
 var front := Node2D.new()
 var rim := Node2D.new()
+var still_behind := Node2D.new()                  # the parts that never move (tangles, shards), drawn once and kept
+var still_over := Node2D.new()
+var view := Rect2()                              # what the camera sees: nothing else is drawn
+var _stale := true                               # a step has passed since the last drawing
+var _runs := {}                                  # letter -> its runs, until the grid changes
+var _runs_of := PackedStringArray()                       # the grid they were read from
+var _still_of: Array = []                        # the runs the still parts were drawn from
+var _lies := {true: [], false: []}               # the lying roots, hung ones and others: [square, width, depth]
 var painted := false                             # CaveLayers shows the rock
 var clock := 0
 var _tex := {}                                   # name -> [textures]
@@ -51,6 +59,11 @@ func setup(c) -> void:
 	over.draw.connect(_draw_over)
 	front.draw.connect(_draw_front)
 	rim.draw.connect(_draw_rim)
+	for s in [[still_behind, behind, _draw_still_behind], [still_over, over, _draw_still_over]]:
+		s[0].show_behind_parent = true
+		s[0].use_parent_material = true
+		s[0].draw.connect(s[2])
+		s[1].add_child(s[0])
 	if painted and layers._rock:
 		layers.back.add_child(behind)
 		layers.back.move_child(behind, layers._rock.get_index())
@@ -129,8 +142,32 @@ func step() -> void:
 				_level.erase(w)
 	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
 		return
+	_stale = true
+
+
+## Drawn once a frame that is shown, however many steps it took: drawing in every step makes a slow computer fall
+## further and further behind.
+func _process(_dt: float) -> void:
+	if not _stale:
+		return
+	_stale = false
+	view = behind.get_viewport().get_canvas_transform().affine_inverse() * behind.get_viewport_rect()
 	for n in [behind, over, front, rim]:
 		n.queue_redraw()
+	var now := [runs("H"), runs("^")]
+	if now != _still_of:
+		_still_of = now
+		still_behind.queue_redraw()
+		still_over.queue_redraw()
+
+
+## Is any of this on the screen? `far`: how far it reaches from its point.
+func seen(at: Vector2, far := 100.0) -> bool:
+	return view.grow(far).has_point(at)
+
+
+func seen_run(r: Array, far := 100.0) -> bool:
+	return view.grow(far).intersects(Rect2(Vector2(r[0]) * T, Vector2(r[1] * T, T)))
 
 
 # ---------------------------------------------------------------- pictures
@@ -205,6 +242,11 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 
 
 func runs(ch: String) -> Array:                   # each run of a letter along a row: [first, length]
+	if _runs_of != cave.grid:
+		_runs_of = cave.grid.duplicate()
+		_runs.clear()
+	if _runs.has(ch):
+		return _runs[ch]
 	var out := []
 	for r in cave.grid.size():
 		var c := 0
@@ -215,38 +257,55 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 			if n > 0:
 				out.append([Vector2i(c, r), n])
 			c += maxi(1, n)
+	_runs[ch] = out
 	return out
 
 
 # ---------------------------------------------------------------- behind the rock's edge
 
+func _draw_still_behind() -> void:
+	_shards(still_behind, Color.WHITE)
+	_tangles(still_behind, true)
+
+
+func _draw_still_over() -> void:                    # over the taproot's picture: you climb the root itself
+	_tangles(still_over, false)
+
+
 func _draw_behind() -> void:
 	if not painted:
 		behind.draw_rect(Rect2(-800, -800, cave.level.width * T + 1600, cave.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35))
 	for n in cave.niches:
-		_niche(n)
+		if seen(_floor(n)):
+			_niche(n)
 	for r in runs("u"):
+		if not seen_run(r):
+			continue
 		var at := _floor(r[0])
 		if not stamp(behind, "seep", at + Vector2(0, 6), r[0], {"flip": false}):
 			_blob(behind, at + Vector2(0, -8), Vector2(18, 14), ramp[2])
 			behind.draw_line(at + Vector2(0, -30), at + Vector2(0, -6), Color("5e7a78"), 2.0)
 	for d in cave.dams:
-		_dam(d)
-	_shards(behind, Color.WHITE)
+		if seen(_floor(d.cells[0]), 260.0):
+			_dam(d)
 	for b in cave.brackets:
-		_bracket(b)
+		if seen(b.position):
+			_bracket(b)
 	_weights()
-	_tangles(behind)
+	_rootlets(behind, true)
 	for i in cave.roots.size():
+		if not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
+			continue
 		if V3Light.is_floor(cave.roots[i].cells):
 			V3Light.draw_root_floor(self, cave.roots[i])
 		else:
 			_pale(cave.roots[i], _curls[i])
 	for b in cave.roosts:
-		if b.state != V3Light.Roost.FLY:
+		if b.state != V3Light.Roost.FLY and seen(b.at(), 200.0):
 			V3Light.draw_roost(self, behind, b, 1.0)
 	for s in cave.stones:
-		_stone(behind, s, Color.WHITE)
+		if seen(s.position, 260.0):
+			_stone(behind, s, Color.WHITE)
 	_water(behind, 0.62, false)
 
 
@@ -326,9 +385,11 @@ func _strands(cells: Array) -> Array:
 
 
 func _pale(r: Dictionary, strands: Array) -> void:
+	var from: float = absf(cave.hero.position.x - (r.cells[0].x + 1) * T) + absf(cave.hero.position.y - cave.cell_rect(r.cells[-1]).position.y) * 0.5
+	var shy := 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))      # they shrink from the lantern at your belt: more light would open them
 	for s in strands:
-		var k := smoothstep(s.late, s.late + 0.75, r.open)          # each lets go in its own time
-		var tremble: float = sin(clock * 0.9 + s.phase) * 1.5 if r.open > 0.0 and r.open < 1.0 else 0.0
+		var k := maxf(shy * (0.4 + s.shade), smoothstep(s.late, s.late + 0.75, r.open))          # each lets go in its own time
+		var tremble: float = sin(clock * 0.9 + s.phase) * 1.5 if (r.open > 0.0 and r.open < 1.0) or shy > 0.05 else 0.0
 		var length: float = lerpf(s.len, s.len * 0.2, k)
 		var pts := PackedVector2Array()
 		var n := 16
@@ -368,6 +429,8 @@ func _stone(ci: CanvasItem, s: V3Props.Stone, tint: Color) -> void:
 ## What gives under weight, behind the rock's edge: planks, thin floors, and rubble in a gap.
 func _weights() -> void:
 	for p in cave.planks:
+		if not seen(p.position):
+			continue
 		var k: float = float(p.creak) / p.life
 		var at: Vector2 = p.position + Vector2(T / 2.0, k * 4.0 - 3.0) + Vector2(sin(clock * 2.3) * k * 1.5, 0)
 		var turn: float = (rnd(p.cell, 1) - 0.5) * 0.05 + (0.09 * k if rnd(p.cell, 2) > 0.5 else -0.09 * k)
@@ -385,6 +448,8 @@ func _weights() -> void:
 				var q := fposmod(clock * 0.05 + i / 5.0, 1.0)
 				behind.draw_rect(Rect2(at + Vector2((rnd(p.cell, i) - 0.5) * 26.0, 12.0 + q * 40.0), Vector2(2, 2)), Color(ramp[5], 0.7 * (1.0 - q)))
 	for r in runs("t"):
+		if not seen_run(r):
+			continue
 		var a := Vector2(r[0]) * T
 		var w: float = r[1] * T
 		var drawn := true
@@ -403,7 +468,7 @@ func _weights() -> void:
 			behind.draw_rect(Rect2(x - 6 + 6 * i, a.y + 14 + q * q * 60.0, 1.5, 2.5), Color(ramp[5], 0.5 * (1.0 - q)))
 	for b in cave.rubble:
 		for c in b.cells:
-			if cave.letter(c) != "B":
+			if cave.letter(c) != "B" or not seen(_floor(c)):
 				continue
 			var at: Vector2 = _floor(c) + Vector2((rnd(c, 1) - 0.5) * 6.0 + b.hits * 3.0, 5.0)
 			if not stamp(behind, "rubble", at, c, {"turn": (rnd(c, 2) - 0.5) * 0.4 * (1 + b.hits)}):
@@ -495,24 +560,26 @@ func _flame(ci: CanvasItem, at: Vector2) -> void:
 
 
 ## Root tangles (H): roots that run down through every square of the patch, cross, and knot together.
-func _tangles(ci: CanvasItem) -> void:
-	var seen := {}
+func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
+	_lies[hung_ones] = []
+	var done := {}
 	for r in runs("H"):
-		if seen.has(r[0]):
+		if done.has(r[0]):
 			continue
 		var cell: Vector2i = r[0]
 		var n := 0
 		while cave.letter(cell + Vector2i(0, n)) == "H":
 			for x in r[1]:
-				seen[cell + Vector2i(x, n)] = true
+				done[cell + Vector2i(x, n)] = true
 			n += 1
 		var x0 := cell.x * T
 		var w: float = r[1] * T
 		var hung: bool = w > 2.0 * n * T and cave.solid(cave.letter(cell + Vector2i.UP))   # it comes out of the rock above: drawn behind its edge
-		if (ci == behind) != hung:
+		if hung_ones != hung:
 			continue
 		if w > 2.0 * n * T:
 			_lying(ci, cell, w, n * T)
+			_lies[hung_ones].append([cell, w, n * T])
 			continue
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
@@ -563,13 +630,24 @@ func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
 			var wave := sin(t * 11.0 + rnd(key, 3) * TAU) * (2.0 if i < 2 else 6.0) + sin(t * 27.0 + i) * 1.2
 			pts.append(at + Vector2(lerpf(from, to, t), top + half + maxf(wave, -1.0 if i < 2 else -6.0) + 10.0 * smoothstep(0.93, 1.0, t) - (70.0 * (1.0 - smoothstep(0.0, 0.16, t)) if under else 0.0)))
 		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0)
-	for i in int(w / 22.0):                          # rootlets that hang out of them
-		var key := Vector2i(cell.x + i, cell.y + 9)
-		var p := at + Vector2(i * 22.0 + 14.0 * rnd(key), deep * (0.15 if under else 0.6))
-		var pts := PackedVector2Array()
-		for k in 7:
-			pts.append(p + Vector2(sin(k * 1.1 + rnd(key, 1) * TAU + clock * 0.012) * 2.5, k * (4.0 + 5.0 * rnd(key, 2))))
-		strip(ci, pts, 4.0, 1.5, _wood(0.35), "bark", i * 17.0)
+
+
+## Rootlets that hang out of the lying roots, and stir.
+func _rootlets(ci: CanvasItem, hung_ones: bool) -> void:
+	for l in _lies[hung_ones]:
+		var cell: Vector2i = l[0]
+		var at := Vector2(cell) * T
+		var deep: float = l[2]
+		var under: bool = cave.solid(cave.letter(cell + Vector2i.UP))
+		for i in int(l[1] / 22.0):
+			var key := Vector2i(cell.x + i, cell.y + 9)
+			var p := at + Vector2(i * 22.0 + 14.0 * rnd(key), deep * (0.15 if under else 0.6))
+			if not seen(p):
+				continue
+			var pts := PackedVector2Array()
+			for k in 7:
+				pts.append(p + Vector2(sin(k * 1.1 + rnd(key, 1) * TAU + clock * 0.012) * 2.5, k * (4.0 + 5.0 * rnd(key, 2))))
+			strip(ci, pts, 4.0, 1.5, _wood(0.35), "bark", i * 17.0)
 
 
 ## What your hands can hold is warmer and lighter than the wall (the bark picture darkens it).
@@ -583,11 +661,13 @@ func _wood(k: float) -> Color:
 func _draw_over() -> void:
 	if not painted:
 		_plain_rock()
-	_tangles(over)                                  # over the taproot's picture: you climb the root itself
+	_rootlets(over, false)
 	for r in cave.props.get_children():
-		if r is V3Props.Root:
+		if r is V3Props.Root and seen(r.position + Vector2(0, r.length / 2.0), r.length + 60.0):
 			_hanging(r)
 	for s in _scum:                                 # a pale, crusted line in the rock, and a trace of it behind
+		if not view.grow(20.0).intersects(Rect2(s[0], s[1] - s[0]).grow(1.0)):
+			continue
 		over.draw_line(s[0], s[1], Color(BONE, 0.10), 2.0)
 		for side in [[s[0], -1.0], [s[1], 1.0]]:
 			for i in 5:
@@ -595,20 +675,24 @@ func _draw_over() -> void:
 				over.draw_line(Vector2(side[0].x + side[1] * (i * 3.0 - 4.0), y), Vector2(side[0].x + side[1] * (i * 3.0 + 0.5), y), Color(BONE, 0.7 - 0.1 * i), 3.0)
 	for c in cave.stubs:
 		var at := _floor(c)
-		if not stamp(over, "stub", at + Vector2(0, 5), c, {}):
+		if seen(at) and not stamp(over, "stub", at + Vector2(0, 5), c, {}):
 			over.draw_colored_polygon(PackedVector2Array([at + Vector2(-19, 4), at + Vector2(-16, -31), at + Vector2(15, -32), at + Vector2(20, 4)]), ramp[3])
 			over.draw_line(at + Vector2(-16, -31), at + Vector2(15, -31), ramp[5], 2.0)
 	for r in runs("T"):
-		if not stamp(over, "pack", _floor(r[0]) + Vector2(0, 4), r[0], {"flip": false}):
+		if seen_run(r) and not stamp(over, "pack", _floor(r[0]) + Vector2(0, 4), r[0], {"flip": false}):
 			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
 	for r in runs("*"):
-		_lode(over, r[0], 1.0)
+		if seen_run(r, 140.0):
+			_lode(over, r[0], 1.0)
 	for c in cave.caps:
-		V3Light.draw_cap(self, over, c, 1.0)
+		if seen(_floor(c.cell), 160.0):
+			V3Light.draw_cap(self, over, c, 1.0)
 	for b in cave.boulders:
-		_boulder(b)
+		if seen(b.position):
+			_boulder(b)
 	for r in runs("s"):
-		_sun_ore(over, r[0], 1.0)
+		if seen_run(r):
+			_sun_ore(over, r[0], 1.0)
 	_glints(over)
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
@@ -663,6 +747,8 @@ func _glints(ci: CanvasItem) -> void:
 	for r in runs("$"):
 		for i in r[1]:
 			var cell: Vector2i = r[0] + Vector2i(i, 0)
+			if not seen(_floor(cell)):
+				continue
 			_seam(ci, cell, "seam", Color.WHITE)
 			var g := _glint_at(cell)
 			var k: int = (cave.clock + cell.x * 23) % 90
@@ -777,6 +863,8 @@ func _water(ci: CanvasItem, alpha: float, lines: bool) -> void:
 	for w in _level:
 		var full: float = _level[w]
 		var p := Vector2(w) * T
+		if not seen(p, 64.0):
+			continue
 		var open := not _level.has(w + Vector2i.UP)
 		var y := p.y + T * (1.0 - full) if open else p.y
 		if open and cave.solid(cave.letter(w + Vector2i.UP)):
@@ -874,11 +962,13 @@ func _draw_rim() -> void:
 	for r in runs("$"):
 		for i in r[1]:
 			var cell: Vector2i = r[0] + Vector2i(i, 0)
+			if not seen(_floor(cell)):
+				continue
 			var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
 			if a > 0.02:
 				_seam(rim, cell, "seam_gold", Color(1, 1, 1, a * 0.8))
 	for m in cave.monsters.get_children():
-		if m is CaveMonster and m.sprite and m.sprite.sprite_frames:
+		if m is CaveMonster and m.sprite and m.sprite.sprite_frames and seen(m.position, 160.0):
 			var a := RIM * GloomLight.dark_share(xf * m.position, pools)
 			var tex: Texture2D = m.sprite.sprite_frames.get_frame_texture(m.sprite.animation, m.sprite.frame)
 			if a > 0.02 and tex:
@@ -887,24 +977,34 @@ func _draw_rim() -> void:
 				rim.draw_texture_rect(tex, Rect2(m.sprite.offset - (size / 2.0 if m.sprite.centered else Vector2.ZERO), size), false, Color(m.sprite.modulate, a * 0.7))
 				rim.draw_set_transform(Vector2.ZERO)
 	for r in runs("^"):
+		if not seen_run(r):
+			continue
 		var a := RIM * GloomLight.dark_share(xf * (_floor(r[0]) + Vector2(r[1] * T / 2.0, -10)), pools)
 		if a > 0.02:
 			_shards(rim, Color(1, 1, 1, a * 0.6))
 	for r in runs("s"):
+		if not seen_run(r):
+			continue
 		var a := RIM * GloomLight.dark_share(xf * _floor(r[0]), pools)
 		if a > 0.02:
 			_sun_ore(rim, r[0], a * 0.7)
 	for c in cave.caps:
+		if not seen(_floor(c.cell), 160.0):
+			continue
 		var a := RIM * GloomLight.dark_share(xf * _floor(c.cell), pools)
 		if a > 0.02:
 			V3Light.draw_cap(self, rim, c, a * 0.6)
 	for b in cave.roosts:
+		if not seen(b.pos if b.state == V3Light.Roost.FLY else b.at(), 200.0):
+			continue
 		var a := RIM * GloomLight.dark_share(xf * (b.pos if b.state == V3Light.Roost.FLY else b.at()), pools)
 		if a > 0.02:
 			V3Light.draw_roost(self, rim, b, a * 0.6)
 	if cave.guardian:
 		cave.guardian.draw_rim(rim, GloomLight.dark_share(xf * cave.guardian.position, pools))
 	for s in cave.stones:
+		if not seen(s.position):
+			continue
 		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
 		if a > 0.02:
 			_stone(rim, s, Color(1, 1, 1, a * 0.6))
