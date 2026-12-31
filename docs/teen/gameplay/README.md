@@ -71,7 +71,7 @@ An input buffer covers jump (8 f), attack (6 f) and dash (6 f). The stick dead z
 | Double jump (ability) | +2.25 tiles at any time in the air | 5.4 tiles total ✓ |
 | Dash (ability) | 30 t/s for 11 f, no gravity, 21 f cooldown, 1 per airtime | 5.1 tiles ✓ |
 | Wall slide / wall jump | slide 4.5 t/s; jump (9 out, 15 up); 8 f no steer back | n/a |
-| Attack R | 2 f startup, 5 f active, 8 f recovery (0.25 s); reach 1.5 tiles | n/a |
+| Attack R | 2 f startup (3 in format 3), 5 f active, 9 f recovery; reach 1.3 tiles past the body (2 in format 3), as far as the slash is drawn; pressed in the last 8 f it follows at once | n/a |
 | Down strike / pogo | on hit: vy −15.5; resets the air dash and double jump | 2.46 tiles ✓ |
 | Recoil | a grounded side hit pushes you back 3 t/s for 4 f (the Steady sigil removes it) | n/a |
 | Hurt | knockback (7 away, 9 up); 12 f no control; **i-frames 60 f** with flicker | n/a |
@@ -81,7 +81,7 @@ An input buffer covers jump (8 f), attack (6 f) and dash (6 f). The stick dead z
 | | Value |
 |---|---|
 | Walk | 5.5 sq/s (now 5.0); diagonals normalized; 0→max 5 f, stop 3 f |
-| Sword arc | 3 + 6 + 8 f; reach 1.25 sq; 100° arc |
+| Sword arc | 3 + 5 + 9 f; reach 1.25 sq; 150° arc |
 | Spin | hold R 48 f (walk ×0.6 while charging); 360°, 1.5 sq reach, 2× damage |
 | Roll (Dash ability) | 17.5 sq/s for 12 f = 3.5 sq; i-frames f2–f9; 27 f cooldown |
 | Enemy hit | knockback 1.5 sq over 6 f (heavy enemies 0.5) |

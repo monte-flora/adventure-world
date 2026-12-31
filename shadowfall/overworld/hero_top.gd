@@ -15,9 +15,9 @@ const STOP := WALK / (3.0 / 60.0)
 const ROLL_SPEED := 17.5 * TILE             # 12 f = 3.5 squares
 const ROLL_FRAMES := 12
 const ROLL_COOLDOWN := 27
-const ATTACK := [3, 6, 8]                   # startup, active, recovery frames
+const ATTACK := [3, 5, 9]                   # startup, active, recovery frames
 const REACH := 1.25 * TILE
-const ARC := deg_to_rad(100.0)
+const ARC := deg_to_rad(150.0)
 const HURT_IFRAMES := 60
 const HURT_LOCK := 10
 const KNOCKBACK := 2.0 * TILE / (10.0 / 60.0)
@@ -37,6 +37,7 @@ var iframes := 0
 var lock_frames := 0
 var light: LanternLight
 var embers: CPUParticles2D
+var smear := SwordSmear.new()
 const SHEET := "hero_map"
 var paces := 0.0                            # frames into his stride: it goes with the ground, not the clock
 
@@ -48,6 +49,8 @@ func _ready() -> void:
 	sprite.offset = ArtSheet.offset(SHEET)
 	sprite.position = Vector2(0, HALF.y + 2)          # the feet, just below the box's middle
 	add_child(sprite)
+	sprite.add_child(smear)
+	smear.gain = 1.6                                  # the realm is brighter than a cave
 	sprite.play("idle_down")
 	light = LanternLight.new(LanternLight.HERO)
 	light.name = "LanternLight"
@@ -125,6 +128,7 @@ func _animate() -> void:
 		paces = fposmod(paces + velocity.length() / 60.0 / ArtSheet.meta(SHEET)["travel"][anim], 8.0)
 		sprite.pause()
 		sprite.frame = int(paces)
+	smear.show_at(SHEET, anim, HeroSide.swing_clock(attack_frame, ATTACK[0], ATTACK[1]) if anim.begins_with("attack") else -1.0, sprite.flip_h)
 	sprite.visible = not (iframes > 0 and (iframes / 4) % 2 == 0)
 	_place_lantern()
 

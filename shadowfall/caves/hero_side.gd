@@ -34,10 +34,13 @@ const WALL_JUMP_UP := 15.0 * T
 const WALL_LOCK := 8                             # frames you can't steer back to the wall
 const POUND_SPEED := 22.0 * T                    # Kingsfall: DOWN+dash in the air
 # --- sword (R) ---
-const ATTACK_STARTUP := 2
+const ATTACK_STARTUP := 2                        # (3 in format 3)
 const ATTACK_ACTIVE := 5
-const ATTACK_RECOVERY := 8
-const ATTACK_REACH := 1.5 * T
+const ATTACK_RECOVERY := 9
+const ATTACK_REACH := 1.3 * T                    # past the body box, for the 56 px Hero (reach()): as far as the blade is drawn
+const POGO_REACH := 1.5 * T
+const ATTACK_BUFFER := 8                         # R pressed near the end of a swing: the next one follows at once
+const CUT_LAST := 6.0                            # the last picture of the cut (2 to 6)
 const POGO_SPEED := 15.5 * T                     # down strike hit: bounce up 2.46 tiles
 # --- getting hurt ---
 const HURT_KNOCK_X := 7.0 * T
@@ -106,6 +109,7 @@ var dash_cool := 0
 var wall_lock := 0
 var wall_dir := 0                                # -1/1 while wall sliding
 var attack_t := -1                               # frames into the swing, -1 when not swinging
+var attack_buffer := 0
 var attack_dir := Vector2i(1, 0)
 var attack_hits: Array = []                      # what this swing has hit already
 var hurt_lock := 0
@@ -139,6 +143,7 @@ var tool_pressed := false
 var tool_held := false
 var interact_pressed := false
 var sprite: AnimatedSprite2D
+var smear := SwordSmear.new()
 
 
 func _ready() -> void:
@@ -152,6 +157,7 @@ func _ready() -> void:
 	safe_spot = position
 	sprite = AnimatedSprite2D.new()
 	add_child(sprite)
+	sprite.add_child(smear)
 	_wear()
 
 
@@ -175,13 +181,18 @@ func rect() -> Rect2:
 	return Rect2(position - size / 2.0, size)
 
 
-## Which of the 8 pictures of a swing: 2 of wind-up, 3 while it cuts, 3 of follow-through.
+## Which of the 10 pictures of a swing: 2 of wind-up, 5 while it cuts, 3 of follow-through.
 static func swing_frame(t: int, startup: int, active: int, recovery: int) -> int:
 	if t < startup:
-		return t * 2 / startup
+		return (t * 2 + 1) / startup
 	if t < startup + active:
-		return 2 + (t - startup) * 3 / active
-	return 5 + mini(2, (t - startup - active) * 3 / recovery)
+		return int(swing_clock(t, startup, active))
+	return 7 + mini(2, (t - startup - active) * 3 / recovery)
+
+
+## The same, not rounded, and running on after the cut: how old each bit of the blade's blur is (SwordSmear).
+static func swing_clock(t: int, startup: int, active: int) -> float:
+	return 2.0 + (t - startup) * 5.0 / active if t >= startup else -1.0
 
 
 ## Where the lantern's flame is now (it hangs from his belt; held up, it is in his hand), from the middle of the box.
@@ -237,6 +248,7 @@ func _animate() -> void:
 			anim = "attack_up"
 		else:
 			anim = "attack" if is_on_floor() else "air_attack"
+			sprite.flip_h = attack_dir.x < 0         # he turned round in the middle: the cut goes on where it hits
 	elif wall_dir != 0:
 		anim = "wall_slide"
 	elif feel.mantle > 0 and cave and cave.has_method("deep") and cave.deep(self):
@@ -264,6 +276,8 @@ func _animate() -> void:
 			anim = "tuck"
 			frame = 0 if room > 73.0 else 1 if room > 60.0 else 2
 			sprite.play(anim)
+	var cutting := attack_t >= 0 and ("attack" in anim)
+	smear.show_at(sheet, anim, swing_clock(attack_t, feel.startup, feel.active) if cutting else -1.0, sprite.flip_h)
 	if frame >= 0:
 		sprite.pause()
 		sprite.frame = frame
@@ -640,8 +654,10 @@ func _attack_step() -> void:
 		attack_t += 1
 		if attack_t >= feel.startup + feel.active + feel.recovery:
 			attack_t = -1
-	if attack_pressed and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0:
+	attack_buffer = ATTACK_BUFFER if attack_pressed else maxi(0, attack_buffer - 1)
+	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0:
 		attack_t = 0
+		attack_buffer = 0
 		attack_hits.clear()
 		if iy > 0.5 and not is_on_floor():
 			attack_dir = Vector2i(0, 1)
@@ -655,16 +671,26 @@ func attacking() -> bool:
 	return attack_t >= feel.startup and attack_t < feel.startup + feel.active
 
 
-## The sword's box while it can hit.
+## How far past his body box the sword hits.
+func reach() -> float:
+	return ATTACK_REACH * STANDS[sheet] / 56.0
+
+
+## The sword's box while it can hit: what the blade sweeps in the pictures. The slash goes from a little over his head
+## to the ground, and in the air a bit under his feet.
 func attack_rect() -> Rect2:
-	var r := ATTACK_REACH
+	var r := reach()
+	var tall: float = STANDS[sheet]
+	var foot := position.y + size.y / 2.0
 	match attack_dir:
 		Vector2i(0, 1):
-			return Rect2(position + Vector2(-size.x * 0.75, size.y / 2.0 - 4), Vector2(size.x * 1.5, r))
+			return Rect2(position + Vector2(-size.x * 0.75, size.y / 2.0 - 4), Vector2(size.x * 1.5, POGO_REACH))
 		Vector2i(0, -1):
-			return Rect2(position + Vector2(-size.x * 0.75, -size.y / 2.0 - r), Vector2(size.x * 1.5, r))
-	var x := position.x + size.x / 2.0 if attack_dir.x > 0 else position.x - size.x / 2.0 - r
-	return Rect2(Vector2(x, position.y - size.y / 2.0), Vector2(r, size.y))
+			var from := foot - tall * 1.33
+			return Rect2(position.x - size.x * (0.75 if facing > 0 else 1.5), from, size.x * 2.25, position.y - size.y / 2.0 - from)
+	var top := foot - tall * 1.11
+	var wide := size.x / 2.0 + r
+	return Rect2(position.x if attack_dir.x > 0 else position.x - wide, top, wide, foot - top + (0.0 if is_on_floor() else tall * 0.1))
 
 
 ## A down strike hit something: bounce, and get the air dash and double jump back.
