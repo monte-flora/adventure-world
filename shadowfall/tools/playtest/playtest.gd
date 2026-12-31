@@ -308,6 +308,8 @@ func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 		if mine.x >= 0:
 			args["mine"] = mine
 			args["realm"] = "nightfall" if file.begins_with("shadow/") else "light"
+		if file.begins_with("v3/"):
+			CaveV3.lend_powers(file)
 		Scenes.goto("cave", args)
 		await physics_frames(2)
 	var cave: CaveScene = Scenes.screen

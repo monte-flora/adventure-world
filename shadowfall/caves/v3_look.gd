@@ -11,6 +11,7 @@ const SPIKE_IN := 15.0                            # half a spike: a bed ends whe
 const CHEST_SIZE := 1.25                         # he is drawn bigger down here than on the map
 const T := 32.0
 const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
+	"root": ["0b100c", "18241a", "2b3a27", "46553a", "6d7a52", "9aa37a"],
 	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
 const BONE := Color("cfc3a4")
 const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
@@ -872,6 +873,10 @@ func _draw_over() -> void:
 		if seen_run(r):
 			_sun_ore(over, r[0], 1.0)
 	_draw_chests()
+	for l in cave.logs:
+		if l is V3Webs.Load:
+			cave.webs.draw_load(self, over, l)
+	cave.webs.draw_lines(self, over, 1.0)
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
 		for i in 40:
@@ -984,11 +989,14 @@ func _draw_front() -> void:
 		if b.state == V3Light.Roost.FLY:
 			V3Light.draw_roost(self, front, b, 1.0)
 	_water(front, 0.22, true)
+	cave.webs.draw_veils(self, front)
 	_spill()
 
 
 func _logs() -> void:
 	for l in cave.logs:
+		if l is V3Webs.Load:
+			continue                                    # behind the Hero: _draw_over
 		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
 		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
 		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll, "scale": l.width / 64.0, "squash": 64.0 / l.width}):
@@ -1215,6 +1223,7 @@ func _draw_rim() -> void:
 		var a := RIM * GloomLight.dark_share(xf * (b.pos if b.state == V3Light.Roost.FLY else b.at()), pools)
 		if a > 0.02:
 			V3Light.draw_roost(self, rim, b, a * 0.6)
+	cave.webs.draw_lines(self, rim, 0.3)
 	if cave.guardian:
 		cave.guardian.draw_rim(rim, GloomLight.dark_share(xf * cave.guardian.position, pools))
 	for s in cave.stones:

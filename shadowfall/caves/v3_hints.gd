@@ -3,7 +3,7 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5}     # tiles
+const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "line": 2.5}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const TAUGHT := 180                              # frames in the first bell of air before its words are done
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
@@ -36,6 +36,8 @@ func words(what: String) -> String:
 		"air": return "Air. Your breath comes back"
 		"chest": return "%s to open" % Controls.key("interact")
 		"dam": return "%s to strike it" % Controls.key("attack")
+		"dash": return "%s, then %s to dash across" % [Controls.key("jump"), Controls.key("dash")]
+		"line": return "%s to cut the thread" % Controls.key("attack")
 	return ""
 
 
@@ -52,6 +54,8 @@ func step() -> void:
 		Game.flags["learned:dive"] = true
 	if cave.dams.any(func(d): return d.hits > 0):
 		Game.flags["learned:dam"] = true
+	if h.state == HeroSide.DASH:
+		Game.flags["learned:dash"] = true
 	var afloat: bool = cave.deep(h) and not h.diving
 	_idle = _idle + 1 if afloat and not cave.level.find("*").is_empty() and absf(h.velocity.x) < 60.0 else 0
 	if now == "air":
@@ -82,6 +86,10 @@ func wanted() -> String:
 		return "lantern"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"
+	if not learned("line") and cave.webs.lines.any(func(l): return l.cut == 0 and _near(l.cells, "line")):
+		return "line"
+	if not learned("dash") and Game.has_ability("dash") and cave.hero.position.distance_to(cave._cell_spot(V3Webs._cell(cave.level.setting("power")))) < 64.0:
+		return "dash"
 	if not learned("climb") and cave.hero.state == HeroSide.NORMAL and _near(_climbs(), "climb"):
 		return "climb"
 	return ""

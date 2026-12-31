@@ -20,6 +20,8 @@ var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
 var _lit_from := {}                              # wet squares beside roots in the water: a dive may end there (_light_wet)
+var webs: V3WebsMoves                            # the leap over a gap, the skim over rotten laths, the stroke at a web line
+var _caught := []                               # the last catch: [where he hung, where he meant to]
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -27,6 +29,7 @@ func _init(b: CaveRobot) -> void:
 	bot = b
 	cave = b.cave
 	h = b.h
+	webs = V3WebsMoves.new(self)
 
 
 # ---------------------------------------------------------------- the map
@@ -60,7 +63,7 @@ func _root(c: Vector2i) -> bool:
 ## Can you land here? Remembered while one route is planned (the planner asks many times).
 func lands(c: Vector2i) -> bool:
 	if not _lands.has(c):
-		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN)
+		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN) and not cave.solid(cave.letter(c + Vector2i.UP))      # (his head: he can't be in a crack)
 	return _lands[c]
 
 
@@ -124,6 +127,7 @@ func moves(c: Vector2i) -> Array:
 				var t := c + Vector2i(dx, -dy)
 				if _root(t) and not _root(c) and _clear(c, t, dy):
 					out.append(["catch", t])
+		webs.moves(c, out)
 	return out
 
 
@@ -337,6 +341,8 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
+	if await webs.did(kind, t):
+		return true
 	if kind not in ["mantle", "catch", "roots", "in", "out", "float", "dive"]:
 		return false
 	var tx := bot._cx(t)
@@ -372,6 +378,15 @@ func did(kind: String, t: Vector2i) -> bool:
 				var dx := tx - h.position.x
 				h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 				h.iy = -1.0 if i > 6 else 0.0
+			if not bot._done() and _caught == [bot.here(), t] and h.state == HeroSide.CLIMB:      # again: his hands took hold higher than he meant, and the way on is down there
+				_caught = []
+				while not bot._done() and h.state == HeroSide.CLIMB and bot.here().y < t.y and _root(bot.here() + Vector2i.DOWN):
+					var was := bot.here()
+					await did("roots", was + Vector2i.DOWN)
+					if bot.here() == was:
+						break
+				return true
+			_caught = [bot.here(), t]
 		"roots":
 			for i in 90:
 				var to := Vector2(tx, t.y * T + T / 2.0) - h.position
@@ -457,6 +472,8 @@ func open_way() -> bool:
 			if await _go([n]):
 				await bot._frames(60)                  # its light opens what it reaches
 			return true
+	if await webs.cut_a_line(ways):
+		return true
 	for d in cave.dams:
 		var beside := []
 		for c in d.cells:

@@ -1,0 +1,165 @@
+class_name V3WebsMoves
+extends RefCounted
+## What the cave robot does with the dash and with web lines (the Weepingwold): the leap (a jump with a dash at its
+## top), the skim (a dash along rotten laths, which weighs nothing), and the stroke that lets a hung load fall.
+## v3_moves.gd asks it. Like the rest of the robot it only presses buttons.
+
+const T := 32.0
+const LEAP := {2: 5, 1: 6, 0: 7}                 # squares across, by squares up (lower: 8)
+const SKIM := 3                                  # laths in one dash
+
+var bot: CaveRobot
+var cave: CaveV3
+var h: HeroSide
+var m: V3Moves
+
+
+func _init(moves_of: V3Moves) -> void:
+	m = moves_of
+	bot = m.bot
+	cave = m.cave
+	h = m.h
+
+
+## The moves from a square he stands on.
+func moves(c: Vector2i, out: Array) -> void:
+	if not Game.has_ability("dash"):
+		return
+	for dy in range(-4, 3):
+		var near: int = 3 if dy > 0 else (4 if dy >= -1 else 5)
+		for d in [-1, 1]:
+			for dx in range(near + 1, LEAP.get(dy, 8) + 1):
+				var t := c + Vector2i(d * dx, -dy)
+				if not m.lands(t) or (dy == 0 and bot._walkable(c, t)):
+					continue
+				var top := mini(c.y, t.y)
+				if _open(c.x, t.x, top - 3, top) and _open(c.x, c.x, top - 3, c.y) and _open(t.x, t.x, top - 3, t.y):
+					out.append(["leap", t])
+	for d in [-1, 1]:
+		var n := 0
+		while n <= SKIM and cave.letter(c + Vector2i(d * (n + 1), 1)) == "_":
+			n += 1
+		var t := c + Vector2i(d * (n + 1), 0)
+		if n > 0 and n <= SKIM and cave.letter(c + Vector2i.DOWN) != "_" and m.lands(t) and bot._walkable(c, t):
+			out.append(["skim", t])
+
+
+func _open(c0: int, c1: int, r0: int, r1: int) -> bool:
+	for x in range(mini(c0, c1), maxi(c0, c1) + 1):
+		for y in range(r0, r1 + 1):
+			if not m.air(Vector2i(x, y)):
+				return false
+	return true
+
+
+func did(kind: String, t: Vector2i) -> bool:
+	match kind:
+		"leap":
+			await _leap(t)
+		"skim":
+			await _skim(t)
+		_:
+			return false
+	if not bot._done():
+		h.jump_held = false
+		h.ix = 0.0
+		h.iy = 0.0
+	return true
+
+
+func _ready_to_dash() -> bool:
+	await bot._center_on(bot.here())
+	while not bot._done() and h.dash_cool > 0:
+		await bot._frames()
+	return not bot._done()
+
+
+func _leap(t: Vector2i) -> void:
+	if not await _ready_to_dash():
+		return
+	var tx := bot._cx(t)
+	var side := signf(tx - h.position.x)
+	h.ix = side
+	h.jump_pressed = true
+	h.jump_held = true
+	var dashed := false
+	for i in 120:
+		await bot._frames()
+		if bot._done():
+			return
+		var dx := tx - h.position.x
+		var low := h.position.y + h.size.y / 2.0 > (t.y + 1) * T - 26.0 and h.velocity.y > 0.0
+		if not dashed and h.state == HeroSide.NORMAL and dx * side > 10.0 and ((dx * side > 4.0 * T and h.velocity.y > -40.0) or low):
+			dashed = true
+			h.facing = int(side)
+			h.dash_pressed = true
+		h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+		if i > 4 and h.is_on_floor() and h.state == HeroSide.NORMAL:
+			break
+
+
+## Up to the edge, and over in one dash.
+func _skim(t: Vector2i) -> void:
+	if not await _ready_to_dash():
+		return
+	var tx := bot._cx(t)
+	var side := signf(tx - h.position.x)
+	var edge := bot._cx(bot.here()) + side * (T / 2.0 - h.size.x / 2.0 - 1.0)
+	for i in 20:
+		h.ix = clampf((edge - h.position.x) / 12.0, -1.0, 1.0)
+		await bot._frames()
+		if bot._done():
+			return
+		if absf(edge - h.position.x) < 2.0:
+			break
+	h.facing = int(side)
+	h.ix = side
+	h.dash_pressed = true
+	for i in 40:
+		await bot._frames()
+		var dx := tx - h.position.x
+		if bot._done() or (i > 1 and h.state == HeroSide.NORMAL and h.is_on_floor() and absf(dx) < 5.0):
+			break
+		if h.state != HeroSide.DASH:
+			h.ix = clampf(dx / 8.0, -1.0, 1.0)
+
+
+## A line in reach of the sword from a square there is a way to: go, cut, and wait until the load lies still. One he
+## can cut from its own load comes first: that one is a ride.
+func cut_a_line(ways: Dictionary) -> bool:
+	var best := {}
+	var least := 1 << 30
+	for l in cave.webs.lines:
+		if l.cut > 0:
+			continue
+		for cell: Vector2i in l.cells:
+			for x in [-1, 1]:
+				for y in [0, 1]:
+					var c := cell + Vector2i(x, y)
+					if not ways.has(c) or not m.lands(c):
+						continue
+					var on: bool = c.y == l.load.home.y - 1 and c.x >= l.load.home.x and c.x < l.load.home.x + int(l.load.width / T)
+					var n: int = ways[c] + (0 if on else 1000)
+					if n < least:
+						least = n
+						best = {"line": l, "from": c, "face": -x}
+	if best.is_empty():
+		return false
+	bot.log.append("cut the line %s from %s" % [str(best.line.cells[0]), str(best.from)])
+	if await m._go([best.from]):
+		await bot._center_on(bot.here())
+		for i in 5:
+			if bot._done() or best.line.cut > 0:
+				break
+			h.facing = best.face
+			h.attack_pressed = true
+			await bot._frames(20)
+		var at: float = -INF
+		for i in 300:
+			await bot._frames()
+			if bot._done() or (i > 20 and not best.line.load.falling and absf(best.line.load.position.y - at) < 0.2):
+				break
+			at = best.line.load.position.y
+		if not bot._done():
+			await bot._frames(10)
+	return true
