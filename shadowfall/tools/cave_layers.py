@@ -17,12 +17,13 @@ wobbled by up to a quarter square (never where you stand: tops stay flat), fille
 through a short colour ramp, lit at the rim and dark inside, with a mossy cap on top, hanging strands below
 and a dark outline. Ledges (=) are drawn as beams. A `format: 3` cave (levels/v3/) draws its elements in the game (v3_look.gd) from its kit's
 pieces, levels/polish/_kit_<kit>/; art.json `"piece_style"` replaces the words every piece gets, a piece's
-`"ramp"` maps it onto that ramp, and `"kind": "strip"` is a bark the game bends along a root. `regions` give parts of the cave another material.
+`"ramp"` maps it onto that ramp, `"kind": "seam"` is ore set into the rock (its edges melt into it), and `"kind": "strip"` is a bark the game bends along a root. `regions` give parts of the cave another material.
 """
 import argparse
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -92,8 +93,8 @@ def cmd_paint(cave, names, redo):
         if (names and name not in names) or (os.path.exists(out) and not redo and not (names and name in names)):
             continue
         kind = p.get("kind", "piece")
-        size = p.get("size", {"piece": [512, 512], "texture": [512, 512], "wide": [1024, 576], "strip": [384, 768]}[kind])
-        style = {"piece": art.get("piece_style", PIECE), "texture": TEXTURE, "wide": WIDE, "strip": TEXTURE}[kind]
+        size = p.get("size", {"piece": [512, 512], "texture": [512, 512], "wide": [1024, 576], "strip": [384, 768], "seam": [512, 512]}[kind])
+        style = {"piece": art.get("piece_style", PIECE), "texture": TEXTURE, "wide": WIDE, "strip": TEXTURE, "seam": art.get("piece_style", PIECE)}[kind]
         if p.get("alive"):                                    # a little creature
             style = style.replace(" No text, no people, no animals.", " One small wild creature, no text.")
         text = "%s %s %s" % (p["words"], art.get("style", "") if kind not in ("texture", "strip") else "", style)
@@ -226,6 +227,37 @@ def graded(img, p, ramps=None):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
+def seam(img, p, ramps):
+    """Ore set into the rock: a cut through the ground (crack in the middle) whose edges melt into the cave's own
+    rock. p: "box" [left, top, right, bottom] of the raw picture, "lip" the y of the ground's surface in it, "w" its
+    width in game px. Returns the piece and its gold alone (which glints through the dark)."""
+    l, t, r, b = p["box"]
+    w, h = p.get("w", 48), round((b - t) * p.get("w", 48) / (r - l))
+    raw = np.asarray(img.convert("RGB").crop((l, t, r, b))).astype(np.float32)
+    air = (np.minimum(raw[..., 0], raw[..., 2]) - raw[..., 1] > 46) & (raw[..., 2] > 50)
+    col = np.where(air[..., None], np.array([9, 6, 5], dtype=np.float32), raw)              # an open crack is black inside
+    small = np.asarray(Image.fromarray(col.astype(np.uint8)).resize((w, h), Image.LANCZOS)).astype(np.float32)
+    open_ = np.asarray(Image.fromarray((air * 255).astype(np.uint8)).resize((w, h), Image.BOX)).astype(np.float32) / 255 > 0.5
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    lip = (p["lip"] - t) * h / (b - t)                                                      # the surface, in game px
+    gold = (small[..., 0] - small[..., 2] > 58) & (small[..., 1] - small[..., 2] > 34)
+    lum = small @ np.array([0.3, 0.59, 0.11], dtype=np.float32)
+    stops = np.array([rgb(c) for c in ramps["earth"]], dtype=np.float32)
+    v = np.clip(lum / 135.0, 0, 1) * (len(stops) - 1)
+    rock = np.stack([np.interp(v, np.arange(len(stops)), stops[:, k]) for k in range(3)], axis=-1)
+    deep = np.clip(1.0 - (y - lip) / (h - lip), 0, 1)[..., None]
+    out = np.where(gold[..., None], small * (0.72 + 0.28 * deep), rock * (0.45 + 0.55 * deep))
+    side = np.abs(x - w / 2 + 0.5) / (w / 2)
+    down = np.clip((y - lip) / (h - lip), 0, 1)
+    rough = noise(h, w, 5, 3) * 0.30 - 0.15
+    alpha = np.clip((1.0 - np.maximum(side ** 1.3, down ** 1.5) + rough) * 2.6, 0, 1)      # melts at the sides and below
+    alpha = np.where(open_ & (y < lip + 1.5), 0, alpha)
+    alpha = np.where(gold & (side < 0.62) & (down < 0.93), 1.0, alpha)
+    whole = np.dstack([out, alpha * 255.0])
+    only = np.dstack([small, gold * (alpha > 0.5) * 255.0])
+    return [Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)) for a in (whole, only)]
+
+
 def cut_pieces(cave, art):
     raw, out = os.path.join(polish(cave), "raw"), os.path.join(polish(cave), "pieces")
     os.makedirs(out, exist_ok=True)
@@ -238,6 +270,10 @@ def cut_pieces(cave, art):
             two.paste(img, (0, 0))
             two.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (0, 128))
             two.save(os.path.join(out, name + ".webp"), lossless=True)
+        if p.get("kind") == "seam" and os.path.exists(src):
+            for tail, img in zip(("", "_gold"), seam(Image.open(src), p, art.get("ramps"))):
+                img.save(os.path.join(out, re.sub(r"(_\d+)?$", lambda m: tail + (m.group(1) or ""), name, count=1) + ".webp"), lossless=True)
+            continue
         if p.get("kind", "piece") != "piece" or not os.path.exists(src):
             continue
         cut = cut_out(Image.open(src), p.get("parts", False))
@@ -501,9 +537,15 @@ def back_layer(cave, art, spec, pieces, size):
     out = np.zeros((h, w, 4), dtype=np.float32)
     if spec.get("image") and os.path.exists(os.path.join(polish(cave), "raw", spec["image"] + ".png")):
         img = Image.open(os.path.join(polish(cave), "raw", spec["image"] + ".png")).convert("RGB")
-        k = max(w / img.width, h / img.height)
+        k = spec["w"] / img.width if "view" in spec else max(w / img.width, h / img.height)
         img = img.resize((round(img.width * k) + 1, round(img.height * k) + 1), Image.LANCZOS)
+        if "view" in spec:                                     # its middle shows when you stand there
+            sky = Image.new("RGB", (w, h), tuple(rgb(art.get("sky", "0b0a12"))))
+            sky.paste(img, tuple(round(spec["view"][i] * T * s + VIEW[i] / 2 * (1 - s) - img.size[i] / 2) for i in (0, 1)))
+            img = sky
         x0, y0 = (img.width - w) // 2, (img.height - h) // 2
+        if "ramp" in spec:
+            img = graded(img.convert("RGBA"), {"ramp": spec["ramp"]}, art.get("ramps")).convert("RGB")
         a = np.asarray(img).astype(np.float32)[y0:y0 + h, x0:x0 + w]
         if "tint" in spec:
             a += (np.array(rgb(spec["tint"][0])) - a) * spec["tint"][1]

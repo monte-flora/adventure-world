@@ -72,7 +72,7 @@ func moves(c: Vector2i) -> Array:
 		var n := c + Vector2i(d, 0)
 		if lands(n) and (stands or not _root(c)):
 			out.append(["walk", n])
-		elif air(n) and not _root(n):
+		elif air(n) and not _root(n) and (stands or not _root(c)):    # roots keep you: you only jump off them
 			var f := n
 			for k in 16:
 				f += Vector2i.DOWN
@@ -214,6 +214,17 @@ func _reachable() -> Dictionary:
 
 ## No way to the goal: change the cave. True when something was done (plan again).
 func open_way() -> bool:
+	if _ticking():                                  # a stone is on its way down: it may be the way on
+		bot.log.append("wait for the stones")
+		for i in 600:
+			await bot._frames()
+			if bot._done() or not _ticking():
+				break
+		return true
+	if cave.water.has(bot.here()) and h.state != HeroSide.CLIMB:
+		bot.log.append("swim from %s" % str(bot.here()))
+		await _swim()
+		return true
 	_ways += 1
 	if _ways > 25:                                  # it isn't working
 		return false
@@ -292,6 +303,35 @@ func open_way() -> bool:
 	return false
 
 
+## Fallen in: tread to the nearest bank or roots level with the water, and pull out.
+func _swim() -> void:
+	var at := bot.here()
+	var top := int(cave.surface(h.position) / T)
+	var to := 0
+	for d in range(1, 12):
+		for side in [1, -1]:
+			var c := Vector2i(at.x + side * d, top)
+			if to == 0 and (_root(c) or _root(c + Vector2i.UP) or (cave.solid(cave.letter(c)) and lands(c + Vector2i.UP))) \
+					and range(1, d).all(func(k): return cave.water.has(Vector2i(at.x + side * k, top))):
+				to = side
+	for i in 170:
+		if bot._done() or not (cave.water.has(bot.here()) or h.state == HeroSide.MANTLE):
+			break
+		h.jump_held = true
+		h.ix = float(to)
+		h.iy = -1.0 if cave.ladder_at(h) else 0.0
+		await bot._frames()
+	h.jump_held = false
+	h.ix = 0.0
+	h.iy = 0.0
+	if not bot._done():
+		await bot._frames(4)
+
+
+func _ticking() -> bool:
+	return cave.stones.any(func(s): return is_instance_valid(s) and (s.warn > 0 or s.falling))
+
+
 func _still() -> void:
 	for i in 600:
 		await bot._frames()
@@ -319,14 +359,17 @@ func _bait(s: V3Props.Stone) -> void:
 		await bot._frames()
 
 
-## Where a raised lantern reaches these roots.
+## Where a raised lantern reaches these roots. Not from over them: roots under your feet are a floor.
 func _spots(cells: Array) -> Array:
 	var out := []
+	var top_y: int = cells.map(func(c): return c.y).min()
 	for r in range(-2, 3):
 		for x in range(-4, 5):
 			var c: Vector2i = cells[0] + Vector2i(x, r)
 			for low in cells:
 				c = Vector2i(low.x + x, low.y + r)
+				if c.y < top_y:
+					continue
 				var eye := cave._cell_spot(c)
 				if c not in out and lands(c) and eye.distance_to(cave.cell_rect(low).get_center()) < CaveV3.REACH_UP * T - 8.0 \
 						and cave.clear_line(eye, cave.cell_rect(low).get_center()):

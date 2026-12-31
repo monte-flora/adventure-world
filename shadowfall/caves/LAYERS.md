@@ -21,6 +21,7 @@ The layers are used only when `painted.webp`, `scene.json` and every picture in 
 
 - `layers`: `{"image", "scroll"}` whole pictures. `scroll` 1 (default) sits on the blocks (the rock, the near
   wall); under 1 it slides slower (far): the picture is then `960 + scroll x (cave width - 960)` px wide.
+  `"clip": [c0, r0, c1, r1]` shows it in that part of the cave only (its own far view; let the edges lie in rock).
 - `pieces`: `{"image", "at"}` stands with its bottom middle at `at`; `"hang": true` hangs from `at`. Also
   `scale`, `flip`, `alpha`, `over: true` (on top of the rock; by default a piece is behind the rock's edge), `z: "front"` (in front of the Hero; fades while the Hero is behind it), `scroll`
   (not 1: slides against the cave), `sway` (radians) with `speed` and `brush: true` (the Hero's passing kicks
@@ -51,7 +52,8 @@ python3 shadowfall/tools/cave_layers.py sheet 01_the_easy_moss_cave /tmp/sheet.p
   `strands` (hanging below), `ledge` (the `=` beams). `regions: [{"rect": [c0, r0, c1, r1], ...}]` give a part
   of the cave another material.
 - `walls`: `{"rect", "texture", "ramp", "light", "edge", "open"}` a near back wall for rooms that were built.
-- `back`: far layers: `{"name", "scroll", "image" (a wide painting), "tint", "light", "pieces"}`.
+- `back`: far layers: `{"name", "scroll", "image" (a wide painting), "tint", "light", "pieces"}`. `"view": [col, row]` and
+  `"w"` (px): the painting is that wide and its middle shows when you stand there (else it covers the whole layer).
 
 Web: everything is at 1 game pixel (a 72 x 27 cave: rock 2304 x 864, far layers about 1300 x 620); keep any
 picture under 4096 px a side and a cave's pictures under about 2 MB.

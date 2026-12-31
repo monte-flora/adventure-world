@@ -133,20 +133,44 @@
     0.3
    ]
   },
-  "ore_1": {
-   "words": "A rough lump of dark brown rock with a thick bright vein of raw yellow gold running through a crack in it.",
-   "w": 24,
-   "seed": 31
+  "seam_1": {
+   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
+   "kind": "seam",
+   "w": 52,
+   "seed": 21,
+   "box": [
+    50,
+    146,
+    440,
+    470
+   ],
+   "lip": 156
   },
-  "ore_2": {
-   "words": "A jagged dark stone broken open, raw bright gold nuggets shining inside the break.",
-   "w": 22,
-   "seed": 32
+  "seam_2": {
+   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
+   "kind": "seam",
+   "w": 52,
+   "seed": 22,
+   "box": [
+    68,
+    100,
+    458,
+    424
+   ],
+   "lip": 113
   },
-  "ore_3": {
-   "words": "A small heap of dark broken rock with raw bright yellow gold flakes and nuggets stuck in it.",
-   "w": 28,
-   "seed": 33
+  "seam_3": {
+   "words": "A jagged crack broken open in dark earth and stone, seen as a cut through the ground, a seam of rough raw gold nuggets wedged deep inside the crack, broken stone edges standing up around the opening at the top, loose chips. Dull yellow raw gold, not shiny, not a gem, not a coin.",
+   "kind": "seam",
+   "w": 52,
+   "seed": 23,
+   "box": [
+    58,
+    112,
+    448,
+    424
+   ],
+   "lip": 128
   },
   "lode": {
    "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
@@ -420,6 +444,20 @@
    "words": "A squat lump of black rock split open, with one thick pale warm honey-yellow vein of dull metal running across it, not shining, dusty.",
    "w": 42,
    "seed": 73
+  },
+  "bucket": {
+   "words": "A dented old wooden well bucket with rusty iron hoops and an iron handle standing up, hanging, wet, moss on it, taller than wide.",
+   "w": 44,
+   "seed": 7,
+   "size": [
+    512,
+    576
+   ],
+   "ramp": [
+    "earth",
+    0.3
+   ],
+   "h": 48
   }
  }
 }

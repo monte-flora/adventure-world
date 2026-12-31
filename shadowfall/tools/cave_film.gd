@@ -7,6 +7,7 @@ extends Node
 ##   ... -- --file=v3/01_the_taproot.txt --out=/abs/dir --beats="mantle:hero.mantle_t == 7;dam:dams[0].t > 25"
 ##       the robot plays it, and each picture is taken the first time its words are true (they see the cave's own names)
 ## --calm: the robot stops to think between moves, for a film a person can follow. --quiet: no foes.
+## --watch=38,18,400;43,7,300   the Hero waits at each square for so many frames (he strikes back after the half), to film the foes
 ## --gloom=0..3 sets the gloom stage. --flat hides the layers (the flat painting, as a cave without scene.json).
 
 func physics_frames(n: int) -> void:                 # the robot asks its "test case" for this
@@ -28,6 +29,13 @@ func _ready() -> void:
 	Scenes.goto("cave", {"file": str(a.get("file", CaveScene.DEFAULT_FILE)), "foes": not a.has("quiet")})
 	await physics_frames(3)
 	var cave: CaveScene = Scenes.screen
+	if a.has("watch"):
+		Game.max_hearts = 99
+		Game.hearts = 99
+		for w in str(a["watch"]).split(";"):
+			await _watch(cave, w.split(","))
+		get_tree().quit()
+		return
 	if a.has("beats"):
 		_beats(cave, str(a["beats"]).split(";"), str(a.get("out", "/tmp")))
 	if a.has("walk") or a.has("beats"):
@@ -45,6 +53,21 @@ func _ready() -> void:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(str(a.get("out", "/tmp")).path_join(shot.get_slice(":", 0) + ".png"))
 	get_tree().quit()
+
+
+func _watch(cave: CaveScene, w: PackedStringArray) -> void:
+	var h := cave.hero
+	h.set_meta("test", true)                             # it stands where it is put: no keys
+	h.position = cave._cell_spot(Vector2i(int(w[0]), int(w[1])))
+	h.velocity = Vector2.ZERO
+	cave.cam.reset_smoothing()
+	for i in int(w[2]):
+		for m in cave.monsters.get_children():
+			var to: Vector2 = m.position - h.position
+			if i > int(w[2]) / 2 and i % 28 == 0 and absf(to.x) < 74.0 and absf(to.y) < 60.0:
+				h.facing = 1 if to.x > 0.0 else -1
+				h.attack_pressed = true
+		await get_tree().physics_frame
 
 
 func _beats(cave: CaveScene, beats: PackedStringArray, out: String) -> void:

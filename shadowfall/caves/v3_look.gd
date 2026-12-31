@@ -32,6 +32,7 @@ var _label: Label
 var _label_t := 0
 var _level := {}                                 # water square -> how full it looks, 0..1
 var _curls: Array = []                           # one entry per root patch: its strands
+var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
 func setup(c) -> void:
@@ -84,6 +85,18 @@ func setup(c) -> void:
 		_curls.append(_strands(r.cells))
 	for w in c.water:
 		_level[w] = 1.0
+	if not c.marks.is_empty():
+		var row: int = c.marks.map(func(m): return m.y).min()
+		var x0: int = c.marks.map(func(m): return m.x).min()
+		var x1: int = c.marks.map(func(m): return m.x).max()
+		while not c.solid(c.letter(Vector2i(x0 - 1, row))):
+			x0 -= 1
+		var from := x0
+		for x in range(x0, x1 + 2):
+			if c.solid(c.letter(Vector2i(x, row))):
+				if x > from:
+					_scum.append([Vector2(from * T, row * T + 2.0), Vector2(x * T, row * T + 2.0)])
+				from = x + 1
 	c.add_child(self)
 
 
@@ -113,6 +126,8 @@ func step() -> void:
 			_level[w] -= 1.0 / CaveV3.WATER_ROW
 			if _level[w] <= 0.0:
 				_level.erase(w)
+	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
+		return
 	for n in [behind, over, front, rim]:
 		n.queue_redraw()
 
@@ -553,6 +568,12 @@ func _draw_over() -> void:
 	for r in cave.props.get_children():
 		if r is V3Props.Root:
 			_hanging(r)
+	for s in _scum:                                 # a pale, crusted line in the rock, and a trace of it behind
+		over.draw_line(s[0], s[1], Color(BONE, 0.10), 2.0)
+		for side in [[s[0], -1.0], [s[1], 1.0]]:
+			for i in 5:
+				var y: float = side[0].y + rnd(Vector2i(int(side[0].x), i)) * 2.0 - 1.0
+				over.draw_line(Vector2(side[0].x + side[1] * (i * 3.0 - 4.0), y), Vector2(side[0].x + side[1] * (i * 3.0 + 0.5), y), Color(BONE, 0.7 - 0.1 * i), 3.0)
 	for c in cave.stubs:
 		var at := _floor(c)
 		if not stamp(over, "stub", at + Vector2(0, 5), c, {}):
@@ -567,7 +588,7 @@ func _draw_over() -> void:
 		_boulder(b)
 	for r in runs("s"):
 		_sun_ore(over, r[0], 1.0)
-	_glints(over, 1.0)
+	_glints(over)
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
 		for i in 40:
@@ -586,40 +607,83 @@ func _hanging(r: V3Props.Root) -> void:
 		var t := (i + 1) / 15.0
 		var a: float = r.angle * (0.75 + 0.25 * t) + sin(clock * 0.02 + t * 2.0) * 0.012 * t
 		pts.append(r.position + Vector2(sin(a), cos(a)) * long * t + Vector2(sin(t * 14.0) * 2.0, 0))
-	strip(over, pts, 11.0, 6.0, _wood(0.6), "bark")
 	var tip := pts[-1]
+	if cave.level.setting("well") == str(int(r.position.x / T)):      # the village well: a rope, and its bucket
+		over.draw_polyline(pts, ramp[1], 6.0)
+		over.draw_polyline(pts, Color("a08a62"), 4.0)
+		for i in int(long / 7.0):
+			var p := pts[0].lerp(tip, (i + 0.5) * 7.0 / long) if absf(r.angle) < 0.02 else pts[mini(15, i * 7 / int(long / 15.0 + 1.0))]
+			over.draw_line(p + Vector2(-2, -1.5), p + Vector2(2, 1.5), ramp[2], 1.0)
+		if not stamp(over, "bucket", tip + Vector2(0, -6), Vector2i(1, 1), {"hang": true, "flip": false, "turn": -r.angle}):
+			over.draw_colored_polygon(PackedVector2Array([tip + Vector2(-15, 6), tip + Vector2(15, 6), tip + Vector2(11, 34), tip + Vector2(-11, 34)]), ramp[3])
+			over.draw_line(tip + Vector2(-15, 12), tip + Vector2(15, 12), ramp[4], 2.0)
+			over.draw_polyline(PackedVector2Array([tip + Vector2(-14, 6), tip, tip + Vector2(14, 6)]), ramp[4], 2.0)
+		return
+	strip(over, pts, 11.0, 6.0, _wood(0.6), "bark")
 	for i in 3:
 		over.draw_line(tip, tip + Vector2((i - 1) * 5.0, 9.0 + i * 2.0), ramp[3], 1.5)
 
 
-## An ore glint grows out of the rock it touches: a floor, a wall or a roof.
+## Ore sits in the rock its square touches (a floor, a wall or a roof): [the point on the rock's face, the turn,
+## how big it can be]. It is smaller where the rock is thin or ends beside it.
 func _glint_at(cell: Vector2i) -> Array:
 	for d in [[Vector2i.DOWN, 0.0], [Vector2i.LEFT, PI / 2.0], [Vector2i.RIGHT, -PI / 2.0], [Vector2i.UP, PI]]:
-		if cave.letter(cell + d[0]) == "#":
-			return [cave.cell_rect(cell).get_center() + Vector2(d[0]) * (T / 2.0 + 5.0), d[1]]
-	return [_floor(cell), 0.0]
+		var into: Vector2i = d[0]
+		if cave.letter(cell + into) == "#":
+			var along := Vector2i(into.y, into.x)
+			var whole: bool = cave.letter(cell + into * 2) == "#"
+			for side in [along, -along]:
+				whole = whole and cave.letter(cell + into + side) == "#"
+			return [cave.cell_rect(cell).get_center() + Vector2(into) * T / 2.0, d[1], 1.0 if whole else 0.72]
+	return [_floor(cell), 0.0, 0.72]
 
 
-func _glints(ci: CanvasItem, alpha: float) -> void:
+func _glints(ci: CanvasItem) -> void:
 	for r in runs("$"):
 		for i in r[1]:
 			var cell: Vector2i = r[0] + Vector2i(i, 0)
+			_seam(ci, cell, "seam", Color.WHITE)
 			var g := _glint_at(cell)
-			var out := Vector2.UP.rotated(g[1])
-			if not stamp(ci, "ore", g[0], cell, {"turn": g[1], "tint": Color(1, 1, 1, alpha)}):
-				_blob(ci, g[0] + out * 8.0, Vector2(11, 10), Color(ramp[3], alpha))
-				ci.draw_line(g[0] + out * 9.0 - out.orthogonal() * 5.0, g[0] + out * 14.0 + out.orthogonal() * 4.0, Color("d8a840", alpha), 2.0)
 			var k: int = (cave.clock + cell.x * 23) % 90
-			if k < 14 and ci == over:                 # only things to take glint
-				var s := 5.0 * sin(k / 14.0 * PI)
-				var p: Vector2 = g[0] + out * 13.0
-				ci.draw_line(p - Vector2(s, 0), p + Vector2(s, 0), Color(1, 0.93, 0.7), 1.0)
-				ci.draw_line(p - Vector2(0, s), p + Vector2(0, s), Color(1, 0.93, 0.7), 1.0)
+			if k < 14:                                # only things to take glint
+				var s := sin(k / 14.0 * PI)
+				var p: Vector2 = g[0] + (Vector2.DOWN * 7.0 * g[2] + Vector2(3, 0)).rotated(g[1])
+				for q in [Rect2(-1, -1, 3, 2), Rect2(1, -3, 2, 2), Rect2(-3, 1, 2, 1), Rect2(3, -4, 1, 1)]:   # a lopsided fleck, never a plus sign
+					ci.draw_rect(Rect2(p + q.position, q.size), Color(1, 0.93, 0.7, s))
+
+
+## A crack broken open in the rock with raw gold wedged in it. "seam_gold" is the gold alone.
+func _seam(ci: CanvasItem, cell: Vector2i, n: String, tint: Color) -> void:
+	var g := _glint_at(cell)
+	var into := Vector2.DOWN.rotated(g[1])
+	if n == "seam":                                   # the rock is dark round the break
+		for i in 5:
+			ci.draw_circle(g[0] + into * 14.0 * g[2], (22.0 - i * 3.5) * g[2], Color(ramp[0], 0.13 * tint.a))
+	if not pics(n).is_empty():
+		var deep: float = pics(n)[0].get_height() - 4.0
+		stamp(ci, n, g[0] + into * deep * g[2], cell, {"turn": g[1], "tint": tint, "scale": g[2]})
+		return
+	ci.draw_set_transform(g[0], g[1], Vector2.ONE * g[2])
+	if n == "seam":
+		ci.draw_colored_polygon(PackedVector2Array([Vector2(-9, -1), Vector2(-5, 8), Vector2(-3, 18), Vector2(1, 30), Vector2(4, 17), Vector2(6, 7), Vector2(10, -1)]), Color(ramp[0], tint.a))
+		for q in [[-20, -9, -5, 6], [9, 21, 22, 4]]:      # the broken lips stand up beside it
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(q[0], 1), Vector2(q[0] + 3, -3), Vector2(q[1], -4), Vector2(q[2], q[3]), Vector2(q[0] + 4, 5)]), Color(ramp[3], tint.a))
+			ci.draw_line(Vector2(q[0] + 3, -3), Vector2(q[1], -4), Color(ramp[4], tint.a), 1.5)
+	for q in [Vector3(-2, 5, 3.6), Vector3(3, 7, 3.2), Vector3(0, 12, 3.4), Vector3(1, 18, 2.6), Vector3(0, 24, 1.8)]:
+		var turn := rnd(cell, int(q.y)) * TAU
+		var pts := PackedVector2Array()
+		for i in 5:
+			pts.append(Vector2(q.x, q.y) + Vector2.from_angle(turn + i * TAU / 5.0) * q.z)
+		ci.draw_colored_polygon(pts, Color(Color("b8862e"), tint.a))
+		ci.draw_circle(Vector2(q.x - 0.8, q.y - 0.8), q.z * 0.4, Color(Color("f0cc6a"), tint.a))
+	ci.draw_set_transform(Vector2.ZERO)
 
 
 func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
 	var at := _floor(cell)
 	var glow := 0.75 + 0.25 * sin(clock * 0.04)
+	for g in 5:
+		ci.draw_circle(at + Vector2(0, -14), 110.0 - g * 14.0, Color(0.78, 0.86, 0.9, 0.014 * glow * alpha))
 	for g in 6:
 		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
 	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
@@ -664,8 +728,8 @@ func _logs() -> void:
 	for l in cave.logs:
 		var at: Vector2 = l.position + Vector2(l.width / 2.0, 0)
 		var roll: float = sin(clock * 0.03) * 0.025 if l.afloat() else 0.02
-		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll}):
-			front.draw_set_transform(at, roll)
+		if not stamp(front, "log", at + Vector2(0, V3Props.Log.THICK + 3.0), Vector2i(3, 1), {"flip": false, "turn": roll, "scale": l.width / 64.0, "squash": 64.0 / l.width}):
+			front.draw_set_transform(at, roll, Vector2(l.width / 64.0, 1.0))
 			front.draw_rect(Rect2(-32, 0, 64, 20), ramp[2])
 			front.draw_rect(Rect2(-32, 0, 64, 4), ramp[4])
 			front.draw_circle(Vector2(31, 10), 9.0, ramp[3])
@@ -778,7 +842,11 @@ func _draw_rim() -> void:
 	var pools: Array = cave.light.screen_pools()
 	var xf: Transform2D = cave.map.get_global_transform_with_canvas()
 	for r in runs("$"):
-		_rim_piece("ore", r[0], pools, xf)
+		for i in r[1]:
+			var cell: Vector2i = r[0] + Vector2i(i, 0)
+			var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
+			if a > 0.02:
+				_seam(rim, cell, "seam_gold", Color(1, 1, 1, a * 0.8))
 	for m in cave.monsters.get_children():
 		if m is CaveMonster and m.sprite and m.sprite.sprite_frames:
 			var a := RIM * GloomLight.dark_share(xf * m.position, pools)
@@ -800,10 +868,3 @@ func _draw_rim() -> void:
 		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
 		if a > 0.02:
 			_stone(rim, s, Color(1, 1, 1, a * 0.6))
-
-
-func _rim_piece(n: String, cell: Vector2i, pools: Array, xf: Transform2D) -> void:
-	var a := RIM * GloomLight.dark_share(xf * _floor(cell), pools)
-	if a > 0.02 and n == "ore":
-		var g := _glint_at(cell)
-		stamp(rim, "ore", g[0], cell, {"turn": g[1], "tint": Color(1, 1, 1, a * 0.7)})

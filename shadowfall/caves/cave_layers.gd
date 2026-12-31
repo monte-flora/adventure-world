@@ -74,11 +74,22 @@ func _build(data: Dictionary) -> void:
 	for l in data.get("layers", []):
 		var s := _sprite(str(l["image"]), false)
 		s.name = str(l["image"]).get_file().get_basename()
-		_group(l).add_child(s)
+		var at := Vector2.ZERO
+		if l.has("clip"):                              # a far view of one part of the cave: [col, row, col, row]
+			var room := Control.new()
+			room.clip_contents = true
+			room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			room.position = _px(l["clip"])
+			room.size = _px([l["clip"][2], l["clip"][3]]) - room.position
+			room.add_child(s)
+			_group(l).add_child(room)
+			at = -room.position
+		else:
+			_group(l).add_child(s)
 		if float(l.get("scroll", 1.0)) == 1.0 and _group(l) == back:
 			_rock = s                                     # the last one: the rock. Set pieces go under its edge
 		if float(l.get("scroll", 1.0)) != 1.0:
-			_scroll.append([s, Vector2.ZERO, float(l["scroll"]), true])
+			_scroll.append([s, at, float(l["scroll"]), true])
 	for p in data.get("pieces", []):
 		_piece(p)
 	for r in data.get("lines", []):                  # a rope, a chain: "from", "to", color, width

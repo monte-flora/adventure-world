@@ -148,7 +148,7 @@ func _find_things() -> void:
 				"s":
 					if Game.flags.has("ore_taken:" + file):      # one piece a cave, however often you come
 						set_letter(cell, ".")
-	for cell in level.find("*"):                    # the lode in a pool is under water too
+	for cell in level.find("*") + level.find("$") + level.find("H"):      # what lies or hangs in a pool is under water too
 		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
 			water[cell] = true
 
@@ -215,8 +215,15 @@ func _tileset() -> TileSet:
 
 ## "foes": false in the scene's arguments leaves them out (the robot proves the ground, the playtester the fights).
 func _spawn_monsters() -> void:
-	if Scenes.args.get("foes", true):
-		super()
+	if not Scenes.args.get("foes", true):
+		return
+	for r in level.height:
+		for c in level.width:
+			var ch := level.at(c, r)
+			if ch in CaveTiles.MONSTER:
+				var m := V3Foe.new()
+				m.setup(ch, Vector2(c * TILE + TILE / 2.0, (r + 1) * TILE - V3Foe.box_of(ch).y / 2.0), self)
+				monsters.add_child(m)
 
 
 func _add_platforms(_col: Color) -> void:

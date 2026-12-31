@@ -425,6 +425,18 @@
      },
      {
       "if": [
+       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
+       "not:flag:well_wren"
+      ],
+      "say": [
+       "The well talks again. Listen."
+      ],
+      "do": [
+       "set_flag:well_wren"
+      ]
+     },
+     {
+      "if": [
        "quest_active:lost_hound"
       ],
       "say": [
@@ -1197,6 +1209,18 @@
       ],
       "say": [
        "First winter took eleven. Old Grub was one. The barley came up all the same."
+      ]
+     },
+     {
+      "if": [
+       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
+       "not:flag:well_tollan"
+      ],
+      "say": [
+       "Water in the well. I'd stopped letting the bucket down."
+      ],
+      "do": [
+       "set_flag:well_tollan"
       ]
      },
      {
