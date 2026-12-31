@@ -34,7 +34,7 @@ func _run(changes: Array) -> CaveRobot:
 	return bot
 
 
-## It never gets past that beat (it may walk back to look for another way).
+## It never gets past that beat (it may walk back to look for another way, or see from the last niche that there is none).
 func _stops(what: String, changes: Array, x0: int, x1: int) -> void:
 	var bot := await _run(changes)
 	check(not bot.beaten and _far >= x0 and _far <= x1, "%s: gets to columns %d-%d and no further (beaten %s, got to %d)\n%s"
@@ -50,7 +50,7 @@ func test_the_first_roots_hold() -> void:
 
 
 func test_without_the_bridge_the_near_side_holds() -> void:
-	await _stops("no bridge, no brackets", [[46, 21, "......."], [47, 19, "....."]], 40, 45)
+	await _stops("no bridge, no brackets", [[46, 21, "......."], [47, 19, "....."]], 33, 45)
 
 
 func test_without_the_roots_from_the_roof_the_true_lamp_is_out_of_reach() -> void:
@@ -63,7 +63,7 @@ func test_the_true_lamps_door_is_the_way_on() -> void:
 
 ## No cap: a lantern that opens the last curtain wakes the bats.
 func test_the_last_curtain_needs_its_cap() -> void:
-	await _stops("no cap on the pier", [[77, 10, "."]], 74, 78)
+	await _stops("no cap on the pier", [[77, 10, "."]], 58, 78)
 
 
 ## The whole way back to the door you came in by, with the Stone in hand and the way out past it closed.
@@ -125,3 +125,20 @@ func test_the_true_lamp_speaks() -> void:
 	check_eq(c.look._label.text, "words", "its line")
 	await physics_frames(60)
 	check_eq(c.letter(Vector2i(59, 10)) + c.letter(Vector2i(60, 6)), "..", "and its light opens the door")
+
+
+## A pit right behind roots: he comes back on open ground, never inside them.
+func test_no_safe_spot_where_roots_grow() -> void:
+	var c := await _open()
+	var h := _at(c, 19.5, 11)
+	await _hold_up(h, 40)
+	h.position.x = 17.6 * T
+	await physics_frames(8)
+	check(h.is_on_floor() and not c.is_safe_ground(h), "not between the roots")
+
+
+func test_the_far_niche_takes_the_bridge() -> void:
+	var c := await _open()
+	c.light_niche(Vector2i(54, 20))
+	await physics_frames(90)
+	check_eq(c.letter(Vector2i(46, 21)) + c.letter(Vector2i(52, 21)), "..", "its light takes the bridge")

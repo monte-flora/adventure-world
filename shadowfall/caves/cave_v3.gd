@@ -309,6 +309,9 @@ func is_safe_ground(h: HeroSide) -> bool:
 	for cell in cells_in(h.rect().grow(TILE)):
 		if letter(cell) == "^" or water.has(cell):
 			return false
+	for cell in cells_in(h.rect()):                 # where roots grow: they would close over him
+		if level.at(cell.x, cell.y) == "r":
+			return false
 	return true
 
 
@@ -400,7 +403,7 @@ func clear_line(a: Vector2, b: Vector2) -> bool:
 
 func _tick_roots() -> void:
 	for r in roots:
-		if r.cells.any(lit):
+		if r.cells.any(func(c): return lit(c + Vector2i.UP if V3Light.is_floor(r.cells) else c)):      # a floor: light along its top
 			r.dark = 0
 			r.open = minf(1.0, r.open + 1.0 / ROOT_OPEN)
 			if r.open >= 1.0:

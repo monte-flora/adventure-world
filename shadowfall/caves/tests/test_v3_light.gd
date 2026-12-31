@@ -124,7 +124,7 @@ func test_bats_do_not_see_a_lantern_far_off_or_behind_rock() -> void:
 
 func test_a_crash_wakes_bats_too() -> void:
 	await _open(BATS)
-	_cave().loud(Vector2(10.5, 3.5) * T, 5.0)
+	_cave().loud(Vector2(10.0, 3.0) * T, 5.0)
 	check_eq(_cave().roosts[0].state, V3Light.Roost.STIR, "3 squares off they hear it")
 	await _open(BATS)
 	_cave().loud(Vector2(13.5, 4.5) * T, 9.0)

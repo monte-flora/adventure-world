@@ -117,6 +117,20 @@
   },
   {
    "rect": [
+    64,
+    3,
+    66,
+    28
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.4,
+   "edge": 60,
+   "open": "r"
+  },
+  {
+   "rect": [
     19,
     6,
     37,

@@ -393,12 +393,20 @@ func _light_through(r: Dictionary) -> void:
 		await bot._frames()
 		if bot._done() or r.open >= 1.0:
 			break
-	if _quiet([Vector2i(int(past) + side, bot.here().y)]).is_empty():
+	_lands.clear()
+	var beyond := Vector2i(int(past) + side, bot.here().y)
+	if not lands(beyond):                            # a pit right behind them: to its edge
+		beyond.x -= side
+	if not bot._walkable(bot.here(), beyond):        # not on this level: the way is planned anew while they are open
+		h.tool_held = false
+		await bot._frames(2)
+		return
+	if _quiet([beyond]).is_empty():
 		h.tool_held = false                          # bats on the far side: lower it, and through while they are open
 	for i in 240:
 		if bot._done():
 			return
-		var dx := (past + side) * T + T / 2.0 - h.position.x
+		var dx := bot._cx(beyond) - h.position.x
 		if absf(dx) < 5.0 or r.open <= 0.0:
 			break
 		h.ix = clampf(dx / 8.0, -1.0, 1.0)
