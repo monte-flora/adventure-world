@@ -47,7 +47,7 @@ func test_a_held_stick_moves_a_menu_one_row() -> void:
 		await _stick(v)
 	check_eq(t.cursor, at + 1, "one row")
 	var hint: Label = get_tree().get_nodes_in_group(Controls.WORDS).filter(func(l): return t.is_ancestor_of(l))[0]
-	check_eq(hint.text, "UP/DOWN choose   A confirm", "the title now names the button")
+	check_eq(hint.text, "UP/DOWN choose   %s confirm" % ("CROSS" if Controls.sony else "A"), "the title now names the button")
 	await _stick(0.0)
 	await _stick(1.0)
 	check(t.cursor != at + 1, "the next push moves again")
@@ -73,4 +73,47 @@ func test_the_stick_and_the_cross_play_a_cave() -> void:
 	await _button(JOY_BUTTON_A)
 	await physics_frames(4)
 	check(h.jumps > jumps, "the lower button jumps")
+	after_each()
+
+
+func test_a_pad_starts_the_game_from_the_title() -> void:
+	Controls._plugged(0, true)
+	Scenes.goto("title")
+	await frames(3)
+	var t = Scenes.screen
+	var hint: Label = get_tree().get_nodes_in_group(Controls.WORDS).filter(func(l): return t.is_ancestor_of(l))[0]
+	check("SPACE" not in hint.text, "a pad that is on is named before the first press")
+	t.cursor = t.items.find("New journey")
+	await _button(JOY_BUTTON_START)
+	check(t.showing_story(), "OPTIONS starts a journey")
+	var shots: int = t.movie.cards.size()
+	for b in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y]:
+		var at: int = t.movie.index
+		await _button(b)
+		check_eq(t.movie.index, at + 1, "button %d shows the next shot" % b)
+	check_eq(t.movie.index, shots - 1, "the last shot")
+	await _button(JOY_BUTTON_A)
+	await frames(5)
+	check(Scenes.screen.scene_file_path.ends_with("overworld.tscn"), "and then the realm")
+	after_each()
+
+
+func test_a_pad_skips_the_intro() -> void:
+	Scenes.goto("title")
+	await frames(3)
+	Scenes.screen.choose("New journey")
+	await frames(2)
+	await _button(JOY_BUTTON_START)
+	await frames(5)
+	check(Scenes.screen.scene_file_path.ends_with("overworld.tscn"), "OPTIONS skips the film")
+	after_each()
+
+
+func test_a_pad_that_goes_off_lets_go() -> void:
+	await _stick(1.0, JOY_AXIS_LEFT_X)
+	check(Input.is_action_pressed("move_right"), "held")
+	Controls._plugged(0, false)
+	check(not Input.is_action_pressed("move_right") and Controls.move_vector() == Vector2.ZERO, "he stops")
+	check(not Controls.pad, "the keys are named again")
+	await _stick(0.0, JOY_AXIS_LEFT_X)
 	after_each()

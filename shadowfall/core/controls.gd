@@ -26,6 +26,22 @@ const BINDINGS := {
 
 func _enter_tree() -> void:
 	setup()
+	Input.joy_connection_changed.connect(_plugged)
+	for device in Input.get_connected_joypads():
+		_plugged(device, true)
+
+
+## A pad that is on names its buttons from the title on, before the first press. One that goes off (a flat battery,
+## out of reach) lets go of all it held, or he would run on by himself.
+func _plugged(device: int, on: bool) -> void:
+	_touched(on, device)
+	if on:
+		return
+	for id in _held.keys():
+		if id[0] == device:
+			_held.erase(id)
+	for action in BINDINGS:
+		Input.action_release(action)
 
 
 func setup() -> void:

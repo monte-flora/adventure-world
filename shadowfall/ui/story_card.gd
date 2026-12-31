@@ -24,7 +24,7 @@ extends CanvasLayer
 signal finished
 
 const LAYER := GloomLight.HUD_LAYER + 30      # over the dialogue box and the pause screen (Memories)
-const NEXT := ["jump", "interact", "attack"]
+const NEXT := ["jump", "interact", "attack", "shoot"]
 const FADE := 0.6                             # s a line takes to fade in
 const WORDS := Rect2(60, 396, 840, 108)       # 3 lines of the big font, set from the bottom up
 const BAR := Rect2(380, 508, 200, 4)          # a hold's progress
@@ -111,7 +111,7 @@ func next() -> void:
 	Audio.duck(quiet or l.has("voice"))
 	who.text = l.get("who", "")
 	words.text = l.get("voice", l.get("words", "") if l.has("hold") else l.get("say", ""))
-	prompt.text = _keys(l.get("say", "") if l.has("hold") else ("[%s]" % l["key"].to_upper() if l.has("key") else ""))
+	Controls.show_words(prompt, _keys(l.get("say", "") if l.has("hold") else ("[%s]" % l["key"].to_upper() if l.has("key") else "")))
 	logo.visible = l.has("logo")
 	if l.has("sfx"):
 		Audio.play_sfx(l["sfx"])
@@ -121,10 +121,10 @@ func next() -> void:
 	_fade_in()
 
 
-## "[INTERACT]" -> "[G]": the key that does it now.
+## "[INTERACT]" -> "[{interact}]", which Controls shows as the key or button that does it now.
 static func _keys(text: String) -> String:
 	for a in NEXT:
-		text = text.replace("[%s]" % a.to_upper(), "[%s]" % UiSettings.key_name(a))
+		text = text.replace("[%s]" % a.to_upper(), "[{%s}]" % a)
 	return text
 
 

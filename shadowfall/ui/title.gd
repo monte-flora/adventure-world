@@ -9,6 +9,8 @@ extends Control
 const LOGO := "res://ui/fonts/shadowfall_logo.png"
 const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer (art/src/make_hero.py)
 
+const GO_ON := ["jump", "interact", "attack", "shoot"]   # any of a pad's four buttons
+
 static var _settings_applied := false
 
 var items: PackedStringArray = []
@@ -82,7 +84,7 @@ func press(action: String) -> void:
 	if showing_story():
 		if action == "pause":
 			movie.skip()
-		elif action in ["jump", "interact"]:
+		elif action in GO_ON:
 			movie.next()
 		return
 	match action:
@@ -96,7 +98,7 @@ func press(action: String) -> void:
 			if items[cursor] == "Screen":
 				UiSettings.step_screen(1 if action == "move_right" else -1)
 				_draw_menu()
-		"jump", "interact":
+		"jump", "interact", "attack", "shoot":
 			choose(items[cursor])
 
 
@@ -132,8 +134,10 @@ func _story_done() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	for a in ["move_up", "move_down", "move_left", "move_right", "jump", "interact", "pause"]:
+	for a in ["move_up", "move_down", "move_left", "move_right", "pause"] + GO_ON:
 		if event.is_action_pressed(a):
 			get_viewport().set_input_as_handled()    # first: the press may leave this screen, and its viewport with it
+			if a == "pause" and event is InputEventJoypadButton and not showing_story():
+				a = "jump"                           # OPTIONS starts the game too
 			press(a)
 			return
