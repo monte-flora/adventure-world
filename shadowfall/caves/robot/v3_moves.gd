@@ -331,7 +331,7 @@ func _bait(s: V3Props.Stone) -> void:
 ## Where a raised lantern reaches these roots.
 func _spots(cells: Array) -> Array:
 	var out := []
-	for r in range(-2, 3):
+	for r in range(-2, 4):
 		for x in range(-4, 5):
 			var c: Vector2i = cells[0] + Vector2i(x, r)
 			for low in cells:
