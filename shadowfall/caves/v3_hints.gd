@@ -22,6 +22,7 @@ func _init(c) -> void:
 	cave = c
 	layer = GloomLight.HUD_LAYER
 	label.size = Vector2(420, 26)
+	label.add_theme_font_override("font", UiStyle.plain())
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", Color("f0dcae"))
 	label.add_theme_color_override("font_outline_color", Color("120a08"))

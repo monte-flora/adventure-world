@@ -57,7 +57,7 @@ static func show_hint(ow: Node, p: PanelContainer) -> void:
 	var talk: bool = who != null and not Game.flags.get("learned:talk", false)
 	p.visible = talk or c.x >= 0
 	if p.visible:
-		(p.get_child(0).get_child(0) as Label).text = "[%s]" % UiSettings.key_name("interact")
+		(p.get_child(0).get_child(0) as Label).text = Controls.cap("interact") if Controls.pad else "[%s]" % UiSettings.key_name("interact")
 		(p.get_child(0).get_child(1) as Label).text = "Talk" if talk else "Open"
 		p.reset_size()
 		var at := who.position + who.mark.position - Vector2(0, Person.Mark.HIGH + 6.0) if talk \

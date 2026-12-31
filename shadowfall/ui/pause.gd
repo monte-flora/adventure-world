@@ -45,7 +45,7 @@ func _ready() -> void:
 	_content.size = Vector2(BOX.size.x - 48, BOX.size.y - 80)
 	_content.add_theme_constant_override("separation", 4)
 	add_child(_content)
-	_hint = Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{heal}/{tool} tab   {move_up}/{move_down} choose   {move_left}/{move_right} change   {jump} ok   {pause} back")
+	_hint = Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{heal}/{next_tab} tab   {move_up}/{move_down} choose   {move_left}/{move_right} change   {jump} ok   {back} back")
 	_hint.position = BOX.position + Vector2(16, BOX.size.y - 20)
 	add_child(_hint)
 	_portrait = TextureRect.new()
@@ -243,7 +243,7 @@ func _tab_settings() -> void:
 	if GameScreen.can_change():
 		_row("Screen", "", _step_screen.bind(1), _step_screen)
 	_relabel_settings()
-	if GameScreen.can_change():
+	if GameScreen.can_change() and not Controls.pad:
 		_note(("OPTION+ENTER" if OS.get_name() == "macOS" else "F11 or ALT+ENTER") + ": full screen, anywhere", UiStyle.INK4, "small")
 
 
@@ -315,6 +315,8 @@ func capture(event: InputEvent) -> bool:
 	elif event is InputEventJoypadButton:
 		if event.button_index != JOY_BUTTON_START:
 			UiSettings.remap_button(remapping, event.button_index)
+	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		UiSettings.remap_button(remapping, UiSettings.TRIGGER + event.axis)
 	else:
 		return false
 	UiSettings.save()
@@ -361,7 +363,7 @@ func press(action: String) -> void:
 	match action:
 		"heal":
 			show_tab(tab - 1)
-		"tool":
+		"tool", "dash":
 			show_tab(tab + 1)
 		"map":
 			show_tab(TABS.find("MAP"))
@@ -384,11 +386,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if memories and event.is_action_pressed("pause"):       # ESC: back to the journey, not to the game
-		show_memories(false)
+	if Controls.is_back(event) and (memories or not event.is_action_pressed("pause")):       # (Scenes hears the pause key itself)
 		get_viewport().set_input_as_handled()
+		if memories:                                         # back to the journey, not to the game
+			show_memories(false)
+		else:
+			Scenes.resume()
 		return
-	for a in ["heal", "tool", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact"]:
+	for a in ["heal", "tool", "dash", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact"]:
 		if event.is_action_pressed(a):
 			press(a)
 			get_viewport().set_input_as_handled()

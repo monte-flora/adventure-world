@@ -105,7 +105,7 @@
        "I am Maera, Warden of Emberhold. Every night the Shadow King drinks more of our light, and soon there will be none left to drink.",
        "Seven Light Stones can seal the Shadowgate. I keep the first. But I will not hand it to someone who has never faced the dark.",
        "There is a Mine below the village. Go down. Walk out again. Then we will talk.",
-       "Lose your way, and ESC will show what is asked of you."
+       "Lose your way, and {pause} will show what is asked of you."
       ],
       "next": "menu"
      },

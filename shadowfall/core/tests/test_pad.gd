@@ -33,7 +33,12 @@ func test_every_action_has_a_button() -> void:
 		if action != "mute":
 			check(Controls.key(action) != "-", action + " can be done with a pad")
 	Controls.sony = true
-	check_eq([Controls.key("jump"), Controls.key("attack"), Controls.key("tool"), Controls.key("heal"), Controls.key("pause")], ["X", "SQUARE", "L2", "L1", "OPTIONS"], "by the names on a PlayStation pad")
+	check_eq([Controls.key("jump"), Controls.key("attack"), Controls.key("tool"), Controls.key("heal"), Controls.key("pause")], ["\uE020", "\uE022", "\uE02A", "\uE028", "\uE02C"], "a PlayStation pad's own pictures")
+	for action in Controls.BINDINGS:
+		if action != "mute":
+			for f in [UiStyle.font("body"), UiStyle.font("small"), UiStyle.plain()]:
+				check(f.has_char(Controls.key(action).unicode_at(0)), "a picture for " + action)
+	check_eq(Controls.words("[{interact}] Talk, {back} back"), "\uE021 Talk, \uE021 back", "no brackets round a picture")
 	after_each()
 	check_eq([Controls.key("jump"), Controls.key("pause"), Controls.key("tool")], ["SPACE", "ESC", "E"], "and the keys without one")
 
@@ -47,7 +52,7 @@ func test_a_held_stick_moves_a_menu_one_row() -> void:
 		await _stick(v)
 	check_eq(t.cursor, at + 1, "one row")
 	var hint: Label = get_tree().get_nodes_in_group(Controls.WORDS).filter(func(l): return t.is_ancestor_of(l))[0]
-	check_eq(hint.text, "UP/DOWN choose   %s confirm" % ("X" if Controls.sony else "A"), "the title now names the button")
+	check_eq(hint.text, "\uE024/\uE025 choose   \uE020 confirm" if Controls.sony else "UP/DOWN choose   A confirm", "the title now names the button")
 	await _stick(0.0)
 	await _stick(1.0)
 	check(t.cursor != at + 1, "the next push moves again")
@@ -117,3 +122,44 @@ func test_a_pad_that_goes_off_lets_go() -> void:
 	check(not Controls.pad, "the keys are named again")
 	await _stick(0.0, JOY_AXIS_LEFT_X)
 	after_each()
+
+
+func test_circle_goes_back_in_menus() -> void:
+	Scenes.goto("overworld")
+	await physics_frames(3)
+	Scenes.pause()
+	await frames(2)
+	check(Scenes.is_paused(), "paused")
+	await _button(JOY_BUTTON_RIGHT_SHOULDER)
+	check_eq(Scenes._pause.tab, 1, "R1: the next tab")
+	await _button(JOY_BUTTON_LEFT_SHOULDER)
+	check_eq(Scenes._pause.tab, 0, "L1: back")
+	await _button(JOY_BUTTON_B)
+	await frames(2)
+	check(not Scenes.is_paused(), "CIRCLE closes the pause menu")
+	var shop := ShopScreen.new()
+	shop.trader = "pedlar"
+	add_child(shop)
+	var left := [false]
+	shop.closed.connect(func(): left[0] = true)
+	await _button(JOY_BUTTON_B)
+	check(left[0], "and leaves a shop")
+	after_each()
+
+
+func test_a_button_put_elsewhere_swaps_and_is_kept() -> void:
+	var was: String = UiSettings.path
+	UiSettings.path = "user://test_pad_settings.cfg"
+	UiSettings.reset()
+	UiSettings.remap_button("attack", JOY_BUTTON_A)
+	check_eq([UiSettings.button_of("attack"), UiSettings.button_of("jump")], [JOY_BUTTON_A, JOY_BUTTON_X], "they swap: nothing is left without a button")
+	UiSettings.remap_button("shoot", UiSettings.TRIGGER + JOY_AXIS_TRIGGER_LEFT)
+	check_eq([UiSettings.button_of("shoot"), UiSettings.button_of("tool")], [UiSettings.TRIGGER + JOY_AXIS_TRIGGER_LEFT, JOY_BUTTON_Y], "a trigger too")
+	UiSettings.save()
+	UiSettings.load_and_apply()
+	check_eq([UiSettings.button_of("attack"), UiSettings.button_of("jump"), UiSettings.button_of("shoot"), UiSettings.button_of("tool")],
+		[JOY_BUTTON_A, JOY_BUTTON_X, UiSettings.TRIGGER + JOY_AXIS_TRIGGER_LEFT, JOY_BUTTON_Y], "after a restart")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(UiSettings.path))
+	UiSettings.path = was
+	UiSettings.reset()
+	check_eq(UiSettings.button_of("attack"), JOY_BUTTON_X, "and back")

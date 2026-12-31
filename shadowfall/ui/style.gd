@@ -42,6 +42,16 @@ static func font(which := "body") -> FontFile:
 	return _fonts[which]
 
 
+## The plain smooth font (the caves' hints), with our symbols and button pictures.
+static func plain() -> Font:
+	if not _fonts.has("plain"):
+		var f := FontVariation.new()
+		f.base_font = ThemeDB.fallback_font
+		f.fallbacks = [font("body")]
+		_fonts["plain"] = f
+	return _fonts["plain"]
+
+
 ## The theme for every UI screen: body font, ink text, the text-box frame on panels.
 static func theme() -> Theme:
 	if _theme == null:

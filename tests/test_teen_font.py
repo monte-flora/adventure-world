@@ -7,7 +7,8 @@ import pytest
 
 FONTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "fonts")
 ASCII = [chr(c) for c in range(32, 127)]
-SYMBOLS = {"heart", "light_stone", "coin", "key_up", "key_down", "key_left", "key_right", "key_r"}
+SYMBOLS = {"heart", "light_stone", "coin", "key_up", "key_down", "key_left", "key_right", "key_r"} | {
+    "ps_" + b for b in "cross circle square triangle up down left right l1 r1 l2 r2 options create".split()}
 
 
 def load(size):

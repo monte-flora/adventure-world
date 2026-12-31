@@ -67,7 +67,7 @@ func test_a_pad_is_told_its_own_buttons() -> void:
 	Controls.pad = true
 	check_eq(c.hints.words("lantern"), "Hold LT to raise your lantern", "the trigger")
 	Controls.sony = true
-	check_eq(c.hints.words("lantern"), "Hold L2 to raise your lantern", "a PlayStation one")
+	check_eq(c.hints.words("lantern"), "Hold \uE02A to raise your lantern", "a PlayStation one")
 	Controls.pad = false
 	Controls.sony = false
 

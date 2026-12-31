@@ -30,6 +30,7 @@ ASCII 32–126, plus game symbols in the Private Use Area (names in each JSON's 
 | coin | U+E002 | |
 | key ↑ ↓ ← → | U+E010–E013 | ↑↓←→ U+2191, 2193, 2190, 2192 |
 | key R | U+E014 | |
+| PlayStation buttons (✕ ○ □ △, stick ↑ ↓ ← →, L1 R1 L2 R2, OPTIONS, CREATE) | U+E020–E02D | |
 
 The title sheet has ASCII only.
 

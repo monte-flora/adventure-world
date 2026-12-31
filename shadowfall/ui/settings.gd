@@ -16,6 +16,8 @@ const REMAPPABLE := {
 
 static var volume := DEFAULT_VOLUME.duplicate()
 static var keys := {}     # action -> physical keycode the player chose
+static var buttons := {}  # action -> gamepad button the player chose, or TRIGGER + a trigger's axis
+const TRIGGER := 100
 static var screen_shake := true   # accessibility: false = the camera never shakes (overworld/juice.gd)
 static var screen := "large"        # GameScreen.MODES; boot.gd reads it before the title applies the rest
 static var path := PATH   # tests point this elsewhere
@@ -50,19 +52,50 @@ static func remap_key(action: String, keycode: Key) -> void:
 	keys[action] = keycode
 
 
-## Puts `button` on `action` in place of its gamepad buttons (keys and sticks stay).
-static func remap_button(action: String, button: JoyButton) -> void:
+## Puts `button` (or TRIGGER + a trigger's axis) on `action` in place of its gamepad buttons (keys and sticks stay).
+## The action that had it takes the old one, so nothing is ever left without a button.
+static func remap_button(action: String, button: int) -> void:
+	var old := button_of(action)
 	for other in REMAPPABLE:
-		if other != action:
-			for e in InputMap.action_get_events(other):
-				if e is InputEventJoypadButton and e.button_index == button:
-					InputMap.action_erase_event(other, e)
+		if other != action and _has_button(other, button):
+			_set_button(other, old)
+	_set_button(action, button)
+
+
+## The first button (or TRIGGER + axis) that does it; -1: none.
+static func button_of(action: String) -> int:
 	for e in InputMap.action_get_events(action):
-		if e is InputEventJoypadButton:
+		if _button(e) >= 0:
+			return _button(e)
+	return -1
+
+
+static func _button(e: InputEvent) -> int:
+	if e is InputEventJoypadButton:
+		return e.button_index
+	return TRIGGER + e.axis if e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT] else -1
+
+
+static func _has_button(action: String, button: int) -> bool:
+	return InputMap.action_get_events(action).any(func(e): return _button(e) == button)
+
+
+static func _set_button(action: String, button: int) -> void:
+	for e in InputMap.action_get_events(action):
+		if _button(e) >= 0:
 			InputMap.action_erase_event(action, e)
-	var b := InputEventJoypadButton.new()
-	b.button_index = button
+	if button < 0:
+		return
+	var b: InputEvent
+	if button >= TRIGGER:
+		b = InputEventJoypadMotion.new()
+		b.axis = button - TRIGGER
+		b.axis_value = 1.0
+	else:
+		b = InputEventJoypadButton.new()
+		b.button_index = button
 	InputMap.action_add_event(action, b)
+	buttons[action] = button
 
 
 ## The key shown in menus for an action ("R", "Space", "Left"), or the button when you hold a gamepad ("SQUARE").
@@ -77,6 +110,7 @@ static func key_name(action: String) -> String:
 
 static func reset_controls() -> void:
 	keys.clear()
+	buttons.clear()
 	Controls.setup()
 
 
@@ -84,6 +118,7 @@ static func reset() -> void:
 	volume = DEFAULT_VOLUME.duplicate()
 	screen_shake = true
 	keys.clear()
+	buttons.clear()
 	Controls.setup()
 	for b in BUSES:
 		_apply_bus(b)
@@ -114,6 +149,8 @@ static func save() -> bool:
 		c.set_value("volume", b, volume[b])
 	for a in keys:
 		c.set_value("keys", a, int(keys[a]))
+	for a in buttons:
+		c.set_value("buttons", a, int(buttons[a]))
 	c.set_value("access", "screen_shake", screen_shake)
 	c.set_value("screen", "mode", screen)
 	return c.save(path) == OK
@@ -133,3 +170,7 @@ static func load_and_apply() -> void:
 		for a in c.get_section_keys("keys"):
 			if REMAPPABLE.has(a):
 				remap_key(a, int(c.get_value("keys", a)) as Key)
+	if c.has_section("buttons"):
+		for a in c.get_section_keys("buttons"):
+			if REMAPPABLE.has(a):
+				_set_button(a, int(c.get_value("buttons", a)))

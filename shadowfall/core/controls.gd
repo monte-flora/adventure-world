@@ -75,14 +75,18 @@ func move_vector() -> Vector2:
 ## A gamepad's buttons by name. PlayStation pads have their own.
 const BUTTONS := {JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
 	JOY_BUTTON_START: "START", JOY_BUTTON_BACK: "BACK", JOY_BUTTON_DPAD_UP: "UP", JOY_BUTTON_DPAD_DOWN: "DOWN", JOY_BUTTON_DPAD_LEFT: "LEFT", JOY_BUTTON_DPAD_RIGHT: "RIGHT"}
-const SONY := {JOY_BUTTON_A: "X", JOY_BUTTON_B: "CIRCLE", JOY_BUTTON_X: "SQUARE", JOY_BUTTON_Y: "TRIANGLE", JOY_BUTTON_LEFT_SHOULDER: "L1", JOY_BUTTON_RIGHT_SHOULDER: "R1",
-	JOY_BUTTON_START: "OPTIONS", JOY_BUTTON_BACK: "CREATE"}
+## They are pictures: symbols in the game's own fonts (assets/fonts/README.md; other fonts need UiStyle.plain()).
+const SONY := {JOY_BUTTON_A: "\uE020", JOY_BUTTON_B: "\uE021", JOY_BUTTON_X: "\uE022", JOY_BUTTON_Y: "\uE023",
+	JOY_BUTTON_DPAD_UP: "\uE024", JOY_BUTTON_DPAD_DOWN: "\uE025", JOY_BUTTON_DPAD_LEFT: "\uE026", JOY_BUTTON_DPAD_RIGHT: "\uE027",
+	JOY_BUTTON_LEFT_SHOULDER: "\uE028", JOY_BUTTON_RIGHT_SHOULDER: "\uE029", JOY_BUTTON_START: "\uE02C", JOY_BUTTON_BACK: "\uE02D"}
+const SONY_L2 := "\uE02A"
+const SONY_R2 := "\uE02B"
 const PRESS := 0.5                               # a stick this far over is a press for menus...
 const LET_GO := 0.35                             # ...until it is back here
 const WORDS := "key_words"                       # labels that say keys (show_words)
 
-var pad := false                                 # the last thing touched was a gamepad
-var sony := false                                # and it is a PlayStation one
+var pad := true                                  # the last thing touched was a gamepad. It is played with a PS5 pad (user,
+var sony := true                                 # 2026-12-31): PlayStation buttons from the start, keys once a key is pressed
 var _held := {}                                  # [device, axis] -> -1, 0 or 1
 
 
@@ -116,23 +120,36 @@ func _touched(by_pad: bool, device := 0) -> void:
 		l.text = words(l.get_meta(WORDS))
 
 
-## The key or button for an action, as it is now ("SPACE", "X").
+## The key or button for an action, as it is now ("SPACE", "RB", or the picture of a PlayStation button).
 func key(action: String) -> String:
 	for e in InputMap.action_get_events(action):
 		if pad and e is InputEventJoypadButton:
 			return SONY.get(e.button_index, BUTTONS.get(e.button_index, "BUTTON %d" % e.button_index)) if sony else BUTTONS.get(e.button_index, "BUTTON %d" % e.button_index)
 		if pad and e is InputEventJoypadMotion and e.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
-			return ("L" if e.axis == JOY_AXIS_TRIGGER_LEFT else "R") + ("2" if sony else "T")
+			var left: bool = e.axis == JOY_AXIS_TRIGGER_LEFT
+			return (SONY_L2 if left else SONY_R2) if sony else ("LT" if left else "RT")
 		if not pad and e is InputEventKey:
 			return OS.get_keycode_string(e.physical_keycode).to_upper().replace("ESCAPE", "ESC")
 	return "-"
 
 
+## The same to stand by itself: "[G]", or the bare picture.
+func cap(action: String) -> String:
+	return key(action) if pad and sony else "[%s]" % key(action)
+
+
+## Back, in a menu: CIRCLE, as on any PlayStation game, or the pause key. "{back}" in words(), and "{next_tab}".
+func is_back(event: InputEvent) -> bool:
+	return event.is_action_pressed("pause") or (event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B)
+
+
 ## "{jump} confirm" with the key or button in place of each action.
 func words(text: String) -> String:
+	text = text.replace("{back}", (SONY if sony else BUTTONS)[JOY_BUTTON_B] if pad else key("pause"))
+	text = text.replace("{next_tab}", key("dash" if pad else "tool"))       # L1/R1, as on any PlayStation game; Q/E
 	for action in BINDINGS:
 		if "{" + action + "}" in text:
-			text = text.replace("{" + action + "}", key(action))
+			text = text.replace("[{" + action + "}]", cap(action)).replace("{" + action + "}", key(action))
 	return text
 
 

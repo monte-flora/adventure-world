@@ -545,7 +545,7 @@ func _draw_stone(ci: CanvasItem) -> void:
 ## The key that lifts the lantern, over his head: he has knelt a long time.
 func _draw_key(ci: CanvasItem) -> void:
 	var at: Vector2 = cave.hero.position + Vector2(0, -62)
-	var font := ThemeDB.fallback_font
+	var font := UiStyle.plain()
 	var word := UiSettings.key_name("tool")
 	var wide := maxf(22.0, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12.0)
 	ci.draw_rect(Rect2(at - Vector2(wide / 2.0, 12), Vector2(wide, 22)), Color("120a08"))
