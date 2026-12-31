@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## The pause screen, opened by Scenes.pause() (ESC / Start; ESC again resumes).
-## Tabs: JOURNEY (resume, save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
+## Tabs: JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
 ## Q / E (LB / LT) change tab, UP/DOWN choose, LEFT/RIGHT change a value, SPACE / G confirm.
 ## TAB opens straight on the map. Quests come from Quests.log_entries(), sigils from Sigils
 ## (rules/), the map from Game.flags ("map_screen": [x, y], "map_seen": [[x, y], ...]).
@@ -122,6 +122,8 @@ func _tab_journey() -> void:
 		_memories_page()
 		return
 	_row("Resume", "", Scenes.resume)
+	if _cave():
+		_row("Back to the last niche", "", back_to_niche)
 	_row("Save and return to the title", "", save_and_quit)
 	var seen := Story.entries()
 	if not seen.is_empty():
@@ -149,10 +151,21 @@ func _memories_page() -> void:
 	_row("Back", "", show_memories.bind(false))
 
 
+## The `format: 3` cave you are in, or null.
+func _cave() -> CaveV3:
+	return (Scenes.screen if Scenes.screen else get_tree().current_scene) as CaveV3
+
+
+## A boulder pushed where it can't be used, say: the cave's loose things go back, and you stand at the last niche.
+func back_to_niche() -> void:
+	_cave().rewind()
+	Scenes.resume()
+
+
 func show_memories(on: bool) -> void:
 	memories = on
 	_build()
-	cursor = 0 if on else 2                 # back on the Memories row
+	cursor = 0 if on else maxi(0, rows.map(func(r): return r.text).find("Memories"))      # back on its row
 	_draw_rows()
 
 

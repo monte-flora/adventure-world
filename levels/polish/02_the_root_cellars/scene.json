@@ -1,0 +1,696 @@
+{
+ "_": "The Root Cellars, layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd draws the elements themselves. Made by hand.",
+ "size": [
+  60,
+  36
+ ],
+ "layers": [
+  {
+   "image": "layers/far.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/mid.webp",
+   "scroll": 0.55
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [
+  {
+   "image": "pieces/stair_head.webp",
+   "at": [
+    29.5,
+    8.75
+   ],
+   "hang": true
+  },
+  {
+   "image": "pieces/stair_foot.webp",
+   "at": [
+    24.0,
+    23.3
+   ]
+  },
+  {
+   "image": "pieces/stair_under.webp",
+   "at": [
+    30.0,
+    27.85
+   ],
+   "hang": true
+  },
+  {
+   "image": "pieces/hatch.webp",
+   "at": [
+    2.9,
+    9.1
+   ]
+  },
+  {
+   "image": "pieces/hoops.webp",
+   "at": [
+    5.0,
+    9.2
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/sack.webp",
+   "at": [
+    7.1,
+    9.2
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rack.webp",
+   "at": [
+    13.7,
+    9.15
+   ],
+   "scale": 0.62
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    9.6,
+    12.3
+   ],
+   "scale": 0.9
+  },
+  {
+   "image": "pieces/hoops.webp",
+   "at": [
+    11.9,
+    12.2
+   ],
+   "scale": 0.7,
+   "flip": true
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    5.6,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    10.6,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    12.8,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "flip": true
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    15.3,
+    9.2
+   ],
+   "scale": 0.5
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    19.9,
+    9.25
+   ],
+   "scale": 0.7,
+   "flip": true
+  },
+  {
+   "image": "pieces/jar.webp",
+   "at": [
+    21.3,
+    9.1
+   ]
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    27.6,
+    3.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    21.6,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    31.8,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    24.0,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    31.2,
+    14.3
+   ],
+   "scale": 0.9
+  },
+  {
+   "image": "pieces/door.webp",
+   "at": [
+    36.0,
+    9.15
+   ]
+  },
+  {
+   "image": "pieces/jar.webp",
+   "at": [
+    38.7,
+    9.1
+   ],
+   "flip": true
+  },
+  {
+   "image": "pieces/beam.webp",
+   "at": [
+    42.6,
+    9.3
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rack.webp",
+   "at": [
+    47.2,
+    9.15
+   ],
+   "scale": 0.8,
+   "flip": true
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    39.4,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    44.4,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    49.4,
+    3.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    53.4,
+    3.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/rack.webp",
+   "at": [
+    10.2,
+    19.15
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/jar.webp",
+   "at": [
+    14.6,
+    19.1
+   ]
+  },
+  {
+   "image": "pieces/hoops.webp",
+   "at": [
+    17.8,
+    19.2
+   ]
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    9.4,
+    13.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.9
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    14.2,
+    13.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    19.4,
+    13.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "flip": true,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    5.0,
+    13.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/sack.webp",
+   "at": [
+    4.6,
+    22.2
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/basket.webp",
+   "at": [
+    5.7,
+    22.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/hook.webp",
+   "at": [
+    34.6,
+    23.15
+   ]
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    32.2,
+    23.1
+   ]
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    29.4,
+    23.3
+   ],
+   "scale": 0.6
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    30.2,
+    17.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.6
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    2.4,
+    33.1
+   ]
+  },
+  {
+   "image": "pieces/bank.webp",
+   "at": [
+    4.6,
+    33.6
+   ],
+   "scale": 0.45
+  },
+  {
+   "image": "pieces/nest.webp",
+   "at": [
+    9.6,
+    33.2
+   ]
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    9.6,
+    27.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    4.4,
+    27.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    23.2,
+    33.3
+   ]
+  },
+  {
+   "image": "pieces/bank.webp",
+   "at": [
+    27.2,
+    33.6
+   ],
+   "scale": 0.5,
+   "flip": true
+  },
+  {
+   "image": "pieces/pick.webp",
+   "at": [
+    24.6,
+    33.2
+   ]
+  },
+  {
+   "image": "pieces/jar.webp",
+   "at": [
+    34.4,
+    33.1
+   ]
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    34.6,
+    27.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    23.6,
+    27.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/stake_1.webp",
+   "at": [
+    38.0,
+    33.4
+   ]
+  },
+  {
+   "image": "pieces/stake_2.webp",
+   "at": [
+    41.0,
+    33.5
+   ]
+  },
+  {
+   "image": "pieces/mushrooms.webp",
+   "at": [
+    39.6,
+    33.1
+   ]
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    44.6,
+    33.3
+   ],
+   "flip": true
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    40.0,
+    21.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    44.0,
+    21.8
+   ],
+   "hang": true,
+   "sway": 0.045
+  },
+  {
+   "image": "pieces/mushrooms.webp",
+   "at": [
+    43.4,
+    27.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    47.2,
+    33.1
+   ]
+  },
+  {
+   "image": "pieces/prop.webp",
+   "at": [
+    49.9,
+    33.3
+   ]
+  },
+  {
+   "image": "pieces/prop.webp",
+   "at": [
+    52.0,
+    33.3
+   ],
+   "flip": true
+  },
+  {
+   "image": "pieces/prop.webp",
+   "at": [
+    54.05,
+    33.3
+   ]
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    54.9,
+    33.3
+   ],
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/litter.webp",
+   "at": [
+    51.4,
+    33.2
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    47.6,
+    27.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  }
+ ],
+ "lights": [
+  {
+   "at": [
+    36.0,
+    8.8
+   ],
+   "radius": 2.6,
+   "color": "e8a04a",
+   "alpha": 0.4,
+   "flicker": 0.12
+  },
+  {
+   "at": [
+    36.2,
+    8.2
+   ],
+   "radius": 5.5,
+   "color": "e8a04a",
+   "alpha": 0.13,
+   "flicker": 0.12
+  },
+  {
+   "at": [
+    45.0,
+    25.0
+   ],
+   "radius": 3.0,
+   "color": "c8d4dc",
+   "alpha": 0.12,
+   "flicker": 0.1
+  }
+ ],
+ "shafts": [
+  {
+   "at": [
+    3.0,
+    3.7
+   ],
+   "size": [
+    3.4,
+    6.6
+   ],
+   "color": "9fb0b8",
+   "alpha": 0.6,
+   "lean": -0.12
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    2,
+    4,
+    4,
+    5
+   ],
+   "kind": "dust",
+   "count": 14,
+   "color": "b8c4c8",
+   "alpha": 0.4
+  },
+  {
+   "rect": [
+    25,
+    5,
+    9,
+    9
+   ],
+   "kind": "dust",
+   "count": 16,
+   "color": "a39480",
+   "alpha": 0.35
+  },
+  {
+   "rect": [
+    20,
+    15,
+    8,
+    7
+   ],
+   "kind": "dust",
+   "count": 8,
+   "color": "a39480",
+   "alpha": 0.3
+  },
+  {
+   "rect": [
+    50,
+    10,
+    6,
+    20
+   ],
+   "kind": "dust",
+   "count": 16,
+   "color": "8f7350",
+   "alpha": 0.4
+  },
+  {
+   "rect": [
+    34,
+    4,
+    5,
+    5
+   ],
+   "kind": "dust",
+   "count": 8,
+   "color": "e8a04a",
+   "alpha": 0.4
+  },
+  {
+   "rect": [
+    29.4,
+    29.5,
+    0.6,
+    0.4
+   ],
+   "kind": "drip",
+   "count": 2,
+   "color": "9fb0b8",
+   "alpha": 0.6
+  }
+ ]
+}

@@ -12,6 +12,7 @@ var cave: CaveV3
 var h: HeroSide
 var _lands := {}
 var _ways := 0
+var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
 func _init(b: CaveRobot) -> void:
@@ -24,12 +25,16 @@ func _init(b: CaveRobot) -> void:
 
 func air(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
-	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H")
+	if _if.has(c):
+		return _if[c] == "air"
+	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
 
 
 func support(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
-	return cave.solid(ch) or ch == "-" or cave.ladder_top(c) or _log_top(c)
+	if _if.has(c):
+		return _if[c] == "O"
+	return cave.solid(ch) or ch in "-_" or cave.boulder_at(c) != null or cave.ladder_top(c) or _log_top(c)
 
 
 ## A log's top holds you: the square under your feet when you stand on it.
@@ -238,6 +243,29 @@ func open_way() -> bool:
 				await bot._frames(20)
 			await _still()
 			return true
+	for b in cave.rubble:
+		var beside := []
+		for c in b.cells:
+			for x in [-1, 1]:
+				if cave.letter(c) == "B" and lands(c + Vector2i(x, 0)):
+					beside.append(c + Vector2i(x, 0))
+		if near.call(beside):
+			bot.log.append("strike the rubble %s" % str(b.cells[0]))
+			await _go(beside)
+			await bot._center_on(bot.here())
+			for i in 6:
+				if bot._done() or cave.letter(b.cells[0]) != "B":
+					break
+				h.facing = 1 if b.cells[0].x > bot.here().x else -1
+				h.attack_pressed = true
+				await bot._frames(20)
+			return true
+	var push := plan_push(ways)
+	if not push.is_empty():
+		bot.log.append("push %s to %s" % [str(cave.cell_of(push.b.position)), str(push.to)])
+		if await _go([push.from]):
+			await _push(push)
+		return true
 	for r in cave.roots:
 		if r.open <= 0.0:
 			var spots := _spots(r.cells)
@@ -327,3 +355,87 @@ func _light_through(r: Dictionary) -> void:
 	h.ix = 0.0
 	h.tool_held = false
 	await bot._frames(8)
+
+
+# ---------------------------------------------------------------- boulders
+
+## The push that opens the most new ground: {b, from, dir, to}, or {} when none does. It tries every stone it can get
+## beside, each way, at every square it could leave it, and over an edge down to where it would come to rest.
+func plan_push(ways: Dictionary) -> Dictionary:
+	var best := {}
+	var most := 8                                   # squares: less than this is only the stone's own shadow
+	for b in cave.boulders:
+		var at := cave.cell_of(b.position)
+		for d in [-1, 1]:
+			var from := at - Vector2i(d, 0)
+			if not ways.has(from) or b.falling():
+				continue
+			var p := at
+			while true:
+				p += Vector2i(d, 0)
+				if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null:
+					break
+				_if = {at: "air"}
+				var rest := _rest(p)
+				_if[rest] = "O"
+				var start := p - Vector2i(d, 0)
+				var n := _new_ground(start, ways)
+				_if = {}
+				if n > most:
+					most = n
+					best = {"b": b, "from": from, "dir": d, "to": p}
+				if rest != p:
+					break
+	_lands.clear()
+	return best
+
+
+## Where a stone at p comes to rest; the floors it breaks on the way are air (in _if).
+func _rest(p: Vector2i) -> Vector2i:
+	var y := p.y
+	while y < cave.level.height:
+		var under := Vector2i(p.x, y + 1)
+		if cave.letter(under) == "t" and y - p.y >= 2:
+			for patch in cave.thin:
+				if under in patch:
+					for c in patch:
+						_if[c] = "air"
+		elif cave.solid(cave.letter(under)) or (cave.boulder_at(under) != null and not _if.has(under)) or (y == p.y and cave.letter(under) == "_"):
+			break
+		y += 1
+	return Vector2i(p.x, y)
+
+
+func _new_ground(start: Vector2i, ways: Dictionary) -> int:
+	_lands.clear()
+	var seen := {start: true}
+	var q := [start]
+	var n := 0
+	while not q.is_empty():
+		for m in moves(q.pop_back()):
+			if not seen.has(m[1]):
+				seen[m[1]] = true
+				q.append(m[1])
+				n += 0 if ways.has(m[1]) else 1
+	return n
+
+
+func _push(p: Dictionary) -> void:
+	var b: V3Props.Boulder = p.b
+	var want: float = bot._cx(p.to)
+	var last := b.position.x
+	var still := 0
+	for i in 900:
+		h.ix = float(p.dir)
+		await bot._frames()
+		if bot._done() or not is_instance_valid(b) or b.falling() or (want - b.position.x) * p.dir <= 0.5:
+			break
+		still = still + 1 if absf(b.position.x - last) < 0.1 and i > 60 else 0
+		last = b.position.x
+		if still > 20:
+			break
+	h.ix = 0.0
+	for i in 240:                                   # let it land, and the dust settle
+		await bot._frames()
+		if bot._done() or (i > 20 and not cave.boulders.any(func(x): return x.falling())):
+			return

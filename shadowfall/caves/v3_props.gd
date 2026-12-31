@@ -1,5 +1,6 @@
 class_name V3Props
-## The moving things of a `format: 3` cave: sagging brackets, loose stalactites, floating logs, hanging roots.
+## The moving things of a `format: 3` cave: sagging brackets, loose stalactites, floating logs, hanging roots,
+## rotten planks and boulders.
 ## They move and count; v3_look.gd draws them all.
 
 const T := 32.0
@@ -81,6 +82,13 @@ class Bracket extends Shelf:
 		gone_t = GONE                                 # it stays sagged, or it would throw you up
 		_letters(".")
 		cave.creak(home + Vector2(width / 2.0, 4), 10)
+
+	## As it was when you came in.
+	func mend() -> void:
+		gone_t = 0
+		load_t = 0.0
+		position = home
+		_letters("-")
 
 	func _letters(ch: String) -> void:
 		for c in cells:
@@ -172,7 +180,7 @@ class Stone extends Node2D:
 			if m is CaveMonster and rect().grow(6.0).intersects(m.rect()) and not m.has_meta("stoned"):
 				m.set_meta("stoned", true)
 				cave.juice.hit(m, m.hit(position, 3))
-		if cave.solid(cave.letter(below)):
+		if not cave.smash(below, 2.0) and cave.solid(cave.letter(below)):
 			cave.stone_landed(self, below + Vector2i.UP)
 
 
@@ -197,3 +205,156 @@ class Root extends CaveProps.Rope:
 
 	func _draw() -> void:
 		pass                                          # v3_look.gd
+
+
+## A square of `_`: one old plank. Weight on it, and it creaks for CREAK frames, then it is gone for the visit.
+class Plank extends Shelf:
+	const CREAK := 40
+	const SHAKEN := 20                             # frames a crash nearby takes off its life
+	var cave
+	var cell := Vector2i.ZERO
+	var creak := 0                                 # frames since it was first stepped on
+	var life := CREAK
+
+	func setup(c, at: Vector2i) -> void:
+		cave = c
+		cell = at
+		position = Vector2(at) * T
+		shape_it(T)
+
+	func shaken() -> void:
+		life = CREAK - SHAKEN
+
+	func tick() -> void:
+		if creak == 0:
+			var h: HeroSide = cave.hero
+			var under: bool = h.state != HeroSide.DASH and holds(h)
+			for b in cave.boulders:
+				under = under or (absf(b.rect().end.y - position.y) < 3.0 and absf(b.position.x - position.x - T / 2.0) < T / 2.0)
+			if not under:
+				return
+			cave.juice.dust(position + Vector2(T / 2.0, 10), 4)
+		creak += 1
+		if creak > life:
+			snap()
+
+	func snap() -> void:
+		cave.planks.erase(self)
+		cave.set_letter(cell, ".")
+		cave.juice.chips(position + Vector2(T / 2.0, 6), Color("7b6d5d"))
+		cave.look.splinters(position + Vector2(T / 2.0, 6))
+		get_child(0).set_deferred("disabled", true)
+		queue_free()
+
+
+## `O`: a round stone. Walk into it for a moment and it rolls while you push; over an edge it falls, and breaks
+## thin floors and planks on its way. You can stand on it.
+class Boulder extends AnimatableBody2D:
+	const SIZE := Vector2(28, 30)
+	const LEAN := 12                               # frames of pushing before it gives
+	const ROLL := 2.0 * T                          # px a second
+	const HEAVY := 1.3
+	const CAP := 20.0 * T
+	var cave
+	var push := 0
+	var idle := 0
+	var speed := 0.0
+	var turn := 0.0
+	var from_y := INF                              # where this fall began
+	var hit := false
+
+	func setup(c, at: Vector2i) -> void:
+		cave = c
+		sync_to_physics = false
+		collision_layer = 1
+		var s := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = SIZE
+		s.shape = r
+		add_child(s)
+		position = Vector2(at.x * T + T / 2.0, (at.y + 1) * T - SIZE.y / 2.0)
+
+	func rect() -> Rect2:
+		return Rect2(position - SIZE / 2.0, SIZE)
+
+	func falling() -> bool:
+		return from_y < INF
+
+	func tick() -> void:
+		var under: Vector2i = cave.cell_of(position) + Vector2i.DOWN
+		if falling() or not _holds(under):
+			_fall(under)
+			return
+		var d := _pushed()
+		if d == 0:
+			idle += 1
+			if idle > 3:
+				push = 0
+			return
+		idle = 0
+		push += 1
+		if push > LEAN:
+			_roll(d * ROLL / 60.0)
+
+	func _holds(c: Vector2i) -> bool:
+		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-" or cave.boulder_at(c, self) != null
+
+	## Which way the Hero leans on it: 1, -1 or 0.
+	func _pushed() -> int:
+		var h: HeroSide = cave.hero
+		if h.state != HeroSide.NORMAL or h.raised > 0.0 or h.hurt_lock > 0 or absf(h.ix) < 0.3 or not h.is_on_floor():
+			return 0
+		var d := 1 if h.ix > 0.0 else -1
+		var r := h.rect()
+		var gap := rect().position.x - r.end.x if d > 0 else r.position.x - rect().end.x
+		return d if absf(gap) < 2.5 and absf(r.end.y - rect().end.y) < 5.0 else 0
+
+	func _roll(by: float) -> void:
+		var side := signf(by)
+		var c: Vector2i = cave.cell_of(position + Vector2(side * SIZE.x / 2.0 + by, 0))
+		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null:
+			return
+		position.x += by
+		turn += by / (SIZE.x / 2.0)
+
+	func _fall(under: Vector2i) -> void:
+		if not falling():
+			from_y = position.y
+			speed = 0.0
+			hit = false
+		var mid: float = under.x * T + T / 2.0
+		turn += (mid - position.x) * 0.02
+		position.x = move_toward(position.x, mid, 3.0)              # off the edge, into the middle of the drop
+		speed = minf(CAP, speed + HeroSide.FEEL_3.gravity * HEAVY / 60.0)
+		var to := position.y + speed / 60.0
+		var floor_y := under.y * T - SIZE.y / 2.0
+		var fell := (floor_y - from_y) / T
+		if to >= floor_y:
+			if cave.boulder_at(under, self) == null and cave.smash(under, fell):
+				pass                                         # that didn't hold it
+			elif _holds(under):
+				var b = null
+				for x in cave.brackets:
+					b = x if under in x.cells and x.up() else b
+				if b:
+					b.tip()
+				else:
+					to = floor_y
+		position.y = to
+		var h: HeroSide = cave.hero
+		if not hit and rect().grow(-3.0).intersects(h.rect()):
+			hit = true
+			cave.hurt_hero(position, 1)
+			var side := 1.0 if h.position.x >= position.x else -1.0
+			if cave.solid(cave.letter(cave.cell_of(position) + Vector2i(int(side), 0))):
+				side = -side
+			h.position.x = position.x + side * (SIZE.x / 2.0 + h.rect().size.x / 2.0 + 1.0)
+		for m in cave.monsters.get_children():
+			if m is CaveMonster and rect().grow(4.0).intersects(m.rect()) and not m.has_meta("stoned"):
+				m.set_meta("stoned", true)
+				cave.juice.hit(m, m.hit(position, 3))
+		if to == floor_y:
+			from_y = INF
+			speed = 0.0
+			if fell > 0.3:
+				cave.boulder_landed(self, fell)

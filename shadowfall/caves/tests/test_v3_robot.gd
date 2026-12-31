@@ -34,8 +34,8 @@ func test_every_v3_cave_beaten_five_times_without_a_scratch() -> void:
 				break
 
 
-func _without(from: String, to: String, once := false) -> Dictionary:
-	var text := FileAccess.get_file_as_string(Paths.level(TAPROOT))
+func _without(from: String, to: String, once := false, cave := TAPROOT) -> Dictionary:
+	var text := FileAccess.get_file_as_string(Paths.level(cave))
 	var cut := text.find("\n\n")
 	var grid := text.substr(cut)
 	if once:

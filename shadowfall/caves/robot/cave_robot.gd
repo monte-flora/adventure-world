@@ -327,7 +327,7 @@ func do_move(kind: String, t: Vector2i) -> void:
 		for y in range(mini(from.y, t.y) - 1, maxi(from.y, t.y) + 2):
 			if _l(Vector2i(x, y)) in "AJ":
 				crosses = true
-	if kind in ["jump", "launch", "climb", "sink", "grab", "ride"] and _l(from + Vector2i.DOWN) != "-":   # no time on a crumbly ledge
+	if kind in ["jump", "launch", "climb", "sink", "grab", "ride"] and _l(from + Vector2i.DOWN) not in ["-", "_"]:   # no time on a crumbly ledge
 		await _center_on(from)
 		if _done():
 			return

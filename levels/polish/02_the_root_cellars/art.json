@@ -1,0 +1,650 @@
+{
+ "_": "What to paint for The Root Cellars: cave_layers.py paint / build 02_the_root_cellars. The pieces it shares with The Taproot have the same words and seeds.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted earth colours: umber, clay, slate, bone, rust, dull moss. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "sky": "0a0605",
+ "ramps": {
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "stone": [
+   "0f0c0b",
+   "211b18",
+   "3a322c",
+   "574c42",
+   "7b6d5d",
+   "a39480"
+  ],
+  "moss": [
+   "12100a",
+   "252615",
+   "3b3e20",
+   "57592f",
+   "767243",
+   "969062"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ]
+ },
+ "paint": {
+  "tex_earth": {
+   "kind": "texture",
+   "words": "Packed dark earth with small stones, thin white rootlets and clay streaks.",
+   "seed": 5
+  },
+  "bank": {
+   "words": "A slumped bank of dark earth with stones and broken roots sticking out of it, a long low heap, wider than tall.",
+   "w": 300,
+   "seed": 5,
+   "size": [
+    1024,
+    512
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ]
+  },
+  "curtain": {
+   "words": "Many wild hanging tree roots of very different thickness and length, tangled, crossing and forking, some thick as an arm and some thin as thread, ragged ends, hanging down from the top edge, clods of soil caught in them, taller than wide.",
+   "w": 120,
+   "seed": 25,
+   "size": [
+    576,
+    896
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ]
+  },
+  "rootlets_1": {
+   "words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.",
+   "w": 46,
+   "seed": 5,
+   "size": [
+    448,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ]
+  },
+  "rootlets_2": {
+   "words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.",
+   "w": 40,
+   "seed": 14,
+   "size": [
+    384,
+    832
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ]
+  },
+  "jar": {
+   "words": "A cracked clay storage jar lying on its side, half full of dirt, a piece broken out of it, dusty.",
+   "w": 40,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "basket": {
+   "words": "A rotted wicker basket, collapsed on one side, holes in it, full of dry dirt.",
+   "w": 34,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.35
+   ]
+  },
+  "candles": {
+   "words": "Several stubs of old melted yellow-grey wax candles in a puddle of hard wax on a flat stone, unlit.",
+   "w": 26,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.25
+   ]
+  },
+  "pick": {
+   "words": "A broken rusty miner's pick lying on the ground with a snapped wooden handle, rust, dirt.",
+   "w": 40,
+   "seed": 5,
+   "size": [
+    704,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "nest": {
+   "words": "A heap of dry dead roots, straw and old leaves, like the lair of some animal, a gnawed bone in it, wide and low.",
+   "w": 70,
+   "seed": 5,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.4
+   ]
+  },
+  "mushrooms": {
+   "words": "A small clump of pale thin cave mushrooms growing from wet dark earth, dull ivory caps.",
+   "w": 28,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.15
+   ]
+  },
+  "litter": {
+   "words": "A low drift of dead brown oak leaves, strips of bark and twigs, wide and low.",
+   "w": 80,
+   "seed": 5,
+   "size": [
+    960,
+    384
+   ],
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "stones": {
+   "words": "A few fallen rocks of different sizes in a low heap, damp, dark earth between them.",
+   "w": 64,
+   "seed": 5,
+   "size": [
+    768,
+    448
+   ],
+   "ramp": [
+    "stone",
+    0.5
+   ]
+  },
+  "root_col_2": {
+   "words": "Three tangled tree roots of different thickness hanging down from the top edge, crossing each other, taller than wide.",
+   "w": 170,
+   "seed": 12,
+   "size": [
+    512,
+    1024
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ],
+   "crop": [
+    0,
+    0.07,
+    1,
+    1
+   ]
+  },
+  "root_col_3": {
+   "words": "Two huge gnarled tree roots, one very thick, twisting around each other, hanging down from the top edge and narrowing to forked ends, taller than wide.",
+   "w": 170,
+   "seed": 31,
+   "size": [
+    512,
+    1024
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ],
+   "crop": [
+    0,
+    0.07,
+    1,
+    1
+   ]
+  },
+  "stake_1": {
+   "words": "A dead broken tree root standing upright like a leaning post, thick, splintered at the top, bark peeling, roots at its foot, taller than wide.",
+   "w": 44,
+   "seed": 6,
+   "size": [
+    384,
+    960
+   ],
+   "ramp": [
+    "earth",
+    0.55
+   ]
+  },
+  "stake_2": {
+   "words": "An old crooked thick root rising straight up out of a mound of dirt, broken off at the top, pale fungus on its side, taller than wide.",
+   "w": 44,
+   "seed": 13,
+   "size": [
+    384,
+    960
+   ],
+   "ramp": [
+    "earth",
+    0.55
+   ]
+  },
+  "tex_fitted": {
+   "kind": "texture",
+   "words": "An old field-stone cellar wall seen straight on: rough unshaped flat stones of very different sizes, some big, many small, fitted together without mortar, uneven, black gaps, damp. Not bricks, no straight rows.",
+   "seed": 181
+  },
+  "far": {
+   "kind": "wide",
+   "words": "The inside of a very old low stone vault deep underground, one heavy rounded stone arch behind another going away into the dark, a fallen wooden beam leaning, rubble on the ground. Almost black, brown and grey, no light source, no windows, no doors, very low contrast.",
+   "seed": 82
+  },
+  "stair_head": {
+   "words": "The broken upper end of a great old stone staircase seen exactly from the side: six thick heavy worn stone steps going down from the upper left to the lower right, the lower end snapped off jagged in mid air, loose stones and thin roots hanging from the break, rough masonry under the steps.",
+   "w": 300,
+   "seed": 83,
+   "ramp": [
+    "stone",
+    0.85
+   ],
+   "size": [
+    1024,
+    832
+   ],
+   "crop": [
+    0,
+    0,
+    1,
+    0.64
+   ],
+   "light": 0.9
+  },
+  "stair_foot": {
+   "words": "The lower end of a great old stone staircase seen exactly from the side: six thick heavy worn stone steps going up from the lower left to the upper right, solid rough masonry under them, the upper end broken off jagged, fallen blocks at its foot, moss in the cracks.",
+   "w": 262,
+   "seed": 84,
+   "ramp": [
+    "stone",
+    0.5
+   ],
+   "size": [
+    1024,
+    832
+   ],
+   "light": 0.85
+  },
+  "stair_under": {
+   "words": "The oldest foundation of a great stone stair seen from below in a cave: huge rough unhewn grey blocks stacked under a dark earth ceiling, each lower course set further back, roots pressing out between them, one block slipped, wider than tall.",
+   "w": 236,
+   "seed": 85,
+   "ramp": [
+    "stone",
+    0.5
+   ],
+   "size": [
+    1024,
+    768
+   ],
+   "light": 0.8
+  },
+  "hook": {
+   "words": "A rusted iron hook driven into the top of a crooked old post, an old iron lantern hanging from it, dead and dark, its glass broken out, black inside, no flame, no light, cobwebs, taller than wide.",
+   "w": 30,
+   "seed": 186,
+   "ramp": [
+    "timber",
+    0.35
+   ],
+   "size": [
+    384,
+    768
+   ]
+  },
+  "hoops": {
+   "words": "The remains of an old barrel fallen apart on the ground: rusted iron hoops leaning on each other and a few grey rotten staves, dusty.",
+   "w": 60,
+   "seed": 87,
+   "ramp": [
+    "timber",
+    0.45
+   ],
+   "size": [
+    768,
+    576
+   ]
+  },
+  "rack": {
+   "words": "A low sagging wooden shelf rack with old clay jars on it, most of them broken, one shelf fallen at an angle, dust and cobwebs, wider than tall.",
+   "w": 110,
+   "seed": 88,
+   "ramp": [
+    "timber",
+    0.4
+   ],
+   "size": [
+    960,
+    704
+   ]
+  },
+  "prop": {
+   "words": "One old rough tree-trunk pit post standing upright, thick grey timber, bark gone, long splits, a wooden wedge on its top, stones packed round its foot, much taller than wide.",
+   "w": 26,
+   "seed": 89,
+   "ramp": [
+    "timber",
+    0.5
+   ],
+   "size": [
+    320,
+    1088
+   ],
+   "h": 276
+  },
+  "beam": {
+   "words": "A long heavy roof beam fallen down and leaning, one end on the ground and one end high, grey split timber, broken end splintered, wider than tall.",
+   "w": 170,
+   "seed": 90,
+   "ramp": [
+    "timber",
+    0.5
+   ],
+   "size": [
+    1024,
+    576
+   ]
+  },
+  "sack": {
+   "words": "Two old plain brown grain sacks slumped against each other, rotted and burst open, bare rough cloth with no marks on it, dusty dry barley grain spilled out in a low heap.",
+   "w": 62,
+   "seed": 191,
+   "ramp": [
+    "timber",
+    0.35
+   ],
+   "size": [
+    768,
+    512
+   ]
+  },
+  "hatch": {
+   "words": "One old rough wooden ladder standing straight up, two worn poles and seven thick rungs, one rung broken and hanging, grey wood, frayed cord at the joints, much taller than wide.",
+   "w": 40,
+   "seed": 192,
+   "size": [
+    352,
+    1088
+   ],
+   "ramp": [
+    "timber",
+    0.45
+   ],
+   "h": 172
+  },
+  "door": {
+   "words": "A heavy old low cellar door of grey vertical planks with two rusted iron straps, set in a rough stone frame, standing slightly open, dark behind it, taller than wide.",
+   "w": 74,
+   "seed": 93,
+   "ramp": [
+    "timber",
+    0.35
+   ],
+   "size": [
+    640,
+    832
+   ]
+  }
+ },
+ "terrain": {
+  "texture": "tex_earth",
+  "ramp": "earth",
+  "grain": 224,
+  "rim": 44,
+  "deep": 0.16,
+  "wobble": 1.0,
+  "strands": 0.14,
+  "strand_len": 18,
+  "strand_ramp": "earth",
+  "regions": [
+   {
+    "rect": [
+     0,
+     0,
+     34,
+     13
+    ],
+    "texture": "tex_fitted",
+    "ramp": "stone",
+    "grain": 256,
+    "wobble": 0.55,
+    "rim": 40,
+    "strands": 0.05
+   },
+   {
+    "rect": [
+     7,
+     13,
+     36,
+     23
+    ],
+    "texture": "tex_fitted",
+    "ramp": "stone",
+    "grain": 256,
+    "wobble": 0.6,
+    "rim": 40,
+    "strands": 0.05
+   }
+  ]
+ },
+ "walls": [
+  {
+   "rect": [
+    1,
+    3,
+    17,
+    12
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "light": 0.42,
+   "edge": 70,
+   "open": "r"
+  },
+  {
+   "rect": [
+    1,
+    13,
+    16,
+    24
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "light": 0.38,
+   "edge": 70,
+   "open": "rb"
+  },
+  {
+   "rect": [
+    28,
+    14,
+    35,
+    23
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "light": 0.42
+  },
+  {
+   "rect": [
+    36,
+    3,
+    51,
+    9
+   ],
+   "texture": "tex_fitted",
+   "ramp": "stone",
+   "grain": 224,
+   "light": 0.38,
+   "edge": 80,
+   "open": "lr"
+  }
+ ],
+ "back": [
+  {
+   "name": "far",
+   "scroll": 0.25,
+   "image": "far",
+   "tint": [
+    "120a08",
+    0.15
+   ],
+   "light": 1.0
+  },
+  {
+   "name": "mid",
+   "scroll": 0.55,
+   "pieces": [
+    {
+     "piece": "root_col_2",
+     "at": [
+      23,
+      9
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.5
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      31,
+      -1
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.6,
+     "flip": true
+    },
+    {
+     "piece": "curtain",
+     "at": [
+      9,
+      24
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.6
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      19,
+      23
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.6
+    },
+    {
+     "piece": "root_col_2",
+     "at": [
+      31,
+      22
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.7,
+     "flip": true
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      42,
+      17
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.8
+    },
+    {
+     "piece": "curtain",
+     "at": [
+      49,
+      23
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.7
+    },
+    {
+     "piece": "root_col_2",
+     "at": [
+      53,
+      5
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.0
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      53,
+      18
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.9,
+     "flip": true
+    }
+   ]
+  }
+ ]
+}

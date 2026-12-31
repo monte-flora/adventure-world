@@ -212,6 +212,7 @@ func _draw_behind() -> void:
 	_shards(behind, Color.WHITE)
 	for b in cave.brackets:
 		_bracket(b)
+	_weights()
 	for i in cave.roots.size():
 		_pale(cave.roots[i], _curls[i])
 	for s in cave.stones:
@@ -334,6 +335,86 @@ func _stone(ci: CanvasItem, s: V3Props.Stone, tint: Color) -> void:
 			behind.draw_rect(Rect2(s.position + Vector2(sin(i * 5.1) * 5.0, 10 + k * 150.0), Vector2(2, 2)), Color(ramp[5], (1.0 - k) * (0.4 + 0.5 * s.warn / V3Props.Stone.WARN)))
 
 
+## What gives under weight, behind the rock's edge: planks, thin floors, and rubble in a gap.
+func _weights() -> void:
+	for p in cave.planks:
+		var k: float = float(p.creak) / p.life
+		var at: Vector2 = p.position + Vector2(T / 2.0, k * 4.0 - 3.0) + Vector2(sin(clock * 2.3) * k * 1.5, 0)
+		var turn: float = (rnd(p.cell, 1) - 0.5) * 0.05 + (0.09 * k if rnd(p.cell, 2) > 0.5 else -0.09 * k)
+		if not stamp(behind, "plank", at, p.cell, {"hang": true, "turn": turn}):
+			behind.draw_set_transform(at, turn)
+			behind.draw_rect(Rect2(-17, 0, 34, 10), ramp[3])
+			behind.draw_rect(Rect2(-17, 0, 34, 3), ramp[5])
+			behind.draw_line(Vector2(-12, 6), Vector2(14, 7), ramp[1], 1.0)
+			behind.draw_set_transform(Vector2.ZERO)
+		var split := at + Vector2(-6.0 + 12.0 * rnd(p.cell, 4), 0)          # the split that says it will not hold
+		behind.draw_polyline(PackedVector2Array([split, split + Vector2(3, 4), split + Vector2(-1, 7), split + Vector2(2, 11)]), ramp[0], 1.0 + 2.5 * k)
+		if p.creak > 0:
+			for i in 5:
+				var q := fposmod(clock * 0.05 + i / 5.0, 1.0)
+				behind.draw_rect(Rect2(at + Vector2((rnd(p.cell, i) - 0.5) * 26.0, 12.0 + q * 40.0), Vector2(2, 2)), Color(ramp[5], 0.7 * (1.0 - q)))
+	for r in runs("t"):
+		var a := Vector2(r[0]) * T
+		var w: float = r[1] * T
+		var drawn := true
+		for i in r[1]:
+			drawn = stamp(behind, "thin", a + Vector2(i * T + T / 2.0, -4), r[0] + Vector2i(i, 0), {"hang": true}) and drawn
+		if not drawn:
+			var pts := PackedVector2Array([a + Vector2(-4, 0), a + Vector2(w + 4, 0)])
+			for i in range(int(w / 8.0), -1, -1):
+				pts.append(a + Vector2(i * 8.0, 9.0 + 9.0 * rnd(r[0] + Vector2i(i, 0), 3)))
+			behind.draw_colored_polygon(pts, ramp[3])
+			behind.draw_line(a, a + Vector2(w, 0), ramp[4], 3.0)
+		var x := a.x + w * 0.5                          # a hairline crack, and dust that sifts through it
+		behind.draw_polyline(PackedVector2Array([Vector2(x - 13, a.y), Vector2(x - 4, a.y + 4), Vector2(x + 3, a.y + 2), Vector2(x + 12, a.y + 7)]), ramp[0], 1.5)
+		for i in 3:
+			var q := fposmod(clock * 0.012 + i / 3.0, 1.0)
+			behind.draw_rect(Rect2(x - 6 + 6 * i, a.y + 14 + q * q * 60.0, 1.5, 2.5), Color(ramp[5], 0.5 * (1.0 - q)))
+	for b in cave.rubble:
+		for c in b.cells:
+			if cave.letter(c) != "B":
+				continue
+			var at: Vector2 = _floor(c) + Vector2((rnd(c, 1) - 0.5) * 6.0 + b.hits * 3.0, 5.0)
+			if not stamp(behind, "rubble", at, c, {"turn": (rnd(c, 2) - 0.5) * 0.4 * (1 + b.hits)}):
+				_blob(behind, at + Vector2(0, -20), Vector2(20, 21), ramp[2])
+				for i in 4:
+					_blob(behind, at + Vector2(-9 + 18 * (i % 2), -10 - 18 * (i / 2)), Vector2(9, 8), ramp[3 + i % 2], i)
+			if b.hits > 0:
+				behind.draw_line(at + Vector2(-12, -30), at + Vector2(6, -6), ramp[0], 2.5)
+
+
+func _boulder(b: V3Props.Boulder) -> void:
+	var p := pics("boulder")
+	if not b.falling():
+		over.draw_set_transform(b.position + Vector2(0, 15), 0.0, Vector2(1, 0.25))
+		over.draw_circle(Vector2.ZERO, 17.0, Color(ramp[0], 0.5))
+	over.draw_set_transform(b.position, b.turn)
+	if p.is_empty():
+		_blob(over, Vector2.ZERO, Vector2(16, 16), ramp[3], 2)
+		over.draw_circle(Vector2(-4, -5), 7.0, ramp[4])
+		over.draw_line(Vector2(-9, 6), Vector2(8, 9), ramp[1], 2.0)
+	else:
+		var tex: Texture2D = p[int(b.get_index()) % p.size()]
+		over.draw_texture_rect(tex, Rect2(-17, -17, 34, 34), false)
+	over.draw_set_transform(Vector2.ZERO)
+
+
+## Sun ore: a pale warm vein in black rock. The only thing down here that is warm by itself.
+func _sun_ore(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
+	var at := _floor(cell)
+	var glow := 0.7 + 0.3 * sin(clock * 0.05)
+	for g in 5:
+		ci.draw_circle(at + Vector2(0, -15), 40.0 - g * 7.0, Color(EMBER, 0.04 * glow * alpha))
+	if not stamp(ci, "sun_ore", at + Vector2(0, 5), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
+		_blob(ci, at + Vector2(0, -13), Vector2(18, 17), Color(ramp[1], alpha))
+		ci.draw_polyline(PackedVector2Array([at + Vector2(-10, -4), at + Vector2(-3, -14), at + Vector2(4, -12), at + Vector2(10, -25)]), Color(Color("ffd98a"), alpha), 3.0)
+
+
+## A plank goes: grey splinters.
+func splinters(at: Vector2) -> void:
+	Juice.burst(cave, at, Color("8f8371"), 9, 60.0, 0.6, 3.0, 420.0)
+
+
 func _dam(d: Dictionary) -> void:
 	if d.t > CaveV3.RUMBLE:
 		return
@@ -447,6 +528,10 @@ func _draw_over() -> void:
 			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
 	for r in runs("*"):
 		_lode(over, r[0], 1.0)
+	for b in cave.boulders:
+		_boulder(b)
+	for r in runs("s"):
+		_sun_ore(over, r[0], 1.0)
 	_glints(over)
 	for r in _rings:                                # how far a crash is heard: a ring of dust
 		var k: float = r[2] / 24.0
@@ -706,6 +791,10 @@ func _draw_rim() -> void:
 		var a := RIM * GloomLight.dark_share(xf * (_floor(r[0]) + Vector2(r[1] * T / 2.0, -10)), pools)
 		if a > 0.02:
 			_shards(rim, Color(1, 1, 1, a * 0.6))
+	for r in runs("s"):
+		var a := RIM * GloomLight.dark_share(xf * _floor(r[0]), pools)
+		if a > 0.02:
+			_sun_ore(rim, r[0], a * 0.7)
 	for s in cave.stones:
 		var a := RIM * GloomLight.dark_share(xf * s.position, pools)
 		if a > 0.02:
