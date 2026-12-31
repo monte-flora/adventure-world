@@ -48,19 +48,68 @@ func test_the_blade_is_in_front_of_his_head() -> void:
 	for sheet in ["hero_big", "hero_small", "hero_map"]:
 		var m := ArtSheet.meta(sheet)
 		for anim in (["attack_side", "attack_side_sunfang"] if sheet == "hero_map" else SWINGS + SWINGS.map(func(a): return a + "_sunfang")):
-			for i in 8:
+			check_eq(m["anims"][anim]["frames"], 10.0, "%s %s: 10 pictures" % [sheet, anim])
+			for i in 10:
 				var b: Array = m["blade"][anim][i]
 				var h: Array = m["head"][anim][i]
 				var mid: float = h[0] + h[2] / 2.0
-				var over: bool = "up" in anim and b[0][1] < h[1] + 2.0          # held high over it
-				check(over or (b[0][0] > mid - 1.0 and b[1][0] > mid), "%s %s %d: hand and point in front (%s, head %.0f)" % [sheet, anim, i, b, mid])
-		if sheet != "hero_map":
-			var reach: float = m["blade"]["attack"][3][1][0]
-			var hit: float = (HeroSide.SIZE_BIG.x if sheet == "hero_big" else HeroSide.SIZE.x) / 2.0 + HeroSide.ATTACK_REACH
-			check(reach > hit * 0.65, "%s: the cut goes where it hits (%.0f of %.0f)" % [sheet, reach, hit])
-	check_eq(HeroSide.swing_frame(0, 3, 5, 9), 0, "starts with the wind-up")
-	check_eq([HeroSide.swing_frame(3, 3, 5, 9), HeroSide.swing_frame(7, 3, 5, 9)], [2, 4], "cuts while it can hit")
-	check_eq([HeroSide.swing_frame(8, 3, 5, 9), HeroSide.swing_frame(16, 3, 5, 9)], [5, 7], "then follows through")
+				var chin: float = h[1] + h[3]
+				var over: bool = "up" in anim and b[0][1] < h[1] + h[3] * 0.4          # held high over it
+				var low: bool = b[0][1] > chin and b[1][1] > chin                       # down by his leg
+				check(over or low or (b[0][0] > mid - 1.0 and (b[1][0] > mid or i == 1)), "%s %s %d: hand and point in front (%s, head %.0f)" % [sheet, anim, i, b, mid])
+
+
+func test_the_slash_is_a_big_sweep_and_hits_where_it_is_drawn() -> void:
+	for sheet in ["hero_big", "hero_small", "hero_map"]:
+		for anim in (["attack_side", "attack_down", "attack_up"] if sheet == "hero_map" else SWINGS):
+			var turned := 0.0
+			var was := 0.0
+			for i in range(1, 7):
+				var b: Array = ArtSheet.meta(sheet)["blade"][anim][i]
+				var at := Vector2(b[1][0] - b[0][0], b[1][1] - b[0][1]).angle()
+				var step := angle_difference(was, at) if i > 1 else 0.0
+				check(absf(step) < deg_to_rad(75.0) and step * turned >= 0.0, "%s %s %d: on round the same way (%.0f)" % [sheet, anim, i, rad_to_deg(step)])
+				turned += step
+				was = at
+			check(absf(turned) > deg_to_rad(150.0), "%s %s: a wide arc (%.0f degrees)" % [sheet, anim, rad_to_deg(turned)])
+	for big in [false, true]:
+		var h := await _open(Feel.room(20, 12) if big else "theme: stone\n##########\n#........#\n#........#\n#.S......#\n##########")
+		var keys: Dictionary = ArtSheet.meta(h.sheet)["blade"]
+		var foot := h.position + Vector2(0, h.size.y / 2.0)
+		var points := func(anim: String) -> Array: return range(2, 7).map(func(i): return Vector2(keys[anim][i][1][0], keys[anim][i][1][1]))
+		for way in [1, -1]:
+			h.attack_dir = Vector2i(way, 0)
+			var r := h.attack_rect()
+			var far: float = points.call("attack").map(func(p): return p.x).max()
+			var gap := far - (r.end.x - foot.x if way > 0 else foot.x - r.position.x)
+			check(gap >= 0.0 and gap < 8.0, "%s: hits as far as the point goes, no further (%.1f)" % [h.sheet, gap])
+			check(r.position.y < foot.y - HeroSide.STANDS[h.sheet] and r.position.y > foot.y + points.call("attack").map(func(p): return p.y).min(), "a little over his head")
+			check(absf(r.end.y - foot.y) < 2.0, "and down to the ground")
+		h.attack_dir = Vector2i(0, -1)
+		var top: float = points.call("attack_up").map(func(p): return p.y).min()
+		var over := h.attack_rect().position.y - foot.y - top
+		check(over >= 0.0 and over < 8.0, "%s: UP hits as high as the point goes (%.1f)" % [h.sheet, over])
+
+
+func test_the_slash_is_quick_and_the_next_follows() -> void:
+	check_eq(range(0, 17).map(func(t): return HeroSide.swing_frame(t, 3, 5, 9)), [0, 1, 1, 2, 3, 4, 5, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9], "wind-up, a picture a tick while it cuts, then back")
+	var h := await _open(Feel.room(20, 12))
+	h.attack_pressed = true
+	var first := -1
+	var blur := []
+	var n := 0
+	for i in 40:
+		await physics_frames(1)
+		if h.attacking() and first < 0:
+			first = i
+		if h.smear.clock >= 0.0:
+			blur.append(h.attack_t)
+		if h.attack_t == 12:
+			h.attack_pressed = n == 0                # pressed in the recovery: it is not lost
+			n += 1
+	check(first >= 2 and first <= 4, "it cuts within 4 ticks (%d)" % first)
+	check(blur.max() <= 10 and blur.min() == 3, "the blur is gone 3 ticks after the cut (%s)" % [blur])
+	check_eq(n, 2, "two slashes")
 
 
 func test_lantern_on_the_belt() -> void:

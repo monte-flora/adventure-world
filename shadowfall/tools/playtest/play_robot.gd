@@ -78,7 +78,7 @@ func _defend() -> void:
 		else:
 			h.facing = 1 if to.x > 0.0 else -1
 			var up := to.y < -T and absf(to.x) < 0.9 * T
-			if up or absf(to.x) < HeroSide.ATTACK_REACH + 14.0:
+			if up or absf(to.x) < h.reach() + 14.0:
 				h.iy = -1.0 if up else 0.0
 				h.attack_pressed = true
 				await _frames(2)

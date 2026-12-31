@@ -69,21 +69,32 @@ def walk(gait=WALK, **more):
     return out
 
 
-# the swing: two frames of wind-up (in front of the face, blade up), three that cut, three to come back
-CUT = (((13, -60), 150), ((15, -69), 168), ((22, -62), 128), ((27, -48), 88), ((24, -34), 54), ((22, -30), 44), ((19, -30), 46), ((12, -33), 58))
-RISE = (((15, -36), 72), ((17, -38), 84), ((22, -54), 122), ((15, -72), 158), ((9, -78), 176), ((9, -77), 174), ((13, -70), 160), ((14, -52), 125))
-LUNGE = ((-1, -29.5, -3), (-1, -29.5, -5), (2, -27.5, 6), (4, -26, 13), (5, -25.5, 18), (5, -25.5, 19), (3, -26.5, 13), (1, -29, 5))
-FAR = ((8, 0, 0), (8, -2, -8), (14, -1, -6), (17, 0, 0), (17, 0, 0), (17, 0, 0), (15, 0, 0), (10, 0, 0))
+# the slash, 10 pictures: two of wind-up (the blade high over his shoulder), five that sweep it down across the whole front
+# of him (one a tick), three to come back. Near arm (upper, forearm), the blade's angle (180 up, 90 forward, 0 down) and how
+# long we see it: low down it points partly away from us.
+CUT = (((60, 150), 172, 38), ((128, 162), 214, 38), ((138, 142), 160, 38), ((108, 108), 106, 38), ((76, 76), 62, 38), ((50, 48), 34, 35), ((34, 30), 16, 25),
+       ((30, 28), 14, 24), ((14, 34), 38, 33), ((4, 40), 64, 38))
+# UP: from low beside his leg, up the front and over his head
+RISE = (((0, 20), 20, 32), ((-28, -8), -22, 33), ((30, 40), 36, 36), ((78, 82), 88, 38), ((116, 120), 132, 38), ((146, 150), 168, 38), ((160, 166), 192, 38), ((158, 168), 194, 38), ((124, 152), 170, 38),
+        ((66, 112), 130, 38))
+# hips x, y, lean, and how far the shoulders are turned
+LUNGE = ((-2, -30, -3, -2), (-4, -29.5, -6, -3), (0, -28.5, 0, 1), (6, -26.5, 10, 6), (9, -24.5, 17, 9), (10, -23.5, 22, 11), (10, -23, 24, 12), (9, -23.5, 22, 11), (6, -27, 13, 6), (2, -29.5, 5, 1))
+NEAR = ((-8, 0, 0), (-12, 0, 0), (-12, 0, 8), (-12, 0, 20), (-12, 0, 30), (-12, 0, 34), (-12, 0, 36), (-12, 0, 34), (-9, 0, 20), (-6, 0, 6))
+FAR = ((8, -1, -4), (7, -5, -10), (16, -4, -12), (25, 0, -6), (27, 0, 0), (27, 0, 0), (27, 0, 0), (26, 0, 0), (17, -1, 0), (9, 0, 0))
+# the cloak hangs behind the move: it wraps forward in the wind-up, then streams out and swings through after the cut
+TAIL = ((-6, -4, 0, 4), (-2, 4, 10, 16), (-10, -8, -2, 6), (-24, -34, -34, -28), (-34, -54, -64, -64), (-38, -62, -78, -86), (-38, -60, -78, -92), (-34, -52, -66, -80), (-22, -34, -44, -52), (-10, -16, -22, -26))
+OFF = ((30, 70), (62, 92), (40, 66), (6, 34), (-26, 2), (-44, -16), (-52, -26), (-48, -22), (-24, 4), (0, 18))
 
 
 def swing(table, gold, air=False, up=False):
     out = []
-    for i, (hand, ang) in enumerate(table):
-        x, y, lean = LUNGE[i]
-        p = dict(hip=(x, y), lean=lean if not up else lean * 0.3, near=(-9, 0, 0 if i < 2 else 22), far=FAR[i], sword=ang, gold=gold, arm={"hand": hand, "bend": -1},
-                 off=(-20 - lean, 25), cloak=(-14 - lean, -22 - lean, -28 - lean, -30 - lean), swing=-lean)
+    for i, (arm, ang, long) in enumerate(table):
+        x, y, lean, twist = LUNGE[i]
+        p = dict(hip=(x, y), lean=lean, twist=twist, near=NEAR[i], far=FAR[i], sword=ang, long=long, gold=gold, arm=arm, off=OFF[i], cloak=TAIL[i], swing=-lean * 1.4)
+        if up:
+            p.update(lean=(4, 10, 6, 0, -5, -8, -9, -8, -4, 0)[i], hip=(x * 0.5, y))
         if air:
-            p.update(hip=(0, -33), near=(-9, -7, 48), far=(9, -11, 8), lean=lean * 0.7, cloak=(-24, -42, -56, -66))
+            p.update(hip=(x, -33), near=(-9, -7, 48), far=(9, -11, 8), lean=lean * 0.8, cloak=tuple(c - k for c, k in zip(TAIL[i], (12, 20, 26, 30))))
         out.append(p)
     return out
 
@@ -108,9 +119,9 @@ def side_moves(wall):
                   dict(hip=(-9, -13), lean=54, head=-8, near=up(-29, -6, 98), far=(7, -1, 4), arm=(5, 60), off=(25, 85), cloak=(-52, -58, -64, -66), swing=-30, headoff=(-2, 0))], 8, True)
     for gold in (False, True):
         tag = "_sunfang" if gold else ""
-        m["attack" + tag] = (swing(CUT, gold), 28, False)
-        m["attack_up" + tag] = (swing(RISE, gold, up=True), 28, False)
-        m["air_attack" + tag] = (swing(CUT, gold, air=True), 28, False)
+        m["attack" + tag] = (swing(CUT, gold), 36, False)
+        m["attack_up" + tag] = (swing(RISE, gold, up=True), 36, False)
+        m["air_attack" + tag] = (swing(CUT, gold, air=True), 36, False)
         m["pogo" + tag] = (pogo(gold), 12, True)
     m["wall_slide"] = ([dict(hip=(wall - 17, -32 + k * 0.6), lean=3, head=-4, near=(wall - 3, -3, -38), far=(wall - 1, -15, -46), arm={"hand": (wall - 1, -56 + k * 0.6), "bend": -1},
                              off={"hand": (wall, -76), "bend": -1}, cloak=(-14, -30 - 4 * k, -42, -50 + 8 * k), swing=8 - 6 * k) for k in (0, 1)], 6, True)
@@ -241,17 +252,35 @@ def cave_sheet(name, cell, origin, height, wall, kits, palette):
     return m
 
 
-# ---------------------------------------------------------------- the realm map (hero_top.gd draws the swing's arc)
+# ---------------------------------------------------------------- the realm map
 
 NEARER = (5, 0.5, -4, -8, -10, -7, -1, 4)            # a boot going down the screen: on the ground for three, then swung through
 LIFT = (0, 0, 0, 2, 6, 7, 4, 1)
 HELD = {"off": {"hand": (22, -44), "bend": -1}, "lamp": "far"}
-MAP_STEP = (((-14, -62), 170), ((-15, -70), 184), ((-20, -58), 228), ((-14, -40), 292), ((-3, -32), 345), ((1, -30), 364), ((0, -30), 362), ((-8, -32), 350))
-MAP_AWAY = (((21, -40), 110), ((23, -46), 128), ((23, -62), 152), ((17, -76), 180), ((8, -80), 208), ((6, -79), 214), ((12, -72), 200), ((17, -52), 160))
+MAP_CELL, MAP_ORIGIN = (112, 96), (56, 73)
+# toward us: high over his sword shoulder (the left of the picture), out to that side, low across the whole front of him and
+# up on the other side. Away from us: from low at his right, out and high over the ground ahead, down to his left. Fist, blade, length seen.
+MAP_STEP = (((-14, -50), 176, 38), ((-19, -72), 158, 38), ((-31, -72), 222, 38), ((-38, -52), 272, 38), ((-29, -35), 316, 38), ((-5, -27), 362, 38), ((15, -32), 410, 38), ((16, -33), 416, 38), ((2, -31), 392, 35),
+            ((-8, -32), 350, 30))
+MAP_AWAY = (((21, -40), 84, 38), ((23, -36), 46, 36), ((32, -48), 84, 38), ((29, -64), 118, 38), ((20, -76), 150, 38), ((8, -82), 186, 38), ((-3, -80), 226, 38), ((-3, -79), 230, 38), ((10, -76), 196, 38),
+            ((19, -54), 150, 38))
+
+
+def map_swings(gold):
+    """The slash seen from the front, from behind and from the side."""
+    d, u = [], []
+    for i in range(10):
+        hand, ang, long = MAP_STEP[i]
+        d.append(dict(hip=((1, 2, 0, -1, -1, 1, 2, 2, 1, 0)[i], (-30, -30.5, -29.5, -28, -26.5, -25.5, -25.5, -26, -28, -30)[i]), feet=((-6, (0, -1, 2, 5, 6, 6, 6, 6, 4, 1)[i]), (5.5, -1)), arm={"hand": hand, "bend": -1},
+                      sword_at=ang, long=long, gold=gold, sway=(4, 8, 6, 0, -8, -14, -18, -16, -8, -2)[i], tilt=(3, 6, 1, -5, -6, 0, 6, 6, 3, 1)[i], swing=(-4, -8, -4, 4, 10, 14, 12, 6, 0, -2)[i]))
+        hand, ang, long = MAP_AWAY[i]
+        u.append(dict(hip=((-1, -2, 0, 1, 1, 0, -1, -1, 0, 0)[i], (-30, -29, -29, -30, -30.5, -30.5, -30, -30, -30, -30)[i]), feet=((-5.5, 1), (6, (0, 1, -1, -4, -5, -5, -5, -5, -3, -1)[i])), hands=(None, hand),
+                      sword_at=ang, long=long, gold=gold, sway=(-1, -2, -1, 0, 2, 4, 5, 4, 2, 1)[i], tilt=(2, 5, 3, 0, -3, -6, -7, -6, -3, 0)[i], swing=(3, 6, 3, -4, -9, -12, -10, -5, 0, 1)[i]))
+    return [(rig.front, d), (rig.back, u), (rig.side, [dict(p, **HELD) for p in swing(CUT, gold)])]
 
 
 def map_sheet(kits, palette):
-    m = Maker("hero_map", (80, 88), (40, 72), 52, kits, palette)
+    m = Maker("hero_map", MAP_CELL, MAP_ORIGIN, 52, kits, palette)
     breathe = ((0, -1), (0.5, 0), (1.0, 1), (0.5, 0.5))
     feet = ((-4.6, 0), (4.6, 1.0))
     m.add("idle_down", rig.front, [dict(hip=(0, -30.5 + b), feet=feet, sway=w * 1.5, swing=w * 2, arm=(-6 - b, 4)) for b, w in breathe], 4, True)
@@ -272,17 +301,8 @@ def map_sheet(kits, palette):
                                                                     cloak=lambda i: (-6, -9 + 2 * wave(i, 8), -12 + 4 * wave(i, 8, 1, -0.15), -12 + 6 * wave(i, 8, 1, -0.3)))], 12, True)
     for gold in (False, True):
         tag = "_sunfang" if gold else ""
-        d, u = [], []
-        for i, (hand, ang) in enumerate(MAP_STEP):
-            y = (-30, -30.5, -29, -27, -26, -26, -27, -29)[i]
-            d.append(dict(hip=(0, y), feet=((-5.5, 3 if i > 1 else 0), (5, -1)), arm={"hand": hand, "bend": -1}, sword_at=ang, gold=gold, sway=3 if i < 2 else -4, tilt=(-3, -4, 0, 4, 5, 5, 3, 1)[i]))
-        for i in range(8):
-            hand, ang = MAP_AWAY[i]
-            u.append(dict(hip=(0, (-30, -29, -29, -30, -30.5, -30.5, -30, -30)[i]), feet=((-5.5, 1), (5.5, -2 if i > 1 else 0)), hands=(None, hand), sword_at=ang, gold=gold, sway=(2, 3, 0, -3, -4, -4, -2, 0)[i],
-                          tilt=(3, 4, 1, -2, -3, -3, -2, 0)[i]))
-        m.add("attack_down" + tag, rig.front, d, 28, False)
-        m.add("attack_up" + tag, rig.back, u, 28, False)
-        m.add("attack_side" + tag, rig.side, [dict(p, **HELD) for p in swing(CUT, gold)], 28, False)
+        for way, (view, poses) in zip(("down", "up", "side"), map_swings(gold)):
+            m.add("attack_" + way + tag, view, poses, 36, False)
     ball = dict(hip=(-9, -20), lean=86, head=22, headoff=(-13, -4), near=(4, -8, 30), far=(8, -10, 20), arm={"hand": (10, -10), "bend": -1}, off={"hand": (13, -12), "bend": -1},
                 cloak=(-78, -60, -10, 40), sheath=False, swing=-60)
     for d in ("down", "up", "side"):
@@ -294,7 +314,7 @@ def map_sheet(kits, palette):
 
 
 def write(kits=rig.drawn, folder=None, palette=True):
-    for m in (cave_sheet("hero_big", (144, 144), (72, 118), 84, 12.0, kits, palette), cave_sheet("hero_small", (96, 96), (48, 78), 56, 10.0, kits, palette), map_sheet(kits, palette)):
+    for m in (cave_sheet("hero_big", (176, 144), (88, 118), 84, 12.0, kits, palette), cave_sheet("hero_small", (120, 96), (60, 78), 56, 10.0, kits, palette), map_sheet(kits, palette)):
         m.sh.extra = m.extra
         m.sh.save(*([folder] if folder else []))
 

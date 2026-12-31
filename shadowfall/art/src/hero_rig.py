@@ -20,7 +20,7 @@ SHOULDER = {"near": (-7.5, -27.0), "far": (8.5, -27.0)}     # from the hips, tor
 NECK = (1.0, -28.5)
 BELT = (9.5, -12.0)           # where the lantern hangs from the belt
 SHEATH = (3.0, -12.5)
-BLADE = 34.0                  # guard to tip
+BLADE = 38.0                  # guard to tip
 NAVY = ((21, 28, 48), (34, 47, 70), (46, 63, 90))
 LINE = (11, 10, 18)
 STEEL = ((120, 130, 145), (205, 214, 224), (240, 244, 248))
@@ -182,13 +182,14 @@ def sword(cv, hand, ang, gold=False, length=BLADE):
 # ---------------------------------------------------------------- the figure from the side
 
 REST = {"hip": HIP, "lean": 0.0, "head": 0.0, "near": (-3.0, 0.0, 0.0), "far": (4.5, -0.5, 0.0), "arm": (-4.0, 12.0),
-        "off": (6.0, 14.0), "cloak": (-6.0, -7.0, -6.0, -4.0), "swing": 0.0, "sword": None, "gold": False, "sheath": True,
-        "lamp": "belt", "roll": None, "headoff": (0.0, 0.0), "knees": (1, 1)}
+        "off": (6.0, 14.0), "cloak": (-6.0, -7.0, -6.0, -4.0), "swing": 0.0, "sword": None, "long": BLADE, "gold": False, "sheath": True,
+        "lamp": "belt", "roll": None, "twist": 0.0, "headoff": (0.0, 0.0), "knees": (1, 1)}
 
 
 def side(cv, kit, **pose):
     """Draws him from the side, facing right. near/far: the feet (x, y, pitch; + lifts the heel). arm/off: the near
-    and the far arm as (upper angle, forearm angle), or {"hand": (x, y), "bend": 1}. Returns where things are."""
+    and the far arm as (upper angle, forearm angle), or {"hand": (x, y), "bend": 1}. twist: the shoulders turned, + brings
+    the near one forward and takes the far one back. Returns where things are."""
     p = {**REST, **pose}
     hip = p["hip"]
     lean = p["lean"]
@@ -214,7 +215,8 @@ def side(cv, kit, **pose):
 
     def arm(which, spec, held=None):
         far = which == "far"
-        root = body(SHOULDER[which])
+        sh = SHOULDER[which]
+        root = body((sh[0] + (-p["twist"] if far else p["twist"]), sh[1]))
         if isinstance(spec, dict):
             a1, a2 = reach(root, spec["hand"], UPPER, FORE, spec.get("bend", -1))
         else:
@@ -247,7 +249,7 @@ def side(cv, kit, **pose):
     info["head"] = [round(v, 1) for v in (neck[0] - 9 + tilt * 0.2, neck[1] - 25, 20, 24)]
     def held(h):
         if p["sword"] is not None:
-            info["blade"] = [h, sword(cv, h, p["sword"], p["gold"])]
+            info["blade"] = [h, sword(cv, h, p["sword"], p["gold"], p["long"])]
         elif lamp == "near":
             info["lamp"] = lantern(cv, kit, h, p["swing"])
     a1, root = arm("near", p["arm"], held)
@@ -266,9 +268,9 @@ def lantern(cv, kit, p, swing, size=1.0):
 # ---------------------------------------------------------------- the figure from behind, and from the front
 
 def back(cv, kit, hip=HIP, feet=((-6.0, 0.0), (6.0, 0.0)), hands=None, sway=0.0, tilt=0.0, lamp="hand", swing=0.0,
-         climb=False, sword_at=None, gold=False, wide=1.0, lift=(0.0, 0.0)):
+         climb=False, sword_at=None, long=BLADE, gold=False, wide=1.0, lift=(0.0, 0.0)):
     """From behind. feet: left and right (x, y); hands: left and right fist (x, y) or None (under the cloak).
-    climb: knees out, boots on the rungs. lamp "hand": in his left hand; "belt": at his left hip."""
+    With a sword his right arm goes over everything: he cuts with it held high. climb: knees out, boots on the rungs. lamp "hand": in his left hand; "belt": at his left hip."""
     info = {"feet": list(feet), "hands": [], "hip": hip}
     sh = [(hip[0] - 11.0, hip[1] - 25.5), (hip[0] + 11.0, hip[1] - 25.5)]
     for i in (0, 1):
@@ -289,8 +291,6 @@ def back(cv, kit, hip=HIP, feet=((-6.0, 0.0), (6.0, 0.0)), hands=None, sway=0.0,
         cv.part(kit["shin"], k, a2, 0.92, sx=out)
     if climb:
         cv.part(kit["backtorso"], hip, -tilt)
-    if hands and not climb:
-        _back_arms(cv, kit, sh, hands, info, sword_at, gold)
     if lamp == "hand":
         cv.part(kit["lamparm"], (hip[0] - 13.5, hip[1] - 17), 0.0)
         info["lamp"] = lantern(cv, kit, (hip[0] - 22.0, hip[1] - 13.5), swing)
@@ -298,13 +298,13 @@ def back(cv, kit, hip=HIP, feet=((-6.0, 0.0), (6.0, 0.0)), hands=None, sway=0.0,
     if lamp == "belt":
         info["lamp"] = lantern(cv, kit, (hip[0] - 12.5, hip[1] - 11), swing, 0.72)
     cv.part(kit["backhood"], (hip[0], hip[1] - 26.5), -tilt)
-    if climb:
-        _back_arms(cv, kit, sh, hands, info, None, gold)
+    if hands:
+        _back_arms(cv, kit, sh, hands, info, sword_at, gold, long)
     info["head"] = [hip[0] - 10, hip[1] - 53, 20, 26]
     return info
 
 
-def _back_arms(cv, kit, sh, hands, info, sword_at, gold):
+def _back_arms(cv, kit, sh, hands, info, sword_at, gold, long):
     for i, h in enumerate(hands):
         if h is None:
             continue
@@ -314,14 +314,14 @@ def _back_arms(cv, kit, sh, hands, info, sword_at, gold):
         hand = limb(el, a2, FORE)
         cv.part(kit["upper"], sh[i], a1, 0.9, sx=out)
         if i == 1 and sword_at is not None:
-            info["blade"] = [hand, sword(cv, hand, sword_at, gold)]
+            info["blade"] = [hand, sword(cv, hand, sword_at, gold, long)]
         cv.part(kit["fore"], el, a2, 0.95, sx=out)
         cv.part(kit["pauldron"], sh[i], max(-70, min(70, a1)) * 0.6, 0.9, sx=out)
         info["hands"].append(hand)
 
 
 def front(cv, kit, hip=HIP, feet=((-5.0, 0.0), (5.0, 0.0)), arm=(-4.0, 4.0), sway=0.0, swing=0.0, tilt=0.0, sword_at=None,
-          gold=False, lamp=(0.0, 0.0)):
+          long=BLADE, gold=False, lamp=(0.0, 0.0)):
     """Toward us (three-quarter): his sword arm on the left of the picture, the lantern in his left hand on the right.
     feet: (x, y) of the left and right boot in the picture; y > 0 is a step nearer to us."""
     info = {"feet": list(feet), "hands": [], "hip": hip}
@@ -356,7 +356,7 @@ def front(cv, kit, hip=HIP, feet=((-5.0, 0.0), (5.0, 0.0)), arm=(-4.0, 4.0), swa
     hand = limb(el, a2, FORE)
     cv.part(kit["upper"], root, a1)
     if sword_at is not None:
-        info["blade"] = [hand, sword(cv, hand, sword_at, gold)]
+        info["blade"] = [hand, sword(cv, hand, sword_at, gold, long)]
     cv.part(kit["fore"], el, a2)
     cv.part(kit["pauldron"], root, max(-40, min(70, a1)) * 0.5)
     info["hands"].append(hand)
