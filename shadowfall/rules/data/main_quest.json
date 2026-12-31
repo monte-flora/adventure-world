@@ -3,11 +3,11 @@
   "first": "main_home",
   "story": {
     "opening": [
-      ["", "Once, there was a prince who loved the sun.", "sun"],
+      ["", "Once, a prince basked in the glow of the sun.", "sun"],
       ["", "They cast him out.", "cast"],
       ["", "He fell.", "fall"],
-      ["", "In the dark, his heart turned to iron.", "iron"],
-      ["", "Now he is coming for the sun.", "coming"]
+      ["", "In the dark, a voice turned his heart to iron.", "iron"],
+      ["", "Now, he seeks to strip the light from the world.", "coming"]
     ],
     "relic": [
       ["{relic}", "{hero} raises {relic}. For a heartbeat the land remembers the sun. {count} of 7.", "light"]
