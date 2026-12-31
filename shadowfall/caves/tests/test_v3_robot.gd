@@ -152,6 +152,73 @@ func test_the_last_roots_as_rock_stop_at_the_last_bank() -> void:
 	_stops("the chimney's roots made rock", await _run(_square(_box(23, 24, 40, 41), "#")), 5, 22, 33, 46)
 
 
+## Down the chimney first, from the pool above (the user, 2026-12-31): over the wall by its roots, to the lode from behind,
+## and out again. The walls are never a trap: from either side he gets on, or back.
+func test_the_deep_can_be_walked_backwards() -> void:
+	Game.max_hearts = 5
+	Game.hearts = 5
+	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+	await physics_frames(2)
+	var h: HeroSide = Scenes.screen.hero
+	h.position = Scenes.screen._cell_spot(Vector2i(19, 40))
+	await physics_frames(20)
+	var cave: CaveV3 = Scenes.screen
+	var plug := _box(23, 24, 36, 37)                 # until he has the lode, or the robot goes up and round by the front
+	for c in plug:
+		cave.set_letter(c, "#")
+	var bot := CaveRobot.new(cave)
+	var unplug := func():
+		if is_instance_valid(bot.cave) and not bot._has("*") and bot.cave.letter(plug[0]) == "#":
+			for c in plug:
+				bot.cave.set_letter(c, ".")
+	get_tree().physics_frame.connect(unplug)
+	var ok := await bot.run(self)
+	get_tree().physics_frame.disconnect(unplug)
+	check(ok, "from the last bank: the lode and out\n" + _log(bot))
+	check_eq(Game.hearts, 5, "and no heart lost")
+
+
+## From wherever he can stand, float or hang, once the lode is his: a way out (roots drawn back, the water up, a stub in each pit).
+func test_no_place_in_the_taproot_is_a_trap() -> void:
+	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+	await physics_frames(3)
+	var cave: CaveV3 = Scenes.screen
+	for d in cave.dams:
+		d.hits = CaveV3.DAM_HITS
+		d.t = 1
+	await physics_frames(900)
+	for s in cave.stones.duplicate():
+		if s.cell.y > 20 and s.cell.y < 28 and s.cell.x > 60:            # the hall's trench
+			var y: int = s.cell.y
+			while not cave.solid(cave.letter(Vector2i(s.cell.x, y + 1))):
+				y += 1
+			cave.set_letter(s.cell, ".")
+			cave.set_letter(Vector2i(s.cell.x, y), "q")
+	for r in cave.roots:
+		cave._root_letters(r, ".")
+	cave.set_letter(cave.level.find("*")[0], ".")
+	var v := CaveRobot.new(cave).v3
+	var back := {}
+	var places := []
+	for y in cave.level.height:
+		for x in cave.level.width:
+			var p := Vector2i(x, y)
+			if not cave.solid(cave.letter(p)) and (v.lands(p) or v._root(p) or v.floats(p)):
+				places.append(p)
+				for m in v.moves(p):
+					back[m[1]] = back.get(m[1], []) + [p]
+	var out: Vector2i = cave.level.find("E")[0]
+	var ok := {out: true, out + Vector2i.RIGHT: true}
+	var next := ok.keys()
+	while not next.is_empty():
+		for p in back.get(next.pop_front(), []):
+			if not ok.has(p):
+				ok[p] = true
+				next.append(p)
+	check(places.size() > 300, "%d places looked at" % places.size())
+	check_eq(places.filter(func(p): return not ok.has(p)), [], "no way out from here")
+
+
 ## In at the bottom of the lid (the short cut of the built cave): the pool there goes no further down than its roots.
 func test_no_way_down_from_the_low_hall() -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})

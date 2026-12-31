@@ -135,11 +135,15 @@
   {"at": [40, 56.6], "radius": 1.5, "color": "9fb0b8", "alpha": 0.4, "flicker": 0},
   {"at": [31.5, 47.6], "radius": 3, "color": "9fb0b8", "alpha": 0.22, "flicker": 0},
   {"at": [16, 44.6], "radius": 1.5, "color": "9fb0b8", "alpha": 0.4, "flicker": 0},
-  {"at": [6.5, 41], "radius": 3.2, "color": "9fb0b8", "alpha": 0.2, "flicker": 0}
+  {"at": [6.5, 41], "radius": 3.2, "color": "9fb0b8", "alpha": 0.2, "flicker": 0},
+  {"at": [24, 33], "radius": 2.4, "color": "c8d4e0", "alpha": 0.4, "flicker": 0},
+  {"at": [24, 36.5], "radius": 2.6, "color": "c8d4e0", "alpha": 0.42, "flicker": 0},
+  {"at": [23.8, 40], "radius": 3.0, "color": "c8d4e0", "alpha": 0.5, "flicker": 0.05}
  ],
  "shafts": [
   {"at": [1.2, 13.6], "size": [3.6, 6.4], "color": "9fb0b8", "alpha": 0.6, "lean": -0.15},
-  {"at": [72.5, 0.8], "size": [4.4, 15], "color": "9fb0b8", "alpha": 0.5, "lean": 0.03}
+  {"at": [72.5, 0.8], "size": [4.4, 15], "color": "9fb0b8", "alpha": 0.5, "lean": 0.03},
+  {"at": [24, 31.5], "size": [1.8, 10.4], "color": "c8d4e0", "alpha": 0.6, "lean": -0.05}
  ],
  "motes": [
   {"rect": [0, 14, 4, 5], "kind": "dust", "count": 14, "color": "b8c4c8", "alpha": 0.4},
