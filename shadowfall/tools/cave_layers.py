@@ -17,7 +17,7 @@ wobbled by up to a quarter square (never where you stand: tops stay flat), fille
 through a short colour ramp, lit at the rim and dark inside, with a mossy cap on top, hanging strands below
 and a dark outline. Ledges (=) are drawn as beams. A `format: 3` cave (levels/v3/) draws its elements in the game (v3_look.gd) from its kit's
 pieces, levels/polish/_kit_<kit>/; art.json `"piece_style"` replaces the words every piece gets, a piece's
-`"ramp"` maps it onto that ramp, `"kind": "seam"` is ore set into the rock (its edges melt into it), and `"kind": "strip"` is a bark the game bends along a root. `regions` give parts of the cave another material.
+`"ramp"` maps it onto that ramp, `"fade"` melts a hanging piece's top into the rock, `"marks"` keeps only the dark cuts of a picture, `"kind": "seam"` is ore set into the rock (its edges melt into it), and `"kind": "strip"` is a bark the game bends along a root. `regions` give parts of the cave another material.
 """
 import argparse
 import glob
@@ -291,6 +291,16 @@ def cut_pieces(cave, art):
         if p.get("h"):                                     # its height in game px, else its own shape is kept
             cut = cut.resize((cut.width, round(cut.width * p["h"] / p.get("w", 64))), Image.LANCZOS)
         img = graded(scale_to(cut, p.get("w", 64), p.get("edge", 0.36)), p, art.get("ramps"))
+        if p.get("fade") or p.get("marks"):
+            a = np.asarray(img).astype(np.float32)
+            if p.get("fade"):                              # its top this share of it melts away: it comes out of the rock
+                a[..., 3] *= np.clip(np.arange(a.shape[0])[:, None] / (p["fade"] * a.shape[0]), 0, 1) ** 1.5
+            if p.get("marks"):                             # only the dark cuts in it, for any wall; their right lip catches light
+                cuts = (a[..., :3].max(-1) < p["marks"]) & (a[..., 3] > 0)
+                cuts[:3], cuts[-3:], cuts[:, :3], cuts[:, -3:] = False, False, False, False      # not the picture's own outline
+                lip = np.roll(cuts, 1, 1) & ~cuts
+                a = np.dstack([np.where(lip[..., None], np.array([120, 92, 66]), np.array([12, 7, 5])), cuts * 230.0 + lip * 120.0])
+            img = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
         img.save(os.path.join(out, name + ".webp"), lossless=True)
         done[name] = img
     return done
@@ -531,7 +541,7 @@ def place(dst, img, at, hang=False, scale=1.0, flip=False, unit=T):
 
 def back_layer(cave, art, spec, pieces, size):
     """A far layer: a wide painting (and silhouettes of pieces) at the size its scroll speed needs."""
-    W, H = size
+    W, H = [n * T for n in spec["size"]] if "size" in spec else size      # "size": painted when the cave was this big, and kept as it was
     s = spec.get("scroll", 1.0)
     w, h = round(VIEW[0] + s * (W - VIEW[0])), round(VIEW[1] + s * (H - VIEW[1]))
     out = np.zeros((h, w, 4), dtype=np.float32)

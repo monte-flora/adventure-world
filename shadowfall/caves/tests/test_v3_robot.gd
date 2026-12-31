@@ -5,7 +5,7 @@ extends TestCase
 const TAPROOT := "v3/01_the_taproot.txt"
 
 
-func _run(args: Dictionary, feel := {}) -> CaveRobot:
+func _run(args: Dictionary, feel := {}, dives := true) -> CaveRobot:
 	args["foes"] = false
 	Game.max_hearts = 5
 	Game.hearts = 5
@@ -14,6 +14,7 @@ func _run(args: Dictionary, feel := {}) -> CaveRobot:
 	if not feel.is_empty():
 		Scenes.screen.hero.feel = feel
 	var bot := CaveRobot.new(Scenes.screen)
+	bot.v3.dives = dives
 	bot.beaten = await bot.run(self)
 	return bot
 
@@ -85,6 +86,89 @@ func test_no_stone_over_the_hall_stops_before_the_trench() -> void:
 
 func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
 	_stops("the lid made rock", await _run(_square([Vector2i(16, 19), Vector2i(17, 19)], "#")), 16, 28, 20)
+
+
+# ---- under the water: each thing down there is needed too
+
+func test_without_diving_it_stops_over_the_throat() -> void:
+	_stops("no dive", await _run({"file": TAPROOT}, {}, false), 30, 57, 21, 31)
+
+
+func test_the_curtain_as_rock_stops_in_the_last_camp() -> void:
+	_stops("the camp's curtain made rock", await _run(_square(_box(72, 73, 33, 37), "#")), 62, 71, 33, 40)
+
+
+## (The robot goes back as far as the camp to look for another way.)
+func test_the_lode_plugs_the_only_way_west() -> void:
+	_stops("a rock where the lode is, the lode behind it", await _run(_changed(func(rows):
+		rows[59][37] = "#"
+		rows[55][30] = "*")), 36, 80, 33, 62)
+
+
+func test_the_risers_roots_as_rock_stop_at_the_west_bell() -> void:
+	_stops("the riser's roots made rock", await _run(_square(_box(27, 28, 49, 50), "#")), 28, 80, 33, 62)
+
+
+func test_the_last_roots_as_rock_stop_at_the_last_bank() -> void:
+	_stops("the chimney's roots made rock", await _run(_square(_box(23, 24, 40, 41), "#")), 5, 22, 33, 46)
+
+
+## In at the bottom of the lid (the short cut of the built cave): the pool there goes no further down than its roots.
+func test_no_way_down_from_the_low_hall() -> void:
+	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+	await physics_frames(3)
+	var bot := CaveRobot.new(Scenes.screen)
+	Scenes.screen.hero.position = Scenes.screen._cell_spot(Vector2i(17, 23))
+	Scenes.screen.hero.raised = 1.0
+	await physics_frames(20)
+	var ways := bot.v3._reachable()
+	check(ways.has(Vector2i(24, 30)), "the stair pool is in reach")
+	check(not ways.keys().any(func(c): return c.y > 41), "and nothing under its roots")
+
+
+## Out of breath: one heart, and he stands on the last bank. Every place he can float has a way out within a dive.
+func test_out_of_breath_puts_him_on_the_last_bank() -> void:
+	Game.max_hearts = 5
+	Game.hearts = 5
+	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+	await physics_frames(3)
+	var cave: CaveV3 = Scenes.screen
+	var h: HeroSide = cave.hero
+	h.set_meta("test", true)
+	h.position = cave._cell_spot(Vector2i(50, 48))
+	await physics_frames(20)
+	h.position = Vector2(45, 58) * 32.0
+	cave.breath.air = 0.2
+	h.iy = 1.0
+	await physics_frames(40)
+	h.iy = 0.0
+	check_eq(Game.hearts, 4, "one heart")
+	var at := cave.cell_of(h.position)
+	check(at.x in [49, 50, 51] and at.y in [47, 48], "back on the east bell's bank (%s)" % at)
+
+
+func test_every_pocket_of_air_has_a_way_out() -> void:
+	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+	await physics_frames(3)
+	var cave: CaveV3 = Scenes.screen
+	var bot := CaveRobot.new(cave)
+	var n := 0
+	for w: Vector2i in cave.water:
+		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
+			var beside := cave.letter(w + d)
+			check(w.y < 25 or cave.water.has(w + d) or cave.solid(beside), "no water stands beside or over air (%s)" % w)
+		if bot.v3.floats(w) and w.y > 31:
+			n += 1
+			check(not bot.v3.moves(w).is_empty(), "a way on from %s" % w)
+	check(n > 20, "there is air down there (%d)" % n)
+
+
+func _box(x0: int, x1: int, y0: int, y1: int) -> Array:
+	var out := []
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			out.append(Vector2i(x, y))
+	return out
 
 
 ## Dry, you can climb about in the hollow, but the east shelf is out of reach: not from the island, not from the

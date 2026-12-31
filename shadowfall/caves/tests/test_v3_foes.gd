@@ -121,7 +121,7 @@ func test_a_dropping_spider_lands_on_the_root_and_never_pins_the_hero() -> void:
 	h.velocity = Vector2.ZERO
 	var spider: CaveMonster = null
 	for m in cave.monsters.get_children():
-		if m.kind == "x" and m.position.y > 600.0:
+		if m.kind == "x" and m.position.y > 600.0 and m.position.y < 25 * 32.0:          # over the root
 			spider = m
 	var low := 0.0
 	for i in 110:
