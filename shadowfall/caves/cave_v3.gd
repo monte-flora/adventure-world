@@ -649,6 +649,19 @@ func _add_boulder(cell: Vector2i) -> void:
 	set_letter(cell, ".")
 
 
+## The round stone he can hold on to: beside him, the one he faces first. Not with a chest there: the key opens that.
+func stone_in_reach(h: HeroSide) -> V3Props.Boulder:
+	if h.stone and is_instance_valid(h.stone) and absf(h.stone.gap(h)) <= V3Props.Boulder.REACH:
+		return h.stone
+	if chest_near().x >= 0:
+		return null
+	var best: V3Props.Boulder = null
+	for b in boulders:
+		if absf(b.gap(h)) <= V3Props.Boulder.REACH and (best == null or signf(b.position.x - h.position.x) == h.facing):
+			best = b
+	return best
+
+
 ## The boulder that rests in a square, or null.
 func boulder_at(cell: Vector2i, but: V3Props.Boulder = null) -> V3Props.Boulder:
 	for b in boulders:

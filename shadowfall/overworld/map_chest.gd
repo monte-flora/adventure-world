@@ -37,7 +37,8 @@ static func open_near(ow: Node) -> bool:
 	return true
 
 
-## The "[G] Open" hint: the text box's frame and font, small, over the chest G would open now.
+## The "[G] Open" hint: the text box's frame and font, small, over the chest G would open now. "[G] Talk" over
+## the person in front of him, until he has talked once (`learned:talk`).
 static func make_hint() -> PanelContainer:
 	var p := PanelContainer.new()
 	p.name = "ChestHint"
@@ -51,11 +52,17 @@ static func make_hint() -> PanelContainer:
 
 
 static func show_hint(ow: Node, p: PanelContainer) -> void:
-	var c := Vector2i(-1, -1) if ow.talking or ow.person_in_front() != null else near(ow)
-	p.visible = c.x >= 0
+	var who: Person = null if ow.talking else ow.person_in_front()
+	var c := Vector2i(-1, -1) if ow.talking or who != null else near(ow)
+	var talk: bool = who != null and not Game.flags.get("learned:talk", false)
+	p.visible = talk or c.x >= 0
 	if p.visible:
 		(p.get_child(0).get_child(0) as Label).text = "[%s]" % UiSettings.key_name("interact")
-		var top: Vector2 = ow.get_canvas_transform() * ((Vector2(c) + Vector2(0.5, -0.35)) * LevelFile.TILE)
+		(p.get_child(0).get_child(1) as Label).text = "Talk" if talk else "Open"
+		p.reset_size()
+		var at := who.position + who.mark.position - Vector2(0, Person.Mark.HIGH + 6.0) if talk \
+				else (Vector2(c) + Vector2(0.5, -0.35)) * LevelFile.TILE
+		var top: Vector2 = ow.get_canvas_transform() * at
 		p.position = (top - Vector2(p.size.x / 2.0, p.size.y)).round()
 
 

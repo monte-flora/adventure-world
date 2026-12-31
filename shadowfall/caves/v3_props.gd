@@ -247,12 +247,13 @@ class Plank extends Shelf:
 		queue_free()
 
 
-## `O`: a round stone. Walk into it for a moment and it rolls while you push; over an edge it falls, and breaks
+## `O`: a round stone. Walk into it for a moment and it rolls while you push; hold interact and step back to pull it; over an edge it falls, and breaks
 ## thin floors and planks on its way. You can stand on it.
 class Boulder extends AnimatableBody2D:
 	const SIZE := Vector2(28, 30)
 	const LEAN := 12                               # frames of pushing before it gives
 	const ROLL := 2.0 * T                          # px a second
+	const REACH := 12.0                            # px between them, at most, for him to hold on to it
 	const HEAVY := 1.3
 	const CAP := 20.0 * T
 	var cave
@@ -263,6 +264,7 @@ class Boulder extends AnimatableBody2D:
 	var from_y := INF                              # where this fall began
 	var hit := false
 	var stuck := 0                                 # frames he has leaned on it in vain
+	var pulled := false                            # he has pulled it once
 	var home := Vector2.ZERO
 
 	func setup(c, at: Vector2i) -> void:
@@ -288,6 +290,8 @@ class Boulder extends AnimatableBody2D:
 		if falling() or not _holds(under):
 			_fall(under)
 			return
+		if _pulled():
+			return
 		var d := _pushed()
 		if d == 0:
 			idle += 1
@@ -297,11 +301,33 @@ class Boulder extends AnimatableBody2D:
 			return
 		idle = 0
 		push += 1
+		cave.hero.shoving = 4
 		if push > LEAN:
 			_roll(d * ROLL / 60.0)
 
 	func _holds(c: Vector2i) -> bool:
 		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-" or cave.boulder_at(c, self) != null
+
+	## How far it is from him, side by side on one floor (INF: not beside it).
+	func gap(h: HeroSide) -> float:
+		var r := h.rect()
+		if falling() or absf(r.end.y - rect().end.y) >= 5.0:
+			return INF
+		return rect().position.x - r.end.x if position.x > h.position.x else r.position.x - rect().end.x
+
+	## He holds on to it and steps back: it rolls after him.
+	func _pulled() -> bool:
+		var h: HeroSide = cave.hero
+		if h.stone != self or absf(h.ix) < 0.3 or signf(h.ix) == h.facing:
+			return false
+		idle = 0
+		push = 0
+		stuck = 0
+		pulled = true
+		var by := minf(gap(h) - 1.0, ROLL * 1.5 / 60.0)
+		if by > 0.0:
+			_roll(-h.facing * by)
+		return true
 
 	## Which way the Hero leans on it: 1, -1 or 0.
 	func _pushed() -> int:
@@ -310,8 +336,8 @@ class Boulder extends AnimatableBody2D:
 			return 0
 		var d := 1 if h.ix > 0.0 else -1
 		var r := h.rect()
-		var gap := rect().position.x - r.end.x if d > 0 else r.position.x - rect().end.x
-		return d if absf(gap) < 2.5 and absf(r.end.y - rect().end.y) < 5.0 else 0
+		var space := rect().position.x - r.end.x if d > 0 else r.position.x - rect().end.x
+		return d if absf(space) < 2.5 and absf(r.end.y - rect().end.y) < 5.0 else 0
 
 	func _roll(by: float) -> void:
 		var side := signf(by)

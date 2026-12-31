@@ -141,6 +141,58 @@ func test_boulder_gives_after_12_frames_and_rolls_2_a_second() -> void:
 	check(absf(b.position.x - (12 * T + 18.0)) < 2.5, "a wall stops it (%.1f)" % (b.position.x - 12 * T))
 
 
+## Held (interact), a stone comes along when he steps back: out of the corner it was pushed into (the user, 2026-12-31).
+func test_a_boulder_is_pulled_back_from_a_wall() -> void:
+	var h := await _open(FLAT)
+	var b = _cave().boulders[0]
+	b.position.x = 12 * T + 18.0                       # hard against the right wall
+	_put(h, 11, 4)
+	h.ix = 1.0
+	await physics_frames(40)
+	h.ix = -1.0
+	await physics_frames(20)
+	check(absf(b.position.x - (12 * T + 18.0)) < 2.5, "not held, it stays")
+	h.position.x = b.position.x - 26.0
+	h.velocity = Vector2.ZERO
+	h.ix = 0.0
+	h.interact_held = true
+	await physics_frames(2)
+	check(h.stone == b and h.facing == 1, "he holds on to it")
+	h.ix = -1.0
+	var x: float = b.position.x
+	await physics_frames(60)
+	check(absf((x - b.position.x) / T - 2.0) < 0.3, "it follows, 2 squares a second (%.2f)" % ((x - b.position.x) / T))
+	check(h.facing == 1 and h.sprite.animation == "drag", "he still faces it (%s)" % h.sprite.animation)
+	check(b.gap(h) >= 0.0 and b.gap(h) < 6.0, "close behind (%.1f)" % b.gap(h))
+	h.ix = 1.0
+	x = b.position.x
+	await physics_frames(60)
+	check(b.position.x > x + T, "held, he can push it too")
+	h.ix = -1.0
+	await physics_frames(600)
+	check(absf(b.position.x - 3.0 * T) < T and h.position.x < 2.0 * T, "all the way to the other wall (%.1f)" % (b.position.x / T))
+	h.interact_held = false
+	await physics_frames(2)
+	check(h.stone == null, "let go")
+
+
+func test_he_lets_go_of_a_stone_when_he_jumps_and_never_backs_off_an_edge() -> void:
+	var h := await _open("############\n#..........#\n#..........#\n#....O.....#\n#..#########\n#..#########\n#..#########\n############")
+	var b = _cave().boulders[0]
+	_put(h, 4, 3)
+	h.position.x = b.position.x - 26.0
+	h.interact_held = true
+	h.ix = -1.0
+	await physics_frames(200)
+	check(h.is_on_floor() and _row(h) == 3, "he stops at the edge (%s)" % (h.position / T))
+	check(h.stone == b, "still holding it")
+	h.ix = 0.0
+	h.jump_pressed = true
+	h.jump_held = true
+	await physics_frames(5)
+	check(h.stone == null and not h.is_on_floor(), "a jump lets go")
+
+
 func test_a_boulder_is_a_step_to_a_ledge_4_up() -> void:
 	var rows := "##########\n#........#\n#........#\n#........#\n#........#\n#........#\n###......#\n###......#\n###......#\n###.O..S.#\n##########"
 	var h := await _open(rows.replace("O", "."))

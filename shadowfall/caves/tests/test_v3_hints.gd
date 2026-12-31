@@ -102,17 +102,21 @@ func test_rubble_says_strike_until_it_is_struck() -> void:
 	check(V3Hints.learned("strike") and not c.hints.label.visible, "learned")
 
 
-func test_a_boulder_says_lean_until_it_has_rolled_and_stuck_at_the_wall() -> void:
+func test_a_boulder_says_push_or_pull_until_it_has_rolled_and_again_at_the_wall() -> void:
 	var c := await _open("###########\n#.........#\n#.S...O...#\n###########")
 	check_eq(c.hints.now, "", "nothing far from it")
 	c.hero.position = c._cell_spot(Vector2i(5, 2))
 	await physics_frames(30)
-	check_eq(c.hints.label.text, "Lean on it to roll it", "beside it")
+	check(c.hints.label.text.begins_with("Push it. Hold "), "beside it (%s)" % c.hints.label.text)
 	c.hero.ix = 1.0
 	await physics_frames(50)
 	check(V3Hints.learned("push") and c.hints.now == "", "it rolls: learned")
 	await physics_frames(220)
 	check(c.hints.now == "stuck" and c.hints.label.visible, "against the rock: what to do (%s)" % c.hints.now)
+	c.hero.interact_held = true
+	c.hero.ix = -1.0
+	await physics_frames(60)
+	check(c.hints.now == "" and c.boulders[0].position.x < 9.0 * 32.0, "and he does it (%s)" % c.hints.now)
 
 
 func test_a_deep_drop_says_look_down_to_one_who_stands_still() -> void:

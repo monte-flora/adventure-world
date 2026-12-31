@@ -101,6 +101,22 @@ func test_face_maera_press_talk_and_she_speaks() -> void:
 	check(Game.flags.has("met:maera"), "she remembers you")
 
 
+func test_the_key_to_talk_is_said_until_the_first_talk() -> void:
+	var ow = await _open()
+	var m: Person = _person(ow, "maera")
+	check(not ow.chest_hint.visible, "nothing with nobody near")
+	ow.hero.place(m.cell + Vector2i(0, 1))
+	ow.hero.facing = Vector2.UP
+	await physics_frames(2)
+	var row: Node = ow.chest_hint.get_child(0)
+	check(ow.chest_hint.visible and row.get_child(1).text == "Talk", "[key] Talk over Maera")
+	check_eq(row.get_child(0).text, "[%s]" % UiSettings.key_name("interact"), "the key or button that does it")
+	ow.talk(m)
+	await _click_through(ow)
+	await physics_frames(2)
+	check(not ow.chest_hint.visible, "said once: not after a first talk")
+
+
 func test_talking_from_below_hides_nobody() -> void:
 	var ow = await _open()
 	for m in ow.monsters:

@@ -26,7 +26,7 @@ var decor := {}                               # painted lands' trees, crags and 
 var entities: Node2D                          # y-sorted: objects, hero, people, monsters
 var dusk: RealmLight                          # CanvasModulate tint + warm PointLight2Ds
 var see: SeeThrough                            # tall props fade while the hero is behind them
-var chest_hint: PanelContainer                # "[G] Open" beside a shut chest (MapChest)
+var chest_hint: PanelContainer                # "[G] Open" beside a shut chest, "[G] Talk" the first time (MapChest)
 var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
@@ -381,6 +381,7 @@ func person_in_front() -> Person:
 ## Returns what the talk opened ("shop", "forge" or "").
 func talk(p: Person) -> String:
 	talking = true
+	Game.flags["learned:talk"] = true
 	hero.velocity = Vector2.ZERO
 	_freeze(true)
 	_show_people()                            # no "!" over the talk
