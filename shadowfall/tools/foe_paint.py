@@ -52,7 +52,7 @@ CUTS = {
 }
 EYES = {"mud": [(9.7, -3.2), (14.6, -3.4)], "bone": [(6.2, -7.4)]}
 WIDE = {"mud": {"heap": 58}, "bone": {"heap": 54}, "spider": {"abdomen": 37}}        # a whole picture's width in units
-MUTE = {"mud": 0.30, "bone": 0.55, "spider": 0.25}               # how far its colours go to the earth kit's
+MUTE = {"mud": 0.30, "bone": 0.55, "spider": 0.45}               # how far its colours go to the earth kit's
 EARTH = ((18, 10, 8), (42, 28, 18), (74, 52, 35), (107, 78, 51), (143, 115, 80), (183, 154, 108), (221, 208, 176))
 
 

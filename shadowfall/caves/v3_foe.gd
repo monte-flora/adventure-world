@@ -14,6 +14,7 @@ const HURT_SHOWN := 13                           # frames it reels (it only look
 const LOOSED := 24                               # an archer lowers its bow
 const RISE := 0.5                                # the first half of a warning is the wind-up, then it holds and shakes
 const WARN := Color(1.38, 1.26, 1.12)
+const STRUCK := Color(2.3, 2.2, 2.0)
 const THREAD := Color(0.81, 0.77, 0.64, 0.55)
 
 var was_tell := 0
@@ -49,7 +50,7 @@ func _animate(side: float) -> void:
 	loosed = maxi(0, loosed - 1)
 	if is_on_floor() or absf(velocity.y) < 1.0:
 		gone += get_position_delta().x * side
-	sprite.modulate = Color(4, 4, 4) if flash > 0 else (WARN if tell > 0 and (tell / 4) % 2 == 0 else Color.WHITE)
+	sprite.modulate = STRUCK if flash > 0 else (WARN if tell > 0 and (tell / 4) % 2 == 0 else Color.WHITE)
 	_show(_pose())
 
 
@@ -94,7 +95,9 @@ func _show(anim: String) -> void:
 
 func hit(from: Vector2, damage := 1) -> bool:
 	reel = 0
-	return super(from, damage)
+	var died := super(from, damage)
+	sprite.modulate = STRUCK if BODY.has(kind) else sprite.modulate      # the hit-stop holds this frame
+	return died
 
 
 func laid_to_rest(poof: AnimatedSprite2D) -> void:
@@ -113,6 +116,9 @@ func _draw() -> void:
 		super()
 		return
 	var top := home.y - position.y - size.y / 2.0
+	for i in 7:                                      # its few strands on the roof give its place away
+		var x := (i - 3) * 13.0 + sin(home.x + i * 5.0) * 5.0
+		draw_line(Vector2(home.x - position.x + x, top - 3.0), Vector2(home.x - position.x + x * 0.45, top + 13.0 + (i % 3) * 5.0), Color(THREAD, 0.3), 1.0)
 	if position.y - home.y < 6.0:                    # it sits on the roof: no thread yet
 		return
 	var end := Vector2(0, -34) if not is_on_floor() or not dropping else Vector2(-14.0 if not sprite.flip_h else 14.0, -4)
