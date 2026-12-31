@@ -18,9 +18,10 @@ const AIR := "."
 ## the first cave needs so far; the whole list is in docs/teen/redesign/caves_v3.md.
 ##   # rock  . air  S way in  E way out  ^ shard bed  - sagging bracket  H root tangle  R hanging root
 ##   r pale root (light opens it)  ! loose stalactite  w water  , high-water mark  d silt dam  L floating log
+##   _ rotten span  t thin floor  O boulder  B rubble  s sun ore
 ##   N lantern niche  u seep  T pack  $ ore glint  * the lode  z k c x foes  q a stalactite's stub (only while playing)
-const V3 := ".#SE^-HRr!w,dLNuT$*zkcxq"
-const V3_SOLID := "#rd*q"
+const V3 := ".#SE^-HRr!w,dLNuT$*zkcxq_tOBs"
+const V3_SOLID := "#rd*qtBs"
 
 
 static func is_v3(lf: LevelFile) -> bool:

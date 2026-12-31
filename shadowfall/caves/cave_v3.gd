@@ -15,6 +15,7 @@ const ROOT_OPEN := 30                            # frames for pale roots to curl
 const ROOT_DARK := 120                           # unlit this long...
 const ROOT_CREEP := 30                           # ...they creep back this long, then stop you again
 const DAM_HITS := 2
+const RUBBLE_HITS := 2
 const RUMBLE := 30                               # the dam trickles and shakes, then goes
 const WATER_ROW := 20                            # frames for a row of water to drain or fill
 const TREAD := 150                               # frames you can tread deep water
@@ -36,6 +37,11 @@ var filling: Array = []                          # rows still to fill, bottom fi
 var water_t := 0
 var stubs: Array[Vector2i] = []
 var tread := 0
+var packs: Array[Vector2i] = []                  # every pack in reading order: the second says `pack 2:`
+var planks: Array = []
+var boulders: Array = []
+var thin: Array = []                             # patches of thin floor (t)
+var rubble: Array = []                           # {cells, hits}
 var look: V3Look
 var down_t := 0
 var ahead := 0.0
@@ -126,6 +132,19 @@ func _find_things() -> void:
 				",":
 					marks.append(cell)
 					set_letter(cell, ".")
+				"T":
+					packs.append(cell)
+				"_":
+					_add_plank(cell)
+				"t":
+					thin.append(_patch(cell, "t", seen))
+				"B":
+					rubble.append({"cells": _patch(cell, "B", seen), "hits": 0})
+				"O":
+					_add_boulder(cell)
+				"s":
+					if Game.flags.has("ore_taken:" + file):      # one piece a cave, however often you come
+						set_letter(cell, ".")
 	for cell in level.find("*"):                    # the lode in a pool is under water too
 		if water.has(cell + Vector2i.LEFT) or water.has(cell + Vector2i.RIGHT):
 			water[cell] = true
@@ -365,6 +384,7 @@ func _root_letters(r: Dictionary, ch: String) -> void:
 func light_niche(cell: Vector2i) -> void:
 	if not niches[cell]:
 		niches[cell] = true
+		_carved(cell)
 		light.add_crystal(self, cell_rect(cell).get_center() - Vector2(0, 8), NICHE_LIGHT)
 		Juice.burst(self, cell_rect(cell).get_center(), Color("e8a04a"), 10, 40.0, 0.7, 2.0, -40.0)
 	if checkpoint != _cell_spot(cell):
@@ -381,6 +401,9 @@ func loud(at: Vector2, tiles: float) -> void:
 	for s in stones:
 		if s.position.distance_to(at) <= tiles * TILE:
 			s.loose()
+	for p in planks:
+		if p.position.distance_to(at) <= tiles * TILE:
+			p.shaken()
 
 
 func stone_landed(s: V3Props.Stone, cell: Vector2i) -> void:
@@ -487,6 +510,160 @@ func _tick_tread() -> void:
 		_hazard(hero.position)
 
 
+# ---------------------------------------------------------------- weight: spans, thin floors, rubble, boulders
+
+func _add_plank(cell: Vector2i) -> void:
+	var p := V3Props.Plank.new()
+	p.setup(self, cell)
+	planks.append(p)
+	props.add_child(p)
+
+
+func _add_boulder(cell: Vector2i) -> void:
+	var b := V3Props.Boulder.new()
+	b.setup(self, cell)
+	boulders.append(b)
+	props.add_child(b)
+	set_letter(cell, ".")
+
+
+## The boulder that rests in a square, or null.
+func boulder_at(cell: Vector2i, but: V3Props.Boulder = null) -> V3Props.Boulder:
+	for b in boulders:
+		if b != but and cell_of(b.position) == cell:
+			return b
+	return null
+
+
+## Something heavy comes down on a square. True when that gave way (then it goes on falling).
+func smash(cell: Vector2i, fell: float) -> bool:
+	match letter(cell):
+		"t":
+			if fell < 2.0:
+				return false
+			break_thin(cell)
+		"_":
+			for p in planks.duplicate():
+				if p.cell == cell:
+					p.snap()
+		"d":
+			for d in dams:
+				if cell in d.cells and d.t == 0:
+					d.t = 1
+			return false                                  # it bursts by its own clock
+		_:
+			return false
+	return true
+
+
+func break_thin(cell: Vector2i) -> void:
+	for patch in thin:
+		if cell in patch and letter(cell) == "t":
+			for c in patch:
+				set_letter(c, ".")
+				juice.chips(cell_rect(c).get_center(), Color("6b4e33"))
+				juice.dust(cell_rect(c).get_center(), 14)
+			juice.shake.add(4, 10)
+
+
+func _hit_rubble(cell: Vector2i) -> void:
+	for b in rubble:
+		if cell in b.cells and "rubble" not in hero.attack_hits:
+			hero.attack_hits.append("rubble")
+			b.hits += 1
+			juice.dust(cell_rect(cell).get_center(), 10)
+			juice.shake.add(2, 5)
+			if b.hits >= RUBBLE_HITS:
+				_clear_rubble(b)
+
+
+func _clear_rubble(b: Dictionary) -> void:
+	for c in b.cells:
+		if letter(c) == "B":
+			set_letter(c, ".")
+			juice.chips(cell_rect(c).get_center(), Color("8f7350"))
+			juice.dust(cell_rect(c).get_center(), 8)
+
+
+## Kingsfall landed: thin floors and rubble under the Hero go at one blow.
+func pounded(h: HeroSide) -> void:
+	var r := h.rect()
+	juice.slam(Vector2(h.position.x, r.end.y))
+	for x in [r.position.x, h.position.x, r.end.x]:
+		var cell := cell_of(Vector2(x, r.end.y + 2.0))
+		if letter(cell) == "t":
+			break_thin(cell)
+		for b in rubble:
+			if cell in b.cells:
+				_clear_rubble(b)
+
+
+func boulder_landed(b: V3Props.Boulder, fell: float) -> void:
+	var under := cell_of(b.position)
+	if letter(under) == "^":
+		set_letter(under, ".")                        # crushed flat
+	juice.chips(b.position + Vector2(0, V3Props.Boulder.SIZE.y / 2.0), Color("8f7350"))
+	juice.dust(b.position + Vector2(0, V3Props.Boulder.SIZE.y / 2.0), 16)
+	juice.shake.add(3 + int(minf(fell, 5.0)), 12)
+	loud(b.position, LOUD)
+
+
+## "Back to the last niche" in the pause menu: everything loose is where it was when you came in, and you stand at
+## the niche. No heart lost. What light, water and your sword opened stays open.
+func rewind() -> void:
+	for s in stones + boulders + planks:
+		s.queue_free()
+	stones.clear()
+	boulders.clear()
+	planks.clear()
+	for c in stubs:
+		set_letter(c, ".")
+	stubs.clear()
+	for patch in thin:
+		for c in patch:
+			set_letter(c, "t")
+	for b in brackets:
+		b.mend()
+	for r in level.height:
+		for c in level.width:
+			var cell := Vector2i(c, r)
+			match level.at(c, r):
+				"!":
+					set_letter(cell, "!")
+					var s := V3Props.Stone.new()
+					s.setup(self, cell)
+					stones.append(s)
+					props.add_child(s)
+				"_":
+					set_letter(cell, "_")
+					_add_plank(cell)
+				"O":
+					_add_boulder(cell)
+				"^":
+					set_letter(cell, "^")
+	if hero.rope and is_instance_valid(hero.rope):
+		hero.rope.release()
+	hero.rope = null
+	hero.state = HeroSide.NORMAL
+	hero.position = checkpoint
+	hero.velocity = Vector2.ZERO
+	hero.safe_spot = checkpoint
+	hero.fall_top = checkpoint.y
+	for m in monsters.get_children():
+		m.queue_free()
+	_spawn_monsters()
+	cam.reset_smoothing()
+
+
+## Words cut in the rock by niche N (`says N:`, counted from the left): shown once, when it is lit.
+func _carved(cell: Vector2i) -> void:
+	var order := niches.keys()
+	order.sort()
+	var words := level.setting("says %d" % (order.find(cell) + 1))
+	if words != "":
+		look.say(words)
+
+
 # ---------------------------------------------------------------- every frame
 
 func _physics_process(dt: float) -> void:
@@ -494,7 +671,7 @@ func _physics_process(dt: float) -> void:
 	if hero == null or leaving:
 		return
 	if not juice.stopped():
-		for s in brackets + logs + stones.duplicate():
+		for s in brackets + logs + planks + boulders + stones.duplicate():
 			s.tick()
 		_tick_roots()
 		_tick_water()
@@ -524,7 +701,7 @@ func _touch() -> void:
 	for cell in cells_in(r.grow(2.0)):
 		var ch := letter(cell)
 		var cr := cell_rect(cell)
-		if ch == "*":
+		if ch in "*s":
 			if r.grow(1.0).intersects(cr):
 				_take(cell, ch)
 			continue
@@ -559,18 +736,27 @@ func _take(cell: Vector2i, ch: String) -> void:
 	if ch == "*" and level.setting("replaces") != "":
 		Game.flags["cave_done:" + level.setting("replaces")] = true      # a save moves between the old cave and this one
 		Game.save()
-	if ch == "T" and level.setting("pack") != "":
-		look.say(level.setting("pack"))
+	if ch == "T":
+		var n := packs.find(cell)
+		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))
+		if words != "":
+			look.say(words)
+	if ch == "s":
+		Vitals.give("sun_ore", 1)                    # what the forge counts
+		Game.flags["ore_taken:" + file] = true
+		Game.save()
 
 
 func _strike(cell: Vector2i) -> bool:
 	match letter(cell):
 		"d":
 			_hit_dam(cell)
-		"*":
+		"*", "s":
 			if cell not in hero.attack_hits:
 				hero.attack_hits.append(cell)
-				_take(cell, "*")
+				_take(cell, letter(cell))
+		"B":
+			_hit_rubble(cell)
 		"!":
 			for s in stones:
 				if s.cell == cell:
