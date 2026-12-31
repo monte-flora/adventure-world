@@ -468,11 +468,13 @@
    ]
   },
   {
-   "image": "pieces/stake_2.webp",
+   "image": "pieces/stake_1.webp",
    "at": [
     41.0,
     33.5
-   ]
+   ],
+   "scale": 1.3,
+   "flip": true
   },
   {
    "image": "pieces/mushrooms.webp",

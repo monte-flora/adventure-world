@@ -275,7 +275,7 @@
     1,
     0.64
    ],
-   "light": 0.9
+   "light": 0.6
   },
   "stair_foot": {
    "words": "The lower end of a great old stone staircase seen exactly from the side: six thick heavy worn stone steps going up from the lower left to the upper right, solid rough masonry under them, the upper end broken off jagged, fallen blocks at its foot, moss in the cracks.",
@@ -515,10 +515,10 @@
    "scroll": 0.25,
    "image": "far",
    "tint": [
-    "120a08",
-    0.15
+    "1a100b",
+    0.45
    ],
-   "light": 1.0
+   "light": 0.6
   },
   {
    "name": "mid",
@@ -535,7 +535,8 @@
       "0d0706",
       0.7
      ],
-     "scale": 1.5
+     "scale": 1.5,
+     "flip": false
     },
     {
      "piece": "root_col_3",
@@ -562,78 +563,27 @@
       "0d0706",
       0.7
      ],
-     "scale": 1.6
+     "scale": 1.6,
+     "flip": false
     },
     {
      "piece": "root_col_3",
      "at": [
       19,
-      23
+      19
      ],
      "hang": true,
      "tint": [
       "0d0706",
       0.7
      ],
-     "scale": 1.6
+     "scale": 2.0,
+     "flip": false
     },
     {
      "piece": "root_col_2",
      "at": [
       31,
-      22
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.7,
-     "flip": true
-    },
-    {
-     "piece": "root_col_3",
-     "at": [
-      42,
-      17
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.8
-    },
-    {
-     "piece": "curtain",
-     "at": [
-      49,
-      23
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 1.7
-    },
-    {
-     "piece": "root_col_2",
-     "at": [
-      53,
-      5
-     ],
-     "hang": true,
-     "tint": [
-      "0d0706",
-      0.7
-     ],
-     "scale": 2.0
-    },
-    {
-     "piece": "root_col_3",
-     "at": [
-      53,
       18
      ],
      "hang": true,
@@ -641,8 +591,64 @@
       "0d0706",
       0.7
      ],
-     "scale": 1.9,
+     "scale": 2.1,
      "flip": true
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      42,
+      13
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.0,
+     "flip": false
+    },
+    {
+     "piece": "curtain",
+     "at": [
+      48.5,
+      24
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 1.6,
+     "flip": false
+    },
+    {
+     "piece": "root_col_3",
+     "at": [
+      53,
+      11
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.2,
+     "flip": true
+    },
+    {
+     "piece": "root_col_2",
+     "at": [
+      53,
+      1
+     ],
+     "hang": true,
+     "tint": [
+      "0d0706",
+      0.7
+     ],
+     "scale": 2.2,
+     "flip": false
     }
    ]
   }
