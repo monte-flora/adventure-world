@@ -1,5 +1,5 @@
 class_name UiSettings
-## Player settings the pause screen changes: the 3 volumes, remapped keys and screen shake on/off.
+## Player settings the pause screen changes: the 3 volumes, remapped keys, screen shake on/off and the window's size.
 ## Kept in user://shadowfall_settings.cfg (per machine, not per save file), applied on the title.
 ## Volumes in steps of 10% (docs/teen/audio/README.md). A bus that doesn't exist yet is skipped.
 
@@ -17,6 +17,7 @@ const REMAPPABLE := {
 static var volume := DEFAULT_VOLUME.duplicate()
 static var keys := {}     # action -> physical keycode the player chose
 static var screen_shake := true   # accessibility: false = the camera never shakes (overworld/juice.gd)
+static var screen := "large"        # GameScreen.MODES; boot.gd reads it before the title applies the rest
 static var path := PATH   # tests point this elsewhere
 
 
@@ -86,6 +87,25 @@ static func reset() -> void:
 		_apply_bus(b)
 
 
+## Window, large window or full screen: at once, and kept.
+static func set_screen(mode: String) -> void:
+	screen = mode
+	save()
+	GameScreen.apply(mode)
+
+
+static func step_screen(dir: int) -> void:
+	set_screen(GameScreen.MODES[posmod(GameScreen.MODES.find(screen) + dir, GameScreen.MODES.size())])
+
+
+## The saved window size ("large" on a first run), without applying anything.
+static func load_screen() -> void:
+	var c := ConfigFile.new()
+	c.load(path)
+	var mode := str(c.get_value("screen", "mode", "large"))
+	screen = mode if mode in GameScreen.MODES else "large"
+
+
 static func save() -> bool:
 	var c := ConfigFile.new()
 	for b in BUSES:
@@ -93,12 +113,14 @@ static func save() -> bool:
 	for a in keys:
 		c.set_value("keys", a, int(keys[a]))
 	c.set_value("access", "screen_shake", screen_shake)
+	c.set_value("screen", "mode", screen)
 	return c.save(path) == OK
 
 
 ## Reads the file and applies it: bus volumes and remapped keys. No file: defaults.
 static func load_and_apply() -> void:
 	reset()
+	load_screen()
 	var c := ConfigFile.new()
 	if c.load(path) != OK:
 		return

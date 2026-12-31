@@ -1,11 +1,11 @@
 extends CanvasLayer
 ## The pause screen, opened by Scenes.pause() (ESC / Start; ESC again resumes).
-## Tabs: JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
+## Tabs: JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SETTINGS (volumes, screen shake, window size) · CONTROLS (remap).
 ## Q / E (LB / LT) change tab, UP/DOWN choose, LEFT/RIGHT change a value, SPACE / G confirm.
 ## TAB opens straight on the map. Quests come from Quests.log_entries(), sigils from Sigils
 ## (rules/), the map from Game.flags ("map_screen": [x, y], "map_seen": [[x, y], ...]).
 
-const TABS := ["JOURNEY", "MAP", "SIGILS", "SOUND", "CONTROLS"]
+const TABS := ["JOURNEY", "MAP", "SIGILS", "SETTINGS", "CONTROLS"]
 const BOX := Rect2(80, 40, 800, 460)
 const GRID := Vector2i(6, 5)          # the realm's screen grid (B1)
 const CELL := Vector2(56, 40)
@@ -55,6 +55,7 @@ func _ready() -> void:
 	_portrait.size = _portrait.texture.get_size()
 	_portrait.position = BOX.end - _portrait.size - Vector2(24, 28)
 	add_child(_portrait)
+	get_tree().root.size_changed.connect(_window_changed)
 	show_tab(0)
 
 
@@ -235,33 +236,52 @@ func _sigil_line(id: String) -> String:
 	return "%s  (%d)  %s" % [Sigils.display_name(id), Sigils.cost(id), what]
 
 
-func _tab_sound() -> void:
+func _tab_settings() -> void:
 	for b in UiSettings.BUSES:
 		_row(b, "", Callable(), _change_volume.bind(b))
 	_row("Screen shake", "", _toggle_shake, _toggle_shake.unbind(1))
-	_relabel_sound()
+	if GameScreen.can_change():
+		_row("Screen", "", _step_screen.bind(1), _step_screen)
+	_relabel_settings()
+	if GameScreen.can_change():
+		_note(("OPTION+ENTER" if OS.get_name() == "macOS" else "F11 or ALT+ENTER") + ": full screen, anywhere", UiStyle.INK4, "small")
 
 
-func _relabel_sound() -> void:
+func _relabel_settings() -> void:
 	for i in UiSettings.BUSES.size():
 		var b: String = UiSettings.BUSES[i]
 		var v: float = UiSettings.volume[b]
 		var steps := int(round(v * 10))
 		rows[i].value = "<%s%s>  %d%%" % ["|".repeat(steps), ".".repeat(10 - steps), steps * 10]
 	rows[UiSettings.BUSES.size()].value = "ON" if UiSettings.screen_shake else "OFF"
+	if rows.size() > UiSettings.BUSES.size() + 1:
+		rows[-1].value = "<%s>" % GameScreen.NAMES[UiSettings.screen]
+
+
+func _step_screen(dir: int) -> void:
+	UiSettings.step_screen(dir)
+	_relabel_settings()
+	_draw_rows()
+
+
+## The key (ALT+ENTER) changed it while this tab is open.
+func _window_changed() -> void:
+	if TABS[tab] == "SETTINGS":
+		_relabel_settings()
+		_draw_rows()
 
 
 func _toggle_shake() -> void:
 	UiSettings.screen_shake = not UiSettings.screen_shake
 	UiSettings.save()
-	_relabel_sound()
+	_relabel_settings()
 	_draw_rows()
 
 
 func _change_volume(dir: int, bus: String) -> void:
 	UiSettings.set_volume(bus, UiSettings.volume[bus] + 0.1 * dir)
 	UiSettings.save()
-	_relabel_sound()
+	_relabel_settings()
 
 
 func _tab_controls() -> void:
@@ -290,7 +310,7 @@ func capture(event: InputEvent) -> bool:
 		return false
 	if event is InputEventKey:
 		var k: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		if k != KEY_ESCAPE:
+		if k != KEY_ESCAPE and k != GameScreen.FULL_KEY:
 			UiSettings.remap_key(remapping, k)
 	elif event is InputEventJoypadButton:
 		if event.button_index != JOY_BUTTON_START:

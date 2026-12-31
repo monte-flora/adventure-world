@@ -18,7 +18,7 @@ Install Godot **4.7.2** (`brew install --cask godot` or godotengine.org; the pin
 CI: `godot-test` (in the Tests workflow) and `godot-web` (in the Web version workflow) run on every PR; auto-merge waits for both. The Godot build is **not** uploaded to itch.io.
 
 ## How it fits together
-- **Settings:** 960×540 view, `canvas_items` stretch with integer scaling (smooth sub-pixel camera), nearest filter, 60 Hz physics with interpolation, `max_fps` 60, 32-px tiles (`LevelFile.TILE`).
+- **Settings:** 960×540 view, `canvas_items` stretch with integer scaling (the played game: any window size, `core/game_screen.gd`; `-- --screen=window/large/full`) (smooth sub-pixel camera), nearest filter, 60 Hz physics with interpolation, `max_fps` 60, 32-px tiles (`LevelFile.TILE`).
 - **Autoloads:** `Game` (`core/game.gd`: Light Stones, 7 abilities, gloom, hearts, gold, flags, save/load to `user://`), `Controls` (`core/controls.gd`: the input map, keyboard + gamepad, **R = attack**), `Scenes` (`core/scenes.gd`: `Scenes.goto("cave", {"file": ...})`, ESC pause), `Audio` (`audio/audio.gd`).
 - **Screens:** `boot` → `title` → `overworld` ⇄ `cave`, `boss`; `ui/pause.tscn` sits on top. Each lives in its owner's folder.
 - **Levels:** read at run time from the repo's `levels/` (the kid's text files, shared with pygame) by `LevelFile` (`core/level_file.gd`), which keeps every `key: value` header (new ones like `stone:`, `land:`, `needs:`, `dark:` included). An export copies `levels/` into `res://levels` and removes it after; never commit `shadowfall/levels/`.
