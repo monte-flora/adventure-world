@@ -440,6 +440,11 @@ func do_move(kind: String, t: Vector2i) -> void:
 					h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 				if i > 3 and h.is_on_floor():
 					break
+	for i in 20:                                    # v3: landed with his heels over the lip: a step on, or he "falls" back and tries again
+		if v3 == null or _done() or kind != "jump" or here() == t or here().y != t.y or not h.is_on_floor() or _l(here() + Vector2i.DOWN) != ".":
+			break
+		h.ix = signf(tx - h.position.x)
+		await _frames()
 	if _done():
 		return
 	h.jump_held = false

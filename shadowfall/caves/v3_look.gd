@@ -221,6 +221,7 @@ func _draw_behind() -> void:
 	for b in cave.brackets:
 		_bracket(b)
 	_weights()
+	_tangles(behind)
 	for i in cave.roots.size():
 		if V3Light.is_floor(cave.roots[i].cells):
 			V3Light.draw_root_floor(self, cave.roots[i])
@@ -355,14 +356,15 @@ func _weights() -> void:
 		var k: float = float(p.creak) / p.life
 		var at: Vector2 = p.position + Vector2(T / 2.0, k * 4.0 - 3.0) + Vector2(sin(clock * 2.3) * k * 1.5, 0)
 		var turn: float = (rnd(p.cell, 1) - 0.5) * 0.05 + (0.09 * k if rnd(p.cell, 2) > 0.5 else -0.09 * k)
-		if not stamp(behind, "plank", at, p.cell, {"hang": true, "turn": turn}):
+		if not stamp(behind, "plank", at, p.cell, {"hang": true, "turn": turn, "tint": Color(0.84, 0.76, 0.67)}):
 			behind.draw_set_transform(at, turn)
 			behind.draw_rect(Rect2(-17, 0, 34, 10), ramp[3])
 			behind.draw_rect(Rect2(-17, 0, 34, 3), ramp[5])
 			behind.draw_line(Vector2(-12, 6), Vector2(14, 7), ramp[1], 1.0)
 			behind.draw_set_transform(Vector2.ZERO)
-		var split := at + Vector2(-6.0 + 12.0 * rnd(p.cell, 4), 0)          # the split that says it will not hold
-		behind.draw_polyline(PackedVector2Array([split, split + Vector2(3, 4), split + Vector2(-1, 7), split + Vector2(2, 11)]), ramp[0], 1.0 + 2.5 * k)
+		var split := at + Vector2(-6.0 + 12.0 * rnd(p.cell, 4), 0)
+		if k > 0.0:                                     # the split that opens under your feet
+			behind.draw_polyline(PackedVector2Array([split, split + Vector2(3, 4), split + Vector2(-1, 7), split + Vector2(2, 11)]), ramp[0], 1.0 + 2.5 * k)
 		if p.creak > 0:
 			for i in 5:
 				var q := fposmod(clock * 0.05 + i / 5.0, 1.0)
@@ -491,6 +493,12 @@ func _tangles(ci: CanvasItem) -> void:
 			n += 1
 		var x0 := cell.x * T
 		var w: float = r[1] * T
+		var hung: bool = w > 2.0 * n * T and cave.solid(cave.letter(cell + Vector2i.UP))   # it comes out of the rock above: drawn behind its edge
+		if (ci == behind) != hung:
+			continue
+		if w > 2.0 * n * T:
+			_lying(ci, cell, w, n * T)
+			continue
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
 		var many := int(w / 13.0) + (1 if w > T else 2)
@@ -520,6 +528,33 @@ func _tangles(ci: CanvasItem) -> void:
 			strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
 			y += 34.0 + 22.0 * rnd(key, 5)
 			j += 1
+
+
+## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
+func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
+	var at := Vector2(cell) * T
+	var under: bool = cave.solid(cave.letter(cell + Vector2i.UP))   # rock right above: they come down out of it
+	for i in range(5, -1, -1):                       # from the middle outward, thinner and thinner; two on top, crossing
+		var key := Vector2i(cell.x + i * 5, cell.y)
+		var out := 1.0 if i % 2 == 0 else -1.0
+		var thick: float = [26.0, 23.0, 19.0, 17.0, 12.0, 10.0][i]
+		var top: float = [0.0, 1.0, 17.0, 20.0, 36.0, 40.0][i] * deep / 64.0
+		var from := w * (0.5 - out * (0.14 + 0.1 * rnd(key, 1)))
+		var to := (w + 14.0 if out > 0.0 else -14.0) - out * (0.0 if i < 2 else 70.0 * rnd(key, 2))
+		var pts := PackedVector2Array()
+		for k in 25:
+			var t := k / 24.0
+			var half := lerpf(thick, thick * 0.38, t) / 2.0
+			var wave := sin(t * 11.0 + rnd(key, 3) * TAU) * (2.0 if i < 2 else 6.0) + sin(t * 27.0 + i) * 1.2
+			pts.append(at + Vector2(lerpf(from, to, t), top + half + maxf(wave, -1.0 if i < 2 else -6.0) + 10.0 * smoothstep(0.93, 1.0, t) - (70.0 * (1.0 - smoothstep(0.0, 0.16, t)) if under else 0.0)))
+		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0)
+	for i in int(w / 22.0):                          # rootlets that hang out of them
+		var key := Vector2i(cell.x + i, cell.y + 9)
+		var p := at + Vector2(i * 22.0 + 14.0 * rnd(key), deep * (0.15 if under else 0.6))
+		var pts := PackedVector2Array()
+		for k in 7:
+			pts.append(p + Vector2(sin(k * 1.1 + rnd(key, 1) * TAU + clock * 0.012) * 2.5, k * (4.0 + 5.0 * rnd(key, 2))))
+		strip(ci, pts, 4.0, 1.5, _wood(0.35), "bark", i * 17.0)
 
 
 ## What your hands can hold is warmer and lighter than the wall (the bark picture darkens it).
