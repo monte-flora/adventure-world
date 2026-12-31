@@ -514,7 +514,7 @@ func _seam(ci: CanvasItem, cell: Vector2i, n: String, tint: Color) -> void:
 	ci.draw_set_transform(g[0], g[1], Vector2.ONE * g[2])
 	if n == "seam":
 		ci.draw_colored_polygon(PackedVector2Array([Vector2(-9, -1), Vector2(-5, 8), Vector2(-3, 18), Vector2(1, 30), Vector2(4, 17), Vector2(6, 7), Vector2(10, -1)]), Color(ramp[0], tint.a))
-		for q in [[-20, -9, -5, 6], [9, 21, 6, 5]]:      # the broken lips stand up beside it
+		for q in [[-20, -9, -5, 6], [9, 21, 22, 4]]:      # the broken lips stand up beside it
 			ci.draw_colored_polygon(PackedVector2Array([Vector2(q[0], 1), Vector2(q[0] + 3, -3), Vector2(q[1], -4), Vector2(q[2], q[3]), Vector2(q[0] + 4, 5)]), Color(ramp[3], tint.a))
 			ci.draw_line(Vector2(q[0] + 3, -3), Vector2(q[1], -4), Color(ramp[4], tint.a), 1.5)
 	for q in [Vector3(-2, 5, 3.6), Vector3(3, 7, 3.2), Vector3(0, 12, 3.4), Vector3(1, 18, 2.6), Vector3(0, 24, 1.8)]:
