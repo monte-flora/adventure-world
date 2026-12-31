@@ -3,9 +3,10 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5}     # tiles
+const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "sleeper": 5.0}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const TAUGHT := 180                              # frames in the first bell of air before its words are done
+const READ := 150                                # frames the words on the first sleeper stay
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
 var cave                                         # CaveV3
@@ -14,6 +15,7 @@ var now := ""
 var _t := 0
 var _idle := 0
 var _bell := 0
+var _read := 0
 
 
 func _init(c) -> void:
@@ -35,6 +37,7 @@ func words(what: String) -> String:
 		"dive": return "%s to dive" % Controls.key("move_down")
 		"air": return "Air. Your breath comes back"
 		"chest": return "%s to open" % Controls.key("interact")
+		"sleeper": return "Asleep. Light wakes it"
 		"dam": return "%s to strike it" % Controls.key("attack")
 	return ""
 
@@ -58,6 +61,10 @@ func step() -> void:
 		_bell += 1
 		if _bell >= TAUGHT:
 			Game.flags["learned:air"] = true
+	if now == "sleeper":
+		_read += 1
+		if _read >= READ:
+			Game.flags["learned:sleeper"] = true
 	var want := wanted()
 	if now == "lantern" and h.raised >= 1.0 and _opening():
 		Game.flags["learned:lantern"] = true
@@ -80,6 +87,8 @@ func wanted() -> String:
 		return "" if learned("dive") and _idle < LOST else "dive"
 	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and _near(r.cells, "lantern")):
 		return "lantern"
+	if not learned("sleeper") and cave.monsters.get_children().any(func(m): return m is V3Foe and m.asleep and _near([cave.cell_of(m.position)], "sleeper")):
+		return "sleeper"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"
 	if not learned("climb") and cave.hero.state == HeroSide.NORMAL and _near(_climbs(), "climb"):

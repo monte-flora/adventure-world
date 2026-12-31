@@ -104,7 +104,7 @@ func moves(c: Vector2i) -> Array:
 	var lift := 2 if stands else 1
 	for dy in range(-4, lift + 1):                  # up 2, or 3 across on the level, 4 down
 		var far := 4 if dy == 0 else (3 if dy > 0 else (4 if dy == -1 else 5))
-		if not stands:
+		if not stands or (dy > 0 and cave.letter(c + Vector2i.DOWN) == "-"):      # off the roots, or up off a shelf that sags
 			far = mini(far, 2)
 		for dx in range(-far, far + 1):
 			var t := c + Vector2i(dx, -dy)
@@ -437,7 +437,7 @@ func open_way() -> bool:
 		await _swim()
 		return true
 	_ways += 1
-	if _ways > 25:                                  # it isn't working
+	if _ways > 60:                                  # it isn't working (the Vigil needs 27)
 		return false
 	var near := func(goals: Array) -> bool: return goals.any(func(g): return ways.has(g))
 	var closed := _nearest_roots(ways)

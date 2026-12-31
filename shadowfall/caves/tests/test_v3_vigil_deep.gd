@@ -24,6 +24,7 @@ func _from(at: Vector2i, changes := [], mantle := true) -> CaveRobot:
 		c.light_niche(Vector2i(n[0], n[1]))
 	c.hero.position = c._cell_spot(at)
 	if not mantle:
+		c.hero.feel = c.hero.feel.duplicate()
 		c.hero.feel["mantle"] = 0
 	await physics_frames(10)
 	return CaveRobot.new(c)
@@ -75,7 +76,7 @@ func test_the_stair_needs_its_roots_its_ledges_and_its_cap() -> void:
 	var f := Vector2i(93, 44)
 	await _stops("no roots from the well's foot", f, [[103, 104, 46, 51, "."], [103, 104, 45, 45, "#"]], Rect2i(98, 10, 12, 35))
 	await _stops("the first lid made rock", f, [[102, 103, 38, 38, "#"]], Rect2i(98, 10, 12, 28))
-	await _stops("no knob under the second", f, [[102, 103, 32, 32, "."]], Rect2i(98, 10, 12, 18))
+	await _stops("no knob under the second", f, [[103, 105, 32, 32, "."]], Rect2i(98, 10, 12, 18))
 	var g := Vector2i(98, 27)
 	await _stops("no block under the third", g, [[106, 108, 20, 22, "."]], Rect2i(98, 10, 12, 6))
 	await _stops("no cap in the last watch", g, [[105, 105, 15, 15, "."]], Rect2i(97, 10, 5, 6))
