@@ -1,0 +1,22 @@
+{
+ "name": "weepingwold_mossy_tree",
+ "size": [
+  88,
+  102
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  34,
+  82,
+  19,
+  12
+ ],
+ "anchor": [
+  44,
+  94
+ ],
+ "base": 94
+}

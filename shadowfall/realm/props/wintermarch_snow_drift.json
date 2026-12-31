@@ -1,17 +1,17 @@
 {
  "name": "wintermarch_snow_drift",
  "size": [
-  56,
-  19
+  58,
+  36
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  28,
-  19
+  29,
+  36
  ],
- "base": 19
+ "base": 36
 }

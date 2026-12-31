@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_wall_2",
+ "size": [
+  68,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  5,
+  11,
+  58,
+  12
+ ],
+ "anchor": [
+  34,
+  23
+ ],
+ "base": 23
+}

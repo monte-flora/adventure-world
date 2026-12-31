@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_dead_fen_bush",
+ "size": [
+  40,
+  48
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  20,
+  48
+ ],
+ "base": 48
+}

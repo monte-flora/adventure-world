@@ -1,0 +1,22 @@
+{
+ "name": "umbral_reach_cracked_bell",
+ "size": [
+  42,
+  56
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  25,
+  36,
+  25
+ ],
+ "anchor": [
+  21,
+  50
+ ],
+ "base": 50
+}

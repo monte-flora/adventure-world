@@ -1,22 +1,22 @@
 {
  "name": "shadowgate_watcher_statue",
  "size": [
-  36,
-  104
+  46,
+  98
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  7,
-  88,
-  22,
-  16
+  4,
+  45,
+  38,
+  46
  ],
  "anchor": [
-  18,
-  104
+  23,
+  91
  ],
- "base": 104
+ "base": 91
 }

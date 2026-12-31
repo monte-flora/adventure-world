@@ -1,0 +1,17 @@
+{
+ "name": "broken_wheel",
+ "size": [
+  34,
+  34
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  34
+ ],
+ "base": 34
+}

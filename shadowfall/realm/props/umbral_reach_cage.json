@@ -1,0 +1,22 @@
+{
+ "name": "umbral_reach_cage",
+ "size": [
+  52,
+  97
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  7,
+  81,
+  37,
+  10
+ ],
+ "anchor": [
+  26,
+  91
+ ],
+ "base": 91
+}

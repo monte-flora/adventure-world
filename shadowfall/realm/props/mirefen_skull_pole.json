@@ -1,0 +1,22 @@
+{
+ "name": "mirefen_skull_pole",
+ "size": [
+  22,
+  68
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  3,
+  55,
+  15,
+  10
+ ],
+ "anchor": [
+  11,
+  65
+ ],
+ "base": 65
+}

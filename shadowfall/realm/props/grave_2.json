@@ -1,0 +1,22 @@
+{
+ "name": "grave_2",
+ "size": [
+  20,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  2,
+  13,
+  16,
+  14
+ ],
+ "anchor": [
+  10,
+  27
+ ],
+ "base": 27
+}

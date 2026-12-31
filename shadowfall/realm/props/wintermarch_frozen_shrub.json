@@ -1,0 +1,17 @@
+{
+ "name": "wintermarch_frozen_shrub",
+ "size": [
+  34,
+  40
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  40
+ ],
+ "base": 40
+}

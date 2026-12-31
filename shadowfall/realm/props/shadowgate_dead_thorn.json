@@ -1,0 +1,17 @@
+{
+ "name": "shadowgate_dead_thorn",
+ "size": [
+  36,
+  40
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  18,
+  40
+ ],
+ "base": 40
+}

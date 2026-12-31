@@ -1,22 +1,22 @@
 {
  "name": "ruined_wall",
  "size": [
-  96,
-  47
+  64,
+  43
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  0,
-  28,
-  96,
-  19
+  5,
+  17,
+  54,
+  17
  ],
  "anchor": [
-  48,
-  47
+  32,
+  34
  ],
- "base": 47
+ "base": 34
 }

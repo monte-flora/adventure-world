@@ -1,0 +1,17 @@
+{
+ "name": "tuft",
+ "size": [
+  26,
+  28
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  13,
+  28
+ ],
+ "base": 28
+}

@@ -1,17 +1,22 @@
 {
  "name": "shadow_thorns",
  "size": [
-  35,
-  50
+  50,
+  67
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  17,
-  50
+ "foot": [
+  4,
+  30,
+  42,
+  30
  ],
- "base": 50
+ "anchor": [
+  25,
+  60
+ ],
+ "base": 60
 }

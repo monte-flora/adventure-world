@@ -110,13 +110,46 @@ func test_eclipse_phase() -> void:
 	check(f.echoes.size() == 2 and f.echoes[0] != f.echoes[1], "he calls 2 lieutenants")
 
 
+## His glowing eyes sit on the eyes of his sheet (the drawn one, or the painted one if it is installed).
+func test_eyes_on_the_face_in_every_pose() -> void:
+	Scenes.goto("boss")
+	await physics_frames(2)
+	var s = Scenes.screen
+	s.set_physics_process(false)
+	var img: Image = ArtSheet.texture("shadow_king").get_image()
+	for anim in ["idle", "float", "cast", "summon", "blade", "hurt"]:
+		s.king_spr.play(anim)
+		s.king_spr.pause()
+		for i in s.king_spr.sprite_frames.get_frame_count(anim):
+			if anim == "hurt" and i == 0:                # all white: no eyes to compare with
+				continue
+			s.king_spr.frame = i
+			s.king_spr.flip_h = false
+			var right: PackedVector2Array = s.king_eyes()
+			s.king_spr.flip_h = true
+			var left: PackedVector2Array = s.king_eyes()
+			var cell := Vector2(ArtSheet.region("shadow_king", anim, i).position)
+			for k in 2:
+				var at: Vector2 = s.king_spr.transform.affine_inverse() * right[k] - s.king_spr.offset + Vector2(ArtSheet.cell("shadow_king")) / 2.0
+				var c := img.get_pixelv(Vector2i((cell + at).floor()))
+				check(c.a > 0.5 and c.b > 0.25 and c.b > c.g * 1.5, "%s %d: eye %d is on violet (%s)" % [anim, i, k, c.to_html()])
+				check(is_equal_approx(left[k].x - s.king_spr.position.x, s.king_spr.position.x - right[k].x), "%s %d: mirrored when he turns" % [anim, i])
+				check_eq(left[k].y, right[k].y, "%s %d: as high" % [anim, i])
+
+
 func test_fall_phase() -> void:
 	var f := ThroneFight.new(3)
 	f.phase = 2
 	f.state = "exposed"
 	f.hp = ThroneFight.PHASE_3_AT + 3
 	f._hurt_king(7)
-	check_eq(f.phase, 3, "30%: phase 3, Fall")
+	check_eq(f.state, "seen", "30%: he sees whose fire you carry")
+	check(f.events.any(func(e): return "child of Vesperane" in e.get("text", "")), "and says so")
+	for i in 60 * 5:
+		f.tick(DT)
+		if f.phase == 3:
+			break
+	check_eq(f.phase, 3, "then phase 3, Fall")
 	check_eq(f.platforms().size(), 5, "the floor breaks into 5 platforms")
 	check(not f.ground_at(ThroneFight.WALL_L + ThroneFight.PLATFORM_W + 20), "a gap over the void")
 	check(not f.hittable(), "only his crown can be hurt now")
@@ -135,10 +168,13 @@ func test_sunfang_finale() -> void:
 	f.state = "watch"
 	for i in 3:
 		f._hit_crown()
-	check_eq(f.state, "finale", "3 crown blows: the Sunfang strike")
+	check_eq(f.state, "finale", "3 crown blows: it is off for good")
 	for i in 300:
 		f.tick(DT)
-	check(f.won, "he falls")
+	check(f.won, "the fight is won")
+	check_eq(f.alpha, 1.0, "but he isn't dead")
+	check(f.king.y + ThroneFight.KING_SIZE.y / 2.0 == ThroneFight.FLOOR_Y, "he is down on the stone")
+	check(f.crown_state == "off" and f.crown.x > f.king.x + 40.0, "his crown lies at the edge of the drop")
 	check(Game.flags.get("shadow_king_beaten", false), "the game remembers")
 	check_eq(Game.gloom, 0.0, "the gloom lifts")
 
@@ -152,7 +188,7 @@ func test_bot_beats_the_shadow_king() -> void:
 
 
 ## Each phase has its own tune (Blade, Eclipse, Fall), each a recorded tune, and the dark stem
-## pushes in harder as the fight goes on; once he falls the victory sting is a recorded sound.
+## pushes in harder as the fight goes on. The endings use the recorded victory and defeat.
 func test_music_follows_the_phases() -> void:
 	const Boss := preload("res://boss/boss.gd")
 	Game.reset()

@@ -1,22 +1,22 @@
 {
  "name": "oak",
  "size": [
-  96,
-  108
+  100,
+  111
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  35,
-  93,
-  27,
-  15
+  39,
+  90,
+  22,
+  12
  ],
  "anchor": [
-  48,
-  108
+  50,
+  102
  ],
- "base": 108
+ "base": 102
 }

@@ -1,0 +1,28 @@
+{
+ "name": "shadowgate_rune_brazier_2",
+ "size": [
+  36,
+  32
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   18,
+   9,
+   72
+  ]
+ ],
+ "foot": [
+  3,
+  17,
+  30,
+  10
+ ],
+ "anchor": [
+  18,
+  27
+ ],
+ "base": 27
+}

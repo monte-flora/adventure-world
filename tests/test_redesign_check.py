@@ -63,11 +63,24 @@ def test_every_cave_and_land_can_be_measured():
     ok(any(line.startswith("lands:") for line in out) and any(line.startswith("caves:") for line in out), out[-4:])
 
 
-def test_a_bare_land_fails(tmp_path):
+def test_a_land_needs_wide_paths_and_something_near(tmp_path):
     folder = tmp_path / "realm"
     folder.mkdir()
     path = folder / "1_test.txt"
-    path.write_text("land: testland\nat: 0 0\nground: painted\nprop: oak 3 3\n" + ("G" * 30 + "\n") * 17, encoding="utf-8")
+    rows = ["G" * 80 for _ in range(21)]
+    rows[10] = "M" + "R" * 79                      # a path 1 square wide between two walls; the far end is 14 s away
+    rows[9] = rows[11] = "X" * 40 + "G" * 40
+    path.write_text("land: testland\nat: 0 0\nground: painted\n" + "\n".join(rows) + "\n", encoding="utf-8")
     m = redesign_check.check_land(str(path))
-    for key in ("bare", "dress", "props", "kinds"):
-        ok(key in m["fails"], "%s should fail: %s" % (key, m))
+    ok(m["paths"] == 39 and "paths" in m["fails"], "39 thin path squares: %s" % m)
+    ok(m["reach"] > 10 and "reach" in m["fails"], "the far end is over 10 s from the Mine: %s" % m)
+    rows[9] = rows[11] = "G" * 80
+    rows[10] = "M" + "R" * 39 + "T" + "R" * 39
+    path.write_text("land: testland\nat: 0 0\nground: painted\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    m = redesign_check.check_land(str(path))
+    ok(not m["fails"] and m["paths"] == 0, "open ground and a chest half way: %s" % m)
+
+
+def test_walks_from_home():
+    walks = redesign_check.walks(os.path.join(redesign_check.ROOT, "levels", "realm"))
+    ok(len(walks) >= 30 and all(walks.values()), "every Mine, waystone, village and gate can be walked to: %s" % walks)

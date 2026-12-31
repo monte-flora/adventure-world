@@ -7,7 +7,8 @@ extends RefCounted
 ##   2 Eclipse (60-30%)  dark; shadow-step (vanish 36 f, shimmer 30 f, rise); echoes of 2 of the
 ##                       7 lieutenants; shadow orbs you can pogo
 ##   3 Fall    (30-0%)   the floor breaks over the void; his crown floats free: pogo it 3 times
-##                       while he sweeps a beam (36 f warning line); the Sunfang blow ends it
+##                       while he sweeps a beam (36 f warning line); the third knocks it off for good.
+##                       It does not kill him: boss.gd plays the choice and the endings (Story.play_ending)
 ## Every telegraph >= 30 f, every attack leaves a punish window >= 0.8 s, his hits cost 2 hearts.
 
 const W := 960.0
@@ -46,9 +47,10 @@ const LINES := {
 	"intro": "Seven stones you tore from my dark, little lantern. Kneel, and I will let your flame go out gently.",
 	"eclipse": "Enough. Let the sun forget your name.",
 	"echo": "Rise, my fallen. Rise once more!",
+	"seen": "You carry our fire, child of {evening}. Did they never tell you whose it was?",
 	"fall": "If I fall, this whole hall falls with me!",
 	"finale": "The dawn... remembers...",
-	"won": "The Shadow King is no more. The stones burn bright, and the long night breaks.",
+	"won": "The crown lies ringing at the edge of the drop. He does not reach for it.",
 }
 
 var hero := ArenaHero.new()
@@ -74,7 +76,7 @@ var echo_next := ""
 var said := false
 var dark := false
 var crown := Vector2()
-var crown_state := "on"                 # on, float, sink, low, reel
+var crown_state := "on"                 # on, float, sink, low, reel, off
 var crown_t := 0.0
 var crown_goal := Vector2()
 var crown_hits := 0
@@ -139,7 +141,7 @@ func _shake(px: float, frames: int) -> void:
 
 
 func _say(line: String) -> void:
-	_ev("say", {"text": LINES[line]})
+	_ev("say", {"text": LINES[line].format(Names.WORDS)})
 
 
 func _go(s: String) -> void:
@@ -166,7 +168,7 @@ func hp_share() -> float:
 ## He can be cut now (visible, on the ground, not between phases).
 func hittable() -> bool:
 	return phase < 3 and alpha > 0.5 and safe <= 0.0 and state not in \
-		["intro", "roar", "shatter", "vanish", "shimmer", "leap", "mark", "finale", "dead"]
+		["intro", "roar", "seen", "shatter", "vanish", "shimmer", "leap", "mark", "finale", "dead"]
 
 
 ## The 4 moments a player can punish him (the bot and the screen read this).
@@ -361,6 +363,9 @@ func _eclipse_phase(_dt: float) -> void:
 		"spent":
 			if t >= 1.1:
 				_go("vanish")
+		"seen":                                      # the light comes back; he knows your fire
+			if t >= SEEN_TIME:
+				_phase(3)
 
 
 func rise_box() -> Rect2:
@@ -466,8 +471,8 @@ func _fall_phase(dt: float) -> void:
 		"watch":                                     # the crown hangs low: the punish window
 			if t >= 2.6:
 				_go("hover")
-		"finale":                                    # the Sunfang blow, a short cut-scene
-			alpha = clampf(1.0 - (t - 1.2) / 1.6, 0.0, 1.0)
+		"finale":                                    # the crown is off: he sinks to the ground
+			king = king.move_toward(Vector2(W / 2.0, FLOOR_Y - KING_SIZE.y / 2.0), 140.0 * dt)
 			if t >= 3.2:
 				_go("dead")
 				won = true
@@ -505,7 +510,11 @@ func _hurt_king(amount: int) -> void:
 	if phase == 1 and hp <= PHASE_2_AT:
 		_phase(2)
 	elif phase == 2 and hp <= PHASE_3_AT:
-		_phase(3)
+		hazards.clear()
+		dark = false
+		slide = 0.0
+		_say("seen")
+		_go("seen")
 
 
 ## Body blows can't take him under the Fall: only the crown ends him.
@@ -533,6 +542,9 @@ func _phase(n: int) -> void:
 		crown = king + Vector2(0, -KING_SIZE.y / 2.0 - 8)
 		crown_state = "float"
 		_go("shatter")
+
+
+const SEEN_TIME := 4.0                  # s he speaks before the floor breaks
 
 
 ## The floor breaks into 5 platforms over the void, with 2 high ledges.
@@ -608,6 +620,12 @@ func _crown(dt: float) -> void:
 			crown = crown_goal + Vector2(0, sin(crown_t * 5.0) * 3.0)
 			if crown_t >= 2.0:
 				crown_state = "float"
+		"off":                                       # it falls, rings, and lies at the edge of the drop
+			var rest := Vector2(W / 2.0 + PLATFORM_W / 2.0 - CROWN_SIZE.x / 2.0, FLOOR_Y - CROWN_SIZE.y / 2.0)
+			if crown != rest:
+				crown = crown.move_toward(rest, 420.0 * dt)
+				if crown == rest:
+					_ev("sfx", {"name": "crown_hit"})
 		"reel":
 			crown = crown.move_toward(Vector2(crown.x, 180), 700.0 * dt)
 			if crown_t >= 0.6:
@@ -628,6 +646,7 @@ func _hit_crown() -> void:
 	_ev("sfx", {"name": "crown_hit"})
 	if crown_hits >= CROWN_HITS:
 		hp = 0
+		crown_state = "off"
 		hazards.clear()
 		slowmo = 1.2
 		hitstop = 20 * FR

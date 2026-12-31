@@ -117,7 +117,7 @@ func show_face(face: Texture2D, anim := {}) -> void:
 
 ## Shows `speaker`'s words, page by page. Emits `finished` after the last page.
 func say(speaker: String, words: String, face: Texture2D = null, anim := {}) -> void:
-	show_face(face, anim)
+	show_face(face if speaker != "" else null, anim if speaker != "" else {})
 	speaker_label.text = speaker
 	speaker_label.visible = speaker != ""
 	pages = paginate(words)

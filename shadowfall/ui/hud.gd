@@ -39,7 +39,7 @@ func _process(_delta: float) -> void:
 
 
 func _state() -> Array:
-	return [Game.hearts, Game.max_hearts, Game.stones.size(), Game.gold]
+	return [Game.hearts, Game.max_hearts, Game.stones.size(), Game.gold, Game.flags.has("ending:mercy")]
 
 
 func refresh() -> void:
@@ -48,5 +48,6 @@ func refresh() -> void:
 	lost.text = UiStyle.HEART.repeat(maxi(Game.max_hearts - Game.hearts, 0))
 	hearts.size = Vector2.ZERO
 	lost.position.x = MARGIN + (hearts.get_minimum_size().x if Game.hearts > 0 else 0.0)
+	stones.visible = not Game.flags.has("ending:mercy")      # the light is out of them
 	stones.text = "%s %d/%d" % [UiStyle.STONE, Game.stones.size(), Game.STONES.size()]
 	gold.text = "%s %d" % [UiStyle.COIN, Game.gold]

@@ -1,0 +1,22 @@
+{
+ "name": "umbral_reach_shadow_bramble",
+ "size": [
+  50,
+  66
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  29,
+  42,
+  30
+ ],
+ "anchor": [
+  25,
+  59
+ ],
+ "base": 59
+}

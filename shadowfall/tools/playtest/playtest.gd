@@ -117,6 +117,7 @@ func play() -> void:
 	await physics_frames(30)
 	await shot("title", "title screen")
 	_story_cards()
+	Story.on_map = false                          # the robot can't press through the memories
 	var world := WorldMap.load_realm()
 	Scenes.goto("overworld")
 	await physics_frames(10)

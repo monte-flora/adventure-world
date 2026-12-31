@@ -1,17 +1,22 @@
 {
  "name": "mirefen_mire_crag",
  "size": [
-  72,
-  80
+  60,
+  68
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
- "foot": [],
- "anchor": [
-  36,
-  80
+ "foot": [
+  5,
+  30,
+  50,
+  30
  ],
- "base": 80
+ "anchor": [
+  30,
+  60
+ ],
+ "base": 60
 }

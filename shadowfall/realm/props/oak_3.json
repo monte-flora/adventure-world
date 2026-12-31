@@ -1,0 +1,22 @@
+{
+ "name": "oak_3",
+ "size": [
+  76,
+  112
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  29,
+  93,
+  17,
+  12
+ ],
+ "anchor": [
+  38,
+  105
+ ],
+ "base": 105
+}

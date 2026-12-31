@@ -1,22 +1,28 @@
 {
  "name": "mine_mouth",
  "size": [
-  110,
-  96
+  116,
+  114
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
- "lights": [],
+ "lights": [
+  [
+   53,
+   40,
+   36
+  ]
+ ],
  "foot": [
-  0,
+  9,
   53,
-  110,
-  43
+  98,
+  52
  ],
  "anchor": [
-  55,
-  96
+  58,
+  105
  ],
- "base": 96
+ "base": 105
 }

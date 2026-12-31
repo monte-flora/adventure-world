@@ -1,0 +1,22 @@
+{
+ "name": "hollowcrown_statue_3",
+ "size": [
+  44,
+  46
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [
+  4,
+  20,
+  36,
+  20
+ ],
+ "anchor": [
+  22,
+  40
+ ],
+ "base": 40
+}

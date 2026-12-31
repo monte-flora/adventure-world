@@ -1,17 +1,17 @@
 {
  "name": "weepingwold_toadstools",
  "size": [
-  44,
-  18
+  30,
+  29
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [],
  "anchor": [
-  22,
-  18
+  15,
+  29
  ],
- "base": 18
+ "base": 29
 }

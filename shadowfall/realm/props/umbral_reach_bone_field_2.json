@@ -1,0 +1,17 @@
+{
+ "name": "umbral_reach_bone_field_2",
+ "size": [
+  34,
+  30
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  17,
+  30
+ ],
+ "base": 30
+}

@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_cinder_bush_2",
+ "size": [
+  30,
+  38
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  15,
+  38
+ ],
+ "base": 38
+}

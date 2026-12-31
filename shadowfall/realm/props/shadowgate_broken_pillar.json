@@ -1,22 +1,22 @@
 {
  "name": "shadowgate_broken_pillar",
  "size": [
-  31,
-  96
+  38,
+  82
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [],
  "foot": [
-  6,
-  81,
-  19,
-  15
+  3,
+  38,
+  32,
+  38
  ],
  "anchor": [
-  15,
-  96
+  19,
+  76
  ],
- "base": 96
+ "base": 76
 }

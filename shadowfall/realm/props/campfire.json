@@ -1,27 +1,27 @@
 {
  "name": "campfire",
  "size": [
-  40,
-  40
+  44,
+  46
  ],
- "placeholder": true,
+ "placeholder": false,
  "keep": false,
  "front": 0,
  "lights": [
   [
-   20,
-   20,
-   110
+   21,
+   14,
+   72
   ]
  ],
  "foot": [
-  6,
-  22,
-  28,
-  18
+  4,
+  20,
+  36,
+  20
  ],
  "anchor": [
-  20,
+  22,
   40
  ],
  "base": 40
