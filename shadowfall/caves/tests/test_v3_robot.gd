@@ -83,11 +83,11 @@ func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
 	_stops("the lid made rock", await _run(_square([Vector2i(16, 19), Vector2i(17, 19)], "#")), 16, 28, 20)
 
 
-## Dry, the hollow can't be crossed: not from the root top over the west basin, not from the island to the east
-## shelf, not even with the last coyote frame and a mantle at the far lip.
+## Dry, you can climb about in the hollow, but the east shelf is out of reach: not from the island, not from the
+## step under it, not even with the last coyote frame, the well rope or a pull-up at the far lip.
 func test_the_dry_hollow_is_too_wide() -> void:
-	for from: Vector2i in [Vector2i(56, 14), Vector2i(67, 15)]:
-		var edge := 58.0 if from.x == 56 else 69.0
+	for from: Vector2i in [Vector2i(66, 15), Vector2i(69, 18)]:
+		var edge := 69.0 if from.y == 15 else 71.0
 		for late in range(0, 8):
 			Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 			await physics_frames(3)
@@ -105,8 +105,7 @@ func test_the_dry_hollow_is_too_wide() -> void:
 			h.jump_held = true
 			for i in 70:
 				await physics_frames(1)
-				if h.state == HeroSide.MANTLE or not is_instance_valid(h):
+				if h.state in [HeroSide.MANTLE, HeroSide.ROPE] or not is_instance_valid(h):
 					break
 			var at: Vector2i = Scenes.screen.cell_of(h.position)
-			var far := 63 if from.x == 56 else 75
-			check(at.x < far and h.state != HeroSide.MANTLE, "from %s, %d frames late: got across dry (%s)" % [from, late, h.position / 32.0])
+			check(at.x < 75 and h.state not in [HeroSide.MANTLE, HeroSide.ROPE], "from %s, %d frames late: got across dry (%s)" % [from, late, h.position / 32.0])
