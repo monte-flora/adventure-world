@@ -20,6 +20,7 @@ const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 
 ## Props that lie flat on the ground: the hero walks over them, so they sort by their TOP edge.
 const FLAT := ["mirefen_boardwalk", "mirefen_boardwalk_2"]
 const WELL_FILLS := "cave_done:caves/01_the_easy_moss_cave.txt"      # The Taproot sets it too (CaveV3)
+const CELLAR_OPENS := "cave_done:caves/02_the_vine_garden.txt"     # so does The Root Cellars
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
 	"lamppost": LAMP, "campfire": FIRE,
@@ -74,7 +75,38 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			water.position = Vector2(28, 32) - anchor
 			water.use_parent_material = true
 			s.add_child(water)
+		if p.name == "cottage_b":                       # Tollan's
+			var cellar := CellarDoor.new()
+			cellar.position = Vector2(104, 137) - anchor
+			cellar.use_parent_material = true
+			s.add_child(cellar)
 	return out
+
+
+## The hatch to Tollan's cellar, under his window: two shut boards; open, with steps down, once The Root Cellars is done.
+class CellarDoor extends Node2D:
+	const EDGE := Color("1a1412")
+	const WOOD := Color("5a4636")
+	const LIGHT := Color("7a624c")
+
+	func _draw() -> void:
+		var open: bool = Game.flags.get(CELLAR_OPENS, false)
+		draw_rect(Rect2(-17, -6, 34, 16), EDGE)
+		if not open:
+			for x in [-16, 1]:
+				draw_rect(Rect2(x, -5, 15, 14), WOOD)
+				draw_rect(Rect2(x, -5, 15, 1), LIGHT)
+				draw_rect(Rect2(x + 7, -4, 1, 13), EDGE)
+				draw_rect(Rect2(x + 1, -1, 13, 2), Color("34302e"))
+			return
+		for i in 4:                                     # steps, each darker than the one above it
+			draw_rect(Rect2(-14 + i, 7 - i * 4, 28 - i * 2, 2), Color("6f675e").darkened(0.2 * i))
+		for side in [-1, 1]:                            # the boards, thrown back on the ground
+			var x := -29 if side < 0 else 18
+			draw_rect(Rect2(x, -6, 11, 16), EDGE)
+			draw_rect(Rect2(x + 1, -5, 9, 14), WOOD)
+			draw_rect(Rect2(x + 1, -5, 9, 1), LIGHT)
+			draw_rect(Rect2(x + 1, 0, 9, 2), Color("34302e"))
 
 
 ## The village well has water again once The Taproot under it is done: a grey gleam where it was black.

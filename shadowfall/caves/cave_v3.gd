@@ -56,12 +56,18 @@ static func wants(a: Dictionary) -> bool:
 	return str(a.get("file", "")).begins_with("v3/")
 
 
-## The new cave in place of the old one it replaces, once the flag `caves_v3` is on (off for now).
+## The lands whose Mines play their new caves. The flag `caves_v3` in a save overrules it: true = every new cave there
+## is, false = only old ones.
+const NEW_LANDS := ["emberhold"]
+
+
+## The new cave in place of the old one it replaces, where new caves are on.
 static func swap(a: Dictionary) -> Dictionary:
-	if not Game.flags.get("caves_v3", false) or not a.has("file"):
+	if not a.has("file"):
 		return a
 	for f in Paths.level_files("v3"):
-		if LevelFile.load_file(Paths.level(f)).setting("replaces") == a["file"]:
+		var lf := LevelFile.load_file(Paths.level(f))
+		if lf.setting("replaces") == a["file"] and Game.flags.get("caves_v3", lf.setting("land") in NEW_LANDS):
 			var b := a.duplicate()
 			b["file"] = f
 			return b
@@ -69,15 +75,13 @@ static func swap(a: Dictionary) -> Dictionary:
 
 
 ## Which caves must be done before this Mine opens: the files (as the map knows them) that are not. The new file says
-## so (`opens after:`); whoever has finished it already keeps it open. Nothing is shut while `caves_v3` is off.
+## so (`opens after:`); whoever has finished it already keeps it open. (Its Stone in hand is no key: Maera gives you hers after one cave.) Nothing is shut where the old caves play.
 static func shut_by(old_file: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	var f: String = swap({"file": old_file})["file"]
 	if f == old_file or Game.flags.get("cave_done:" + old_file, false):
 		return out
 	var lf := LevelFile.load_file(Paths.level(f))
-	if lf.setting("stone") != "" and lf.setting("stone") in Game.stones:
-		return out
 	for need in lf.setting("opens after").split(",", false):
 		if not Game.flags.get("cave_done:" + need.strip_edges(), false):
 			out.append(need.strip_edges())
@@ -787,6 +791,14 @@ func _touch() -> void:
 	for m in monsters.get_children():
 		if m is CaveMonster and m.rect().intersects(inner):
 			hurt_hero(m.position, 1)
+
+
+## Gold lost in the old cave this one replaces waits at the way in: the old spot is not on this map.
+func lost_light_spot() -> Vector2:
+	var w: Dictionary = Vitals.lost_light().get("where", {})
+	if w.get("scene", "") == "cave" and w.get("file", "") != "" and w.get("file") == level.setting("replaces"):
+		return _cell_spot(level.start() + Vector2i(1, 0))
+	return super()
 
 
 func _take(cell: Vector2i, ch: String) -> void:

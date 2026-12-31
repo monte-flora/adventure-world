@@ -20,6 +20,7 @@ func test_boot_to_first_stone_and_back() -> void:
 	title.press("jump")
 	title.press("pause")                             # ESC: skip the story cards
 	await physics_frames(2)
+	Game.flags["caves_v3"] = false                    # the ghost reads old caves; Emberhold's new ones: test_emberhold.gd
 	check_eq(Scenes.current, "overworld", "New journey opens the realm")
 	var ow = Scenes.screen
 	if Scenes.current != "overworld":

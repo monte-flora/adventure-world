@@ -1225,10 +1225,22 @@
      },
      {
       "if": [
+       "flag:cave_done:caves/02_the_vine_garden.txt",
+       "not:flag:cellar_tollan"
+      ],
+      "say": [
+       "A cellar again. Somebody else's barley in it, a hundred years old. I'll take it."
+      ],
+      "do": [
+       "set_flag:cellar_tollan"
+      ]
+     },
+     {
+      "if": [
        "stones:6"
       ],
       "say": [
-       "Barley's in. Thin, but in. I've a cellar again."
+       "Barley's in. Thin, but in."
       ]
      },
      {

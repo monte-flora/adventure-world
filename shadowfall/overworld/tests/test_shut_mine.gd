@@ -18,6 +18,7 @@ func _step_in() -> bool:
 
 
 func test_old_caves_are_never_shut() -> void:
+	Game.flags["caves_v3"] = false
 	check(await _step_in(), "the switch is off: open")
 	check_eq(Scenes.screen.file, VIGIL, "and it is the old cave")
 
@@ -46,7 +47,7 @@ func test_a_save_that_finished_it_keeps_it_open() -> void:
 	Game.reset()
 	Game.flags["caves_v3"] = true
 	Game.stones.append("dawn")
-	check(await _step_in(), "the Dawnstone in hand: open")
+	check(not await _step_in(), "Maera's Dawnstone alone, after one cave, does not open it")
 
 
 func test_the_other_mines_are_open() -> void:

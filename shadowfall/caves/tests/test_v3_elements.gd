@@ -280,12 +280,13 @@ func test_pack_ore_and_lode_and_the_way_out() -> void:
 
 func test_the_new_cave_waits_for_its_flag() -> void:
 	var a := {"file": "caves/01_the_easy_moss_cave.txt", "mine": Vector2i(3, 4)}
-	Game.flags.erase("caves_v3")
+	Game.flags["caves_v3"] = false
 	check_eq(CaveV3.swap(a), a, "off: the old cave")
-	Game.flags["caves_v3"] = true
+	Game.flags.erase("caves_v3")                    # as the game ships: on in Emberhold, off in every other land
 	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
 	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
-	Game.flags.erase("caves_v3")
+	for f in Array(Paths.level_files("caves")).slice(2) + Array(Paths.level_files("stone")).slice(1):
+		check_eq(CaveV3.swap({"file": f}).file, f, "another land's cave stays the old one")
 
 
 func test_each_pack_has_its_own_words_and_ore_in_a_pool_is_wet() -> void:

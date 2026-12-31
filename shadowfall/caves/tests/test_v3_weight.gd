@@ -215,7 +215,7 @@ func test_back_to_the_last_niche() -> void:
 
 
 func test_the_pause_menu_of_an_old_cave_has_no_such_row() -> void:
-	Scenes.goto("cave", {"file": "caves/01_the_easy_moss_cave.txt"})
+	Scenes.goto("cave", {"file": "caves/04_the_old_stone_cave.txt"})
 	await physics_frames(2)
 	Scenes.pause()
 	check(Scenes._pause.rows.all(func(r): return r.text != "Back to the last niche"), "old caves are as they were")
