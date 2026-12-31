@@ -84,17 +84,29 @@ FAR = ((8, -1, -4), (7, -5, -10), (16, -4, -12), (25, 0, -6), (27, 0, 0), (27, 0
 # the cloak hangs behind the move: it wraps forward in the wind-up, then streams out and swings through after the cut
 TAIL = ((-6, -4, 0, 4), (-2, 4, 10, 16), (-10, -8, -2, 6), (-24, -34, -34, -28), (-34, -54, -64, -64), (-38, -62, -78, -86), (-38, -60, -78, -92), (-34, -52, -66, -80), (-22, -34, -44, -52), (-10, -16, -22, -26))
 OFF = ((30, 70), (62, 92), (40, 66), (6, 34), (-26, 2), (-44, -16), (-52, -26), (-48, -22), (-24, 4), (0, 18))
+FIRST = (LUNGE, NEAR, FAR, TAIL, OFF)
+# the second slash, when he strikes again at once: a rising one. From a low coil, the blade back by his boot, he steps through on
+# the other leg and rips it up across the whole front of him; he ends tall, leaning back, the blade high before him.
+BACK = (((18, 34), 16, 28), ((-34, -14), -40, 32), ((28, 46), 20, 31), ((52, 60), 62, 38), ((84, 90), 104, 38), ((112, 118), 142, 38), ((128, 138), 170, 38), ((130, 140), 174, 38), ((96, 120), 150, 38),
+        ((50, 80), 110, 36))
+SECOND = (((4, -27, 14, 8), (2, -23.5, 20, 11), (6, -23, 18, 8), (12, -23.5, 15, 6), (16, -25.5, 9, 4), (16, -27.5, 0, 1), (15, -28.5, -7, 0), (13, -29, -7, 0), (5, -30.5, -3, 0), (2, -30.5, 0, 0)),
+          ((0, 0, 0), (4, -2, -6), (16, -4, -12), (28, 0, -6), (31, 0, 0), (31, 0, 0), (31, 0, 0), (29, 0, 0), (16, -1, 0), (4, 0, 0)),
+          ((4, 0, 0), (-3, 0, 8), (-8, 0, 16), (-11, 0, 24), (-12, 0, 30), (-12, 0, 34), (-12, 0, 36), (-12, 0, 34), (-7, 0, 18), (0, 0, 4)),
+          ((-14, -20, -26, -30), (-24, -34, -40, -42), (-32, -48, -58, -62), (-34, -56, -72, -78), (-30, -54, -76, -88), (-24, -46, -70, -88), (-18, -36, -58, -78), (-14, -28, -46, -62), (-10, -18, -26, -34),
+           (-7, -12, -16, -18)),
+          ((12, 30), (44, 74), (24, 54), (-4, 22), (-30, -8), (-46, -24), (-54, -32), (-50, -28), (-26, 0), (0, 16)))
 
 
-def swing(table, gold, air=False, up=False):
+def swing(table, gold, air=False, up=False, body=FIRST):
+    lunge, near, far, tail, off = body
     out = []
     for i, (arm, ang, long) in enumerate(table):
-        x, y, lean, twist = LUNGE[i]
-        p = dict(hip=(x, y), lean=lean, twist=twist, near=NEAR[i], far=FAR[i], sword=ang, long=long, gold=gold, arm=arm, off=OFF[i], cloak=TAIL[i], swing=-lean * 1.4)
+        x, y, lean, twist = lunge[i]
+        p = dict(hip=(x, y), lean=lean, twist=twist, near=near[i], far=far[i], sword=ang, long=long, gold=gold, arm=arm, off=off[i], cloak=tail[i], swing=-lean * 1.4)
         if up:
             p.update(lean=(4, 10, 6, 0, -5, -8, -9, -8, -4, 0)[i], hip=(x * 0.5, y))
         if air:
-            p.update(hip=(x, -33), near=(-9, -7, 48), far=(9, -11, 8), lean=lean * 0.8, cloak=tuple(c - k for c, k in zip(TAIL[i], (12, 20, 26, 30))))
+            p.update(hip=(x, -33), near=(-9, -7, 48), far=(9, -11, 8), lean=lean * 0.8, cloak=tuple(c - k for c, k in zip(tail[i], (12, 20, 26, 30))))
         out.append(p)
     return out
 
@@ -122,6 +134,8 @@ def side_moves(wall):
         m["attack" + tag] = (swing(CUT, gold), 36, False)
         m["attack_up" + tag] = (swing(RISE, gold, up=True), 36, False)
         m["air_attack" + tag] = (swing(CUT, gold, air=True), 36, False)
+        m["attack_2" + tag] = (swing(BACK, gold, body=SECOND), 36, False)
+        m["air_attack_2" + tag] = (swing(BACK, gold, air=True, body=SECOND), 36, False)
         m["pogo" + tag] = (pogo(gold), 12, True)
     m["wall_slide"] = ([dict(hip=(wall - 17, -32 + k * 0.6), lean=3, head=-4, near=(wall - 3, -3, -38), far=(wall - 1, -15, -46), arm={"hand": (wall - 1, -56 + k * 0.6), "bend": -1},
                              off={"hand": (wall, -76), "bend": -1}, cloak=(-14, -30 - 4 * k, -42, -50 + 8 * k), swing=8 - 6 * k) for k in (0, 1)], 6, True)
