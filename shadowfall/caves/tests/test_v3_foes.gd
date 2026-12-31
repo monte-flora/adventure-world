@@ -130,3 +130,17 @@ func test_a_dropping_spider_lands_on_the_root_and_never_pins_the_hero() -> void:
 		var feet := cave.cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4))
 		check(not cave.solid(cave.letter(feet)), "the Hero's feet are never in rock (%s)" % feet)
 	check(low > 700.0 and low < 25 * 32.0, "it dropped, and stopped on the root (%.1f)" % (low / 32.0))
+
+
+func test_two_dead_never_stand_in_one_spot() -> void:
+	await _foe((HALL % "z").replace("#.S.......z........#", "#.S.......z.z......#"))
+	_hero(4)
+	var both: Array = Scenes.screen.monsters.get_children()
+	both[1].position.x = both[0].position.x + 6.0         # as after a lunge
+	var near := 0
+	for i in 420:
+		await physics_frames(1)
+		if i > 120 and absf(both[0].position.x - both[1].position.x) < 26.0:
+			near += 1
+	check(near < 60, "they come one behind the other (%d frames of 300 too close)" % near)
+	check(both.all(func(m): return absf(m.position.x - Scenes.screen.hero.position.x) < 5 * T), "and both still come")

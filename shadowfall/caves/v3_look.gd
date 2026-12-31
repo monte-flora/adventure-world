@@ -1093,6 +1093,12 @@ func _spill() -> void:
 
 # ---------------------------------------------------------------- seen through the dark
 
+## Where a sprite draws its picture. Turned round it stays there (it is the picture that turns), so its rim turns about
+## this box's middle, not about the sprite's feet: else a foe that looks left is seen twice.
+static func rim_box(s: AnimatedSprite2D, size: Vector2) -> Rect2:
+	return Rect2(s.offset - (size / 2.0 if s.centered else Vector2.ZERO), size)
+
+
 func _draw_rim() -> void:
 	if cave.light == null or cave.light.darkness() <= 0.0:
 		return
@@ -1111,9 +1117,9 @@ func _draw_rim() -> void:
 			var a := RIM * GloomLight.dark_share(xf * m.position, pools)
 			var tex: Texture2D = m.sprite.sprite_frames.get_frame_texture(m.sprite.animation, m.sprite.frame)
 			if a > 0.02 and tex:
-				var size := tex.get_size()
-				rim.draw_set_transform(m.position + m.sprite.position, 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
-				rim.draw_texture_rect(tex, Rect2(m.sprite.offset - (size / 2.0 if m.sprite.centered else Vector2.ZERO), size), false, Color(m.sprite.modulate, a * 0.7))
+				var box := rim_box(m.sprite, tex.get_size())
+				rim.draw_set_transform(m.position + m.sprite.position + Vector2(box.get_center().x, 0), 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
+				rim.draw_texture_rect(tex, Rect2(Vector2(-box.size.x / 2.0, box.position.y), box.size), false, Color(m.sprite.modulate, a * 0.7))
 				rim.draw_set_transform(Vector2.ZERO)
 	for r in runs("^"):
 		if not seen_run(r):

@@ -10,6 +10,7 @@ const BODY := {
 	"k": ["foe_bone", Vector2(22, 46)],
 	"x": ["foe_spider", Vector2(40, 30)],
 }
+const APART := 44.0                              # the dead keep this far behind each other
 const HURT_SHOWN := 13                           # frames it reels (it only looks so: it moves on as before)
 const LOOSED := 24                               # an archer lowers its bow
 const RISE := 0.5                                # the first half of a warning is the wind-up, then it holds and shakes
@@ -61,6 +62,21 @@ func _animate(side: float) -> void:
 		gone += get_position_delta().x * side
 	sprite.modulate = STRUCK if flash > 0 else (WARN if tell > 0 and (tell / 4) % 2 == 0 else Color.WHITE)
 	_show(_pose())
+
+
+## The dead that walk come one behind the other: two in one spot look like one torn picture, and strike as one.
+func _zombie(to: Vector2, side: float) -> void:
+	super(to, side)
+	if tell > 0 or act > 0 or to.length() > SEE:
+		return
+	for m in cave.monsters.get_children():
+		if m == self or not m is V3Foe or m.kind != kind or m.is_queued_for_deletion() or absf(m.position.y - position.y) > T:
+			continue
+		var gap: float = (m.position.x - position.x) * side      # how far it is ahead, towards the Hero
+		if gap < 0.0 or gap >= APART or gap > absf(to.x) or (gap == 0.0 and m.get_index() > get_index()):
+			continue
+		velocity.x = -side * ZOMBIE_WALK if gap < APART - 6.0 and cave.ground_ahead(self, -side) else 0.0
+		return
 
 
 func _pose() -> String:

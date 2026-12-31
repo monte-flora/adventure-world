@@ -54,7 +54,16 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
   - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31).
-  - [~] A test player goes through every cave: each can be finished, none is unfair (asked 2026-12-31).
+  - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
+    - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
+    - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
+    - [ ] Drowned Mere: The Tide Cellars, The Glass Pools, The Drowned Bell Road
+    - [ ] Wintermarch: The Frozen Falls, The Glacier Crossing, The Wintermarch Climb
+    - [ ] Cinder Wastes: The Clinker Seep, The Fire Mountain, The Bellows Road
+    - [ ] Mirefen: The Stake Road, The Reed Tunnels, The Mirefen Maw
+    - [ ] Shadowfall: The Whisper Hollow, The Hollow Stair, The Shadow Stairs
+  - [~] Then a test player goes through every cave: each can be finished, none is unfair (asked 2026-12-31). The Emberhold ones pass; new files are picked up by themselves.
+  - [x] 2026-12-31 The mud dead looked torn: a rim drawn 4 pixels off when they face left, and two of them in one spot.
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 
