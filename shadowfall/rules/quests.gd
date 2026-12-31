@@ -4,8 +4,9 @@ class_name Quests
 ## which other areas report with Quests.event("cave:home"), event("defeat:woods:skeleton"),
 ## event("lookout:frost"), event("found:ash"), event("portal"), event("castle"), event("king").
 ## The map reports defeat, lookout (its waystone) and portal, a cave cave:, boss/boss.gd castle and king.
-## stones:N and has:ITEM:N goals are checked by themselves. Rewards: gold, arrows, sun_ore, shard,
-## sigil; a chapter's 'relic' is the Light Stone it gives (Game.take_stone).
+## stones:N, has:ITEM:N, stone:ID and done:CAVE FILE goals are checked by themselves. Rewards: gold, arrows, sun_ore, shard,
+## sigil; a chapter's 'relic' is the Light Stone it gives (Game.take_stone), unless
+## it is 'found': the Dawnstone lies in the Vigil's last chamber (Cave.win_treasure).
 ## State: Game.flags["quests"] = {id: step number, or -1 when done}, ["quest_kills"] = {id: n}.
 
 const DONE := -1
@@ -127,6 +128,7 @@ static func catch_up() -> void:
 		king_fell()
 	else:
 		start_main()
+		check_goals()                                 # a step that is new since the save may be done already
 
 
 ## The main quest is over. Stones can be had without their chapters, so one may still be open: it closes
@@ -157,7 +159,7 @@ static func finish(id: String) -> bool:
 	_state()[id] = DONE
 	var q := quest(id)
 	give_reward(q.get("reward", {}))
-	if q.has("relic"):
+	if q.has("relic") and not q.get("found", false):
 		Game.take_stone(q["relic"])
 	Game.changed.emit()
 	start(_next_chapter(id))
@@ -196,12 +198,14 @@ static func event(what: String) -> bool:
 	return check_goals() or moved
 
 
-## Steps whose goal is something you hold (stones:N, has:ITEM:N) are done as soon as it's true.
+## Steps whose goal is something you hold or did (stones:N, has:ITEM:N, stone:ID, done:FILE) are done as soon as it's true.
 static func check_goals() -> bool:
 	for id in active():
 		var g: PackedStringArray = str(_step_dict(id, step(id)).get("goal", "")).split(":")
 		if (g[0] == "stones" and Game.stones.size() >= int(g[1])) \
-				or (g[0] == "has" and g.size() == 3 and Vitals.count(g[1]) >= int(g[2])):
+				or (g[0] == "has" and g.size() == 3 and Vitals.count(g[1]) >= int(g[2])) \
+				or (g[0] == "stone" and g[1] in Game.stones) \
+				or (g[0] == "done" and Game.flags.get("cave_done:" + g[1], false)):
 			advance(id)
 			return true
 	return false

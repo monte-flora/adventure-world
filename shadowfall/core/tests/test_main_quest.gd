@@ -51,12 +51,30 @@ func _reach(ow: Node, at: Vector2i, what: String) -> void:
 	check(not ow.world.path(ow.world.home, at).is_empty(), "%s can be reached from home with %s" % [what, Game.stones])
 
 
+## Down into this cave (as the map names it), takes its treasure, and out.
+func _beat(old: String) -> void:
+	var ow = await _map()
+	var mine: Vector2i = ow.world.cave_of.find_key(old)
+	_reach(ow, mine, old)
+	ow._arrive(mine)
+	await frames(2)
+	check_eq(Scenes.current, "cave", "down the Mine: " + old)
+	if Scenes.current == "cave":
+		Scenes.screen._take(Scenes.screen.level.find("*")[0], "*")
+		Scenes.screen.leave()
+		await frames(2)
+
+
 ## Does what the step you are on asks for.
 func _do(goal: String, to: String) -> void:
 	var g := goal.split(":")
 	match g[0]:
 		"":
 			await _talk(await _map(), to.trim_prefix("person:"))
+		"done":                                              # that cave: in, its treasure, out
+			await _beat(goal.trim_prefix("done:"))
+		"stone":
+			await _beat("stone/1_the_crumbling_vigil.txt")
 		"cave":
 			var ow = await _map()
 			var mine: Vector2i = ow.world.mines.filter(func(m): return WorldMap.names_id(ow.world.land(m)) == g[1])[0]

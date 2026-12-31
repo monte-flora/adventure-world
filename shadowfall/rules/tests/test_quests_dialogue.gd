@@ -19,11 +19,25 @@ func test_main_quest_gives_the_dawnstone() -> void:
 	check_eq(Quests.status("main_home"), "active", "starts")
 	check(Quests.step_text("main_home").contains("Mine"), "step 1 is the Mine")
 	check_eq(Quests.step_target("main_home"), "mine:home", "the arrow points at the Mine")
-	check(not Quests.event("cave:woods"), "another land's cave doesn't count")
+	check(not Quests.event("cave:home"), "in and out again is not enough")
+	Game.flags["cave_done:caves/01_the_easy_moss_cave.txt"] = true
 	check(Quests.event("cave:home"), "beat the cave")
 	check_eq(Quests.step("main_home"), 1, "now go back")
 	_talk("maera")
+	check_eq(Quests.step("main_home"), 2, "she sends you on")
+	check(Quests.step_text("main_home").contains("Root Cellars"), "to the Root Cellars")
+	check(Game.stones.is_empty(), "with no Stone")
+	_talk("maera")
+	check_eq(Quests.step("main_home"), 2, "asking again changes nothing")
+	Game.flags["cave_done:caves/02_the_vine_garden.txt"] = true
+	Quests.event("cave:home")
+	check(Quests.step_text("main_home").contains("Vigil"), "then the Vigil")
+	Game.take_stone("dawn")
+	Quests.event("cave:home")
+	check_eq(Quests.step_target("main_home"), "person:maera", "tell her")
+	_talk("maera")
 	check_eq(Quests.status("main_home"), "done", "Maera ends it")
+	check_eq(Game.stones, ["dawn"] as Array[String], "one Dawnstone")
 	check(Game.has_ability("dash"), "the Dawnstone gives Wraithstep")
 	check_eq(Game.gold, 20, "reward gold")
 	check_eq(Quests.status("main_woods"), "active", "the next chapter starts")
@@ -67,12 +81,18 @@ func test_whole_main_quest_reaches_the_king() -> void:
 				Quests.event("defeat:%s:%s" % [p[1], "slime" if p[2] == "any" else p[2]])
 			elif g.begins_with("stones:"):
 				Quests.check_goals()
+			elif g.begins_with("done:"):
+				Game.flags["cave_" + g] = true
+				Quests.check_goals()
+			elif g.begins_with("stone:"):                # the Dawnstone: a cave gives it
+				Game.take_stone(g.trim_prefix("stone:"))
+				Quests.check_goals()
 			elif g != "":
 				Quests.event(g)
 			else:
 				_talk(Quests.step_target(id).trim_prefix("person:"))
 	check_eq(Quests.status("main_gate"), "done", "the Shadow King falls")
-	check_eq(Game.stones.size(), 7, "all 7 stones from the quest")
+	check_eq(Game.stones.size(), 7, "all 7 stones on the way")
 
 
 func test_side_quest_by_dialogue() -> void:

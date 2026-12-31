@@ -70,35 +70,88 @@ func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	var ow := await _map()
 	check(_says("maera").begins_with("So. You are the one"), "Maera sends you down")
 	check(not _has(ow, RealmProps.WellWater), "the well is dry")
+	check_eq(_step(), "Mine", "first the Mine")
 	check(not await _down(VIGIL), "the Vigil is shut")
+	check(_has(Scenes.screen, RealmProps.MineRoots), "roots over its mouth")
 	check("Taproot" in Scenes.screen.banner_line.text, "and says where to go: " + Scenes.screen.banner_line.text)
 	check(await _down(TAPROOT), "the Taproot opens")
 	await _beat()
 	check(_has(await _map(), RealmProps.WellWater), "the well holds water")
 	check(_says("tollan").begins_with("Water in the well"), "Tollan has seen it")
+	check_eq(_step(), "Return", "back to Maera")
+	check(_says("maera").begins_with("You walked out. Now the Root Cellars"), "she sends you on")
+	check(Game.stones.is_empty() and Quests.status("main_woods") == "new", "with no Stone, and no next chapter")
+	check_eq(_step(), "Root Cellars", "the Cellars next")
+	check(_says("maera").begins_with("The Root Cellars"), "and says it again if you ask")
 	check(not await _down(VIGIL), "one cave done: the Vigil is still shut")
+	check(_has(Scenes.screen, RealmProps.MineRoots), "the roots are still there")
 	check(await _down(CELLARS), "the Root Cellars open")
 	await _beat()
 	check(_says("tollan").begins_with("A cellar again"), "Tollan has his cellar")
 	check(not _says("tollan").begins_with("A cellar again"), "and says so once")
 	check(not Game.stones.has("dawn"), "no Stone yet")
+	check_eq(_step(), "Vigil", "then the Vigil")
+	check(not _has(await _map(), RealmProps.MineRoots), "the roots have let go")
 	check(await _down(VIGIL), "both done: the Vigil opens")
+	var given := []
+	var count := func(stone: String) -> void: given.append(stone)
+	Game.stone_taken.connect(count)
 	await _beat()
-	check(Game.stones.has("dawn"), "the Dawnstone")
+	check_eq(Game.stones, ["dawn"] as Array[String], "the Dawnstone, from the cave")
+	check("memory_dawn" in Game.flags.get("story_queue", []) or Story.seen("memory_dawn"), "and its memory")
+	check_eq(_step(), "Tell", "tell Maera")
 	check(Game.has_ability(Game.ABILITY_OF["dawn"]), "and what it gives")
 	check(_says("maera").begins_with("You came back"), "Maera has a word for it")
+	check_eq(Quests.status("main_home"), "done", "the chapter ends with her")
+	check_eq(Quests.status("main_woods"), "active", "and the Weepingwold is next")
+	check(not _says("maera").begins_with("You came back"), "once")
+	check_eq(given, ["dawn"], "the Stone was given once, by the cave")
+	Game.stone_taken.disconnect(count)
 	for f in NEW:
 		check(Game.flags.get("cave_done:" + f, false), f + " counts as done")
 
 
-## The order most play: back to Maera after the first cave. Her Stone does not open the Vigil.
-func test_maeras_stone_is_not_the_key() -> void:
+## What the main quest asks, by the word that tells its steps apart.
+func _step() -> String:
+	var text := Quests.step_text("main_home")
+	for w in ["Return", "Tell", "Root Cellars", "Vigil", "Mine"]:
+		if w in text:
+			return w
+	return text
+
+
+## Down all three without a word to Maera in between: she still ends it, and gives nothing.
+func test_never_back_to_maera_until_the_stone() -> void:
 	Quests.start_main()
-	Game.flags["cave_done:" + TAPROOT] = true
+	for f in [TAPROOT, CELLARS]:
+		Game.flags["cave_done:" + f] = true
 	Quests.event("cave:home")
-	_says("maera")
-	check(Game.stones.has("dawn"), "she gives the first Stone")
-	check(not await _down(VIGIL), "the Vigil stays shut")
+	check_eq(_step(), "Return", "back to Maera")
+	check(await _down(VIGIL), "the Vigil does not wait for her word")
+	Scenes.screen.win_treasure()
+	Scenes.screen.win_treasure()
+	Scenes.screen.leave()
+	check_eq(Game.stones, ["dawn"] as Array[String], "one Stone, however often it is given")
+	check_eq(_step(), "Return", "still: back to her")
+	check(_says("maera").begins_with("You came back"), "she sees it")
+	check_eq(Quests.status("main_woods"), "active", "on to the Weepingwold")
+
+
+func test_the_cellars_before_maera() -> void:
+	Quests.start_main()
+	for f in [TAPROOT, CELLARS]:
+		Game.flags["cave_done:" + f] = true
+	Quests.event("cave:home")
+	check(_says("maera").begins_with("You walked out. Now the Vigil"), "she skips what is done")
+	check_eq(_step(), "Vigil", "and so does the log")
+
+
+## Tollan has two things to tell: the newest first.
+func test_tollans_newest_news_first() -> void:
+	Game.flags["cave_done:" + TAPROOT] = true
+	Game.flags["cave_done:" + CELLARS] = true
+	check(_says("tollan").begins_with("A cellar again"), "the cellar")
+	check(_says("tollan").begins_with("Water in the well"), "then the well")
 
 
 ## A save file as the game wrote it before the new caves.
@@ -135,3 +188,35 @@ func test_an_old_save_that_finished_the_old_vigil() -> void:
 	for f in [TAPROOT, CELLARS]:
 		check(await _down(f), f + " is open too")
 		Scenes.goto("overworld")
+
+
+## Maera gave the Dawnstone after one Mine, before 2026-12-31: whoever has it keeps it, and the Vigil gives no second.
+func test_an_old_save_with_maeras_stone() -> void:
+	_load(["dawn"], {"cave_done:" + TAPROOT: true, "met:maera": true, "quests": {"main_home": -1, "main_woods": 1}})
+	Quests.catch_up()
+	check(Game.has_ability(Game.ABILITY_OF["dawn"]), "the Stone and its gift")
+	check_eq([Quests.status("main_home"), Quests.step("main_woods")], ["done", 1], "the quests stand where they stood")
+	check(_says("maera").begins_with("Keep your lantern lit"), "she sends nobody back")
+	check(not await _down(VIGIL), "the Vigil still waits for the Cellars")
+	Game.flags["cave_done:" + CELLARS] = true
+	check(await _down(VIGIL), "and opens")
+	Scenes.screen.win_treasure()
+	Scenes.screen.leave()
+	check_eq(Game.stones, ["dawn"] as Array[String], "one Dawnstone")
+	check_eq([Quests.status("main_home"), Quests.step("main_woods")], ["done", 1], "nothing moved")
+
+
+## Old saves in the middle of the chapter: none is stuck.
+func test_old_saves_inside_the_first_chapter() -> void:
+	_load([], {"cave_done:" + TAPROOT: true, "quests": {"main_home": 0}})
+	Quests.catch_up()
+	check_eq(_step(), "Return", "the cave counts, though the log had not heard")
+	_load([], {"cave_done:" + TAPROOT: true, "met:maera": true, "quests": {"main_home": 1}})
+	Quests.catch_up()
+	check(_says("maera").begins_with("You walked out"), "on the way back to her: she sends you on")
+	check_eq(_step(), "Root Cellars", "the new steps")
+	for n in [0, 1]:                                  # the old Vigil's Stone, before a word to her
+		_load(["dawn"], {"cave_done:" + VIGIL: true, "quests": {"main_home": n}})
+		Quests.catch_up()
+		check(_says("maera").begins_with("You came back"), "step %d with the Stone: she ends it" % n)
+		check_eq([Quests.status("main_home"), Quests.status("main_woods")], ["done", "active"], "on to the Weepingwold")
