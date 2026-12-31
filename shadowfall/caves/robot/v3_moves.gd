@@ -216,6 +216,10 @@ func open_way() -> bool:
 			if bot._done() or not _ticking():
 				break
 		return true
+	if cave.water.has(bot.here()) and h.state != HeroSide.CLIMB:
+		bot.log.append("swim from %s" % str(bot.here()))
+		await _swim()
+		return true
 	_ways += 1
 	if _ways > 25:                                  # it isn't working
 		return false
@@ -269,6 +273,31 @@ func open_way() -> bool:
 				await _bait(s)
 			return true
 	return false
+
+
+## Fallen in: tread to the nearest bank or roots level with the water, and pull out.
+func _swim() -> void:
+	var at := bot.here()
+	var top := int(cave.surface(h.position) / T)
+	var to := 0
+	for d in range(1, 12):
+		for side in [1, -1]:
+			var c := Vector2i(at.x + side * d, top)
+			if to == 0 and (_root(c) or _root(c + Vector2i.UP) or (cave.solid(cave.letter(c)) and lands(c + Vector2i.UP))) \
+					and range(1, d).all(func(k): return cave.water.has(Vector2i(at.x + side * k, top))):
+				to = side
+	for i in 170:
+		if bot._done() or not (cave.water.has(bot.here()) or h.state == HeroSide.MANTLE):
+			break
+		h.jump_held = true
+		h.ix = float(to)
+		h.iy = -1.0 if cave.ladder_at(h) else 0.0
+		await bot._frames()
+	h.jump_held = false
+	h.ix = 0.0
+	h.iy = 0.0
+	if not bot._done():
+		await bot._frames(4)
 
 
 func _ticking() -> bool:

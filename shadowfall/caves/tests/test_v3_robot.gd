@@ -109,3 +109,28 @@ func test_the_dry_hollow_is_too_wide() -> void:
 					break
 			var at: Vector2i = Scenes.screen.cell_of(h.position)
 			check(at.x < 75 and h.state not in [HeroSide.MANTLE, HeroSide.ROPE], "from %s, %d frames late: got across dry (%s)" % [from, late, h.position / 32.0])
+
+
+## Fall into any of the three waters near a bank, or do nothing in the middle: out again, one heart at the most.
+func test_every_water_lets_you_out() -> void:
+	for spot: Array in [[Vector2i(23, 30), 1.0, 5], [Vector2i(43, 30), 1.0, 5], [Vector2i(35, 30), 1.0, 5], [Vector2i(21, 30), 0.0, 4]]:
+		Game.max_hearts = 5
+		Game.hearts = 5
+		Scenes.goto("cave", {"file": TAPROOT, "foes": false})
+		await physics_frames(3)
+		var cave: CaveV3 = Scenes.screen
+		var h: HeroSide = cave.hero
+		h.set_meta("test", true)
+		h.position = cave._cell_spot(Vector2i(27, 29) if spot[0].x < 30 else Vector2i(47, 29))
+		await physics_frames(20)
+		h.position = cave._cell_spot(spot[0])
+		h.jump_held = true
+		h.ix = spot[1]
+		h.iy = -1.0                                    # UP: roots that hang to the water are taken hold of
+		var out := false
+		for i in 200:
+			await physics_frames(1)
+			if h.state == HeroSide.CLIMB or (h.is_on_floor() and not cave.deep(h) and h.state == HeroSide.NORMAL):
+				out = true
+				break
+		check(out and Game.hearts >= spot[2], "from %s: out %s, %d hearts, at %s" % [spot[0], out, Game.hearts, h.position / 32.0])
