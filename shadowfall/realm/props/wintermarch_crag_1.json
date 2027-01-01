@@ -1,0 +1,17 @@
+{
+ "name": "wintermarch_crag_1",
+ "size": [
+  98,
+  153
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  49,
+  144
+ ],
+ "base": 144
+}

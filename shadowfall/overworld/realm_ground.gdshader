@@ -95,7 +95,7 @@ void fragment() {
 		if (pours) foam = noise(vec2(px.x / 2.6, (px.y - floor(TIME * 70.0)) / 15.0)) + (mark_at(c + ivec2(0, 1)) != 75 && fr.y > 0.55 ? 0.3 : 0.0);
 		float top = pours ? 0.45 : mark == 75 ? 0.6 : 0.68;
 		if (foam > top) col.rgb = mix(col.rgb, vec3(0.66, 0.74, 0.78), mark == 75 ? 0.75 : 0.34);
-		if (drop >= 0.0 && drop < 62.0) col.rgb = tex_at(mr, vec2(px.x * 2.0, px.y), 0.0).rgb * 0.2;       // the dark under the rock face
+		if (drop >= 0.0 && drop < 62.0) col.rgb = tex_at(mr, vec2(px.x * 2.0, px.y), 0.0).rgb * 0.32;       // the dark under the rock face
 		else if (drop >= 0.0) {                          // a little mist at its foot
 			float mist = noise(vec2((px.x + TIME * 5.0) / 31.0, px.y / 9.0));
 			float thick = drop < 100.0 ? 1.1 : 0.5;

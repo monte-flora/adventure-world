@@ -248,6 +248,23 @@ class Spring extends Node2D:
 			draw_rect(Rect2(x, -2 + (i * 3 + t / 7) % 6, 3, 1), Color("b9c8cc"))
 
 
+## Thin steam off the lake where the basalt meets it (RealmBorders `steam`).
+class Steam extends Node2D:
+	func _ready() -> void:
+		var near := VisibleOnScreenEnabler2D.new()
+		near.rect = Rect2(-24, -90, 48, 96)
+		add_child(near)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		for k in 7:
+			var a := fposmod(Time.get_ticks_msec() * 0.00016 + k / 7.0, 1.0)
+			var at := Vector2(sin(a * 5.0 + k * 2.1) * (4.0 + 9.0 * a), -72.0 * a).round()
+			draw_circle(at, roundf(3.0 + 9.0 * a), Color(0.72, 0.76, 0.78, 0.2 * sin(a * PI)))
+
+
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):
 ## every gate square gets its gate prop (shown while shut), and F and X squares a tree or a crag
 ## every other square (a checkerboard, nudged a little), from the land's `forest:` / `crags:` lists.
@@ -306,6 +323,12 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 				light(s, d.name, Vector2(l[0], l[1]) - d.anchor, float(l[2]))
 	world.set_meta("waystones", stones)
 	world.set_meta("chests", chests)
+	for b: Dictionary in RealmBorders.TABLE:
+		for c: Vector2i in b.get("steam", []):
+			if world.at(c) == "W":
+				var steam := Steam.new()
+				steam.position = (Vector2(c) + Vector2(0.8, 0.9)) * LevelFile.TILE
+				sorted.add_child(steam)
 	refresh_gates(world, gates)
 	return {"sprites": out, "gates": gates}
 
@@ -324,7 +347,7 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 		var ch: String = world.cells[p]
 		var name := ""
 		var nudge := Vector2.ZERO
-		if heaped.has(p):
+		if heaped.has(p) or RealmBorders.shuts(world, p):
 			continue
 		if GATE_HEAPS.has(ch) and not world.gates.has(p):
 			var heap := _heap(world, p, ch)

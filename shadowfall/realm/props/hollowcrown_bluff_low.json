@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_bluff_low",
+ "size": [
+  250,
+  125
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  125,
+  116
+ ],
+ "base": 116
+}

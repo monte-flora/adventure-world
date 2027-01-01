@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_thicket_2",
+ "size": [
+  110,
+  119
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  55,
+  110
+ ],
+ "base": 110
+}
