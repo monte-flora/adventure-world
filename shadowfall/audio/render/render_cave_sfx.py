@@ -6,6 +6,7 @@ Writes audio/sfx/<name>.ogg, mono: the one-shots in sounds() (Sfx.CAVE plays the
 (CaveSound.BEDS). Steps, cuts and drips come in a few takes (`_1`, `_2` ...) so no two in a row are the same.
 """
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -150,6 +151,24 @@ def sounds() -> dict:
     return s
 
 
+def beasts() -> dict:
+    """The guardians. Wood, hide and bone: nothing here may ring, or he sounds like a metal bar."""
+    s: dict = {}
+    for i in range(1, 4):                           # the blade stops in bramble and bark: a dull knock, twigs give
+        k = RNG.uniform(0.9, 1.12)
+        s[f"bark_{i}"] = (0.55, cave(put(0.34, (0, tone(0.16, 230 * k, 105 * k, 0.02)), (0, 0.7 * band(0.1, 220, 1100) * decay(0.1, 0.012)),
+            (0.015, 0.45 * grains(0.26, 9, 500, 1900, 0.16))), 0.12, 0.3))
+    for i in range(1, 4):                           # it bites: a heavy blow, bone cracks, and the groan out of his chest
+        k = RNG.uniform(0.92, 1.08)
+        t = secs(0.75)
+        pitch = 2 * np.pi * np.cumsum(82 * k * (1 - 0.35 * t / 0.75) + 3 * np.sin(38 * t)) / RATE
+        voice = sum(np.sin(h * pitch) * np.exp(-((h * 82 * k - 300) / 260) ** 2) for h in range(1, 12))
+        groan = voice / np.abs(voice).max() * (0.8 + 0.2 * band(0.75, 20, 70)) + 0.25 * band(0.75, 200, 800)
+        s[f"gore_{i}"] = (0.9, cave(put(0.95, (0, 1.2 * tone(0.35, 120 * k, 38, 0.06)), (0, 0.8 * band(0.16, 180, 1500) * decay(0.16, 0.022)),
+            (0.01, 0.6 * grains(0.2, 16, 500, 2200, 0.1)), (0.07, 0.65 * groan * bump(0.75, 0.2, 0.16))), 0.2, 0.6))
+    return s
+
+
 def loops() -> dict:
     """The bed under everything, 16 s round."""
     n = 16.0
@@ -183,8 +202,10 @@ def save(name: str, peak: float, x: np.ndarray, loop: bool, tmp: Path) -> int:
 def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         total = 0
-        for group, loop in [(sounds(), False), (loops(), True)]:
+        for group, loop in [(sounds(), False), (loops(), True), (beasts(), False)]:
             for name, (peak, x) in group.items():
+                if sys.argv[1:] and not name.startswith(tuple(sys.argv[1:])):
+                    continue
                 size = save(name, peak, x, loop, Path(d))
                 total += size
                 print(f"{name}: {len(x) / RATE:.2f} s, {size // 1024} KB")

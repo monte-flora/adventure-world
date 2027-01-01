@@ -49,6 +49,7 @@ var speed := 0.0
 var gone := 0.0                                  # px he has walked: his steps go with the ground, not the clock
 var thorns := 0.0                                # the middle of the squares they come up in
 var awake := false                               # you have crossed the line
+var _bar := 1.0                                  # the pale end of his health bar, running down after a blow
 var stone := -1                                  # frames the Stone has rolled
 var bellows := 0
 var _came_home := 999                            # frames since he reached his post
@@ -279,6 +280,7 @@ func _walk_home() -> void:
 func _check_strength() -> void:
 	if phase < 3 and hp <= lines[phase - 1] and state != "flinch":
 		phase += 1
+		Game.flags["learned:guardian"] = true
 		spent = false
 		go("flinch")
 
@@ -290,6 +292,28 @@ func _wake_the_bats() -> void:
 			b.wake()
 		else:
 			b.leave()
+
+
+## Until he has lost his first stretch of strength (and again for whoever keeps losing): what to do now.
+func hint() -> String:
+	if done or not awake:
+		return ""
+	if state == "kneel":
+		return "He is beaten. Stand close and hold %s" % Controls.key("tool") if t > KNEEL else ""
+	if Game.flags.get("learned:guardian", false) and losses() < MERCY_AFTER:
+		return ""
+	match state:
+		"rush_tell", "rush":
+			return "He charges! Climb out of his way"
+		"spent":
+			if open >= 1.0:
+				return "Now! %s to strike" % Controls.key("attack")
+			return "The light is opening him..." if in_light() else "No blade bites him in the dark. Bring him to a light"
+		"rest", "home", "turn":
+			if cave.caps.any(func(c): return c.burning()):
+				return "Stand by the light and let him charge"
+			return "Hold %s by a glow cap to light it" % Controls.key("tool")
+	return ""
 
 
 func _hint() -> void:
@@ -389,11 +413,18 @@ func _look() -> void:
 		rig.topple = VargothPoses.TOPPLED
 	else:
 		rig.topple = 0.0
-	rig.tint = Color(1.35, 1.3, 1.25) if struck_t < 4 else Color.WHITE
+	reel()
 	var p := VargothPoses.of(self)
 	if state == "fallen" and t > 9000:
 		p[2] = 1
 	rig.show_pose(p[0], p[1], p[2])
+
+
+## Red, and knocked back off the blade.
+func reel() -> void:
+	rig.tint = Color.WHITE.lerp(Color(3.4, 0.45, 0.35), hurting())
+	rig.position.x = (signf(x - hero_x()) * 9.0 + 2.5 * sin(struck_t * 2.4)) * hurting()
+	rig.queue_redraw()
 
 
 ## Bone shows through the dark, bramble hardly.
@@ -484,11 +515,14 @@ func draw_rim(ci: CanvasItem, dark: float) -> void:
 		_draw_thorns(ci)
 	if stone >= 0:
 		_draw_stone(ci)
-	if state == "kneel" and t > 960 and cave.hero.raised < 1.0:
-		_draw_key(ci)
 	if HEALTH_BAR and awake and not done:
-		ci.draw_rect(Rect2(280, 40, 400, 8), Color(0, 0, 0, 0.6))
-		ci.draw_rect(Rect2(281, 41, 398.0 * strength(), 6), Color("a89c84"))
+		_bar = maxf(strength(), _bar - 0.004) if struck_t > HURT else maxf(strength(), _bar)
+		ci.draw_rect(Rect2(278, 38, 404, 12), Color(0, 0, 0, 0.75))
+		ci.draw_rect(Rect2(280, 40, 400.0 * _bar, 8), Color("d8c8a8"))      # what the last blows took
+		ci.draw_rect(Rect2(280, 40, 400.0 * strength(), 8), Color("8f2a20").lerp(Color("ff5a3c"), hurting()))
+		for l in lines:
+			if l > 0:
+				ci.draw_rect(Rect2(279 + 400.0 * l / full, 38, 2, 12), Color("120a08"))
 
 
 const STONE := [["8fa1ae", [[-11, 1], [-7, -9], [0, -13], [8, -9], [11, 1], [7, 9], [-3, 11]]], ["dfe8ec", [[-11, 1], [-7, -9], [0, -13], [-2, -2]]], ["c3d0d8", [[0, -13], [8, -9], [5, 0], [-2, -2]]],
@@ -540,17 +574,6 @@ func _draw_stone(ci: CanvasItem) -> void:
 		for q in face[1]:
 			pts.append(at + Vector2(q[0], q[1]).rotated(turned))
 		ci.draw_colored_polygon(pts, Color(face[0]))
-
-
-## The key that lifts the lantern, over his head: he has knelt a long time.
-func _draw_key(ci: CanvasItem) -> void:
-	var at: Vector2 = cave.hero.position + Vector2(0, -62)
-	var font := UiStyle.plain()
-	var word := UiSettings.key_name("tool")
-	var wide := maxf(22.0, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12.0)
-	ci.draw_rect(Rect2(at - Vector2(wide / 2.0, 12), Vector2(wide, 22)), Color("120a08"))
-	ci.draw_rect(Rect2(at - Vector2(wide / 2.0, 12), Vector2(wide, 22)), Color("d8c8a8"), false, 1.5)
-	ci.draw_string(font, at + Vector2(-wide / 2.0, 4), word, HORIZONTAL_ALIGNMENT_CENTER, wide, 14, Color("d8c8a8"))
 
 
 ## The line on his floor: shed antlers and small bones, half sunk in dust.

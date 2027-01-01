@@ -42,7 +42,7 @@ func words(what: String) -> String:
 		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
 		"chest": return "%s to open" % Controls.key("interact")
 		"sleeper": return "Asleep. Light wakes it"
-	return ""
+	return what                                      # a guardian says it in full
 
 
 static func learned(what: String) -> bool:
@@ -75,13 +75,15 @@ func step() -> void:
 		Game.flags["learned:lantern"] = true
 	_t = _t + 1 if want == now and want != "" else 0
 	now = want
-	label.visible = now != "" and _t >= WAIT
+	label.visible = now != "" and (_t >= WAIT or cave.guardian != null)
 	if label.visible:
 		label.text = words(now)
 		label.position = h.get_global_transform_with_canvas().origin + Vector2(-label.size.x / 2.0, -96.0)
 
 
 func wanted() -> String:
+	if cave.guardian and cave.guardian.hint() != "":
+		return cave.guardian.hint()
 	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
 		return "stuck"                              # not one that has fallen: that did its work
 	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
