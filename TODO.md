@@ -87,7 +87,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
   - [x] 2026-12-31 Maera's new opening (asked 2026-12-31): Wren sings at the well, the lamp by the fire dies, Maera speaks as the one who raised him; what the dark, the King and the Stones are is there to ask.
   - [x] 2026-12-31 The town fire burns: its flame moves (asked 2026-12-31).
-  - [~] Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). Starts after the town fire.
+  - [x] 2027-01-01 Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). All eleven are built. Later: vary the Wintermarch gorge's waterfall steps; walls inside one land are still low.
   - [x] 2026-12-31 Emberhold: the town fire bigger, and solid (asked 2026-12-31).
   - [x] 2026-12-31 Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
   - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).
