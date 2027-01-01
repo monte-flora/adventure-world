@@ -120,8 +120,8 @@ func test_nothing_that_blocks_is_ever_undrawn() -> void:
 				check(sprites[i].visible and _painted(sprites[i].texture), "%s stops the hero, so it shows" % w.props[i].name)
 		var drawn := {}                               # and so does every other shut square: rock, a gate, or under a prop
 		var tiles := RealmTiles.new(w)
-		for d in RealmProps.decor_spots(w):
-			for c in d.cells:
+		for d in RealmProps.decor_spots(w) + RealmBorders.spots(w):
+			for c in d.cells if d.gate else []:
 				drawn[c] = true
 		for p in w.cells:
 			if WorldMap.GATE_LETTERS.has(w.at(p)) or w.gates.has(p):

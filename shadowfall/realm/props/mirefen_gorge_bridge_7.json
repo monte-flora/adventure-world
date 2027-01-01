@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_gorge_bridge_7",
+ "size": [
+  240,
+  104
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  120,
+  104
+ ],
+ "base": 104
+}

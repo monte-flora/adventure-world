@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_range_3",
+ "size": [
+  330,
+  169
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  165,
+  160
+ ],
+ "base": 160
+}

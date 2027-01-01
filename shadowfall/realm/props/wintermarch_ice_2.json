@@ -1,0 +1,17 @@
+{
+ "name": "wintermarch_ice_2",
+ "size": [
+  182,
+  157
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  91,
+  148
+ ],
+ "base": 148
+}

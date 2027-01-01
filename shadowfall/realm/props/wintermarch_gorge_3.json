@@ -1,0 +1,17 @@
+{
+ "name": "wintermarch_gorge_3",
+ "size": [
+  116,
+  141
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  58,
+  132
+ ],
+ "base": 132
+}

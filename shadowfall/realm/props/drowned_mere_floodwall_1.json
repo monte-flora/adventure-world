@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_floodwall_1",
+ "size": [
+  104,
+  139
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  52,
+  130
+ ],
+ "base": 130
+}
