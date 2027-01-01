@@ -511,7 +511,7 @@ def walls(cave, art, rows, m, seed=11):
     H, W = len(rows) * T, len(rows[0]) * T
     out = np.zeros((H, W, 4), dtype=np.float32)
     shade = 1.0 - 0.55 * blur(np.pad(m.astype(np.float32), 24, mode="edge"), 14)[24:-24, 24:-24]   # dark next to the rock
-    rag = noise(H, W, 14, seed)
+    rag = np.minimum(noise(H, W, 14, seed), 0.84)          # never so far out that the wall's own box cuts it straight
     for w in art.get("walls", []):
         c0, r0, c1, r1 = w["rect"]
         y0, y1, x0, x1 = r0 * T, (r1 + 1) * T, c0 * T, (c1 + 1) * T
