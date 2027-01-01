@@ -89,7 +89,10 @@ static func hairs(rows: PackedStringArray, s: Dictionary) -> Array:
 		var p := from + way * 24.0
 		while p.distance_to(from) < to.distance_to(from) and not (_at(rows, Vector2i((p / T).floor())) == "#" and p.y < s.at.y * T - 2.0):
 			p += way * 2.0
-		out.append([from, p + way * 12.0, false])
+		var deep := 12.0
+		while deep > 2.0 and _at(rows, Vector2i(((p + way * deep) / T).floor())) != "#":      # by a corner: not out of the rock again
+			deep -= 2.0
+		out.append([from, p + way * deep, false])
 	return out
 
 

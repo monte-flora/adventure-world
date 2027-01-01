@@ -112,7 +112,7 @@ func test_bats_over_the_piers_and_the_false_lamp() -> void:
 
 func test_the_true_lamp_speaks() -> void:
 	var c := await _open()
-	c.level.settings["says 5"] = "words"
+	c.level.settings["says 6"] = "words"
 	c.light_niche(Vector2i(58, 10))
 	check_eq(c.look._label.text, "words", "its line")
 	await physics_frames(60)
