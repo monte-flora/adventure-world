@@ -101,7 +101,7 @@ func test_face_maera_press_talk_and_she_speaks() -> void:
 	check(Game.flags.has("met:maera"), "she remembers you")
 
 
-func test_the_key_to_talk_is_said_until_the_first_talk() -> void:
+func test_the_key_to_talk_floats_over_whoever_is_near() -> void:
 	var ow = await _open()
 	var m: Person = _person(ow, "maera")
 	check(not ow.chest_hint.visible, "nothing with nobody near")
@@ -109,12 +109,27 @@ func test_the_key_to_talk_is_said_until_the_first_talk() -> void:
 	ow.hero.facing = Vector2.UP
 	await physics_frames(2)
 	var row: Node = ow.chest_hint.get_child(0)
-	check(ow.chest_hint.visible and row.get_child(1).text == "Talk", "[key] Talk over Maera")
+	check(ow.chest_hint.visible and row.get_child(1).text == "to talk", "[key] to talk, over Maera")
 	check_eq(row.get_child(0).text, "[%s]" % UiSettings.key_name("interact"), "the key or button that does it")
 	ow.talk(m)
 	await _click_through(ow)
 	await physics_frames(2)
-	check(not ow.chest_hint.visible, "said once: not after a first talk")
+	check(ow.chest_hint.visible, "every time, not only the first")
+	ow.hero.facing = Vector2.DOWN
+	await physics_frames(2)
+	check(ow.chest_hint.visible, "with his back to her too")
+	ow.talk(ow.person_near())
+	await physics_frames(2)
+	check(ow.hero.facing == Vector2.UP and not ow.chest_hint.visible, "he turns to her, and it is gone while they talk")
+	await _click_through(ow)
+	for p: Person in ow.people:
+		p.hero = null
+		if p.visible:
+			ow.hero.position = p.position + Vector2(0, 30)
+			check(ow.person_near() != null, p.id + " can be talked to")
+	ow.hero.place(m.cell + Vector2i(0, 4))
+	await physics_frames(2)
+	check(not ow.chest_hint.visible, "gone when he walks away")
 
 
 func test_talking_from_below_hides_nobody() -> void:
