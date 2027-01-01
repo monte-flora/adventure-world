@@ -243,6 +243,7 @@ static func _wide(world: WorldMap, x0: float, x1: float, y: int) -> bool:
 static func _faces(world: WorldMap, b: Dictionary, out: Array[Dictionary], x: float, end: float, line: float, laid: int, foot: Callable) -> int:
 	var joints: Array = b.get("pillars", b.tall if b.has("tall") else [])
 	var from := x
+	var before := ""
 	while x < end - 4.0:
 		var name: String = b.faces[laid % b.faces.size()]
 		for k in b.faces.size():                            # one that isn't wider than the whole wall
@@ -253,20 +254,21 @@ static func _faces(world: WorldMap, b: Dictionary, out: Array[Dictionary], x: fl
 			var next: String = b.faces[(laid + k / 2) % b.faces.size()]
 			var w := _size(next).x
 			var x0 := minf(x, end - w)
-			if w <= end - from and not _covers(world, next, Vector2(x0, foot.call(x0, x0 + w) - _anchor(next).y), k % 2 == 1):
+			if next != before and w <= end - from and not _covers(world, next, Vector2(x0, foot.call(x0, x0 + w) - _anchor(next).y), k % 2 == 1):
 				name = next
 				turned = k % 2 == 1
 				break
 		var s := _size(name)
-		if s.x > end - from + 24.0:                        # too short for any: crags alone
-			for k in maxi(1, roundi((end - from) / 52.0)):
-				var n := maxi(1, roundi((end - from) / 52.0))
-				_stone(world, b, out, joints[(laid + k) % joints.size()], from + (k + 0.5) * (end - from) / n, line + k % 2, foot)
+		if s.x > end - from + 24.0 or (b.kind == "ridge" and name == before):      # too short for any, or for another one: crags alone
+			var n := maxi(1, roundi((end - x) / 52.0))
+			for k in n:
+				_stone(world, b, out, joints[(laid + k) % joints.size()], x + (k + 0.5) * (end - x) / n, line + 1.0 + k % 2, foot)
 			return laid + 1
 		var left := minf(x, end - s.x)
 		var at := foot.call(left, left + s.x) as float
 		_piece(out, name, Vector2(left + s.x / 2.0, line), Vector2(s.x / 2.0, line - at + _anchor(name).y), Vector2i(int((left + s.x / 2.0) / T), int((line - 1.0) / T) if b.kind == "ridge" else int(line / T)), b.kind)
 		out[-1]["turned"] = turned
+		before = name
 		for c: int in b.get("springs", []):
 			if (c + 0.5) * T > left + 30.0 and (c + 0.5) * T < left + s.x - 30.0:
 				out[-1]["springs"] = out[-1].get("springs", []) + [(c + 0.5) * T - left - s.x / 2.0]

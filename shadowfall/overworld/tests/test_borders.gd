@@ -76,6 +76,9 @@ func test_no_rock_wall_is_low_anywhere() -> void:
 			["ridge", 104, 113, 27], ["ridge", 115, 126, 22], ["ridge", 75, 87, 20]]:
 		var line: float = run[3] * T
 		var wall := _pieces(ow, run[0]).filter(func(s): return absf(s.position.y - line) < 6.0)
+		var wide := wall.filter(func(s): return s.texture.get_width() > 200)
+		for i in range(1, wide.size()):
+			check(wide[i].texture != wide[i - 1].texture or _art(wide[i]).position.x > _art(wide[i - 1]).end.x, "%s at row %d: the same face twice side by side, column %.0f" % [run[0], run[3], wide[i].position.x / T])
 		var least := 999.0
 		var most := 0.0
 		var at := 0.0
