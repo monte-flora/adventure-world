@@ -89,6 +89,17 @@ func test_it_draws_once_a_frame_and_only_what_is_seen() -> void:
 	check(look.view.size.x > 0.0 and not look.seen(look.view.end + Vector2(400, 0)), "what is off the screen is left out")
 
 
+func test_the_first_sleeper_is_told_once() -> void:
+	var c := await _open("################\n#.S........Z...#\n################")
+	await physics_frames(30)
+	check(not c.hints.label.visible, "nothing to say far from it")
+	c.hero.position = c._cell_spot(Vector2i(7, 1))
+	await physics_frames(30)
+	check_eq(c.hints.label.text, "Asleep. Light wakes it", "near it")
+	await physics_frames(V3Hints.READ)
+	check(V3Hints.learned("sleeper") and not c.hints.label.visible, "read, and gone")
+
+
 func test_rubble_says_strike_until_it_is_struck() -> void:
 	var c := await _open("##########\n#....B...#\n#.S..B...#\n##########")
 	c.hero.position = c._cell_spot(Vector2i(4, 2))

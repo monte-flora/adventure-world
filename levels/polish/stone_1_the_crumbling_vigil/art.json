@@ -97,6 +97,48 @@
     "wobble": 1.0,
     "rim": 44,
     "strands": 0.14
+   },
+   {
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     43,
+     30,
+     97,
+     39
+    ],
+    "wobble": 0.5
+   },
+   {
+    "rect": [
+     16,
+     41,
+     97,
+     53
+    ],
+    "texture": "tex_earth",
+    "ramp": "earth",
+    "grain": 224,
+    "wobble": 0.75,
+    "rim": 44,
+    "strands": 0.14
+   },
+   {
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     97,
+     11,
+     110,
+     53
+    ],
+    "wobble": 0.45
    }
   ]
  },
@@ -154,6 +196,21 @@
    "ramp": "stone",
    "grain": 832,
    "light": 0.34
+  },
+  {
+   "rect": [
+    24,
+    45,
+    97,
+    52
+   ],
+   "texture": "tex_earth",
+   "ramp": "earth",
+   "grain": 224,
+   "light": 0.3,
+   "edge": 60,
+   "open": "lr",
+   "wrap": true
   }
  ],
  "paint": {
@@ -233,46 +290,6 @@
     768
    ]
   },
-  "column_1": {
-   "words": "One enormous broken round stone pillar of an ancient hall, plain smooth drums of grey limestone stacked, cracked, its top snapped off ragged, standing upright in the middle of the picture with wide empty space on both sides, much taller than wide.",
-   "w": 130,
-   "seed": 271,
-   "ramp": [
-    "stone",
-    0.7
-   ],
-   "size": [
-    512,
-    1088
-   ]
-  },
-  "column_2": {
-   "words": "One enormous square stone pier built of huge worn blocks, a big piece fallen out of its side, standing upright, much taller than wide.",
-   "w": 120,
-   "seed": 72,
-   "ramp": [
-    "stone",
-    0.7
-   ],
-   "size": [
-    416,
-    1088
-   ]
-  },
-  "pier": {
-   "words": "The massive foot of one pier of an ancient stone bridge seen exactly from the side, huge worn limestone blocks, wide flat top, narrowing below, two thick legs with a dark round arch between them, cracks, roots hanging from it, taller than wide.",
-   "w": 268,
-   "seed": 73,
-   "ramp": [
-    "stone",
-    0.75
-   ],
-   "size": [
-    704,
-    1024
-   ],
-   "h": 440
-  },
   "stump": {
    "words": "The broken end of an ancient stone bridge seen exactly from the side, big worn blocks, flat on top, the right side snapped off jagged in mid air, half an arch under it.",
    "w": 150,
@@ -299,19 +316,6 @@
     768
    ]
   },
-  "bramble": {
-   "words": "A low tangled heap of dry black bramble with long thorns, a few old bones caught in it, wide and low.",
-   "w": 96,
-   "seed": 76,
-   "ramp": [
-    "thorn",
-    0.5
-   ],
-   "size": [
-    896,
-    448
-   ]
-  },
   "door": {
    "words": "A broken old stone doorway of a hall, two leaning grey stone posts and a cracked lintel, one rotten plank door hanging from it, dark inside, roots grown over it, taller than wide.",
    "w": 104,
@@ -325,45 +329,6 @@
     832
    ]
   },
-  "tools": {
-   "words": "A mason's old tools left on the ground: a worn wooden mallet, three iron chisels, a small heap of white stone chips, dusty, wide and low.",
-   "w": 46,
-   "seed": 78,
-   "ramp": [
-    "timber",
-    0.35
-   ],
-   "size": [
-    832,
-    448
-   ]
-  },
-  "bones": {
-   "words": "A few old pale animal bones and a long deer skull with broken antlers half buried in grey dust and stone chips, wide and low.",
-   "w": 62,
-   "seed": 79,
-   "ramp": [
-    "bone",
-    0.5
-   ],
-   "size": [
-    832,
-    448
-   ]
-  },
-  "blocks": {
-   "words": "Three huge fallen cut limestone blocks lying at different angles, one cracked in two, grey dust and small chips around them, wider than tall.",
-   "w": 92,
-   "seed": 80,
-   "ramp": [
-    "stone",
-    0.6
-   ],
-   "size": [
-    832,
-    512
-   ]
-  },
   "candles": {
    "words": "Several stubs of old melted yellow-grey wax candles in a puddle of hard wax on a flat stone, unlit.",
    "w": 26,
@@ -371,45 +336,6 @@
    "ramp": [
     "earth",
     0.25
-   ]
-  },
-  "stones": {
-   "words": "A few fallen rocks of different sizes in a low heap, damp, grey dust between them.",
-   "w": 64,
-   "seed": 5,
-   "ramp": [
-    "stone",
-    0.6
-   ],
-   "size": [
-    768,
-    448
-   ]
-  },
-  "beam": {
-   "words": "A long heavy roof beam fallen down and leaning, one end on the ground and one end high, grey split timber, broken end splintered, wider than tall.",
-   "w": 170,
-   "seed": 90,
-   "ramp": [
-    "timber",
-    0.5
-   ],
-   "size": [
-    1024,
-    576
-   ]
-  },
-  "curtain": {
-   "words": "One narrow clump of old hanging tree roots in the middle of the picture, all growing straight down from the top edge side by side, a few thick as an arm, many thin as thread, wavy, forking near the ragged ends, clods of soil caught at the top. Wide empty background on the left and on the right, nothing touches the left or right side.",
-   "w": 44,
-   "seed": 71,
-   "ramp": [
-    "earth",
-    0.6
-   ],
-   "size": [
-    576,
-    896
    ]
   },
   "rootlets_1": {
@@ -425,17 +351,57 @@
     768
    ]
   },
-  "rootlets_2": {
-   "words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.",
-   "w": 40,
-   "seed": 14,
+  "far_row": {
+   "kind": "texture",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 412,
+   "words": "A rough natural grey limestone wall deep underground seen flat and straight on, filled edge to edge, the same all over: low lumps and folds worn by water, thin cracks running every way, wet stains. No ledges, no shelves, no holes, no hollows, no steps, no blocks, no bricks, no roots. Very dark, low contrast, no light, no border, no floor."
+  },
+  "far_garden": {
+   "kind": "texture",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 267,
+   "words": "A wall of very old packed dark earth deep underground, filled edge to edge, the same from top to bottom: clay streaks, round stones of many sizes pressed into it, thin dead roots hanging down, a few hollows. Almost black, low contrast, no light, no floor, no border, no frame, no wood."
+  },
+  "far_stair": {
+   "kind": "texture",
+   "size": [
+    704,
+    1216
+   ],
+   "seed": 339,
+   "words": "A rough natural limestone cliff wall deep underground seen flat and straight on, filled edge to edge, the same from top to bottom: long uneven upright cracks and folds worn by water, bulges, wet stains, a few thin dry roots hanging down. No wood, no stumps, no stairs, no circle, no frame, no blocks. Very dark, low contrast, no light, no border, no floor."
+  },
+  "bedroll": {
+   "words": "A thin flat worn-out straw mat lying on the ground seen exactly from the side, very low and long, grey rags on it pressed flat, frayed ends, straw sticking out. Empty, nothing under the rags, no body, no pillow. Ten times wider than tall.",
+   "w": 84,
+   "seed": 241,
    "ramp": [
     "earth",
-    0.5
+    0.55
    ],
    "size": [
-    384,
-    832
+    832,
+    448
+   ]
+  },
+  "pillar": {
+   "words": "One thick rough natural pillar of packed dark earth and stones left standing in a dug-out cave, seen straight on, standing upright in the middle of the picture from the bottom edge to the top edge, spreading wider at the top and at the foot, uneven sides, thin roots growing down it. Much taller than wide, wide empty space on both sides.",
+   "w": 124,
+   "seed": 151,
+   "ramp": [
+    "earth",
+    0.6
+   ],
+   "size": [
+    576,
+    960
    ]
   }
  },
@@ -448,116 +414,10 @@
     "0a0a0d",
     0.12
    ],
-   "light": 1.0
-  },
-  {
-   "name": "mid",
-   "scroll": 0.55,
-   "pieces": [
-    {
-     "piece": "curtain",
-     "at": [
-      13.5,
-      4
-     ],
-     "hang": true,
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.3
-    },
-    {
-     "piece": "pier",
-     "at": [
-      68.5,
-      28.2
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.15
-    },
-    {
-     "piece": "pier",
-     "at": [
-      91.5,
-      28.2
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.15,
-     "flip": true
-    },
-    {
-     "piece": "column_2",
-     "at": [
-      84,
-      29
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.8,
-     "flip": true
-    },
-    {
-     "piece": "curtain",
-     "at": [
-      79,
-      4
-     ],
-     "hang": true,
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.7
-    },
-    {
-     "piece": "curtain",
-     "at": [
-      66,
-      4
-     ],
-     "hang": true,
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.3,
-     "flip": true
-    },
-    {
-     "piece": "column_1",
-     "at": [
-      100,
-      13
-     ],
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.4,
-     "flip": true
-    },
-    {
-     "piece": "curtain",
-     "at": [
-      94,
-      4
-     ],
-     "hang": true,
-     "tint": [
-      "08080b",
-      0.72
-     ],
-     "scale": 1.6
-    }
+   "light": 1.0,
+   "size": [
+    110,
+    30
    ]
   },
   {
@@ -1164,7 +1024,68 @@
       0.48
      ]
     }
+   ],
+   "size": [
+    110,
+    30
    ]
+  },
+  {
+   "name": "far_row",
+   "scroll": 0.25,
+   "image": "far_row",
+   "view": [
+    52,
+    34.5
+   ],
+   "w": 1700,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "tint": [
+    "0a0a0d",
+    0.2
+   ],
+   "light": 0.45
+  },
+  {
+   "name": "far_garden",
+   "scroll": 0.25,
+   "image": "far_garden",
+   "view": [
+    50,
+    47
+   ],
+   "w": 1700,
+   "ramp": [
+    "earth",
+    0.8
+   ],
+   "tint": [
+    "120a08",
+    0.25
+   ],
+   "light": 0.45
+  },
+  {
+   "name": "far_stair",
+   "scroll": 0.25,
+   "image": "far_stair",
+   "view": [
+    103,
+    32
+   ],
+   "w": 760,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "tint": [
+    "0a0a0d",
+    0.2
+   ],
+   "light": 0.4
   }
  ]
 }

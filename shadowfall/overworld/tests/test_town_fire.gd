@@ -120,3 +120,21 @@ func test_a_save_on_the_fires_squares_is_not_stuck() -> void:
 		var ow := await _map({"at": c})
 		check(ow.hero._fits(ow.hero.position) and ow.world.walkable(ow.hero.cell()), "from %s he stands beside it" % c)
 		check(ow.world.walkable(ow.lost_light_cell()), "gold lost on %s waits where he can get it" % c)
+
+
+func test_the_flame_moves_and_the_stones_do_not() -> void:
+	Scenes.goto("overworld")
+	await physics_frames(2)
+	var fire: Sprite2D = Scenes.screen.find_children("prop_hearth_fire", "Sprite2D", true, false)[0]
+	check(fire.hframes > 1, "drawn in frames")
+	check_eq(fire.texture.get_width() / fire.hframes, RealmProps.texture("hearth_fire").get_width(), "each as wide as the picture")
+	var seen := {}
+	for i in 90:
+		await get_tree().process_frame
+		seen[fire.frame] = true
+	check_eq(seen.size(), fire.hframes, "every frame shows")
+	var img := fire.texture.get_image()
+	var w := img.get_width() / fire.hframes
+	check_eq(img.get_region(Rect2i(0, 60, w, 30)).get_data(), img.get_region(Rect2i(w * 5, 60, w, 30)).get_data(), "the near stones stay still")
+	var far := fire.position + Vector2(w * 3.0, -40)
+	check(not SeeThrough.hides(fire, far), "he is not behind it when he stands far to its right")

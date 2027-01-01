@@ -7,9 +7,9 @@ extends Node2D
 ## he guards a post and never crosses a line on the floor; a knockout costs half a second's walk; he ends by release.
 ## Lengths are squares and frames at 60 fps, x is the column, heights are over the hall's floor.
 
-# --- three choices the user has not confirmed yet (2026-12-31): each is switched here ---
+# --- choices, each switched here (the other two are not confirmed by the user yet, 2026-12-31) ---
 const BY_LANTERN := true                         # false: the last blow fells him, no lantern needed
-const HEALTH_BAR := false                        # true: a bar on top of the screen (else only the glow in his ribs)
+const HEALTH_BAR := true                         # a bar on top of the screen (asked 2026-12-31)
 const NARRATOR := false                          # true: the hall file's `says before:` and `says after:` are shown
 
 const KINDS := {"vargoth": "res://caves/guardian_vargoth.gd"}
@@ -21,6 +21,8 @@ const SHUTS := 8                                 # ...and to shut again
 const RELEASE := 60                              # frames of raised lantern, all told
 const RELEASE_NEAR := 4.0
 const STOP_HIT := 4
+const BARRED := 7                                # frames it throws you back when the sword does not bite
+const HURT := 16                                 # frames he shows red and reels from a blow
 
 var cave: CaveV3
 var id := ""
@@ -40,6 +42,7 @@ var spent := false                               # tired out: light can open him
 var open := 0.0
 var held := 0                                    # frames of the release so far
 var struck_t := 99                               # frames since the sword bit
+var barred_t := 99                               # frames since it bounced off him
 var done := false                                # released, now or on an earlier day
 
 
@@ -87,6 +90,14 @@ func act() -> void:                               # one frame
 
 func let_go() -> void:                            # the lantern has released him
 	pass
+
+
+func reel() -> void:                              # how he shows a blow (at once: the hit-stop holds everything still)
+	pass
+
+
+func hint() -> String:                            # said over the Hero's head (V3Hints)
+	return ""
 
 
 func go(to: String) -> void:
@@ -164,6 +175,9 @@ func music(tune: String) -> void:
 func tick() -> void:
 	t += 1
 	struck_t += 1
+	barred_t += 1
+	if barred_t <= BARRED and state != "kneel":                           # his roots clench and throw you back off him
+		cave.hero.move_and_collide(Vector2(signf(hero_x() - x) * 5.0, 0))
 	if spent and in_light():
 		if open == 0.0:
 			sound("dash", 1.5)
@@ -181,15 +195,29 @@ func struck(blade: Rect2) -> bool:
 	var at := blade.get_center().clamp(body().position, body().end)
 	if open < 1.0 or hp <= lines[phase - 1]:
 		Juice.burst(cave, at, Color("a89c84"), 4, 40.0, 0.3, 2.0, 120.0)
-		sound("hit", 1.7)
+		CaveSound.play("bark")
+		barred_t = 0
 		return true
 	hp = maxi(lines[phase - 1], hp - Forge.sword_damage())
 	struck_t = 0
+	reel()
 	Vitals.lumen_hit()
 	cave.juice.hit_stop(STOP_HIT)
 	cave.juice.spark(at)
-	sound("boss_hit")
+	Juice.burst(cave, at, Color("b8402c"), 9, 110.0, 0.5, 3.0, 260.0)
+	Juice.burst(cave, at, Color("94806e"), 8, 130.0, 0.6, 3.0, 260.0)
+	CaveSound.play("gore")
 	return true
+
+
+## 1 as the blade bounces off .. 0.
+func clenched() -> float:
+	return clampf(1.0 - barred_t / 26.0, 0.0, 1.0)
+
+
+## 1 as the blade bites .. 0 when he has shaken it off.
+func hurting() -> float:
+	return clampf(1.0 - float(struck_t) / HURT, 0.0, 1.0)
 
 
 ## Held up beside him, all told a second of it: the end.

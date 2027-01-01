@@ -3,10 +3,11 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "push": 1.5}     # tiles
+const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "push": 1.5, "sleeper": 5.0}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const DEEP := 6                                  # rows of air under an edge worth a look down
 const STUCK := 70                                # frames of leaning on a stone that won't go
+const READ := 150                                # frames the words on the first sleeper stay
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
 var cave                                         # CaveV3
@@ -14,6 +15,7 @@ var label := Label.new()
 var now := ""
 var _t := 0
 var _idle := 0
+var _read := 0
 
 
 func _init(c) -> void:
@@ -39,7 +41,8 @@ func words(what: String) -> String:
 		"look": return "Hold %s to look down" % Controls.key("move_down")
 		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
 		"chest": return "%s to open" % Controls.key("interact")
-	return ""
+		"sleeper": return "Asleep. Light wakes it"
+	return what                                      # a guardian says it in full
 
 
 static func learned(what: String) -> bool:
@@ -63,18 +66,24 @@ func step() -> void:
 		Game.flags["learned:look"] = true
 	var afloat: bool = cave.deep(h) and not h.diving
 	_idle = _idle + 1 if afloat and not cave.level.find("*").is_empty() and absf(h.velocity.x) < 60.0 else 0
+	if now == "sleeper":
+		_read += 1
+		if _read >= READ:
+			Game.flags["learned:sleeper"] = true
 	var want := wanted()
 	if now == "lantern" and h.raised >= 1.0 and _opening():
 		Game.flags["learned:lantern"] = true
 	_t = _t + 1 if want == now and want != "" else 0
 	now = want
-	label.visible = now != "" and _t >= WAIT
+	label.visible = now != "" and (_t >= WAIT or cave.guardian != null)
 	if label.visible:
 		label.text = words(now)
 		label.position = h.get_global_transform_with_canvas().origin + Vector2(-label.size.x / 2.0, -96.0)
 
 
 func wanted() -> String:
+	if cave.guardian:                                # no tips in his hall: it shows what to do
+		return cave.guardian.hint()
 	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
 		return "stuck"                              # not one that has fallen: that did its work
 	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
@@ -85,6 +94,8 @@ func wanted() -> String:
 		return "" if learned("dive") and _idle < LOST else "dive"
 	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and not cave.drowned(r) and _near(r.cells, "lantern")):
 		return "lantern"
+	if not learned("sleeper") and cave.monsters.get_children().any(func(m): return m is V3Foe and m.asleep and _near([cave.cell_of(m.position)], "sleeper")):
+		return "sleeper"
 	if not learned("dam") and cave.dams.any(func(d): return d.t == 0 and _near(d.cells, "dam")):
 		return "dam"
 	if not learned("strike") and cave.rubble.any(func(b): return b.hits == 0 and _near(b.cells, "strike")):

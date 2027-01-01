@@ -18,6 +18,7 @@ var beaten := false                              # the last run got the lode and
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
 var _left := false                               # it walked out through E
 var v3: V3Moves                                  # what it knows about `format: 3` caves, or null
+var patience := PATIENCE                         # a test that waits for him to give up may ask for less
 var stalled := false                             # it gave up: PATIENCE ran out
 var longest_wait := 0                            # the most frames it ever went with nothing new
 var _seen := {}                                  # squares he has been on since the cave last changed
@@ -310,9 +311,9 @@ func _watch(n: int) -> void:
 	longest_wait = maxi(longest_wait, _waited)
 	if fresh:
 		_waited = 0
-	elif _waited >= PATIENCE:
+	elif _waited >= patience:
 		stalled = true
-		log.append("gave up at %s: nothing new for %d s" % [at, PATIENCE / 60])
+		log.append("gave up at %s: nothing new for %d s" % [at, patience / 60])
 
 
 func _cx(c: Vector2i) -> float:
@@ -391,6 +392,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
 					break
+				if v3 and v3.back and kind == "walk" and i > 6 and absf(h.velocity.x) < 1.0 and h.is_on_floor():
+					h.jump_pressed = true                  # off a shelf that has sagged, over the edge of the next
 				if kind == "walk" and i > 30 and absf(h.velocity.x) < 1.0:
 					await _clear_ahead(signf(dx))
 					if _done():

@@ -26,7 +26,7 @@ var decor := {}                               # painted lands' trees, crags and 
 var entities: Node2D                          # y-sorted: objects, hero, people, monsters
 var dusk: RealmLight                          # CanvasModulate tint + warm PointLight2Ds
 var see: SeeThrough                            # tall props fade while the hero is behind them
-var chest_hint: PanelContainer                # "[G] Open" beside a shut chest, "[G] Talk" the first time (MapChest)
+var chest_hint: PanelContainer                # "[G] Open" beside a shut chest, "[G] to talk" over whoever is near (MapChest)
 var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
@@ -69,6 +69,8 @@ func _ready() -> void:
 		if realm == "nightfall":
 			Story.on_shrines()
 		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
+		if realm == "light" and Opening.due():
+			add_child(Opening.new(self))
 
 
 func _play_story() -> void:
@@ -234,7 +236,8 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
-		show_banner(world.land_name(id), world.lands[id].says)
+		if not (starting and Opening.due()):       # it shows the name itself, after the song
+			show_banner(world.land_name(id), world.lands[id].says)
 	if starting and world.at(c) in "MSPC":
 		return
 	match world.at(c):
@@ -356,7 +359,7 @@ func travel_from(c: Vector2i) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact") or talking:
 		return
-	var p := person_in_front()
+	var p := person_near()
 	if p != null:
 		get_viewport().set_input_as_handled()
 		talk(p)
@@ -377,12 +380,28 @@ func person_in_front() -> Person:
 	return best
 
 
+## Who the talk button talks to: whoever he faces, else the nearest in reach whichever way he looks (a chest or a
+## waystone he stands at comes first then).
+func person_near() -> Person:
+	var best := person_in_front()
+	if best != null or MapChest.near(self).x >= 0 or world.at(hero.cell()) == "L":
+		return best
+	for p in people:
+		var d := p.position.distance_to(hero.position)
+		if p.visible and d <= TALK_REACH and (best == null or d < best.position.distance_to(hero.position)):
+			best = p
+	return best
+
+
 ## A whole talk with p: everyone stands still, the music dips; then the shop or forge if it says so.
 ## Returns what the talk opened ("shop", "forge" or "").
 func talk(p: Person) -> String:
 	talking = true
-	Game.flags["learned:talk"] = true
 	hero.velocity = Vector2.ZERO
+	var d := p.position - hero.position
+	if d != Vector2.ZERO and d.normalized().dot(hero.facing) <= 0.3:      # he had his back to them: he turns
+		hero.facing = Vector2(signf(d.x), 0) if absf(d.x) > absf(d.y) else Vector2(0, signf(d.y))
+		hero._animate()
 	_freeze(true)
 	_show_people()                            # no "!" over the talk
 	p.face(hero.position)

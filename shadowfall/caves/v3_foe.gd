@@ -10,6 +10,8 @@ const BODY := {
 	"k": ["foe_bone", Vector2(22, 46)],
 	"x": ["foe_spider", Vector2(40, 30)],
 }
+const STAND := 40                                # frames a sleeper needs to get up: it hurts nobody until then
+const LYING := Vector2(46, 22)                   # its box on the floor
 const APART := 44.0                              # the dead keep this far behind each other
 const HURT_SHOWN := 13                           # frames it reels (it only looks so: it moves on as before)
 const LOOSED := 24                               # an archer lowers its bow
@@ -22,17 +24,21 @@ var was_tell := 0
 var tell_long := 1
 var reel := 0
 var loosed := 0
+var asleep := false                              # `Z`: a zombie that lies still until light, a blow, a touch or a crash
+var rising := 0
 var gone := 0.0                                   # how far it has walked, in game pixels
 
 
 static func box_of(letter: String) -> Vector2:
+	letter = "z" if letter == "Z" else letter
 	return BODY[letter][1] if BODY.has(letter) else KINDS[letter][1]
 
 
 ## A body, not a block: on the base's layer (4, the tops of roots too) a spider that dropped on the Hero pressed him
 ## into the floor. And a spider lands on the roots you walk on.
 func setup(k: String, at: Vector2, c) -> void:
-	super(k, at, c)
+	asleep = k == "Z"
+	super("z" if asleep else k, at, c)
 	collision_layer = 8
 	if k == "x":
 		collision_mask |= HeroSide.LADDER_LAYER
@@ -40,6 +46,50 @@ func setup(k: String, at: Vector2, c) -> void:
 
 func box() -> Vector2:
 	return box_of(kind)
+
+
+## On the floor: asleep, or getting up.
+func down() -> bool:
+	return asleep or rising > 0
+
+
+func wake() -> void:
+	if asleep:
+		asleep = false
+		rising = STAND
+		cave.juice.dust(position + Vector2(0, size.y / 2.0), 6)
+
+
+func rect() -> Rect2:
+	return Rect2(position + Vector2(-LYING.x / 2.0, size.y / 2.0 - LYING.y), LYING) if down() else super()
+
+
+## Light finds it where it lies, or in the square over it. The lantern you only carry never does.
+func _physics_process(dt: float) -> void:
+	if not down() or cave == null or cave.hero == null:
+		super(dt)
+		return
+	flash = maxi(0, flash - 1)
+	rising = maxi(0, rising - 1)
+	knock = 0.0
+	velocity = Vector2(0, minf(velocity.y + GRAVITY * dt, 640.0))
+	move_and_slide()
+	var cell: Vector2i = cave.cell_of(position)
+	if asleep and (cave.lit(cell) or cave.lit(cell + Vector2i.UP)):
+		wake()
+	_lie()
+
+
+## Flat on its back, its feet to one side; it comes up off the floor, slow at first.
+func _lie() -> void:
+	var flat := 1.0 if asleep else smoothstep(0.0, 1.0, float(rising) / STAND)
+	sprite.animation = "idle"
+	sprite.pause()
+	sprite.frame = 0
+	sprite.rotation = -PI / 2.0 * flat
+	sprite.position = Vector2(size.y / 2.0 * flat, size.y / 2.0 - 11.0 * flat)
+	sprite.modulate = STRUCK if flash > 0 else Color.WHITE.lerp(Color(0.62, 0.62, 0.66), flat)
+	queue_redraw()
 
 
 func sheet_name() -> String:
@@ -70,7 +120,7 @@ func _zombie(to: Vector2, side: float) -> void:
 	if tell > 0 or act > 0 or to.length() > SEE:
 		return
 	for m in cave.monsters.get_children():
-		if m == self or not m is V3Foe or m.kind != kind or m.is_queued_for_deletion() or absf(m.position.y - position.y) > T:
+		if m == self or not m is V3Foe or m.kind != kind or m.down() or m.is_queued_for_deletion() or absf(m.position.y - position.y) > T:
 			continue
 		var gap: float = (m.position.x - position.x) * side      # how far it is ahead, towards the Hero
 		if gap < 0.0 or gap >= APART or gap > absf(to.x) or (gap == 0.0 and m.get_index() > get_index()):
@@ -120,6 +170,7 @@ func _show(anim: String) -> void:
 
 func hit(from: Vector2, damage := 1) -> bool:
 	reel = 0
+	wake()
 	var died := super(from, damage)
 	sprite.modulate = STRUCK if BODY.has(kind) else sprite.modulate      # the hit-stop holds this frame
 	return died

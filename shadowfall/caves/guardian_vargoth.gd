@@ -11,13 +11,14 @@ const HP := 36
 const TRUNK := Rect2(-2.0, 0.75, 4.0, 2.5)
 const RISE := 90
 const WATCH := [90, 40, 24]                      # frames on the floor before he rushes: the first time ever, phase 1, 2
+const DARK := 110                                # ...and this much longer in phase 1 while no cap burns: it is light he hates
 const FAR := 16.5                                # east of this he only watches (or sweeps)
-const RUSH_TELL := 54
+const RUSH_TELL := 66                            # (54 until the roots hung two squares lower: the climb out of his way is longer)
 const RUSH_SPEED := 11.0
 const RUSH_OVER := 3.0                           # he stops with his chest this far past you
 const RUSH_BOX := [-3.0, 1.5, 3.0]               # antlers, hind end, height
 const RUSH_STOPS := 5.0                          # the furthest west: his antlers reach the wall
-const SPENT := 84                                # (the design said 75: getting down off the roots takes twice as long as it reckoned)
+const SPENT := 104                               # getting down off the roots, and two blows
 const TURN := 24
 const WALK := [4.0, 5.0, 2.5]                    # home, by phase
 const SWEEP_NEAR := 5.5
@@ -26,7 +27,7 @@ const SWEEP_TELL := 40
 const SWEEP := 10
 const SWEEP_REST := 30
 const SWEEP_BOX := [1.0, 5.0, 1.6]
-const THORN_TELL := 48
+const THORN_TELL := 54
 const THORNS := 30
 const THORN_SPENT := 80                          # from the stamp
 const THORN_BOX := [2.0, 1.75]                   # either side, height
@@ -48,7 +49,13 @@ var goal := 0.0                                  # where this rush ends
 var speed := 0.0
 var gone := 0.0                                  # px he has walked: his steps go with the ground, not the clock
 var thorns := 0.0                                # the middle of the squares they come up in
+var _shows := false                              # the caps burn for you, this first time
+var _seen_open := false                          # light has opened him since he last turned away
+var _turns := 0
+var _was_lit := [false, false]
+var _stir := 0.0                                 # light touches him while he has strength: the roots on him shy from it
 var awake := false                               # you have crossed the line
+var _bar := 1.0                                  # the pale end of his health bar, running down after a blow
 var stone := -1                                  # frames the Stone has rolled
 var bellows := 0
 var _came_home := 999                            # frames since he reached his post
@@ -69,6 +76,9 @@ func start() -> void:
 	near = 0
 	bellows = 0
 	awake = false
+	_shows = not Game.flags.get("learned:guardian", false)
+	_seen_open = false
+	_turns = 0
 	_came_home = 999
 	rig.strands = 3
 	go("rest" if met() else "mound")
@@ -92,6 +102,7 @@ func _stone_gone() -> bool:
 # ---------------------------------------------------------------- what he does
 
 func act() -> void:
+	_the_caps()
 	match state:
 		"mound", "rest":
 			_rest()
@@ -199,7 +210,7 @@ func act() -> void:
 
 func _music() -> void:
 	if done:
-		music("cave" if _stone_gone() else "")
+		music(CaveSound.tune_of(cave) if _stone_gone() else "")
 	elif phase == 3 and state in ["bellow_tell", "bellow", "kneel"]:
 		music("")
 	else:
@@ -225,7 +236,8 @@ func _rest() -> void:
 	if _sweeps():
 		return
 	watch = watch + 1 if on_the_floor() and hero_x() > line and hero_x() <= FAR else 0
-	if watch >= (WATCH[0] if first else WATCH[phase]):
+	var dark: int = DARK if phase == 1 and not first and not cave.caps.any(func(c): return c.burning()) else 0
+	if watch >= (WATCH[0] if first else WATCH[phase]) + dark:
 		watch = 0
 		first = false
 		go("rush_tell")
@@ -279,6 +291,7 @@ func _walk_home() -> void:
 func _check_strength() -> void:
 	if phase < 3 and hp <= lines[phase - 1] and state != "flinch":
 		phase += 1
+		Game.flags["learned:guardian"] = true
 		spent = false
 		go("flinch")
 
@@ -290,6 +303,40 @@ func _wake_the_bats() -> void:
 			b.wake()
 		else:
 			b.leave()
+
+
+## No words: the hall shows how he is beaten. Only when he has knelt a long time: the button, as a picture.
+func hint() -> String:
+	return Controls.key("tool") if state == "kneel" and t > 960 and cave.hero.raised < 1.0 else ""
+
+
+## Until you have once brought him down a line, both caps burn as you come in: his first charge ends in their light and
+## you see what it does to him. Then they die, and breathe spores: lighting them is up to you, once for every charge. One
+## that wakes wakes him.
+func _the_caps() -> void:
+	var fresh := false
+	for i in cave.caps.size():
+		var c: V3Light.Cap = cave.caps[i]
+		c.bright = true
+		if _shows and not done:
+			c.left = V3Light.Cap.BURN + V3Light.Cap.FADE
+		elif not _was_lit[i] and c.left > 0:
+			fresh = true
+		_was_lit[i] = c.left > 0
+	if open >= 1.0:
+		_seen_open = true
+	if state == "turn" and t == 1:
+		_turns += 1
+	if state == "turn" and (_seen_open or _shows and _turns >= 2):        # what it took to open him is spent: dark again
+		_shows = false
+		_seen_open = false
+		sound("dash", 0.6)
+		CaveSound.play("gust", 2.0)
+		for c in cave.caps:
+			c.left = mini(c.left, V3Light.Cap.FADE)
+	if fresh and awake and state == "rest" and hero_x() > line and hero_x() <= FAR:
+		sound("door_locked", 0.8)
+		watch = 999
 
 
 func _hint() -> void:
@@ -389,11 +436,18 @@ func _look() -> void:
 		rig.topple = VargothPoses.TOPPLED
 	else:
 		rig.topple = 0.0
-	rig.tint = Color(1.35, 1.3, 1.25) if struck_t < 4 else Color.WHITE
+	reel()
 	var p := VargothPoses.of(self)
 	if state == "fallen" and t > 9000:
 		p[2] = 1
 	rig.show_pose(p[0], p[1], p[2])
+
+
+## Red, and knocked back off the blade.
+func reel() -> void:
+	rig.tint = Color.WHITE.lerp(Color(3.4, 0.45, 0.35), hurting())
+	rig.position.x = (signf(x - hero_x()) * 9.0 + 2.5 * sin(struck_t * 2.4)) * hurting()
+	rig.queue_redraw()
 
 
 ## Bone shows through the dark, bramble hardly.
@@ -407,7 +461,9 @@ func strength() -> float:
 ## On his trunk, in the figure's own picture: the Stone's glow between the ribs, the pale roots that bind him, the
 ## strands he drags.
 func draw_on(ci: Node2D) -> void:
-	var k := smoothstep(0.0, 1.0, open) if not done else 1.0
+	_stir = move_toward(_stir, 1.0 if not spent and not done and in_light() else 0.0, 0.05)
+	var grip := clenched()
+	var k := maxf(smoothstep(0.0, 1.0, open), _stir * (0.22 + 0.1 * sin(rig.clock * 0.5))) * (1.0 - grip) if not done else 1.0
 	if not _stone_out():
 		var mid := rig.shown("trunk", rig.point(rig.data["hollow"]))
 		var wide := lerpf(26.0, 10.0, strength())
@@ -428,7 +484,7 @@ func draw_on(ci: Node2D) -> void:
 				var q := from.lerp(to, u) + Vector2(2.6 * sin(u * 7.0 + i * 2.0), 0)
 				q += Vector2(6.0 * k * sin(j * 0.9 + i), (-7.0 if side == 0 else 7.0) * k * sin(j / 7.0 * PI))
 				pts.append(rig.shown("trunk", q))
-			cave.look.strip(ci, pts, 2.6, 1.3, V3Look.PALE.darkened(0.34 * (1.0 - k)), "pale", i * 23.0)
+			cave.look.strip(ci, pts, 2.6 + 2.0 * grip, 1.3 + grip, V3Look.PALE.darkened(0.34 * (1.0 - k) * (1.0 - grip)).lerp(Color.WHITE, 0.6 * grip), "pale", i * 23.0)
 	for i in rig.strands:
 		var top := rig.shown("trunk", rig.point([[610, 630], [745, 600], [830, 590]][i]))
 		var bend := Vector2(top.x - (5.0 + 3.0 * i) * f, -2.0)              # down to the floor, and dragged along it
@@ -458,7 +514,27 @@ func _eye() -> float:
 	return 1.0
 
 
+## A dead cap's spores stream to the flame you carry.
+func _spores(ci: CanvasItem) -> void:
+	if not awake or done or Game.flags.get("learned:guardian", false):
+		return
+	var to := cave.hero.position + cave.hero.lamp_at()
+	for c in cave.caps:
+		var from := cave.cell_rect(c.cell).get_center()
+		if c.left > 0 or from.distance_to(to) > 9.0 * T:
+			continue
+		for i in 16:
+			var u := fposmod(rig.clock * 0.009 + i / 16.0, 1.0)
+			var p := from.lerp(to, u * u * (3.0 - 2.0 * u)) + Vector2(0, -34.0 * sin(u * PI)) + Vector2(sin(i * 2.4 + u * 6.0), cos(i * 1.7 + u * 7.0)) * 9.0 * (1.0 - u)
+			var a := sin(u * PI)
+			ci.draw_circle(p, 5.0, Color(V3Light.GLOW, 0.22 * a))
+			ci.draw_circle(p, 1.8, Color(V3Light.GLOW.lerp(EMBER, u), 0.95 * a))
+
+
 func draw_rim(ci: CanvasItem, dark: float) -> void:
+	for c in cave.caps:
+		V3Light.draw_blaze(ci, c, rig.clock)
+	_spores(ci)
 	var base := global_position
 	if not rig.at.is_empty():
 		if dark > 0.02:
@@ -484,11 +560,14 @@ func draw_rim(ci: CanvasItem, dark: float) -> void:
 		_draw_thorns(ci)
 	if stone >= 0:
 		_draw_stone(ci)
-	if state == "kneel" and t > 960 and cave.hero.raised < 1.0:
-		_draw_key(ci)
 	if HEALTH_BAR and awake and not done:
-		ci.draw_rect(Rect2(280, 40, 400, 8), Color(0, 0, 0, 0.6))
-		ci.draw_rect(Rect2(281, 41, 398.0 * strength(), 6), Color("a89c84"))
+		_bar = maxf(strength(), _bar - 0.004) if struck_t > HURT else maxf(strength(), _bar)
+		ci.draw_rect(Rect2(278, 38, 404, 12), Color(0, 0, 0, 0.75))
+		ci.draw_rect(Rect2(280, 40, 400.0 * _bar, 8), Color("d8c8a8"))      # what the last blows took
+		ci.draw_rect(Rect2(280, 40, 400.0 * strength(), 8), Color("8f2a20").lerp(Color("ff5a3c"), hurting()))
+		for l in lines:
+			if l > 0:
+				ci.draw_rect(Rect2(279 + 400.0 * l / full, 38, 2, 12), Color("120a08"))
 
 
 const STONE := [["8fa1ae", [[-11, 1], [-7, -9], [0, -13], [8, -9], [11, 1], [7, 9], [-3, 11]]], ["dfe8ec", [[-11, 1], [-7, -9], [0, -13], [-2, -2]]], ["c3d0d8", [[0, -13], [8, -9], [5, 0], [-2, -2]]],
@@ -540,17 +619,6 @@ func _draw_stone(ci: CanvasItem) -> void:
 		for q in face[1]:
 			pts.append(at + Vector2(q[0], q[1]).rotated(turned))
 		ci.draw_colored_polygon(pts, Color(face[0]))
-
-
-## The key that lifts the lantern, over his head: he has knelt a long time.
-func _draw_key(ci: CanvasItem) -> void:
-	var at: Vector2 = cave.hero.position + Vector2(0, -62)
-	var font := UiStyle.plain()
-	var word := UiSettings.key_name("tool")
-	var wide := maxf(22.0, font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 12.0)
-	ci.draw_rect(Rect2(at - Vector2(wide / 2.0, 12), Vector2(wide, 22)), Color("120a08"))
-	ci.draw_rect(Rect2(at - Vector2(wide / 2.0, 12), Vector2(wide, 22)), Color("d8c8a8"), false, 1.5)
-	ci.draw_string(font, at + Vector2(-wide / 2.0, 4), word, HORIZONTAL_ALIGNMENT_CENTER, wide, 14, Color("d8c8a8"))
 
 
 ## The line on his floor: shed antlers and small bones, half sunk in dust.
