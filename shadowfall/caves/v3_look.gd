@@ -13,6 +13,8 @@ const T := 32.0
 const KITS := {"earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
 	"workings": ["0e0e11", "23232a", "3f3d42", "5e5850", "85796a", "b3a48c"]}
 const BONE := Color("cfc3a4")
+const RUNG := 20.0                               # px from rung to rung of a climbing root: half of his climb's 8 pictures
+const RUNG_AT := 11.5                            # ...and where they lie, so that his hands are on them (HeroSide._animate)
 const PALE := Color("a89c84")                    # pale roots: bloodless, against the dark
 const EMBER := Color("e8a04a")
 const DAY := Color("9fb0b8")
@@ -899,19 +901,20 @@ func _tangle(ci: CanvasItem, cell: Vector2i, wide: int, n: int) -> void:
 		for j in 3:                                  # hairs
 			var at := pts[int(pts.size() * (0.25 + 0.25 * j))]
 			ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
-	var y := y0 + (46.0 if loose else 26.0)
-	var j := 0
-	while w > T and y < y0 + long * 0.84 - 24.0:                    # and here and there a loop a hand could hold, never below the shortest rope
+	var y := ceilf((y0 + (30.0 if loose else 10.0) - RUNG_AT) / RUNG) * RUNG + RUNG_AT
+	while y < (cell.y + n) * T - 20.0:             # its rungs: a root grown across, wherever a climbing hand comes down
 		var key := Vector2i(cell.x, int(y))
-		var a := Vector2(x0 - 3 + 10 * rnd(key), y)
-		var b := Vector2(x0 + w + 3 - 10 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 34.0)
 		var pts := PackedVector2Array()
+		var left := x0 - 1.0 - 5.0 * rnd(key)
+		var right := x0 + w + 1.0 + 5.0 * rnd(key, 1)
+		var tilt := (rnd(key, 2) - 0.5) * 4.0
 		for k in 9:
 			var t := k / 8.0
-			pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (6.0 + 8.0 * rnd(key, 3))))
-		strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
-		y += 34.0 + 22.0 * rnd(key, 5)
-		j += 1
+			pts.append(Vector2(lerpf(left, right, t), y + tilt * (t - 0.5) + sin(t * PI) * 2.5 + sin(t * 9.0 + rnd(key, 3) * TAU) * 0.8))
+		if rnd(key, 4) < 0.5:
+			pts.reverse()
+		strip(ci, pts, 8.0, 5.5, _wood(0.75 + 0.35 * rnd(key, 5)), "bark", rnd(key, 6) * 90.0)
+		y += RUNG
 
 
 ## The rock beside the top of a root patch: where its edge is, and whether its top is open (a ledge) or it goes on up

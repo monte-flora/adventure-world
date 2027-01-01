@@ -195,6 +195,35 @@ func test_pull_up_hangs_first_and_his_hands_stay_on_the_edge() -> void:
 	check(h.is_on_floor() or h.position.y < h.mantle_lip.y, "and stands on top")
 
 
+## Where his upper hand is in each climbing picture, over his feet (hero_big, row "climb").
+const GRIP := [-86.0, -81.0, -76.0, -71.0, -86.0, -81.0, -76.0, -71.0]
+
+
+## While he climbs a hand is on a rung, or on the edge he pulls himself over: never on air, never in the rock.
+func test_a_climber_has_his_hands_on_something() -> void:
+	for m: Array in [["open", "#..........#\n#..........#\n#..........#\n#....HH....#\n#....HH#...#\n"], ["roof", "############\n#####HH#...#\n#####HH#...#\n#####HH....#\n#....HH....#\n"]]:
+		var h := await _open(Feel.HEAD + "############\n" + m[1] + "#....HH....#\n".repeat(6) + "#S...HH....#\n############")
+		h.position.x = 6.0 * T
+		var seen := {}
+		var last := 0.0
+		for i in 150:
+			h.iy = -1.0 if i > 4 else 0.0
+			await physics_frames(1)
+			if h.state != HeroSide.CLIMB or i < 24:
+				continue
+			var feet: float = h.position.y + h.sprite.position.y
+			seen[str(h.sprite.animation)] = true
+			if h.sprite.animation == &"mantle":
+				check(absf(feet + ArtSheet.meta("hero_big")["lip"][h.sprite.frame][1] - 5.0 * T) < 1.0, "%s: his hands on the edge" % m[0])
+			else:
+				var hand: float = feet + GRIP[h.sprite.frame]
+				var off: float = absf(fposmod(hand - V3Look.RUNG_AT + V3Look.RUNG / 2.0, V3Look.RUNG) - V3Look.RUNG / 2.0)
+				check(off <= 3.5 or is_equal_approx(feet, last), "%s: a hand %.1f px off its rung" % [m[0], off])
+				check(feet - 92.0 >= (2.0 if m[0] == "roof" else 4.0) * T - 6.0, "%s: his hands at %.1f squares" % [m[0], (feet - 92.0) / T])
+			last = feet
+		check(seen.has("climb") and seen.has("mantle") == (m[0] == "open"), "%s: %s" % [m[0], seen.keys()])
+
+
 func test_climbing_goes_hand_over_hand_and_stops_with_him() -> void:
 	var h := await _open(Feel.HEAD + "############\n" + "#...HHH....#\n".repeat(9) + "#..SHHH....#\n############")
 	h.position.x = 5.5 * T
