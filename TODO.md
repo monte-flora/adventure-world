@@ -81,7 +81,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave.
   - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
   - [x] 2026-12-31 The stag Vargoth (asked 2026-12-31): a blow flashes red and knocks him back, a health bar, wood and bone sounds instead of a metal clang.
-  - [x] 2026-12-31 The stag's fight is found out, not told (asked 2026-12-31): no tips. Both mushrooms blaze as you come in, so his first charge shows what light does to him; then they die and their spores stream to your lantern; lighting one makes him charge; a blow in the dark throws you back; the climbing roots hang a square lower.
+  - [x] 2026-12-31 The stag's fight is found out, not told (asked 2026-12-31): no tips. Both mushrooms blaze as you come in, so his first charge shows what light does to him; then they die and their spores stream to your lantern; lighting one makes him charge, and its light is used up each time it has opened him; a blow in the dark throws you back; the climbing roots hang a square lower.
   - [x] 2026-12-31 Cave sound (asked 2026-12-31): steps, sword, hits, hurt, jump, swimming, drips, bats, wind; music quieter; own sad tune for each new Emberhold cave.
   - [ ] Each new cave of the other lands gets its own tune when it is built (its land's tune plays until then).
   - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).

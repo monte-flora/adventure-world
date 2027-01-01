@@ -82,7 +82,7 @@ func step() -> void:
 
 
 func wanted() -> String:
-	if cave.guardian and cave.guardian.hint() != "":
+	if cave.guardian:                                # no tips in his hall: it shows what to do
 		return cave.guardian.hint()
 	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
 		return "stuck"                              # not one that has fallen: that did its work

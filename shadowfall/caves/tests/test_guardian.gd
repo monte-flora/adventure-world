@@ -247,6 +247,13 @@ func test_the_hall_shows_how() -> void:
 	cave.caps[1].left = 600
 	await physics_frames(3)
 	check_eq(g.state, "rush_tell", "a light, and he comes for it")
+	_spent(g, 11.0)
+	await physics_frames(Vargoth.SPENT + 80)
+	check(cave.caps.all(func(c): return c.left == 0), "and every time it has opened him, it is used up")
+	Game.flags.erase("learned:lantern")
+	cave.hero.position.x = 3.0 * 32.0
+	await physics_frames(40)
+	check(not cave.hints.label.visible, "no tip by the door either")
 
 
 func test_a_barred_blow_throws_you_back() -> void:

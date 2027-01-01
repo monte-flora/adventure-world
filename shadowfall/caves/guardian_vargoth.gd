@@ -50,7 +50,8 @@ var speed := 0.0
 var gone := 0.0                                  # px he has walked: his steps go with the ground, not the clock
 var thorns := 0.0                                # the middle of the squares they come up in
 var _shows := false                              # the caps burn for you, this first time
-var _seen_open := false
+var _seen_open := false                          # light has opened him since he last turned away
+var _turns := 0
 var _was_lit := [false, false]
 var _stir := 0.0                                 # light touches him while he has strength: the roots on him shy from it
 var awake := false                               # you have crossed the line
@@ -77,6 +78,7 @@ func start() -> void:
 	awake = false
 	_shows = not Game.flags.get("learned:guardian", false)
 	_seen_open = false
+	_turns = 0
 	_came_home = 999
 	rig.strands = 3
 	go("rest" if met() else "mound")
@@ -309,7 +311,8 @@ func hint() -> String:
 
 
 ## Until you have once brought him down a line, both caps burn as you come in: his first charge ends in their light and
-## you see what it does to him. Then they die, and breathe spores: lighting them is up to you. One that wakes wakes him.
+## you see what it does to him. Then they die, and breathe spores: lighting them is up to you, once for every charge. One
+## that wakes wakes him.
 func _the_caps() -> void:
 	var fresh := false
 	for i in cave.caps.size():
@@ -320,14 +323,17 @@ func _the_caps() -> void:
 		elif not _was_lit[i] and c.left > 0:
 			fresh = true
 		_was_lit[i] = c.left > 0
-	if _shows and open >= 1.0:
+	if open >= 1.0:
 		_seen_open = true
-	if _shows and _seen_open and state == "turn":
+	if state == "turn" and t == 1:
+		_turns += 1
+	if state == "turn" and (_seen_open or _shows and _turns >= 2):        # what it took to open him is spent: dark again
 		_shows = false
+		_seen_open = false
 		sound("dash", 0.6)
 		CaveSound.play("gust", 2.0)
 		for c in cave.caps:
-			c.left = V3Light.Cap.FADE
+			c.left = mini(c.left, V3Light.Cap.FADE)
 	if fresh and awake and state == "rest" and hero_x() > line and hero_x() <= FAR:
 		sound("door_locked", 0.8)
 		watch = 999
