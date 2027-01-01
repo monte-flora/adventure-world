@@ -29,11 +29,11 @@ func test_no_beam() -> void:
 	_stops("no beam", await _run([[30, 36, 43, 43, "."]], WEIGH), 30, 57, 37, 43)
 
 
-## Each ends over the vault's roof: he has the whole west side, and no way to the lode.
+## Without any one of these the lode is out of reach. (Not the slab: made rock, the stone is rolled round it by the gap in that floor.) (The way out is shut, so that he looks everywhere.)
 func test_without_the_stones_road_there_is_no_lode() -> void:
-	for m in [["no hammer stone", [[63, 35, "."]]], ["the slab made rock", [[66, 51, "#"]]], ["the roof made rock", [[68, 69, 65, 65, "#"]]], ["the vault's floor made rock", [[68, 69, 69, 69, "#"]]]]:
-		var bot := await _run(m[1], FOOT)
-		check(not bot.beaten and _cave().letter(Vector2i(53, 81)) == "*" and bot.here().x < 76, "%s: no lode, and not in the Hoist (at %s)\n%s" % [m[0], bot.here(), "\n".join(bot.log.slice(-12))])
+	for m in [["no hammer stone", [[63, 35, "."]]], ["the roof made rock", [[68, 69, 65, 65, "#"]]], ["the vault's floor made rock", [[68, 69, 69, 69, "#"]]]]:
+		var bot := await _run(m[1] + [[36, 8, "#"]], FOOT)
+		check(not bot.beaten and _cave().letter(Vector2i(53, 81)) == "*", "%s: no lode (at %s)\n%s" % [m[0], bot.here(), "\n".join(bot.log.slice(-12))])
 
 
 func test_the_lower_vault_needs_its_beam_and_its_rubble() -> void:
