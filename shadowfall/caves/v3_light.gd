@@ -257,14 +257,18 @@ static func is_floor(cells: Array) -> bool:
 
 
 ## They reach over from both banks and knot in the middle; light makes each half draw back to its own bank and hang.
-static func draw_root_floor(look: V3Look, r: Dictionary) -> void:
+static func draw_root_floor(ci: CanvasItem, look: V3Look, r: Dictionary) -> void:
 	var a: Vector2i = r.cells[0]
 	var z := a
 	for c in r.cells:
 		a = Vector2i(mini(a.x, c.x), mini(a.y, c.y))
 		z = Vector2i(maxi(z.x, c.x), maxi(z.y, c.y))
-	var x0 := a.x * T - 12.0
-	var x1 := (z.x + 1) * T + 12.0
+	var tied := look.hung.any(func(s): return s.at == a)      # a pale stone: what is left of it curls up against the two roots that hold it
+	var into := lerpf(-12.0, 7.0, r.open) if tied else -12.0
+	var x0 := a.x * T + into
+	var x1 := (z.x + 1) * T - into
+	var loose := func(c: Vector2i) -> bool: return not tied and not look.cave.solid(look.cave.letter(c)) and look.cave.letter(c) != "r"
+	var bare := {1.0: loose.call(a + Vector2i.LEFT), -1.0: loose.call(Vector2i(z.x + 1, a.y))}      # an end in open air: nothing is left there
 	var y := a.y * T
 	var many := 9
 	for i in many:
@@ -287,8 +291,8 @@ static func draw_root_floor(look: V3Look, r: Dictionary) -> void:
 				p += Vector2(cos(way) * side, sin(way)) * long / n
 				if k < 0.05:
 					p.y = clampf(p.y, y + 3.0, y + 26.0)
-			look.strip(look.behind, pts, wide, wide * 0.55, col, "pale", V3Look.rnd(key, 5) * 60.0)
+			look.strip(ci, pts, wide, wide * 0.55, Color(col, 1.0 - k) if bare[side] else col, "pale", V3Look.rnd(key, 5) * 60.0)
 		if k < 0.5 and i % 2 == 0:                        # fine hairs hanging under it
 			for j in 6:
 				var q := Vector2(lerpf(x0, x1, (j + V3Look.rnd(key, j + 10)) / 6.0), y + 18.0)
-				look.behind.draw_line(q, q + Vector2(3.0 * sin(look.clock * 0.02 + j), 9.0 + 9.0 * V3Look.rnd(key, j)), Color(col, 0.6), 1.0)
+				ci.draw_line(q, q + Vector2(3.0 * sin(key.x + j), 9.0 + 9.0 * V3Look.rnd(key, j)), Color(col, 0.6), 1.0)

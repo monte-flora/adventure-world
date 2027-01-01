@@ -153,6 +153,24 @@ func test_every_hung_stone_pale_ones_too_is_held_at_both_ends() -> void:
 		check(not s.holds.has(Vector2i(-1, -1)), "the stone at %s (%d wide) is held at both ends: %s" % [s.at, s.n, s.holds])
 
 
+## A root from the wall beside it, a stump under it (a piece of scene.json that stands), or a root from each end like a hung stone.
+func test_every_sagging_shelf_is_held_in_every_cave() -> void:
+	for f in DirAccess.get_files_at(Paths.level("v3")):
+		if not f.ends_with(".txt") or "--" not in "".join(LevelFile.load_file(Paths.level("v3/" + f)).rows):
+			continue
+		Game.reset()
+		Scenes.goto("cave", {"file": "v3/" + f, "foes": false, "guardian": false})
+		await physics_frames(2)
+		var c: CaveV3 = Scenes.screen
+		var layers = c.get_node_or_null("CaveLayers")
+		for b in c.brackets:
+			if c.look.shelves.has(b):
+				var s: Dictionary = c.look.shelves[b]
+				check_eq(s.hairs.size(), 2, "%s: the shelf at %s hangs by both ends: %s" % [f, b.cells[0], s.holds])
+			else:
+				check(c.look._arm_from(b) != Vector3.ZERO or layers.stump_under(b.home, b.width), "%s: the shelf at %s has a root or a stump" % [f, b.cells[0]])
+
+
 # ---------------------------------------------------------------- no trap
 
 const STONE := Vector2i(105, 10)

@@ -44,17 +44,17 @@ static func _at(rows: PackedStringArray, c: Vector2i) -> String:
 
 
 ## The nearest rock or root up and to that side of a stone's end, with nothing in between.
-static func _hold(rows: PackedStringArray, end: Vector2i, side: int) -> Vector2i:
+static func _hold(rows: PackedStringArray, end: Vector2i, side: int, far := FAR) -> Vector2i:
 	var from := end + Vector2i.UP
 	var best := Vector2i(-1, -1)
 	var least := 99
-	for dy in range(1, FAR + 1):
-		for dx in range(1, FAR + 1):
+	for dy in range(1, far + 1):
+		for dx in range(1, far + 1):
 			var c := from + Vector2i(side * dx, -dy)
 			if dx + dy < least and dy >= dx * 0.6 and _at(rows, c) in "#H" and _clear(rows, from, c):
 				least = dx + dy
 				best = c
-	for dy in range(1, FAR + 1):                     # nothing to that side (a pale lid): straight up
+	for dy in range(1, far + 1):                     # nothing to that side (a pale lid): straight up
 		var c := from - Vector2i(0, dy)
 		if best.x < 0 and _at(rows, c) in "#H" and _clear(rows, from, c):
 			best = c
@@ -68,6 +68,16 @@ static func _clear(rows: PackedStringArray, a: Vector2i, b: Vector2i) -> bool:
 		if c != a and c != b and _at(rows, c) in "#rdY*-_":
 			return false
 	return true
+
+
+## A sagging shelf that no wall and no stump holds (V3Look): hung like a stone, by roots that give with it ("sags").
+static func shelf(rows: PackedStringArray, at: Vector2i, n: int) -> Dictionary:
+	var s := {"at": at, "n": n, "pale": false, "sags": true, "holds": [_hold(rows, at, -1), _hold(rows, at + Vector2i(n - 1, 0), 1)]}
+	for k in 2:
+		if s.holds[k].x < 0:                           # under a high roof
+			s.holds[k] = _hold(rows, at + Vector2i(k * (n - 1), 0), k * 2 - 1, 2 * FAR)
+	s.hairs = hairs(rows, s)
+	return s
 
 
 ## What holds one stone: [from, to, on a root], a root from each end. `from` is inside the stone, `to` a hand deep in what holds it.
@@ -124,7 +134,7 @@ static func draw_grip(ci: CanvasItem, all: Array, look: V3Look) -> void:
 			var key := Vector2i(h[1])
 			var side := signf(h[0].x - (s.at.x + s.n / 2.0) * T)
 			var top := Vector2(h[0].x + side * 4.0, s.at.y * T + 5.0)
-			for i in 4:
+			for i in (0 if s.has("sags") else 4):                # (a shelf's roots go into it from below its caps)
 				var far: float = s.n * T * [0.20, 0.36, 0.56, 0.74][i] * (0.85 + 0.25 * look.rnd(key, i + 20))
 				var low: float = [30.0, 27.0, 22.0, 15.0][i] + 3.0 * look.rnd(key, i + 24)
 				var pts := PackedVector2Array()

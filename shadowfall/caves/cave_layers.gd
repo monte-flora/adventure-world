@@ -32,6 +32,7 @@ const NONE := Vector2i(-1, -1)
 var _glow: Array = []                      # [node, alpha, flicker, phase, the lode it comes from]
 var _fade: Array = []                      # front sprites that fade when the Hero is behind them
 var _shy: Array = []                       # [node, home, run px, offset]
+var _feet: Array = []                     # [foot, height] of every piece that stands, in px
 var _tex := {}
 var _dir := ""
 var _material: Material
@@ -113,6 +114,11 @@ func _build(data: Dictionary) -> void:
 		_motes(m)
 	cave.add_child(self)
 	_process(0.0)
+
+
+## Does a standing piece (a stump, a stake) reach up to a shelf that lies at `at`, `wide` px long?
+func stump_under(at: Vector2, wide: float) -> bool:
+	return _feet.any(func(f): return f[0].x > at.x - 10.0 and f[0].x < at.x + wide + 10.0 and f[0].y > at.y and f[0].y - f[1] < at.y + 20.0)
 
 
 ## A far view of one part of the cave whose edges lie in open air: "soft" [left, top, right, bottom], in squares. It comes
@@ -197,6 +203,8 @@ func _piece(p: Dictionary) -> void:
 	s.position = _px(p["at"])
 	s.scale = Vector2.ONE * float(p.get("scale", 1.0))
 	s.flip_h = p.get("flip", false)
+	if not hang:
+		_feet.append([s.position, size.y * s.scale.y])
 	s.modulate.a = float(p.get("alpha", 1.0))
 	_group(p).add_child(s)
 	if _rock and _group(p) == back and not p.get("over", false):
