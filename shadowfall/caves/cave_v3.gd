@@ -49,6 +49,7 @@ var caps: Array = []                             # glow caps (g) and sleeping ba
 var roosts: Array = []
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
+var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
 var look: V3Look
 var hints: V3Hints
 var down_t := 0
@@ -362,6 +363,10 @@ func _spawn_monsters() -> void:
 			if ch in CaveTiles.MONSTER + "Z":
 				var m := V3Foe.new()
 				m.setup(ch, Vector2(c * TILE + TILE / 2.0, (r + 1) * TILE - V3Foe.box_of(ch).y / 2.0), self)
+				monsters.add_child(m)
+			elif ch == "f" and not buried.has(Vector2i(c, r)):
+				var m := V3Flyer.new()
+				m.setup(ch, Vector2(c + 0.5, r + 0.5) * TILE, self)
 				monsters.add_child(m)
 
 
@@ -964,7 +969,9 @@ func _touch() -> void:
 					return
 	for m in monsters.get_children():
 		if m is CaveMonster and m.rect().intersects(inner):
-			if m is V3Foe and m.down():               # asleep, or still getting up: it hurts nobody
+			if m is V3Flyer:
+				m.met(hero)
+			elif m is V3Foe and m.down():               # asleep, or still getting up: it hurts nobody
 				m.wake()
 			else:
 				hurt_hero(m.position, 1)

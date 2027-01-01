@@ -288,7 +288,8 @@ func stamp(ci: CanvasItem, n: String, at: Vector2, key: Vector2i, o := {}) -> bo
 
 
 ## A root or rope along points: a bark picture bent along it, or a shaded band. w0, w1: width at each end.
-func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: Color, pic := "bark", shift := 0.0) -> void:
+## lead: the part of it over which it swells from a thread to w0, where its start is in sight.
+func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: Color, pic := "bark", shift := 0.0, lead := 0.0) -> void:
 	if pts.size() < 2:
 		return
 	var tex: Texture2D = pics(pic)[0] if not pics(pic).is_empty() else null
@@ -302,6 +303,8 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
 		var n := Vector2(-d.y, d.x)
 		var w := lerpf(w0, w1, float(i) / (pts.size() - 1)) / 2.0
+		if lead > 0.0:
+			w *= lerpf(0.12, 1.0, smoothstep(0.0, lead, float(i) / (pts.size() - 1)))
 		if i > 0:
 			run += pts[i].distance_to(pts[i - 1])
 		for k in 4:                                   # across: dark edge, light, body, dark edge
@@ -829,24 +832,30 @@ func _rooted(ci: CanvasItem, pts: PackedVector2Array, sides: Array, middle: floa
 	return rest
 
 
-## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
+## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level,
+## and one root from end to end: two that met in the middle looked sawn through (2027-01-01).
 func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
 	var at := Vector2(cell) * T
 	var under: bool = cave.solid(cave.letter(cell + Vector2i.UP))   # rock right above: they come down out of it
-	for i in range(5, -1, -1):                       # from the middle outward, thinner and thinner; two on top, crossing
+	var from_right: bool = _hold_of(cell, -1).is_empty()      # thickest where the rock holds it
+	for i in range(5, -1, -1):                       # two on top, all the way across; the rest from the middle outward, thinner and thinner
 		var key := Vector2i(cell.x + i * 5, cell.y)
 		var out := 1.0 if i % 2 == 0 else -1.0
 		var thick: float = [26.0, 23.0, 19.0, 17.0, 12.0, 10.0][i]
 		var top: float = [0.0, 1.0, 17.0, 20.0, 36.0, 40.0][i] * deep / 64.0
 		var from := w * (0.5 - out * (0.14 + 0.1 * rnd(key, 1)))
 		var to := (w + 14.0 if out > 0.0 else -14.0) - out * (0.0 if i < 2 else 70.0 * rnd(key, 2))
+		var whole := i < 2 and not under
+		if whole:
+			from = w + 14.0 if from_right else -14.0
+			to = w - from
 		var pts := PackedVector2Array()
 		for k in 25:
 			var t := k / 24.0
 			var half := lerpf(thick, thick * 0.38, t) / 2.0
 			var wave := sin(t * 11.0 + rnd(key, 3) * TAU) * (2.0 if i < 2 else 6.0) + sin(t * 27.0 + i) * 1.2
 			pts.append(at + Vector2(lerpf(from, to, t), top + half + maxf(wave, -1.0 if i < 2 else -6.0) + 10.0 * smoothstep(0.93, 1.0, t) - (70.0 * (1.0 - smoothstep(0.0, 0.16, t)) if under else 0.0)))
-		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0)
+		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0, 0.0 if under else (0.14 if whole else 0.5))
 
 
 ## Rootlets that hang out of the lying roots, and stir.

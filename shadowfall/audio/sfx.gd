@@ -17,8 +17,9 @@ const CAVE := ["step_earth_1", "step_earth_2", "step_earth_3", "step_earth_4", "
 	"step_stone_4", "step_water_1", "step_water_2", "step_water_3", "step_water_4", "swing_a", "swing_b", "cut_1", "cut_2", "cut_3",
 	"kill", "clang", "wound", "leap", "touch_down", "heavy_landing", "grip", "rush", "rock_break", "slam", "drag", "splash_in",
 	"splash_out", "stroke_1", "stroke_2", "bubbles", "water_rush", "flame", "drip_1", "drip_2", "drip_3", "bats", "gust", "creak",
-	"bark_1", "bark_2", "bark_3", "gore_1", "gore_2", "gore_3"]
-const BEDS := ["bed_wind", "bed_cold", "bed_ember", "bed_under"]
+	"bark_1", "bark_2", "bark_3", "gore_1", "gore_2", "gore_3",
+	"sexton_whine", "sexton_thud", "sexton_crack", "sexton_tick", "prize_take"]
+const BEDS := ["bed_wind", "bed_cold", "bed_ember", "bed_under", "sexton_drone", "prize_note"]
 
 
 ## A sound's samples, never louder than 0.9.

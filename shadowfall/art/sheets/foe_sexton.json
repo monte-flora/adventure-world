@@ -1,0 +1,56 @@
+{
+ "image": "foe_sexton.png",
+ "kind": "sprite",
+ "cell": [
+  76,
+  72
+ ],
+ "origin": [
+  38,
+  38
+ ],
+ "anims": {
+  "move": {
+   "row": 0,
+   "col": 0,
+   "frames": 4,
+   "fps": 24,
+   "loop": true
+  },
+  "tell": {
+   "row": 1,
+   "col": 0,
+   "frames": 2,
+   "fps": 18,
+   "loop": true
+  },
+  "dart": {
+   "row": 2,
+   "col": 0,
+   "frames": 2,
+   "fps": 24,
+   "loop": true
+  },
+  "daze": {
+   "row": 3,
+   "col": 0,
+   "frames": 2,
+   "fps": 9,
+   "loop": true
+  },
+  "hurt": {
+   "row": 4,
+   "col": 0,
+   "frames": 1,
+   "fps": 10,
+   "loop": false
+  },
+  "poof": {
+   "row": 5,
+   "col": 0,
+   "frames": 4,
+   "fps": 7,
+   "loop": false
+  }
+ }
+}

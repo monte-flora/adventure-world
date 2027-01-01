@@ -169,6 +169,38 @@ def beasts() -> dict:
     return s
 
 
+def hum(length: float, f0: float, f1: float, top: float) -> np.ndarray:
+    """Wings: a low buzz from f0 to f1 Hz, nothing over `top` Hz, so it never turns shrill. It loops when f0 == f1."""
+    t = secs(length)
+    turn = 2 * np.pi * np.cumsum(f0 * (f1 / f0) ** (t / length)) / RATE
+    x = sum(np.sin(h * turn + h * h) / h ** 0.8 * np.exp(-(h * f0 / top) ** 2) for h in range(1, 14))
+    return x / np.abs(x).max()
+
+
+def sexton() -> dict:
+    """The burying beetle. Wings, a shell and a soft body: dry, low, nothing that rings."""
+    shell = put(0.3, (0, band(0.05, 500, 2300) * decay(0.05, 0.005)), (0.018, 0.7 * band(0.05, 350, 1500) * decay(0.05, 0.007)), (0.0, 0.8 * tone(0.12, 210, 90, 0.015)),
+                (0.05, 0.25 * grains(0.2, 7, 600, 2200, 0.12)))
+    return {"sexton_whine": (0.3, hum(0.7, 118, 262, 620) * np.linspace(0.25, 1, int(0.7 * RATE)) * (0.85 + 0.15 * band(0.7, 20, 60))),
+            "sexton_thud": (0.55, put(0.3, (0, tone(0.25, 130, 46, 0.04)), (0, 0.4 * band(0.08, 120, 700) * decay(0.08, 0.012)))),
+            "sexton_crack": (0.5, cave(shell, 0.1, 0.3)),
+            "sexton_tick": (0.2, put(0.85, *[(0.04 + 0.19 * i, (1 - 0.15 * i) * band(0.03, 400, 1700) * decay(0.03, 0.004)) for i in range(5)]))}
+
+
+def prize() -> dict:
+    """What the cave keeps, as it is taken: its note goes up a fifth, then home to the octave. Breath on glass, no bell."""
+    note = lambda f: (np.sin(2 * np.pi * f * secs(1.7)) + 0.18 * np.sin(4 * np.pi * f * secs(1.7))) * bump(1.7, 0.45, 0.28)
+    return {"prize_take": (0.34, cave(put(2.9, (0, note(247.5)), (0.35, 0.8 * note(371.25)), (0.75, 0.8 * note(495))), 0.3, 1.2))}
+
+
+def voices() -> dict:
+    """Heard from afar, and they loop: the sexton's wings (2 s) and the prize's one held note (8 s, 330 Hz; the game pitches it)."""
+    t = secs(8.0)
+    swell = lambda k, p: 0.72 + 0.28 * np.sin(2 * np.pi * (k * t / 8 + p))
+    note = np.sin(2 * np.pi * 330 * t) * swell(2, 0) + 0.5 * np.sin(2 * np.pi * 330.5 * t) * swell(1, 0.3) + 0.14 * np.sin(2 * np.pi * 660 * t) * swell(3, 0.6) + 0.05 * band(8.0, 250, 900)
+    return {"sexton_drone": (0.3, hum(2.0, 92, 92, 380) * (0.8 + 0.2 * np.sin(2 * np.pi * 7 * secs(2.0))) + 0.12 * band(2.0, 90, 500)), "prize_note": (0.22, note)}
+
+
 def loops() -> dict:
     """The bed under everything, 16 s round."""
     n = 16.0
@@ -202,7 +234,7 @@ def save(name: str, peak: float, x: np.ndarray, loop: bool, tmp: Path) -> int:
 def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         total = 0
-        for group, loop in [(sounds(), False), (loops(), True), (beasts(), False)]:
+        for group, loop in [(sounds(), False), (loops(), True), (beasts(), False), (sexton(), False), (prize(), False), (voices(), True)]:
             for name, (peak, x) in group.items():
                 if sys.argv[1:] and not name.startswith(tuple(sys.argv[1:])):
                     continue

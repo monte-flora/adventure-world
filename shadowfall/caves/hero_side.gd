@@ -48,6 +48,7 @@ const HURT_KNOCK_X := 7.0 * T
 const HURT_KNOCK_Y := 9.0 * T
 const HURT_LOCK := 12                            # frames with no control
 const IFRAMES := 60
+const SHOVE_FRAMES := 8
 # --- ladders ---
 const CLIMB_SPEED := 4.0 * T
 const WALL_CLIMB_SPEED := 3.0 * T                # hold UP on a climbing wall (%) to climb it
@@ -120,6 +121,8 @@ var attack_second := false                       # this swing is the rising one:
 var attack_rest := COMBO_REST                    # frames since the last swing ended
 var attack_hits: Array = []                      # what this swing has hit already
 var hurt_lock := 0
+var shove_t := 0                                 # frames left of a shove (v3_flyer.gd): no control, no wound
+var shove := 0.0
 var iframes := 0
 var rope: Node = null
 var rope_grab_cool := 0
@@ -372,6 +375,14 @@ func step(dt: float) -> void:
 		cave.dig()
 	if cave and tool_pressed and _has("flare"):
 		cave.flare()
+	if shove_t > 0:
+		shove_t -= 1
+		velocity = Vector2(shove, minf(velocity.y + GRAVITY * dt, MAX_FALL))
+		move_and_slide()
+		if shove_t == 0:
+			velocity.x = 0.0
+		buffer = maxi(0, buffer - 1)
+		return
 	match state:
 		ROPE:
 			_rope_step(steer)
@@ -786,6 +797,19 @@ func pogo() -> void:
 	air_jump_used = false
 	dash_used = false
 	state = NORMAL
+
+
+## Pushed aside: a rise ends at once, and for 8 frames he goes where he is sent. No heart, and he can be hurt as before.
+func shoved(way: Vector2, speed: float) -> void:
+	if state == ROPE and is_instance_valid(rope):
+		rope.release()
+		rope = null
+		rope_grab_cool = 30
+	state = NORMAL
+	collision_mask = 1 | LADDER_LAYER
+	shove_t = SHOVE_FRAMES
+	shove = way.x * speed
+	velocity.y = maxf(way.y, 0.0) * speed
 
 
 ## Hit by a monster or a hazard. Returns false while flickering (no damage).

@@ -10,6 +10,7 @@ const KINDS := {
 	"k": [2, Vector2(20, 30), Color("d8d0c0")],    # Skeleton: keeps 3-7 tiles off, bow glow 2 s, arrow
 	"c": [1, Vector2(20, 20), Color("e0753a")],    # Ember Skull: floats in, flares 1.5 s, blast 2.2 tiles
 	"x": [2, Vector2(24, 16), Color("4a3658")],    # Spider: rear-up 24 f, drops on a thread
+	"f": [1, Vector2(26, 20), Color("14110f")],    # the sexton, natural caves only (v3_flyer.gd)
 }
 const SEE := 9.0 * T                             # how far they notice you
 const ZOMBIE_WALK := 1.5 * T

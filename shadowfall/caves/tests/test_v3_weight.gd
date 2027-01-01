@@ -299,7 +299,7 @@ func test_every_letter_is_drawn() -> void:
 		"r": "cave.roots", "g": "cave.caps", "G": "cave.guardian", "b": "cave.roosts", "d": "cave.dams", "B": "cave.rubble", "N": "cave.niches", "w": "_level", "q": "cave.stubs", "#": "_plain_rock",
 		"z": "cave.monsters", "Z": "cave.monsters", "k": "cave.monsters", "c": "cave.monsters", "x": "cave.monsters"}
 	for ch in CaveTiles.V3:
-		if ch in ".SE,f":                              # f: air until the sexton is built (maze round 2, step 5: take it out here)
+		if ch in ".SE,f":                              # f: a flyer, drawn by its own sprite (test_v3_flyer.gd)
 			continue
 		check(by_node.get(ch, "runs(\"%s\")" % ch) in src, "%s is drawn" % ch)
 

@@ -15,12 +15,15 @@ const BED := 0.4                                  # how loud the air is, under e
 const BED_FADE := 0.6                             # s
 const DRIP := Vector2(1.8, 6.0)                   # s between drips...
 const FAR := Vector2(9.0, 22.0)                   # ...and between bats, gusts and creaks
+const DRONE_FAR := 11.0                           # tiles: a sexton's wings are heard from ten, before it is seen
+const DRONE := 0.5
 const FELL := 0.5                                 # tiles: a shorter drop than this is a step
 
 static var _last := {}                            # sound -> the take it had last, so none comes twice running
 
 var cave
 var bed: AudioStreamPlayer
+var drone: AudioStreamPlayer                      # the nearest sexton's wings; null in a cave without one
 var air := "bed_wind"                             # what the bed plays out of the water
 var step_on := "step_earth"
 var far: Array = ["bats", "gust", "creak"]
@@ -47,6 +50,34 @@ func _init(c) -> void:
 	bed = AudioStreamPlayer.new()
 	bed.bus = "SFX"
 	add_child(bed)
+	if not c.level.find("f").is_empty() and c is CaveV3:
+		drone = _voice("sexton_drone")
+
+
+func _voice(what: String) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.bus = "SFX"
+	p.stream = Audio.bed(what)
+	p.volume_linear = 0.0
+	p.autoplay = true
+	add_child(p)
+	return p
+
+
+## How loud a thing is where he stands: 1 beside him, 0 from `far` tiles on.
+static func near(c, at: Vector2, far_off: float) -> float:
+	return pow(clampf(1.0 - c.hero.position.distance_to(at) / (far_off * HeroSide.T), 0.0, 1.0), 1.5)
+
+
+func _wings() -> void:
+	var loud := 0.0
+	var pitch := 1.0
+	for m in cave.monsters.get_children():
+		if m is V3Flyer and not m.is_queued_for_deletion() and near(cave, m.position, DRONE_FAR) > loud:
+			loud = near(cave, m.position, DRONE_FAR)
+			pitch = 1.26 if m.mood in [V3Flyer.NOTICE, V3Flyer.TELL] else (0.8 if m.mood == V3Flyer.DAZE else 1.0)
+	drone.volume_linear = move_toward(drone.volume_linear, loud * DRONE, 0.03)
+	drone.pitch_scale = move_toward(drone.pitch_scale, pitch, 0.02)
 
 
 func _ready() -> void:
@@ -132,6 +163,8 @@ func _physics_process(dt: float) -> void:
 	if now.bats and not was.bats:
 		play("bats", 2.2, 1.1)
 	_cave_itself(dt, now.under)
+	if drone:
+		_wings()
 
 
 func _water(now: Dictionary, was: Dictionary) -> void:
