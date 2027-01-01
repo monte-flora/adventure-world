@@ -161,54 +161,6 @@
    "words": "The inside of a very old low stone vault deep underground, one heavy rounded stone arch behind another going away into the dark, a fallen wooden beam leaning, rubble on the ground. Almost black, brown and grey, no light source, no windows, no doors, very low contrast.",
    "seed": 82
   },
-  "stair_head": {
-   "words": "The broken upper end of a great old stone staircase seen exactly from the side: six thick heavy worn stone steps going down from the upper left to the lower right, the lower end snapped off jagged in mid air, loose stones and thin roots hanging from the break, rough masonry under the steps.",
-   "w": 300,
-   "seed": 83,
-   "ramp": [
-    "stone",
-    0.85
-   ],
-   "size": [
-    1024,
-    832
-   ],
-   "crop": [
-    0,
-    0,
-    1,
-    0.64
-   ],
-   "light": 0.6
-  },
-  "stair_foot": {
-   "words": "The lower end of a great old stone staircase seen exactly from the side: six thick heavy worn stone steps going up from the lower left to the upper right, solid rough masonry under them, the upper end broken off jagged, fallen blocks at its foot, moss in the cracks.",
-   "w": 262,
-   "seed": 84,
-   "ramp": [
-    "stone",
-    0.5
-   ],
-   "size": [
-    1024,
-    832
-   ],
-   "light": 0.85
-  },
-  "stair_under": {
-   "words": "The oldest foundation of a great stone stair seen from below in a cave: huge rough unhewn grey blocks stacked under a dark earth ceiling, each lower course set further back, roots pressing out between them, one block slipped, wider than tall.",
-   "w": 236,
-   "seed": 85,
-   "ramp": [
-    "stone",
-    0.5
-   ],
-   "size": [
-    1024,
-    768
-   ],
-   "light": 0.8
-  },
   "hook": {
    "words": "A rusted iron hook driven into the top of a crooked old post, an old iron lantern hanging from it, dead and dark, its glass broken out, black inside, no flame, no light, cobwebs, taller than wide.",
    "w": 30,
@@ -272,9 +224,9 @@
    "words": "A wall of very old packed dark earth deep underground, filled edge to edge, the same from top to bottom: clay streaks, round stones of many sizes pressed into it, thin dead roots hanging down, a few hollows. Almost black, low contrast, no light, no floor, no border, no frame, no wood."
   },
   "tun": {
-   "words": "One huge old wooden wine cask lying on its side on a low cradle of two rough timbers, seen exactly from the side so its round end faces left, grey split staves, four rusted iron hoops, two staves fallen in and black inside, dust and cobwebs. Wider than tall.",
+   "words": "One huge old wooden wine cask lying on its side, seen exactly from the side, flat, no perspective, its round end not visible: a long barrel outline, bulging in the middle, straight level horizontal staves, four rusted iron hoops as upright bands, two staves broken in and black inside, dust and cobwebs, resting on two low wooden blocks of the same height on one level ground line. Wider than tall, symmetrical.",
    "w": 118,
-   "seed": 71,
+   "seed": 317,
    "ramp": [
     "timber",
     0.5
