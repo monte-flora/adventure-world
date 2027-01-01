@@ -186,10 +186,10 @@ func test_the_falls_land_in_a_pool_and_the_chest_is_in_the_open() -> void:
 	for x in range(73, 77):
 		for y in [64, 65]:
 			check(ow.ground.role_at(Vector2i(x, y)) in RealmGround.WATER, "the falls' pool at %d, %d" % [x, y])
-	var chest: Sprite2D = ow.world.get_meta("chests")[Vector2i(81, 37)]
-	var art := _art(chest)
+	var chest: Sprite2D = ow.world.get_meta("chests").get(Vector2i(81, 37))          # (none without the painted art: then its square)
+	var art := _art(chest) if chest else Rect2(81 * T, 37 * T, T, T)
 	for s in _pieces(ow, "ridge"):
-		if s.position.y > chest.position.y and _art(s).intersects(art):
+		if s.position.y > (chest.position.y if chest else art.end.y) and _art(s).intersects(art):
 			var bits := SeeThrough._bits(s.texture)
 			for y in range(int(art.position.y), int(art.end.y) - 4, 3):
 				for x in range(int(art.position.x), int(art.end.x), 3):
