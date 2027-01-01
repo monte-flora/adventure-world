@@ -70,6 +70,11 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			s.set_meta("front", f)
 		for l in m.get("lights", []):
 			light(s, p.name, Vector2(l[0], l[1]) - anchor, float(l[2]))
+		var burn := texture(p.name + "_burn")           # a fire that moves: its frames side by side (tools/flame_frames.py)
+		if burn != null:
+			s.texture = burn
+			s.hframes = burn.get_width() / tex.get_width()
+			s.add_child(Burn.new())
 		if p.name == "well" and Game.flags.get(WELL_FILLS, false):
 			var water := WellWater.new()
 			water.position = Vector2(28, 32) - anchor
@@ -92,6 +97,18 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 static func _shut_mine(world: WorldMap, at: Vector2) -> bool:
 	var c := Vector2i((at / LevelFile.TILE).floor())
 	return world.land(c) in CaveV3.NEW_LANDS and world.cave_of.has(c) and not CaveV3.shut_by(world.cave_of[c]).is_empty()
+
+
+## Steps its parent's frames, round and round.
+class Burn extends Node:
+	const FPS := 11.0
+	var _t := 0.0
+
+	func _process(dt: float) -> void:
+		_t += dt
+		var s: Sprite2D = get_parent()
+		s.frame = int(_t * FPS) % s.hframes
+
 
 
 ## The living roots over a shut Mine, gone when it opens (the map is built anew after every cave). Painted, when its

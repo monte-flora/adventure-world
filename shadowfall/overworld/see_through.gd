@@ -40,14 +40,14 @@ static func hides(s: Sprite2D, hero: Vector2) -> bool:
 	if hero.y >= s.position.y or not s.visible:
 		return false                          # he stands in front
 	var at := hero - s.position - s.offset
-	var size := s.texture.get_size()
+	var size := s.texture.get_size() / Vector2(s.hframes, 1)      # of one frame: a fire burns in several
 	if at.x < -6 or at.x > size.x + 6 or at.y < 0 or at.y > size.y + 30:
 		return false
 	var under := 0
 	var bits := _bits(s.texture)
 	for b: Vector2 in BODY:
 		var q := Vector2i(at + b)
-		if Rect2i(Vector2i.ZERO, bits.get_size()).has_point(q) and bits.get_bitv(q):
+		if Rect2i(Vector2i.ZERO, Vector2i(size)).has_point(q) and bits.get_bitv(q):
 			under += 1
 	return under >= HIDDEN
 
