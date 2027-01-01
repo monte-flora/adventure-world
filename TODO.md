@@ -83,6 +83,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2027-01-01 Climbing: hands on the roots, not feet; roots get rungs (asked 2027-01-01). Built and tested.
   - [x] 2027-01-01 Stag fight, second round (asked 2027-01-01): roots one square higher; no blow while you hang on roots; he dies where the last blow lands (no walk home, no lantern); mushroom light 30 % dimmer; climbing sounds every other hand and softer. Built, in test.
   - [x] 2027-01-01 The Dawnstone's vision (asked 2027-01-01): plays in the hall as you take the Stone, and says the Stone is showing you what it saw; seven different kings in a ring of standing stones and an empty eighth throne (Hesperon is not there: they plot against him), a dark figure goes from ear to ear, and all of them say "There is not enough for eight. One must go." Built, in test.
+  - [x] 2027-01-01 The whisperer (asked 2027-01-01): black wispy smoke with something of a man in it, no face; it thins out to nothing by one king and slowly gathers by the next, and speaks only once it is there.
   - [~] Cave backgrounds: ethereal, blurred, simple, hinting at a far bigger place (asked 2027-01-01). The three stills are approved (2027-01-01).
     - [x] 2027-01-01 The Crumbling Vigil: one far picture for the whole cave, the stone watcher above and a misty gulf below. Built and tested; the user has not walked through it yet.
     - [ ] The Taproot and the Root Cellars the same way, once the user has walked through the Vigil.
