@@ -12,7 +12,7 @@ class_name RealmBorders
 ##            `stream`: open squares the water crosses ankle-deep, `planks` over it at column `planks_at`
 ##            "ridge": raised rock. A strip that runs east-west gets `faces` with `tall` crags over their joints; one that runs north-south
 ##            gets `tall` crags one behind the other (`among`: other pieces between them north of row `among_to`, `ruins` south of it),
-##            `springs`: columns where water falls down a face into its `stream`
+##            `springs`: squares of its `stream` that water falls into, down the face behind them
 ##            "shore": like a ridge that runs north-south, standing in the lake's water, `brush` along both its sides
 const CRAGS := ["hollowcrown_ridge_1", "hollowcrown_ridge_3", "hollowcrown_ridge_2", "hollowcrown_ridge_5", "hollowcrown_ridge_4"]
 const TABLE := [
@@ -35,7 +35,7 @@ const TABLE := [
 	{"lands": ["hollowcrown", "drowned_mere"], "kind": "ridge",
 		"at": [Rect2i(75, 41, 3, 1), Rect2i(78, 41, 18, 4), Rect2i(84, 37, 11, 4), Rect2i(102, 41, 12, 2), Rect2i(102, 23, 11, 4), Rect2i(111, 22, 4, 19), Rect2i(113, 20, 13, 2), Rect2i(133, 18, 16, 5)],
 		"faces": ["hollowcrown_bluff_3", "hollowcrown_bluff_2", "hollowcrown_bluff_1"], "tall": CRAGS, "low": ["hollowcrown_ridge_low"],
-		"springs": [105], "stream": [Rect2i(104, 43, 18, 1)]},
+		"springs": [Vector2i(105, 43)], "stream": [Rect2i(104, 43, 18, 1)]},
 	# the lake's west shore: willows in the water and what is left of a flood wall
 	{"lands": ["emberhold", "drowned_mere"], "kind": "shore", "at": [Rect2i(75, 42, 3, 20)], "stream": [Rect2i(77, 42, 3, 20)],
 		"tall": ["drowned_mere_floodwall_1", "drowned_mere_willow_1", "drowned_mere_floodwall_2", "drowned_mere_willow_3", "drowned_mere_floodwall_1", "drowned_mere_willow_2"],
@@ -269,9 +269,9 @@ static func _faces(world: WorldMap, b: Dictionary, out: Array[Dictionary], x: fl
 		_piece(out, name, Vector2(left + s.x / 2.0, line), Vector2(s.x / 2.0, line - at + _anchor(name).y), Vector2i(int((left + s.x / 2.0) / T), int((line - 1.0) / T) if b.kind == "ridge" else int(line / T)), b.kind)
 		out[-1]["turned"] = turned
 		before = name
-		for c: int in b.get("springs", []):
-			if (c + 0.5) * T > left + 30.0 and (c + 0.5) * T < left + s.x - 30.0:
-				out[-1]["springs"] = out[-1].get("springs", []) + [(c + 0.5) * T - left - s.x / 2.0]
+		for c: Vector2i in b.get("springs", []):
+			if c.y == int(line / T) + 1 and (c.x + 0.5) * T > left + 30.0 and (c.x + 0.5) * T < left + s.x - 30.0:
+				out[-1]["springs"] = out[-1].get("springs", []) + [(c.x + 0.5) * T - left - s.x / 2.0]
 		if x > from:
 			_stone(world, b, out, joints[laid % joints.size()], left + 12.0, line + 1.0, foot)
 			out[-1]["turned"] = laid % 2 == 0

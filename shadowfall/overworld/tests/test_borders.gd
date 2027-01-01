@@ -163,6 +163,14 @@ func test_a_bridge_at_each_crossing_and_the_river_reaches_the_lake_and_the_maps_
 			else:
 				check(ow.ground.role_at(c) in RealmGround.WATER, "the river runs through %s" % c)
 	check_eq(w.at(Vector2i(89, 62)), "W", "and so to the lake")
+	var springs := []
+	for d in RealmBorders.spots(w):
+		for x: float in d.get("springs", []):
+			springs.append(Vector2i(int((d.at.x + x) / T), int(d.at.y / T) + 1))
+	check_eq(springs, [Vector2i(105, 43)], "one spring, and it falls into its stream")
+	for x in range(105, 122):
+		check(ow.ground.role_at(Vector2i(x, 43)) in RealmGround.WATER, "the spring's stream runs through %d" % x)
+	check_eq(w.at(Vector2i(122, 43)), "W", "to the lake")
 	for s in bridges:
 		check(s.position.y < 62 * T - 22.0, "he walks on it, not under it")
 
