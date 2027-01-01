@@ -200,3 +200,44 @@ func test_a_save_with_maeras_stone_still_meets_him() -> void:
 	var cave := await _hall()
 	cave._take(LODE, "*")
 	check_eq(Game.stones, ["dawn"] as Array[String], "one Dawnstone")
+
+
+func test_a_blow_shows_on_him() -> void:
+	var cave := await _hall(14.2)
+	var g: Vargoth = cave.guardian
+	cave.caps[1].left = 600
+	await physics_frames(2)
+	_spent(g)
+	await physics_frames(33)
+	check_eq(g.rig.tint, Color.WHITE, "unhurt: his own colours")
+	check(g.hint().begins_with("Now!"), "open: you are told to strike")
+	cave.hero.facing = -1
+	cave.hero.attack_pressed = true
+	for i in 24:
+		await physics_frames(1)
+		if g.hp < g.full:
+			break
+	await physics_frames(3)
+	check(g.rig.tint.r > 1.5 and g.rig.tint.g < 0.9, "struck: he shows red")
+	check(g.rig.position.x < 0.0, "and is knocked away from you")
+	await physics_frames(Guardian.HURT + 12)
+	check_eq(g.rig.tint, Color.WHITE, "and it passes")
+	check_eq(g.rig.position.x, 0.0, "he stands where he is")
+
+
+func test_you_are_told_what_to_do() -> void:
+	var cave := await _hall(14.2)
+	var g: Vargoth = cave.guardian
+	g.awake = true
+	g.go("rest")
+	check(g.hint().contains("glow cap"), "first: a light")
+	cave.caps[1].left = 600
+	check(g.hint().contains("let him charge"), "then: bring him to it")
+	cave.caps[1].left = 0
+	_spent(g)
+	check(g.hint().contains("in the dark"), "why the blade does nothing")
+	Game.flags["learned:guardian"] = true
+	check_eq(g.hint(), "", "learned: not said again")
+	g.go("kneel")
+	g.t = Vargoth.KNEEL + 1
+	check(g.hint().contains("beaten"), "the end is always said")
