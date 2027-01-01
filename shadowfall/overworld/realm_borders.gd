@@ -16,7 +16,7 @@ class_name RealmBorders
 ##            `every`: rows of trees this far apart, `pool`: its water stays open here
 ##            "swamp": a forest that stands in deep water; "burnt": one over cooled lava
 ##            `shut`: {gate letter: pieces} for a road through a border that runs north-south: they lie behind each other as one heap
-##            `low_face`: where every face would hide a chest; `step`: px from one piece of a spine to the next; `steam`: squares it rises from
+##            `low_face`: where every face would hide a chest; `step`: px from one piece of a spine to the next, all on column `axis`; `steam`: squares it rises from
 ##            "shore": like a ridge that runs north-south, standing in the lake's water, `brush` along both its sides
 const CRAGS := ["hollowcrown_ridge_1", "hollowcrown_ridge_3", "hollowcrown_ridge_2", "hollowcrown_ridge_5", "hollowcrown_ridge_4"]
 const TABLE := [
@@ -47,7 +47,7 @@ const TABLE := [
 		"low": ["drowned_mere_floodwall_2"], "brush": ["drowned_mere_reeds", "drowned_mere_reeds_2", "drowned_mere_reeds_3"],
 		"shut": {"O": ["drowned_mere_breach_1", "drowned_mere_breach_2", "drowned_mere_breach_3"]}},
 	# the gorge between the highland and the snow: its meltwater comes down in steps, towards the lake
-	{"lands": ["hollowcrown", "wintermarch"], "kind": "ridge", "at": [Rect2i(149, 4, 5, 17)], "step": 74.0,
+	{"lands": ["hollowcrown", "wintermarch"], "kind": "ridge", "at": [Rect2i(149, 4, 5, 17)], "step": 56.0, "axis": 152.0,
 		"tall": ["wintermarch_gorge_1", "wintermarch_gorge_2", "wintermarch_gorge_3"], "low": ["wintermarch_crag_low"]},
 	# the ice cliffs over the lake; the gorge's water comes out at their foot
 	{"lands": ["hollowcrown", "drowned_mere", "wintermarch"], "kind": "ridge",
@@ -95,12 +95,17 @@ static func of(world: WorldMap, p: Vector2i) -> Dictionary:
 
 
 static func _row(world: WorldMap, p: Vector2i) -> Dictionary:
-	for b: Dictionary in TABLE:
-		if world.land(p) in b.lands:
+	if not world.has_meta("border_rows"):                  # once a world: square -> its row, the first that has it
+		var rows := {}
+		for b: Dictionary in TABLE:
 			for r: Rect2i in b.at + b.get("stream", []):
-				if r.has_point(p):
-					return b
-	return {}
+				for y in range(r.position.y, r.end.y):
+					for x in range(r.position.x, r.end.x):
+						var c := Vector2i(x, y)
+						if not rows.has(c) and world.land(c) in b.lands:
+							rows[c] = b
+		world.set_meta("border_rows", rows)
+	return world.get_meta("border_rows").get(p, {})
 
 
 ## The ground role of a border's square, or "" (the usual one).
@@ -439,7 +444,7 @@ static func _spine(world: WorldMap, b: Dictionary, r: Rect2i, out: Array[Diction
 			var last := foot > y * T - 34.0
 			foot = minf(foot, y * T - 5.0)
 			var runs := _runs(world, r, int((foot - 1.0) / T))
-			var mid := (runs[0].x + runs[0].y + 1) * T / 2.0
+			var mid: float = b.get("axis", (runs[0].x + runs[0].y + 1) / 2.0) * T
 			var n := RealmTiles.variant(Vector2i(int(mid), int(foot)), 97)
 			var at := Vector2(mid + (n % 15 - 7 if not b.has("step") else n % 5 - 2), foot)
 			var name: String = b.tall[k % b.tall.size()]
