@@ -16,6 +16,7 @@ const DRAW := 20                                 # ...the light goes into him...
 const RUN := 40                                  # ...and a ring of it runs out
 const SETTLE := 50                               # the room goes dark again
 const BRIGHT := 300                              # his lantern burns brighter so long
+const CARD := 1.3                                # s from the taking to the Stone's card
 const NOTES := [1.0, 9.0 / 8.0, 6.0 / 5.0, 4.0 / 3.0, 3.0 / 2.0, 8.0 / 5.0, 9.0 / 5.0]      # one scale: a note for each Stone
 const LODE_NOTE := 0.75
 

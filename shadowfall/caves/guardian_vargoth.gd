@@ -4,7 +4,7 @@ extends Guardian
 ## Vigil. You cannot cut him in the dark, and the lantern you hold up ties your hands: light a glow cap, stand by it, and
 ## let him rush you there. Spent and standing in light, the roots on him draw back and the sword bites.
 ## At rest he guards his post; stand in the hall and he rushes; come close and he sweeps; from half his strength he also
-## raises thorns under you. At the end he kneels, and it is the lantern that lets him go.
+## raises thorns under you. The last blow fells him where he stands.
 ## Numbers: the design's own, replayed by caves/tests/check_vargoth.py. Everything he does is a state with its frames.
 
 const HP := 36
@@ -34,11 +34,11 @@ const THORN_BOX := [2.0, 1.75]                   # either side, height
 const FLINCH := 24
 const BELLOW_TELL := 50
 const BELLOW := 40
-const KNEEL := 60
 const STAND := 40                                # the end: he stands to his full height...
 const FALL := 100                                # ...and falls as a tree falls
-const STONE_FROM := 21.0
-const STONE_TO := Vector2i(13, 12)
+const ROOM := 13.0                               # west of this he turns first: his length and the Stone's way need the floor
+const STONE_FROM := 2.0                          # squares in front of him...
+const STONE_TO := 9.5                            # ...and where it comes to rest, past his head
 const STONE_ROLLS := 170
 
 var rig := GuardianRig.new()
@@ -57,6 +57,7 @@ var _stir := 0.0                                 # light touches him while he ha
 var awake := false                               # you have crossed the line
 var _bar := 1.0                                  # the pale end of his health bar, running down after a blow
 var stone := -1                                  # frames the Stone has rolled
+var _no_room := false                            # he must turn round before he falls
 var bellows := 0
 var _came_home := 999                            # frames since he reached his post
 var day: LightPool                               # the hall seen whole, once
@@ -87,12 +88,14 @@ func start() -> void:
 func reset() -> void:
 	super()
 	if done:                                      # he fell here on an earlier day
-		place(home)
+		var lay: Array = Game.flags.get(flag("_lies", id), [home, -1.0])
+		place(lay[0])
+		f = lay[1]
 		go("fallen")
 		t = 9999
 		_after_the_fall()
-		if cave.letter(STONE_TO) != "*" and not _stone_gone():
-			cave.set_letter(STONE_TO, "*")
+		if not _stone_gone():
+			cave.set_letter(stone_to(), "*")
 
 
 func _stone_gone() -> bool:
@@ -176,29 +179,26 @@ func act() -> void:
 		"bellow_tell":
 			f = -1.0
 			if t >= BELLOW_TELL:
-				sound("boss_phase", 0.8 if phase == 2 else 0.5)
-				cave.juice.shake.add(2 if phase == 2 else 1, BELLOW)
+				sound("boss_phase", 0.8)
+				cave.juice.shake.add(2, BELLOW)
 				_wake_the_bats()
 				rig.strands = 4 - phase
 				go("bellow")
 		"bellow":
 			if t >= BELLOW:
-				go("rest" if phase == 2 else "kneel")
-				if phase == 3 and not BY_LANTERN:
-					release()
-		"kneel":
-			_hint()
-			if t > KNEEL and releasing():
-				release()
+				go("rest")
 		"stand":
+			if t == TURN / 2 and _no_room:
+				f = -f
+				_lies_here()
 			if t in [2, 12, 22]:                      # the last roots let go
 				sound("dash", 1.5)
 				rig.strands = 0
 			if t >= STAND:
 				go("fall")
 		"fall":
-			if t > 20 and hero_x() > 15.0 and hero_x() < home + 2.0:      # he steps back from under it
-				cave.hero.move_and_collide(Vector2(-3.6 * T / 60.0, 0))
+			if t > 20 and (hero_x() - x) * f > -2.0 and (hero_x() - x) * f < 8.0:      # he steps back from under it
+				cave.hero.move_and_collide(Vector2(3.6 * f * T / 60.0, 0))
 			if t >= FALL:
 				_lands()
 		"fallen":
@@ -211,8 +211,6 @@ func act() -> void:
 func _music() -> void:
 	if done:
 		music(CaveSound.tune_of(cave) if _stone_gone() else "")
-	elif phase == 3 and state in ["bellow_tell", "bellow", "kneel"]:
-		music("")
 	else:
 		music("boss" if awake and state != "rise" else "")
 
@@ -274,7 +272,7 @@ func _step_to(p: float) -> void:
 
 
 func _walk_home() -> void:
-	if phase < 3 and _sweeps():
+	if _sweeps():
 		return
 	var by: float = WALK[phase - 1] / 60.0
 	_step_to(move_toward(x, home, by))
@@ -287,27 +285,21 @@ func _walk_home() -> void:
 			go("rest")
 
 
-## His strength is at a line: he reels, and goes home to do what comes next.
+## His strength is at a line: he reels, and goes home to do what comes next. At the last one he dies where he is.
 func _check_strength() -> void:
 	if phase < 3 and hp <= lines[phase - 1] and state != "flinch":
 		phase += 1
 		Game.flags["learned:guardian"] = true
 		spent = false
-		go("flinch")
+		if phase == 3:
+			release()
+		else:
+			go("flinch")
 
 
-## The second time they go out through the roof for good.
 func _wake_the_bats() -> void:
 	for b in cave.roosts:
-		if phase == 2:
-			b.wake()
-		else:
-			b.leave()
-
-
-## No words: the hall shows how he is beaten. Only when he has knelt a long time: the button, as a picture.
-func hint() -> String:
-	return Controls.key("tool") if state == "kneel" and t > 960 and cave.hero.raised < 1.0 else ""
+		b.wake()
 
 
 ## Until you have once brought him down a line, both caps burn as you come in: his first charge ends in their light and
@@ -339,18 +331,25 @@ func _the_caps() -> void:
 		watch = 999
 
 
-func _hint() -> void:
-	if t > 480 and t % 14 == 0 and cave.hero.raised < 1.0:             # the flame leans to him
-		var way := signf(x - hero_x())
-		var p := Juice.burst(cave, cave.hero.position + cave.hero.lamp_at(), Color("e8a04a"), 3, 30.0, 0.9, 2.0, -10.0)
-		p.direction = Vector2(way, -0.2)
-		p.spread = 12.0
-
-
 # ---------------------------------------------------------------- the end
 
 func let_go() -> void:
+	_no_room = x < ROOM and f < 0.0 or x > home - ROOM + 3.0 and f > 0.0
+	_lies_here()
 	go("stand")
+
+
+func _lies_here() -> void:
+	Game.flags[flag("_lies", id)] = [x, f]
+	Game.save()
+
+
+## Where the Stone comes to rest: the first bare square past his head.
+func stone_to() -> Vector2i:
+	var to := Vector2i(int(x + STONE_TO * f), int(feet / T) - 1)
+	while cave.letter(to) not in ".*":
+		to.x -= int(f)
+	return to
 
 
 func _lands() -> void:
@@ -358,7 +357,7 @@ func _lands() -> void:
 	sound("boss_defeat", 0.7)
 	cave.juice.shake.add(6, 20)
 	for i in 9:
-		cave.juice.dust(Vector2((16.5 + i) * T, feet), 12)
+		cave.juice.dust(Vector2((x + (6.5 - i) * f) * T, feet), 12)
 	for b in cave.brackets:
 		if b.up():
 			b.tip()
@@ -395,9 +394,9 @@ func _fallen() -> void:
 		sound("land", {20: 1.6, 62: 1.3, 98: 1.0}[stone])
 	if stone >= STONE_ROLLS:
 		stone = -1
-		cave.set_letter(STONE_TO, "*")
-		if cave.cell_rect(STONE_TO).grow(1.0).intersects(cave.hero.rect()):
-			cave._take(STONE_TO, "*")
+		cave.set_letter(stone_to(), "*")
+		if cave.cell_rect(stone_to()).grow(1.0).intersects(cave.hero.rect()):
+			cave._take(stone_to(), "*")
 
 
 ## Where the Stone is on its way out of him: along the floor, slower and slower, with two small hops.
@@ -408,7 +407,7 @@ func stone_at() -> Vector2:
 		var u: float = (stone - h[0]) / float(h[1])
 		if u > 0.0 and u < 1.0:
 			hop = 4.0 * h[2] * u * (1.0 - u)
-	return Vector2(lerpf(STONE_FROM, STONE_TO.x + 0.5, 1.0 - pow(1.0 - k, 2.2)) * T, feet - 12.0 - hop)
+	return Vector2(lerpf(x + STONE_FROM * f, stone_to().x + 0.5, 1.0 - pow(1.0 - k, 2.2)) * T, feet - 12.0 - hop)
 
 
 # ---------------------------------------------------------------- how he looks
@@ -424,6 +423,8 @@ func _look() -> void:
 	rig.open = open if not done else 1.0
 	rig.squeeze = 1.0
 	if state == "turn" and signf(home - x) != 0.0 and absf(home - x) > 0.1:
+		rig.squeeze = maxf(0.3, absf(cos(PI * t / TURN)))
+	elif state == "stand" and _no_room and t < TURN:
 		rig.squeeze = maxf(0.3, absf(cos(PI * t / TURN)))
 	elif state in ["rest", "bellow_tell"] and _came_home < TURN:         # and round again, to face the door
 		rig.squeeze = maxf(0.3, absf(cos(PI * _came_home / TURN)))
@@ -492,12 +493,7 @@ func draw_on(ci: Node2D) -> void:
 		for j in 12:
 			var u := minf(1.0, j / 7.0)
 			pts.append(top.lerp(bend, u) + Vector2(2.5 * sin(u * 6.0 + i * 2.0 + rig.clock * 0.03) - f * maxf(0.0, j - 7.0) * (4.0 + i), -1.5 * sin(j * 1.3) * float(j > 7)))
-		cave.look.strip(ci, pts, 2.0, 0.7, V3Look.PALE.darkened(0.4).lerp(Color.WHITE, 0.6 * _begs()), "pale", i * 31.0)
-
-
-## At the kneel, after a while: his last roots show pale.
-func _begs() -> float:
-	return (0.5 + 0.5 * sin(t * 0.08)) if state == "kneel" and t > 480 else 0.0
+		cave.look.strip(ci, pts, 2.0, 0.7, V3Look.PALE.darkened(0.4), "pale", i * 31.0)
 
 
 func _stone_out() -> bool:
@@ -613,7 +609,7 @@ func _draw_stone(ci: CanvasItem) -> void:
 	var at := stone_at()
 	for i in 7:
 		ci.draw_circle(at, 54.0 - i * 7.0, Color(GLOW, 0.03))
-	var turned := (at.x - STONE_FROM * T) / 11.0
+	var turned := (at.x - (x + STONE_FROM * f) * T) / 11.0
 	for face in STONE:                                 # a rough lump of milky crystal
 		var pts := PackedVector2Array()
 		for q in face[1]:

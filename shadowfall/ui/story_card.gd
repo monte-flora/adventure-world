@@ -10,6 +10,7 @@ extends CanvasLayer
 ##   {"pic": "name"}                                   the picture from here on (black if it isn't there);
 ##                                                     "pan": true: a hold moves it from its top to its foot
 ##                                                     "reach": 0.3: its flame lights only so much of it
+##   "shade": [x, y, size] on a line of words          the whisperer glides there, in the picture's pixels ([]: it goes)
 ##   {"wait": 5}                                       seconds of nothing
 ##   {"choice": ["..."], "do": [["set_flag:x"], ..]}   UP/DOWN picks; effects as in people.json
 ##     with "then": [[lines], ..] the lines that follow each pick
@@ -115,6 +116,8 @@ func next() -> void:
 	logo.visible = l.has("logo")
 	if l.has("sfx"):
 		Audio.play_sfx(l["sfx"])
+	if l.has("shade"):
+		film.shade(l["shade"])
 	film.get_node("Hint").visible = words.text != "" and not l.has("hold") and not l.has("key") and not l.has("least")   # "SPACE next, ESC skip"
 	if l.has("choice"):
 		_show_choices()

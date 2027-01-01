@@ -216,15 +216,14 @@ func test_every_move_is_real() -> void:
 	check(got[1] < 2.0, "by the door the wall stops you (%.1f)" % got[1])
 
 
-func test_the_roost_goes_for_good_the_second_time() -> void:
+func test_the_roost_goes_for_good_when_he_falls() -> void:
 	var cave := await hall()
 	var g: Vargoth = cave.guardian
 	g.awake = true
-	g.phase = 3
+	g.phase = 2
 	g.hp = 0
-	g.bellows = 1
-	g.go("bellow_tell")
-	await physics_frames(Vargoth.BELLOW_TELL + 5)
+	await physics_frames(Vargoth.STAND + Vargoth.FALL + 5)
+	check_eq(g.state, "fallen", "felled")
 	check_eq(cave.roosts[0].state, V3Light.Roost.LEFT, "gone")
 
 

@@ -73,6 +73,7 @@ func test_taking_it_stops_draws_in_and_a_ring_shows_the_room() -> void:
 		Game.stones.clear()
 		await _open(DRY, s[0])
 		var p := c.look.prize
+		Story.on_map = false                             # no vision over it
 		c.hero.position = c._cell_spot(Vector2i(26, 7))
 		c._take(Vector2i(27, 7), "*")
 		check(c.juice.stopped(), "a stop")
@@ -86,6 +87,7 @@ func test_taking_it_stops_draws_in_and_a_ring_shows_the_room() -> void:
 		check(c.light.lantern.radius > CaveV3.LANTERN * 1.25, "his lantern burns brighter")
 		await physics_frames(300)
 		check(_colds().is_empty() and absf(c.light.lantern.radius - CaveV3.LANTERN) < 1.0, "then all is as before")
+		Story.on_map = true
 		check_eq(p.sockets, [Vector2i(27, 7)] as Array[Vector2i], "a hollow stays")
 
 

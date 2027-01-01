@@ -91,14 +91,13 @@ LAYERS = {
                 "stretched out straight in front of him, the palm open and empty, the fingers spread, reaching out over "
                 "the city. He holds nothing. The sun stays far away in the sky above his hand."),
     # not in the movie: a story card's picture (rules/data/story.json). No stand-in: without it the card is black
-    # (the model paints nine rulers; the one in use has the ninth painted out by hand)
-    "mem_eight": (43, [], ", with warm gold only in the small flame",
-                  "Exactly eight people in crowns, no more, sit on eight tall stone chairs in a wide ring round one small "
-                  "guttering flame on the floor of a vast black hall, seen from high above and behind: two at the far side, two on the left, "
-                  "two on the right, two near us with their backs to us. All are small in a huge dark space. Close behind the "
-                  "far queen's chair, at the edge of the light, stands one very tall thin figure, only a black "
-                  "shape with no face, taller than the chair. The hall is lost in black, and the drawing is dark "
-                  "right out to every edge and corner: no bare paper, no pale margin."),
+    # (the one in use is put together by ~/local-art-test/story_cards/eight/build.py: a crown each for two kings, and the
+    # eighth throne empty (Hesperon was not asked); with it come mem_eight_front, the kings on the left cut out, and mem_shade, who moves behind them)
+    "mem_eight": (3, [], ", with warm gold only in the flame, its light and the crowns; faint colour in the kings' clothes",
+                  "A secret meeting of exactly eight kings at night on a small rocky island in a vast black lake, in the open under an enormous storm "
+                  "sky. A ring of colossal ancient standing stones towers round them and fades into mist. In the exact middle a great low stone bowl "
+                  "holds one tall golden fire. The eight kings sit on rough stone thrones in mirror symmetry, four on the left and four on the right, "
+                  "nobody in the middle, every one a completely different man in face, age, clothes and crown. No woman, nobody standing."),
     # the other Stones' memories (rules/data/story.json), no stand-ins either
     # (the one in use: a crease across the cloth's fold taken out by hand)
     "mem_shroud": (204, [], ", with warm gold only in the hearth fire and its light on the faces",

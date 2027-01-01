@@ -1,5 +1,5 @@
 {
-  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx (at its `pitch`) and music play as it opens. memory_<stone> plays on the map after that Light Stone is taken, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black, but castle_windows is drawn by code. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
+  "about": "The story scenes (rules/story.gd plays them, ui/story_card.gd draws them and lists the kinds of line). Order here is the order in Memories. title: its name there. sfx (at its `pitch`) and music play as it opens. memory_<stone> is what that Light Stone shows you: it plays as you take it (in a cave) or when you are next on the map, after the relic card (main_quest.json). pic: a picture of ui/intro/ (Intro.picture); one that is not there is black, but castle_windows is drawn by code. A line is at most 110 characters. {hero}, {blade}, {prince} and {evening} are filled in. over: the map shows this dimly under it (0.7 is 70% black). quiet: the music is low all through. listed false: not in Memories. relic_lines: said after the relic card, by how many Stones you hold.",
   "relic_lines": {
     "1": "The lantern, with a Stone hung beside it, is a little heavier than it was.",
     "5": "The handle has left a mark across your palm that no longer fades overnight."
@@ -21,13 +21,19 @@
       {"pic": "hero_lantern"},
       {"hold": "interact", "seconds": 0.3, "words": "In the morning the lantern was where he had set it down. The Lanternbearer took it up.", "say": "Hold [INTERACT]", "done": "checkpoint"}
     ]},
-    "memory_dawn": {"title": "The Dawnstone", "sfx": "stone", "music": "cave", "lines": [
+    "memory_dawn": {"title": "The Dawnstone", "over": 0.8, "sfx": "stone", "music": "cave", "lines": [
+      {"say": "The Stone is warm in your hand. The hall goes dark around you."},
+      {"say": "It was there, long ago. Now it shows you what it saw."},
       {"pic": "mem_eight"},
-      {"say": "It is warm. It remembers."},
-      {"say": "Eight crowns round one guttering flame."},
-      {"say": "A queen says it carefully, like a sum someone else has worked: \"There is not enough for eight.\""},
-      {"say": "Behind her chair, where the firelight gives out, somebody is standing."},
-      {"say": "No one answers her. That is the answer."}
+      {"say": "Seven crowns gather around a flame in the dark. The eighth seat is empty."},
+      {"say": "Something moves behind them, where the firelight gives out. It bends to a king's ear.", "shade": [150, 336, 0.5]},
+      {"voice": "There is not enough.", "shade": [306, 336, 0.45]},
+      {"voice": "There is not enough.", "shade": [430, 336, 0.38]},
+      {"say": "One after another they nod, as if each had thought of it himself."},
+      {"say": "Then all of them, together: \"There is not enough for eight. One must go.\"", "shade": []},
+      {"say": "They look at the empty seat. Nobody has sent for the eighth."},
+      {"pic": ""},
+      {"say": "The flame is gone. You are in the hall again, and the Stone is still warm."}
     ]},
     "memory_leaf": {"title": "Thornheart", "sfx": "stone", "music": "cave", "lines": [
       {"pic": "mem_shroud"},
@@ -157,7 +163,7 @@
       {"voice": "Finish it. He has earned it ten thousand times over."},
       {"voice": "Or leave him, and seal the door behind you, and give seven lands their noon."},
       {"voice": "Either is just. Nobody would blame you."},
-      {"say": "You know the voice now. It shared a fire. It stood in the reeds. It worked a queen's sum for her."},
+      {"say": "You know the voice now. It shared a fire. It stood in the reeds. It bent to seven kings, one by one."},
       {"say": "And you have listened before.", "if": "flag:voice_heeded"},
       {"voice": "There is not enough to pay for this."},
       {"who": "{prince}", "say": "I have nothing to give you. I know that. Might I see the sun? Once?"},
