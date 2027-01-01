@@ -6,18 +6,19 @@ class_name V3Holds
 
 const T := 32.0
 const MOST := 8                                  # squares: a bigger piece is the cave's own rock
+const PALE := 3                                  # and so many of pale root: a knot he can stand on while it is dark
 const ROCKY := "#^rdY*tBs"                        # what makes a piece part of the rock beside it
 const FAR := 10                                  # squares a hold may be away
 const HAIR := Color("b3aa98")                    # (the bark picture darkens it)
 
 
-## Every hung stone: {"at": its first square, "n": how wide, "holds": [left square, right square]}. Vector2i(-1, -1): no hold there.
+## Every hung stone: {"at": its first square, "n": how wide, "pale": of pale root, "holds": [left square, right square]}. Vector2i(-1, -1): no hold there.
 static func find(rows: PackedStringArray) -> Array:
 	var out := []
 	var seen := {}
 	for y in rows.size():
 		for x in rows[y].length():
-			if rows[y][x] != "#" or seen.has(Vector2i(x, y)):
+			if rows[y][x] not in "#r" or seen.has(Vector2i(x, y)):
 				continue
 			var piece: Array[Vector2i] = [Vector2i(x, y)]
 			seen[piece[0]] = true
@@ -29,9 +30,12 @@ static func find(rows: PackedStringArray) -> Array:
 						seen[c] = true
 						piece.append(c)
 				i += 1
-			if piece.size() > MOST or piece.any(func(c): return c.y != y or c.x == 0 or c.x == rows[y].length() - 1 or rows[c.y][c.x] != "#"):
+			if piece.size() > MOST or piece.any(func(c): return c.y != y or c.x == 0 or c.x == rows[y].length() - 1 or rows[c.y][c.x] != rows[y][x]):
 				continue
-			out.append({"at": piece[0], "n": piece.size(), "holds": [_hold(rows, piece[0], -1), _hold(rows, piece[0] + Vector2i(piece.size() - 1, 0), 1)]})
+			var pale := rows[y][x] == "r"
+			if pale and piece.size() > PALE:
+				continue
+			out.append({"at": piece[0], "n": piece.size(), "pale": pale, "holds": [_hold(rows, piece[0], -1), _hold(rows, piece[0] + Vector2i(piece.size() - 1, 0), 1)]})
 	return out
 
 
@@ -50,6 +54,10 @@ static func _hold(rows: PackedStringArray, end: Vector2i, side: int) -> Vector2i
 			if dx + dy < least and dy >= dx * 0.6 and _at(rows, c) in "#H" and _clear(rows, from, c):
 				least = dx + dy
 				best = c
+	for dy in range(1, FAR + 1):                     # nothing to that side (a pale lid): straight up
+		var c := from - Vector2i(0, dy)
+		if best.x < 0 and _at(rows, c) in "#H" and _clear(rows, from, c):
+			best = c
 	return best
 
 

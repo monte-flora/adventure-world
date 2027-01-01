@@ -769,6 +769,8 @@ func _far(ways: Dictionary, spots: Array) -> int:
 ## Roots no quiet spot reaches, but a glow cap does: light the cap, lower the lantern, and go. Not when other closed
 ## roots are nearer (`first`): those are the way he is going.
 func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
+	var best := {}
+	var least := 9999
 	for r in cave.roots:
 		if not _shut(r) or V3Light.is_floor(r.cells):
 			continue
@@ -779,21 +781,27 @@ func _by_a_cap(near: Callable, ways: Dictionary, first: int) -> bool:
 			var spots := _quiet(_spots([c.cell]))
 			if not near.call(spots) or near.call(_quiet(_spots(r.cells))) or _far(ways, spots) > first:
 				continue
-			bot.log.append("light the cap %s" % str(c.cell))
-			if await _go(spots):
-				await bot._center_on(bot.here())
-				h.tool_held = true
-				for i in 60:
-					await bot._frames()
-					if bot._done() or c.left > 0:
-						break
-				h.tool_held = false
-				for i in 60:                             # it opens them alone
-					await bot._frames()
-					if bot._done() or (r.open >= 1.0 and h.raised == 0.0):
-						break
-			return true
-	return false
+			var far := _far(ways, spots) + (999 if been.has(r.cells[0]) else 0)      # the nearest one he has not been through
+			if far < least:
+				least = far
+				best = {"r": r, "c": c, "spots": spots}
+	if best.is_empty():
+		return false
+	been[best.r.cells[0]] = true
+	bot.log.append("light the cap %s" % str(best.c.cell))
+	if await _go(best.spots):
+		await bot._center_on(bot.here())
+		h.tool_held = true
+		for i in 60:
+			await bot._frames()
+			if bot._done() or best.c.left > 0:
+				break
+		h.tool_held = false
+		for i in 60:                                 # it opens them alone
+			await bot._frames()
+			if bot._done() or (best.r.open >= 1.0 and h.raised == 0.0):
+				break
+	return true
 
 
 ## Hold the lantern up until they draw back, and keep it up until you are past them.

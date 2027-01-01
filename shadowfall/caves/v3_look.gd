@@ -83,6 +83,8 @@ func setup(c) -> void:
 		s[1].add_child(s[0])
 	for s in hung:                                    # each stone's hairs are an item of their own: what is off the screen costs nothing
 		for d: Array in [[still_behind, V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+			if s.pale and not d[2]:                     # pale root knots round its strands by itself, and lets go of them in the light
+				continue
 			var n := Node2D.new()
 			n.show_behind_parent = d[2]
 			n.use_parent_material = true
