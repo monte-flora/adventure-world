@@ -698,8 +698,9 @@ func _climb_step(steer: float) -> void:
 	velocity = Vector2(steer * feel.climb_side, iy * (feel.climb_up if iy < 0.0 else feel.climb_down))
 	if cave.has_method("climb_limit"):
 		velocity = cave.climb_limit(self, velocity)    # v3: stay on the roots, whatever their shape
+	var was_y := position.y
 	move_and_slide()
-	if feel.mantle > 0 and iy < 0.0 and is_on_ceiling():      # his shoulder is under the edge of a hole: round the corner
+	if feel.mantle > 0 and iy < 0.0 and (is_on_ceiling() or position.y == was_y):      # his shoulder is under the edge of a hole (or just touches it): round the corner
 		for d in [-1.0, 1.0]:
 			if not test_move(global_transform.translated(Vector2(d * size.x * 0.8, 0)), Vector2(0, -4)):
 				position.x += d * 1.5
