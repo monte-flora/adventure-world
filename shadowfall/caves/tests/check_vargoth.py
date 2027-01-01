@@ -15,15 +15,15 @@ REACT = 15                                        # a careful person: 250 ms
 
 # ---- the arena (section 3) ----
 WALL_W, LINE, POST = 2.0, 5.0, 23.0
-W_CAP, W_ROOTS, W_WAIT, ROOT_BOTTOM = 6.5, (7.0, 9.0), 8.0, 3.0
+W_CAP, W_ROOTS, W_WAIT, ROOT_BOTTOM = 6.5, (7.0, 9.0), 8.0, 1.0
 E_CAP, E_LOW, E_HIGH, E_WAIT = 11.5, (15.0, 17.0), (13.0, 15.0), 15.4
 ROOST = (11.5, 3.5)
 # ---- Vargoth (section 4) ----
-C_TELL, C_SPEED, C_ACCEL_F, C_OVER, STOP_MIN = 54, 11.0, 6, 3.0, 5.0
-C_FRONT, C_REAR, C_HIGH, C_SPENT, C_FAR = 3.0, 1.5, 3.0, 84, 16.5
+C_TELL, C_SPEED, C_ACCEL_F, C_OVER, STOP_MIN = 66, 11.0, 6, 3.0, 5.0
+C_FRONT, C_REAR, C_HIGH, C_SPENT, C_FAR = 3.0, 1.5, 3.0, 104, 16.5
 TRUNK = 2.0
 S_TELL, S_ACTIVE, S_REC, S_NEAR, S_FAR, S_HIGH, S_RANGE = 40, 10, 30, 1.0, 5.0, 1.6, 5.5
-B_TELL, B_ACTIVE, B_HALF, B_HIGH, B_SPENT = 48, 30, 2.0, 1.75, 50
+B_TELL, B_ACTIVE, B_HALF, B_HIGH, B_SPENT = 54, 30, 2.0, 1.75, 50
 FLOCK_W, FLOCK_H, FLOCK_V, FLOCK_LONG = 2.0, 1.375, 10.0, 8.0
 HP, DAMAGE = 36, (2, 3, 4, 5, 7)
 bad = []
@@ -196,7 +196,9 @@ print(f"lantern in its recovery: needs {RAISE + ROOT_OPEN} f, he gives {S_REC}: 
 print("\n== 3. the bramble (phase 2) ==  warning", B_TELL, "f, stands", B_ACTIVE, "f,", 2 * B_HALF, "sq wide,", B_HIGH, "high")
 d = B_HALF + BW / 2
 print(f"run out: {d:.2f} sq = {run_frames(d)} f; to react: {B_TELL - run_frames(d)} f; if a swing was just begun ({sum(SWING)} f): {B_TELL - run_frames(d) - sum(SWING)} f")
-print(f"roots (west): hands catch at frame {grab}, feet {gy:.2f} > {B_HIGH}: press by frame {B_TELL - grab} of the warning")
+clear = grab + max(0, math.ceil((B_HIGH + 0.1 - gy) / CLIMB_UP * 60))
+print(f"roots (west): hands catch at frame {grab}, feet over {B_HIGH} at frame {clear}: press by frame {B_TELL - clear} of the warning")
+if B_TELL - clear < REACT + 3: bad.append("bramble, up the roots")
 print(f"low bracket (east): on it {up1} f after the press, 2.0 > {B_HIGH}; it tips {SAG} f after you land: press at frame {max(0, B_TELL + B_ACTIVE - SAG - up1)}..{B_TELL - up1} of the warning")
 a, b, n = over_h(B_HIGH)
 print(f"a jump alone: feet over {B_HIGH} for {n} f, thorns stand {B_ACTIVE} f: {'enough' if n >= B_ACTIVE else 'not enough (by design: move, do not hop)'}")
