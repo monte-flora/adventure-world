@@ -62,7 +62,7 @@ def cave_rows(cave):
     """The cave's drawing: every line of its file that is not a `key: value` setting."""
     for path in glob.glob(os.path.join(LEVELS, "*", cave + ".txt")):
         rows = [l.rstrip("\n") for l in open(path, encoding="utf-8")]
-        rows = [r for r in rows if r and ":" not in r]
+        rows = [re.sub("(?<==)#(?==)", ".", r) for r in rows if r and ":" not in r]      # a tally beam's stone is no rock: the game draws it
         width = max(len(r) for r in rows)
         return [r.ljust(width, ".") for r in rows]
     sys.exit("no cave file named %s.txt under %s" % (cave, LEVELS))

@@ -74,6 +74,13 @@ static func near(c, at: Vector2, far_off: float) -> float:
 	return pow(clampf(1.0 - c.hero.position.distance_to(at) / (far_off * HeroSide.T), 0.0, 1.0), 1.5)
 
 
+## Moves a voice's loudness a step. Only when it changes: each time it is set Godot frees the old one two frames later,
+## and its sound thread can crash on that (seen twice in CI, where frames go by far faster than 60 a second).
+func _loud(p: AudioStreamPlayer, to: float, step: float) -> void:
+	if not is_equal_approx(p.volume_linear, to):
+		p.volume_linear = move_toward(p.volume_linear, to, step)
+
+
 func _wings() -> void:
 	var loud := 0.0
 	var pitch := 1.0
@@ -81,7 +88,7 @@ func _wings() -> void:
 		if m is V3Flyer and not m.is_queued_for_deletion() and near(cave, m.position, DRONE_FAR) > loud:
 			loud = near(cave, m.position, DRONE_FAR)
 			pitch = 1.26 if m.mood in [V3Flyer.NOTICE, V3Flyer.TELL] else (0.8 if m.mood == V3Flyer.DAZE else 1.0)
-	drone.volume_linear = move_toward(drone.volume_linear, loud * DRONE, 0.03)
+	_loud(drone, loud * DRONE, 0.03)
 	drone.pitch_scale = move_toward(drone.pitch_scale, pitch, 0.02)
 
 
@@ -171,7 +178,7 @@ func _physics_process(dt: float) -> void:
 	if drone:
 		_wings()
 	if chime:
-		chime.volume_linear = move_toward(chime.volume_linear, cave.look.prize.loud() * CHIME * (0.6 if now.under else 1.0), 0.01)
+		_loud(chime, cave.look.prize.loud() * CHIME * (0.6 if now.under else 1.0), 0.01)
 
 
 func _water(now: Dictionary, was: Dictionary) -> void:

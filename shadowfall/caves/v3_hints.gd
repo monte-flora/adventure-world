@@ -76,10 +76,10 @@ func step() -> void:
 		Game.flags["learned:lantern"] = true
 	if cave.guardian == null:
 		if _said > 0 and not learned(now):           # up: it stays long enough to read, then goes for good
-			if _said < SHOWN or (want == now and (now != "sleeper" or _said < READ)):
+			if (_said < SHOWN and now != "push") or (want == now and (now != "sleeper" or _said < READ)):
 				want = now
-			else:
-				Game.flags["learned:" + now] = true
+			else:                                       # (the stone's words go as soon as he leaves it, and come back if they were not read)
+				Game.flags["learned:" + now] = _said >= SHOWN
 				want = ""
 		if learned(want):
 			want = ""
@@ -95,7 +95,7 @@ func step() -> void:
 func wanted() -> String:
 	if cave.guardian:                                # no tips in his hall: it shows what to do
 		return cave.guardian.hint()
-	if not learned("stuck") and cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
+	if not learned("stuck") and cave.boulders.any(func(b): return b.stuck > STUCK and cave.beam_at(b.position, 2.0 * 32.0) == null and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
 		return "stuck"                              # not one that has fallen: that did its work
 	if cave.chests.values().has(true):
 		Game.flags["learned:chest"] = true

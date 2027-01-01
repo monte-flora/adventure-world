@@ -97,6 +97,92 @@ class Bracket extends Shelf:
 		get_child(0).set_deferred("disabled", ch == ".")
 
 
+## `===#===`: the tally beam, a plank across a round stone. It has two rests, never level: the heavier side goes down.
+## He weighs 1, a stone 4, times how far from the middle: alone he always tips it as he passes, a stone on the low end pins it.
+class Beam extends Shelf:
+	const TIPS := 24                               # frames from one rest to the other
+	const MIDDLE := 37.0                           # px its middle lies over the floor (the high end twice that)
+	const STONE := 4.0
+	const NEAREST := 2.0 * T                       # a stone stops this far from the middle
+	var cave
+	var cell := Vector2i.ZERO                      # its west square
+	var half := 0.0                                # px from the middle to an end, along the floor
+	var side := -1                                 # the end that is down, or going down
+	var tilt := -1.0                               # -1 west end down .. 1 east end down
+
+	## Returns its squares.
+	func setup(c, at: Vector2i) -> Array[Vector2i]:
+		cave = c
+		cell = at
+		var out: Array[Vector2i] = []
+		while cave.level.at(at.x + out.size(), at.y) == "=" or cave.level.at(at.x + out.size() - 1, at.y) == "=" and cave.level.at(at.x + out.size() + 1, at.y) == "=":
+			out.append(at + Vector2i(out.size(), 0))
+		half = out.size() * T / 2.0
+		position = Vector2(at.x * T + half, (at.y + 1) * T - MIDDLE)
+		shape_it(Vector2(half, MIDDLE).length() * 2.0)
+		get_child(0).position = Vector2(0, 4)
+		cave.set_letter(at + Vector2i(out.size() / 2, 0), ".")      # the stone it lies across: narrower than a square
+		var stone := StaticBody2D.new()
+		var s := CollisionShape2D.new()
+		var r := RectangleShape2D.new()
+		r.size = Vector2(20, MIDDLE - 7.0)
+		s.shape = r
+		stone.add_child(s)
+		stone.position = position + Vector2(0, MIDDLE - r.size.y / 2.0)
+		cave.props.add_child(stone)
+		_lie()
+		return out
+
+	func _lie() -> void:
+		rotation = atan(tilt * MIDDLE / half)
+
+	func spans(p: Vector2, more := 0.0) -> bool:
+		return absf(p.x - position.x) < half + more and absf(p.y - position.y) < 3.0 * T
+
+	## How high its top is at x.
+	func top(x: float) -> float:
+		return position.y + clampf(x - position.x, -half, half) * tilt * MIDDLE / half
+
+	func _under(h: HeroSide) -> float:             # he stands on his uphill heel
+		return minf(top(h.position.x - h.size.x / 2.0), top(h.position.x + h.size.x / 2.0))
+
+	func holds(h: HeroSide) -> bool:
+		return h.is_on_floor() and absf(h.position.x - position.x) < half + h.size.x / 2.0 \
+			and absf(h.position.y + h.size.y / 2.0 - _under(h)) < 7.0
+
+	## Does a stone that rolls from x by `by` meet its raised end, or the stone in its middle?
+	func stops(x: float, by: float) -> bool:
+		var off := x - position.x
+		if off * by >= 0.0:
+			return false
+		var then := absf(off + by)
+		return then < NEAREST or (signf(off) != side and then < half + Boulder.SIZE.x / 2.0)
+
+	func tick() -> void:
+		var on := holds(cave.hero)
+		var weight: float = (cave.hero.position.x - position.x) / T if on else 0.0
+		for b in cave.boulders:
+			if spans(b.position) and not b.falling():
+				weight += STONE * (b.position.x - position.x) / T
+		if absf(weight) > 0.2 and signf(weight) != side:
+			side = int(signf(weight))
+			cave.creak(position, 8)
+			CaveSound.play("creak")
+		if tilt == side:
+			return
+		var was := _under(cave.hero)
+		tilt = move_toward(tilt, side, 2.0 / TIPS)
+		_lie()
+		if on:
+			cave.hero.position.y += _under(cave.hero) - was      # it carries him
+
+	## As it was when you came in.
+	func mend() -> void:
+		side = -1
+		tilt = -1.0
+		_lie()
+
+
 ## `LL`: a fallen trunk. It lies on the bed, or floats with its top a little over the water.
 class Log extends Shelf:
 	const THICK := 20.0
@@ -291,6 +377,7 @@ class Boulder extends AnimatableBody2D:
 		if falling() or not _holds(under):
 			_fall(under)
 			return
+		_lie()
 		if _pulled():
 			return
 		var d := _pushed()
@@ -307,12 +394,22 @@ class Boulder extends AnimatableBody2D:
 			_roll(d * ROLL / 60.0)
 
 	func _holds(c: Vector2i) -> bool:
-		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-" or cave.boulder_at(c, self) != null
+		return cave.solid(cave.letter(c)) or cave.letter(c) in "_-=" or cave.boulder_at(c, self) != null
+
+	## On the beam it lies as high as the plank.
+	func _lie() -> void:
+		var beam = cave.beam_at(position)
+		if beam:
+			position.y = beam.top(position.x) - SIZE.y / 2.0
+
+	## On one floor with him (the beam slopes: a little more or less).
+	func _beside(h: HeroSide) -> bool:
+		return absf(h.rect().end.y - rect().end.y) < (16.0 if not cave.beams.is_empty() and cave.beam_at(position, T) else 5.0)
 
 	## How far it is from him, side by side on one floor (INF: not beside it).
 	func gap(h: HeroSide) -> float:
 		var r := h.rect()
-		if falling() or absf(r.end.y - rect().end.y) >= 5.0:
+		if falling() or not _beside(h):
 			return INF
 		return rect().position.x - r.end.x if position.x > h.position.x else r.position.x - rect().end.x
 
@@ -338,17 +435,19 @@ class Boulder extends AnimatableBody2D:
 		var d := 1 if h.ix > 0.0 else -1
 		var r := h.rect()
 		var space := rect().position.x - r.end.x if d > 0 else r.position.x - rect().end.x
-		return d if absf(space) < 2.5 and absf(r.end.y - rect().end.y) < 5.0 else 0
+		return d if absf(space) < 2.5 and _beside(h) else 0
 
 	func _roll(by: float) -> void:
 		var side := signf(by)
 		var c: Vector2i = cave.cell_of(position + Vector2(side * SIZE.x / 2.0 + by, 0))
-		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null:
+		var beam = cave.beam_at(position, 2.0 * T)
+		if cave.solid(cave.letter(c)) or cave.boulder_at(c, self) != null or (beam and beam.stops(position.x, by)):
 			stuck += 1
 			return
 		stuck = 0
 		position.x += by
 		turn += by / (SIZE.x / 2.0)
+		_lie()
 
 	func _fall(under: Vector2i) -> void:
 		if not falling():

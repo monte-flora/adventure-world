@@ -111,6 +111,11 @@ func setup(c) -> void:
 	else:
 		c.add_child(behind)
 		c.move_child(behind, c.map.get_index())
+		var bare := Node2D.new()                        # no painting: the plain ground is a node of its own, or it hides what shows behind `behind` (the hairs)
+		bare.material = behind.material
+		bare.draw.connect(func(): bare.draw_rect(Rect2(-800, -800, c.level.width * T + 1600, c.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35)))
+		c.add_child(bare)
+		c.move_child(bare, behind.get_index())
 	c.add_child(over)
 	c.move_child(over, c.overlay.get_index())
 	c.add_child(front)
@@ -409,8 +414,6 @@ func _knot(k: Dictionary) -> void:
 
 
 func _draw_behind() -> void:
-	if not painted:
-		behind.draw_rect(Rect2(-800, -800, cave.level.width * T + 1600, cave.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35))
 	for n in cave.niches:
 		if seen(_floor(n)):
 			_niche(n)
@@ -427,6 +430,9 @@ func _draw_behind() -> void:
 	for b in cave.brackets:
 		if seen(b.position):
 			_bracket(b)
+	for b in cave.beams:
+		if seen(b.position, 260.0):
+			_beam(b)
 	_weights()
 	_rootlets(behind, true)
 	for i in cave.roots.size():
@@ -493,6 +499,31 @@ func _shards(ci: CanvasItem, tint: Color) -> void:
 				var c: Color = [ramp[4], ramp[3], BONE.darkened(0.35)][i % 3]
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 11, y + 6), Vector2(x + lean, y - h), Vector2(x + 11, y + 6)]), Color(c, tint.a))
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 4 + lean * 0.6, y - h * 0.6), Vector2(x + lean, y - h), Vector2(x + 4 + lean * 0.6, y - h * 0.6)]), Color(BONE, tint.a))
+
+
+## The tally beam: one grey plank, worn hollow in the middle, lying on a round stone. What you see is how it lies.
+func _beam(b: V3Props.Beam) -> void:
+	var foot := b.position + Vector2(0, V3Props.Beam.MIDDLE)
+	if not pics("boulder").is_empty():               # a round stone, bigger than the ones he rolls and sunk in the floor
+		behind.draw_texture_rect(pics("boulder")[-1], Rect2(foot + Vector2(-27, -37), Vector2(54, 50)), false)
+	else:
+		var stone := PackedVector2Array()
+		for k in 15:                                     # a low boulder, flat under the plank, its foot in the floor
+			var a := PI * k / 14.0
+			stone.append(foot + Vector2(-cos(a) * 25.0, 2.0 - minf(31.0, 35.0 * sin(a)) + 1.5 * sin(k * 2.3)))
+		behind.draw_colored_polygon(stone, ramp[3])
+		behind.draw_polyline(stone.slice(2, 13), ramp[5], 2.0)
+		behind.draw_line(foot + Vector2(-9, -20), foot + Vector2(-3, -5), ramp[2], 1.5)
+	var long := b.width / 2.0
+	var oak := Color("6b5641")
+	behind.draw_set_transform(b.position, b.rotation)      # split oak: worn hollow in the middle, its ends broken
+	behind.draw_colored_polygon(PackedVector2Array([Vector2(-long, 0), Vector2(-22, 0), Vector2(0, 2), Vector2(22, 0), Vector2(long, 0), Vector2(long - 5, 5), Vector2(long - 2, 11), Vector2(0, 13), Vector2(-long + 6, 11), Vector2(-long + 2, 6)]), oak)
+	behind.draw_polyline(PackedVector2Array([Vector2(-long, 0.5), Vector2(-22, 0.5), Vector2(0, 2.5), Vector2(22, 0.5), Vector2(long, 0.5)]), oak.lightened(0.28), 2.0)
+	for k: Array in [[-long + 9, -18.0, 5.0], [-8.0, long - 30, 6.0], [-long + 34, 26.0, 9.0], [40.0, long - 8, 9.0]]:
+		behind.draw_line(Vector2(k[0], k[2]), Vector2(k[1], k[2] + 0.8), oak.darkened(0.42), 1.2)
+	for x in [-62.0, 55.0]:
+		behind.draw_arc(Vector2(x, 6.5), 2.6, 0.0, TAU, 10, oak.darkened(0.5), 1.2)
+	behind.draw_set_transform(Vector2.ZERO)
 
 
 func _bracket(b: V3Props.Bracket) -> void:

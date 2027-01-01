@@ -361,7 +361,7 @@ func _on_guard() -> void:
 func _meet(t: Vector2i) -> void:
 	var to_go := Vector2(_cx(t), (t.y + 0.5) * T)
 	for m in cave.monsters.get_children():
-		if not m is V3Flyer or m.is_queued_for_deletion() or not h.is_on_floor() or _l(here() + Vector2i.DOWN) == "-":
+		if not m is V3Flyer or m.is_queued_for_deletion() or not h.is_on_floor() or _l(here() + Vector2i.DOWN) in ["-", "_"]:
 			continue
 		if Geometry2D.get_closest_point_to_segment(m.home, h.position, to_go).distance_to(m.home) > 1.5 * T:
 			continue
@@ -424,12 +424,14 @@ func do_move(kind: String, t: Vector2i) -> void:
 				var dx := tx - h.position.x
 				h.ix = clampf(dx / 8.0, -1.0, 1.0)
 				await _frames()
-				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
+				if _done() or (absf(dx) < 5.0 and h.is_on_floor() and (v3 == null or kind == "walk" or here().y != from.y)):
 					break
 				if v3 and kind == "walk" and h.is_on_floor() and here().y > t.y:
 					return                                 # he has come down lower than that: plan again
 				if v3 and v3.back and kind == "walk" and i > 6 and absf(h.velocity.x) < 1.0 and h.is_on_floor():
 					h.jump_pressed = true                  # off a shelf that has sagged, over the edge of the next
+				if v3 and kind == "walk" and h.is_on_floor() and here().y > t.y + 1:
+					break                                  # off the edge: plan again from down there
 				if kind == "walk" and i > 30 and absf(h.velocity.x) < 1.0:
 					await _clear_ahead(signf(dx))
 					if _done():
@@ -634,7 +636,8 @@ func run(tc, max_moves := 400) -> bool:
 				continue
 			if lever.is_empty():
 				log.append("no route from %s" % str(here()))
-				stuck += 3                           # crumbled ledges come back: wait and look again
+				if not (v3 and cave.brackets.any(func(b): return not b.up())):      # a shelf that tipped is back in 3 seconds
+					stuck += 3                       # crumbled ledges come back: wait and look again
 				if stuck > 12:
 					return false
 				await _frames(60)

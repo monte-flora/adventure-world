@@ -8,7 +8,7 @@ const T := 32.0
 const MOST := 8                                  # squares: a bigger piece is the cave's own rock
 const PALE := 3                                  # and so many of pale root: a knot he can stand on while it is dark
 const ROCKY := "#^rdY*tBs"                        # what makes a piece part of the rock beside it
-const FAR := 10                                  # squares a hold may be away
+const FAR := 12                                  # squares a hold may be away
 const HAIR := Color("b3aa98")                    # (the bark picture darkens it)
 
 
@@ -63,8 +63,8 @@ static func _hold(rows: PackedStringArray, end: Vector2i, side: int, far := FAR)
 
 static func _clear(rows: PackedStringArray, a: Vector2i, b: Vector2i) -> bool:
 	var n := maxi(absi(b.x - a.x), absi(b.y - a.y)) * 4
-	for i in range(1, n):
-		var c := Vector2i((Vector2(a) + Vector2(0.5, 0.5)).lerp(Vector2(b) + Vector2(0.5, 0.5), float(i) / n).floor())
+	for i in n:                                     # between the squares' corners: a way that only touches one is clear
+		var c := Vector2i((Vector2(a) + Vector2(0.5, 0.5)).lerp(Vector2(b) + Vector2(0.5, 0.5), (i + 0.5) / n).floor())
 		if c != a and c != b and _at(rows, c) in "#rdY*-_":
 			return false
 	return true

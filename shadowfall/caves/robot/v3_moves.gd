@@ -8,6 +8,7 @@ extends RefCounted
 
 const T := 32.0
 const DIVE := 20.0                               # squares under water in one go: half a breath
+const CHAIN := 4                                 # falls of one stone he thinks ahead
 const TAKE := 14.0                               # and to the lode: there and back is still well under a whole breath
 
 var bot: CaveRobot
@@ -36,7 +37,7 @@ func air(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
 	if _if.has(c):
 		return _if[c] == "air"
-	return not cave.solid(ch) and ch not in "^!" and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
+	return not cave.solid(ch) and ch not in "^!" and not _under_beam(c) and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
 
 
 func support(c: Vector2i) -> bool:
@@ -44,6 +45,39 @@ func support(c: Vector2i) -> bool:
 	if _if.has(c):
 		return _if[c] == "O"
 	return cave.solid(ch) or ch in "-_" or cave.boulder_at(c) != null or cave.ladder_top(c) or _log_top(c)
+
+
+## The row he stands in on the tally beam in this column (-1: no beam there). With no stone on it each end goes down under him.
+func beam_row(c: Vector2i) -> int:
+	var b := cave.beam_at(cave.cell_rect(c).get_center())
+	if b == null or c.y > b.cell.y:
+		return -1
+	var off: float = bot._cx(c) - b.position.x
+	var side := pinned(b)
+	if side == 0:
+		side = signi(int(off))
+	var top: float = b.position.y + (off * side - h.size.x / 2.0) * V3Props.Beam.MIDDLE / b.half if side != 0 else b.position.y
+	return floori((top - 4.0) / T)
+
+
+## Which end a stone holds down (0: none lies on it), with the push that is being planned.
+func pinned(b: V3Props.Beam) -> int:
+	for x in range(b.cell.x, b.cell.x + int(b.half * 2.0 / T)):
+		for y in [b.cell.y, b.cell.y - 1]:
+			var c := Vector2i(x, y)
+			if _if[c] == "O" if _if.has(c) else cave.boulder_at(c) != null:
+				return signi(int(bot._cx(c) - b.position.x))
+	return 0
+
+
+func _under_beam(c: Vector2i) -> bool:
+	return not cave.beams.is_empty() and beam_row(c) >= 0 and c.y > beam_row(c)
+
+
+## The end of a loose beam that is up now: he hops on and it goes down with him.
+func _raised(c: Vector2i) -> bool:
+	var b := cave.beam_at(cave.cell_rect(c).get_center())
+	return b != null and c.y <= b.cell.y and pinned(b) == 0 and (bot._cx(c) - b.position.x) * b.side < 0.0
 
 
 ## A log's top holds you: the square under your feet when you stand on it.
@@ -61,7 +95,7 @@ func _root(c: Vector2i) -> bool:
 ## Can you land here? Remembered while one route is planned (the planner asks many times).
 func lands(c: Vector2i) -> bool:
 	if not _lands.has(c):
-		_lands[c] = c.x >= 0 and air(c) and support(c + Vector2i.DOWN) and not _stone_in_a_door(c)
+		_lands[c] = c.x >= 0 and air(c) and (support(c + Vector2i.DOWN) or (not cave.beams.is_empty() and beam_row(c) == c.y)) and not _stone_in_a_door(c)
 	return _lands[c]
 
 
@@ -81,10 +115,35 @@ func hanging() -> Vector2i:
 
 
 func moves(c: Vector2i) -> Array:
+	var out := _moves(c)
+	if cave.beams.is_empty():
+		return out
+	var on := beam_row(c) == c.y
+	for d in [-1, 1]:                               # up and down its slope
+		var n := Vector2i(c.x + d, beam_row(c + Vector2i(d, 0)))
+		if (on or n.y >= 0) and absi(n.y - c.y) == 1 and lands(n):
+			out.append(["walk", n])
+		elif on and beam_row(c + Vector2i(d, 0)) < 0 and lands(c + Vector2i(d, 1)):
+			out.append(["walk", c + Vector2i(d, 1)])
+	if beam_row(c) >= 0 and pinned(cave.beam_at(cave.cell_rect(c).get_center())) == 0:      # along a loose beam he walks: it goes down under him, a jump meets the roof
+		out = out.filter(func(m): return m[0] != "jump" or beam_row(m[1]) < 0)
+	if _raised(c):
+		return out
+	var got := []
+	for m in out:
+		var from_floor: bool = _raised(m[1]) and not on and m[1].y >= c.y - 1 and c.y >= m[1].y - 1
+		if not from_floor:
+			got.append(m)
+		elif absi(m[1].x - c.x) <= 2:
+			got.append(["tip", m[1]])
+	return got
+
+
+func _moves(c: Vector2i) -> Array:
 	if cave.water.has(c) and (floats(c) or not _root(c)):
 		return _wet_moves(c)
 	var out := []
-	var stands := support(c + Vector2i.DOWN)
+	var stands := support(c + Vector2i.DOWN) or (not cave.beams.is_empty() and beam_row(c) == c.y)
 	for d in [-1, 1]:
 		var n := c + Vector2i(d, 0)
 		if lands(n) and (stands or not _root(c)):
@@ -134,6 +193,8 @@ func moves(c: Vector2i) -> Array:
 				continue                                # a shelf or the top of roots on the way down holds him: he climbs down, or walks off
 			if t.y > c.y and _catches(c, t):
 				continue
+			if t.y > c.y and cave.solid(cave.letter(c + Vector2i(signi(dx), -1))):      # his head has to pass
+				continue
 			if not stands and dy < 0 and absi(dx) == 1 and _by_a_top(c, dx):
 				continue                                # so near their top the jump lands him on it again: further down first
 			if dy <= 0 and range(1, absi(dx)).any(func(k): return cave.solid(cave.letter(c + Vector2i(k * signi(dx), -2)))):    # the lintel of a low door: walk in
@@ -170,7 +231,7 @@ func _catches(c: Vector2i, t: Vector2i) -> bool:
 ## run, with 3 free rows over the whole way.
 func _leaps(c: Vector2i, d: int) -> Array:
 	var out := []
-	if lands(c + Vector2i(d, 0)):
+	if lands(c + Vector2i(d, 0)) or cave.letter(c + Vector2i.DOWN) == "_":      # nor off a rotten plank: no time for a run on it
 		return out
 	for dy in range(2 if cave.letter(c + Vector2i.DOWN) == "-" else -4, 3):      # off a shelf that sags: only 3 over and 2 up, at once
 		var far := 4 if dy == 2 else (5 if dy > -2 else 6)
@@ -396,10 +457,21 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
-	if kind not in ["leap", "mantle", "catch", "roots", "let_go", "in", "out", "float", "dive"]:
+	if kind not in ["leap", "mantle", "catch", "roots", "let_go", "in", "out", "float", "dive", "tip"]:
 		return false
 	var tx := bot._cx(t)
 	match kind:
+		"tip":                                         # onto the raised end, and down with it
+			await bot._center_on(bot.here())
+			h.ix = signf(tx - h.position.x)
+			h.jump_pressed = true
+			h.jump_held = true
+			var b := cave.beam_at(cave.cell_rect(t).get_center())
+			for i in 120:
+				await bot._frames()
+				if bot._done() or (i > 6 and h.is_on_floor() and (b == null or b.tilt == b.side) and absf(tx - h.position.x) < 5.0):
+					break
+				h.ix = clampf((tx - h.position.x) / 10.0, -1.0, 1.0) if absf(tx - h.position.x) > 3.0 else 0.0
 		"let_go":
 			h.iy = 1.0
 			for i in 150:
@@ -569,6 +641,14 @@ func open_way() -> bool:
 		if _shut(r) and not _a_floor(r):
 			first = _far(ways, _quiet(_spots(r.cells)))
 			break
+	for b in cave.rubble:                            # nor past cracked rock to a lamp far behind it
+		for c in b.cells:
+			for x in [-1, 1]:
+				if cave.letter(c) == "B" and ways.has(c + Vector2i(x, 0)):
+					first = mini(first, ways[c + Vector2i(x, 0)])
+	var push := plan_push(ways)
+	if not push.is_empty():                          # nor past a stone that opens the way
+		first = mini(first, ways[push.from])
 	var dark: Array = cave.niches.keys().filter(func(n): return not cave.niches[n] and ways.has(n))
 	dark.sort_custom(func(a, b): return ways[a] < ways[b])
 	for n in dark:
@@ -612,9 +692,10 @@ func open_way() -> bool:
 				h.attack_pressed = true
 				await bot._frames(20)
 			return true
-	var push := plan_push(ways)
 	if not push.is_empty():
 		bot.log.append("push %s to %s" % [str(cave.cell_of(push.b.position)), str(push.to)])
+		if push.has("tip"):
+			await _go([push.tip])
 		if await _go([push.from]):
 			await _push(push)
 		return true
@@ -860,7 +941,8 @@ func plan_push(ways: Dictionary) -> Dictionary:
 			var p := at
 			while true:
 				p += Vector2i(d, 0)
-				if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null:
+				var beam := cave.beam_at(cave.cell_rect(p).get_center())
+				if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null or (beam and absf(bot._cx(p) - beam.position.x) < V3Props.Beam.NEAREST):
 					break
 				_if = {at: "air"}
 				var rest := _rest(p)
@@ -871,10 +953,64 @@ func plan_push(ways: Dictionary) -> Dictionary:
 				if n > most:
 					most = n
 					best = {"b": b, "from": from, "dir": d, "to": p}
+					if beam and p.y == beam.cell.y and _raised(p):      # that end has to lie on the floor first
+						best["tip"] = Vector2i(p.x + d, beam_row(p + Vector2i(d, 0)))
 				if rest != p:
 					break
+	if best.is_empty():                             # no one push does it: one that lets the same stone fall again, and again
+		for b in cave.boulders:
+			for d in [-1, 1]:
+				var at := cave.cell_of(b.position)
+				if best.is_empty() and ways.has(at - Vector2i(d, 0)) and not b.falling():
+					var to := _falls(at, d, {}, ways, CHAIN)
+					if to.x >= 0:
+						best = {"b": b, "from": at - Vector2i(d, 0), "dir": d, "to": to}
+	_if = {}
 	_lands.clear()
 	return best
+
+
+## Where a stone at `at` goes over an edge, when that opens new ground, now or after `more` falls; else (-1, -1).
+func _falls(at: Vector2i, d: int, so_far: Dictionary, ways: Dictionary, more: int) -> Vector2i:
+	var p := at
+	while true:
+		p += Vector2i(d, 0)
+		if cave.solid(cave.letter(p)) or cave.boulder_at(p) != null or cave.beam_at(cave.cell_rect(p).get_center()):
+			return Vector2i(-1, -1)
+		_if = so_far.duplicate()
+		_if[at] = "air"
+		var rest := _rest(p)
+		if rest == p:
+			continue
+		_if[rest] = "O"
+		var then := _if
+		if _new_ground(p - Vector2i(d, 0), ways) > 5:
+			return p
+		if more > 0:
+			for side in [-1, 1]:
+				if ways.has(rest - Vector2i(side, 0)) and (_falls(rest, side, then, ways, more - 1).x >= 0 or _onto_a_beam(rest, side, then, ways)):
+					return p
+		return Vector2i(-1, -1)
+	return Vector2i(-1, -1)
+
+
+## Does the stone that lies at `at` then roll along its floor onto a beam, and open new ground there?
+func _onto_a_beam(at: Vector2i, d: int, so_far: Dictionary, ways: Dictionary) -> bool:
+	var p := at + Vector2i(d, 0)
+	while not cave.solid(cave.letter(p)) and cave.boulder_at(p) == null:
+		_if = so_far.duplicate()
+		_if[at] = "air"
+		var beam := cave.beam_at(cave.cell_rect(p).get_center())
+		if beam:
+			if absf(bot._cx(p) - beam.position.x) < V3Props.Beam.NEAREST:
+				return false
+			_if[p] = "O"
+			if _new_ground(p - Vector2i(d, 0), ways) > 5:
+				return true
+		elif _rest(p) != p:
+			return false
+		p += Vector2i(d, 0)
+	return false
 
 
 ## Where a stone at p comes to rest; the floors it breaks on the way are air (in _if).
