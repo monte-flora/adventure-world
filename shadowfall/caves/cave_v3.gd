@@ -313,7 +313,7 @@ func _spawn_monsters() -> void:
 	for r in level.height:
 		for c in level.width:
 			var ch := level.at(c, r)
-			if ch in CaveTiles.MONSTER:
+			if ch in CaveTiles.MONSTER + "Z":
 				var m := V3Foe.new()
 				m.setup(ch, Vector2(c * TILE + TILE / 2.0, (r + 1) * TILE - V3Foe.box_of(ch).y / 2.0), self)
 				monsters.add_child(m)
@@ -543,6 +543,9 @@ func loud(at: Vector2, tiles: float) -> void:
 	for b in roosts:
 		if b.at().distance_to(at) <= V3Light.Roost.HEARS * TILE:
 			b.wake()
+	for m in monsters.get_children():
+		if m is V3Foe and m.position.distance_to(at) <= V3Light.Roost.HEARS * TILE:
+			m.wake()
 
 
 func stone_landed(s: V3Props.Stone, cell: Vector2i) -> void:
@@ -915,7 +918,10 @@ func _touch() -> void:
 					return
 	for m in monsters.get_children():
 		if m is CaveMonster and m.rect().intersects(inner):
-			hurt_hero(m.position, 1)
+			if m is V3Foe and m.down():               # asleep, or still getting up: it hurts nobody
+				m.wake()
+			else:
+				hurt_hero(m.position, 1)
 
 
 ## Gold lost in the old cave this one replaces waits at the way in: the old spot is not on this map.

@@ -433,7 +433,9 @@ func _bracket(b: V3Props.Bracket) -> void:
 		behind.draw_line(Vector2(-33, 1), Vector2(33, 1), ramp[5], 2.0)
 		behind.draw_set_transform(Vector2.ZERO)
 	else:
-		stamp(behind, "bracket", at - Vector2(0, 11), b.cells[0], o)      # you stand among the caps
+		var n := maxi(1, b.cells.size() / 2)           # one growth for every two squares: no air under his feet
+		for i in n:
+			stamp(behind, "bracket", at + Vector2((i - (n - 1) / 2.0) * b.width / n, -11), b.cells[0] + Vector2i(i, 0), o)      # you stand among the caps
 
 
 ## A shelf fungus with no floor under it (or one far below) grows on a root that comes out of the nearest wall.
@@ -1189,7 +1191,7 @@ func _draw_rim() -> void:
 			if a > 0.02 and tex:
 				var box := rim_box(m.sprite, tex.get_size())
 				var at: Vector2 = m.position - m.get_position_delta() * (1.0 - Engine.get_physics_interpolation_fraction())      # where it is shown, between two steps
-				rim.draw_set_transform(at + m.sprite.position + Vector2(box.get_center().x, 0), 0.0, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
+				rim.draw_set_transform(at + m.sprite.position + Vector2(box.get_center().x, 0).rotated(m.sprite.rotation), m.sprite.rotation, Vector2(-1.0 if m.sprite.flip_h else 1.0, 1.0))
 				rim.draw_texture_rect(tex, Rect2(Vector2(-box.size.x / 2.0, box.position.y), box.size), false, Color(m.sprite.modulate, a * 0.7))
 				rim.draw_set_transform(Vector2.ZERO)
 	for r in runs("^"):
