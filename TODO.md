@@ -53,7 +53,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
-  - [~] The Root Cellars and The Crumbling Vigil last 5-7 minutes too (asked 2026-12-31). The Root Cellars does since 2026-12-31 (robot 127 s; no person has timed it); the Vigil is in testing.
+  - [x] 2026-12-31 The Root Cellars and The Crumbling Vigil are longer (asked 2026-12-31: 5-7 minutes). Robot 145 s and 136 s, average test player 184-190 s and 190-220 s; no person has timed them.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
@@ -79,6 +79,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
   - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
   - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave.
+  - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
+  - [x] 2026-12-31 The stag Vargoth (asked 2026-12-31): a blow flashes red and knocks him back, a health bar, a tip for each step of the fight, wood and bone sounds instead of a metal clang. No person has beaten him with the tips yet.
   - [x] 2026-12-31 Cave sound (asked 2026-12-31): steps, sword, hits, hurt, jump, swimming, drips, bats, wind; music quieter; own sad tune for each new Emberhold cave.
   - [ ] Each new cave of the other lands gets its own tune when it is built (its land's tune plays until then).
   - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
@@ -86,7 +88,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 The town fire burns: its flame moves (asked 2026-12-31).
   - [~] Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). Starts after the town fire.
   - [x] 2026-12-31 Emberhold: the town fire bigger, and solid (asked 2026-12-31).
-  - [~] Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
+  - [x] 2026-12-31 Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
   - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
