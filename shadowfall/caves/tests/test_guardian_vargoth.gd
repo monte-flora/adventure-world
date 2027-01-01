@@ -60,6 +60,7 @@ func test_the_lantern_alone_is_enough() -> void:
 
 
 func test_no_light_no_harm_to_him() -> void:
+	Game.flags["learned:guardian"] = true               # the caps are dark from the start
 	var bot := await _fight({"site": "west", "light": "none", "patience": 90 * 60}, 90 * 60)
 	check_eq(bot.g.hp, 36, "90 s of sword alone does nothing")
 
@@ -190,7 +191,7 @@ const ANSWERS := [
 	["the antlers from close by, walk out", "sweep", 21.0, "_west", 0, 9],
 	["the thorns, run out east", "thorns", 8.0, "_east", 0, 22],
 	["the thorns, run out west", "thorns", 14.0, "_west", 0, 22],
-	["the thorns, up the roots", "thorns", 8.0, "_roots", 0, 37],
+	["the thorns, up the roots", "thorns", 8.0, "_roots", 0, 30],
 	["the thorns, up on the low bracket", "thorns", 15.6, "_low", 0, 17],
 	["the bats, on the roots", "bats", 8.0, "_roots", 0, 40],
 ]

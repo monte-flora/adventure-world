@@ -11,6 +11,7 @@ const HP := 36
 const TRUNK := Rect2(-2.0, 0.75, 4.0, 2.5)
 const RISE := 90
 const WATCH := [90, 40, 24]                      # frames on the floor before he rushes: the first time ever, phase 1, 2
+const DARK := 110                                # ...and this much longer in phase 1 while no cap burns: it is light he hates
 const FAR := 16.5                                # east of this he only watches (or sweeps)
 const RUSH_TELL := 54
 const RUSH_SPEED := 11.0
@@ -48,6 +49,10 @@ var goal := 0.0                                  # where this rush ends
 var speed := 0.0
 var gone := 0.0                                  # px he has walked: his steps go with the ground, not the clock
 var thorns := 0.0                                # the middle of the squares they come up in
+var _shows := false                              # the caps burn for you, this first time
+var _seen_open := false
+var _was_lit := [false, false]
+var _stir := 0.0                                 # light touches him while he has strength: the roots on him shy from it
 var awake := false                               # you have crossed the line
 var _bar := 1.0                                  # the pale end of his health bar, running down after a blow
 var stone := -1                                  # frames the Stone has rolled
@@ -70,6 +75,8 @@ func start() -> void:
 	near = 0
 	bellows = 0
 	awake = false
+	_shows = not Game.flags.get("learned:guardian", false)
+	_seen_open = false
 	_came_home = 999
 	rig.strands = 3
 	go("rest" if met() else "mound")
@@ -93,6 +100,7 @@ func _stone_gone() -> bool:
 # ---------------------------------------------------------------- what he does
 
 func act() -> void:
+	_the_caps()
 	match state:
 		"mound", "rest":
 			_rest()
@@ -226,7 +234,8 @@ func _rest() -> void:
 	if _sweeps():
 		return
 	watch = watch + 1 if on_the_floor() and hero_x() > line and hero_x() <= FAR else 0
-	if watch >= (WATCH[0] if first else WATCH[phase]):
+	var dark: int = DARK if phase == 1 and not first and not cave.caps.any(func(c): return c.burning()) else 0
+	if watch >= (WATCH[0] if first else WATCH[phase]) + dark:
 		watch = 0
 		first = false
 		go("rush_tell")
@@ -294,26 +303,34 @@ func _wake_the_bats() -> void:
 			b.leave()
 
 
-## Until he has lost his first stretch of strength (and again for whoever keeps losing): what to do now.
+## No words: the hall shows how he is beaten. Only when he has knelt a long time: the button, as a picture.
 func hint() -> String:
-	if done or not awake:
-		return ""
-	if state == "kneel":
-		return "He is beaten. Stand close and hold %s" % Controls.key("tool") if t > KNEEL else ""
-	if Game.flags.get("learned:guardian", false) and losses() < MERCY_AFTER:
-		return ""
-	match state:
-		"rush_tell", "rush":
-			return "He charges! Climb out of his way"
-		"spent":
-			if open >= 1.0:
-				return "Now! %s to strike" % Controls.key("attack")
-			return "The light is opening him..." if in_light() else "No blade bites him in the dark. Bring him to a light"
-		"rest", "home", "turn":
-			if cave.caps.any(func(c): return c.burning()):
-				return "Stand by the light and let him charge"
-			return "Hold %s by a glow cap to light it" % Controls.key("tool")
-	return ""
+	return Controls.key("tool") if state == "kneel" and t > 960 and cave.hero.raised < 1.0 else ""
+
+
+## Until you have once brought him down a line, both caps burn as you come in: his first charge ends in their light and
+## you see what it does to him. Then they die, and breathe spores: lighting them is up to you. One that wakes wakes him.
+func _the_caps() -> void:
+	var fresh := false
+	for i in cave.caps.size():
+		var c: V3Light.Cap = cave.caps[i]
+		c.bright = true
+		if _shows and not done:
+			c.left = V3Light.Cap.BURN + V3Light.Cap.FADE
+		elif not _was_lit[i] and c.left > 0:
+			fresh = true
+		_was_lit[i] = c.left > 0
+	if _shows and open >= 1.0:
+		_seen_open = true
+	if _shows and _seen_open and state == "turn":
+		_shows = false
+		sound("dash", 0.6)
+		CaveSound.play("gust", 2.0)
+		for c in cave.caps:
+			c.left = V3Light.Cap.FADE
+	if fresh and awake and state == "rest" and hero_x() > line and hero_x() <= FAR:
+		sound("door_locked", 0.8)
+		watch = 999
 
 
 func _hint() -> void:
@@ -438,7 +455,9 @@ func strength() -> float:
 ## On his trunk, in the figure's own picture: the Stone's glow between the ribs, the pale roots that bind him, the
 ## strands he drags.
 func draw_on(ci: Node2D) -> void:
-	var k := smoothstep(0.0, 1.0, open) if not done else 1.0
+	_stir = move_toward(_stir, 1.0 if not spent and not done and in_light() else 0.0, 0.05)
+	var grip := clenched()
+	var k := maxf(smoothstep(0.0, 1.0, open), _stir * (0.22 + 0.1 * sin(rig.clock * 0.5))) * (1.0 - grip) if not done else 1.0
 	if not _stone_out():
 		var mid := rig.shown("trunk", rig.point(rig.data["hollow"]))
 		var wide := lerpf(26.0, 10.0, strength())
@@ -459,7 +478,7 @@ func draw_on(ci: Node2D) -> void:
 				var q := from.lerp(to, u) + Vector2(2.6 * sin(u * 7.0 + i * 2.0), 0)
 				q += Vector2(6.0 * k * sin(j * 0.9 + i), (-7.0 if side == 0 else 7.0) * k * sin(j / 7.0 * PI))
 				pts.append(rig.shown("trunk", q))
-			cave.look.strip(ci, pts, 2.6, 1.3, V3Look.PALE.darkened(0.34 * (1.0 - k)), "pale", i * 23.0)
+			cave.look.strip(ci, pts, 2.6 + 2.0 * grip, 1.3 + grip, V3Look.PALE.darkened(0.34 * (1.0 - k) * (1.0 - grip)).lerp(Color.WHITE, 0.6 * grip), "pale", i * 23.0)
 	for i in rig.strands:
 		var top := rig.shown("trunk", rig.point([[610, 630], [745, 600], [830, 590]][i]))
 		var bend := Vector2(top.x - (5.0 + 3.0 * i) * f, -2.0)              # down to the floor, and dragged along it
@@ -489,7 +508,27 @@ func _eye() -> float:
 	return 1.0
 
 
+## A dead cap's spores stream to the flame you carry.
+func _spores(ci: CanvasItem) -> void:
+	if not awake or done or Game.flags.get("learned:guardian", false):
+		return
+	var to := cave.hero.position + cave.hero.lamp_at()
+	for c in cave.caps:
+		var from := cave.cell_rect(c.cell).get_center()
+		if c.left > 0 or from.distance_to(to) > 9.0 * T:
+			continue
+		for i in 16:
+			var u := fposmod(rig.clock * 0.009 + i / 16.0, 1.0)
+			var p := from.lerp(to, u * u * (3.0 - 2.0 * u)) + Vector2(0, -34.0 * sin(u * PI)) + Vector2(sin(i * 2.4 + u * 6.0), cos(i * 1.7 + u * 7.0)) * 9.0 * (1.0 - u)
+			var a := sin(u * PI)
+			ci.draw_circle(p, 5.0, Color(V3Light.GLOW, 0.22 * a))
+			ci.draw_circle(p, 1.8, Color(V3Light.GLOW.lerp(EMBER, u), 0.95 * a))
+
+
 func draw_rim(ci: CanvasItem, dark: float) -> void:
+	for c in cave.caps:
+		V3Light.draw_blaze(ci, c, rig.clock)
+	_spores(ci)
 	var base := global_position
 	if not rig.at.is_empty():
 		if dark > 0.02:

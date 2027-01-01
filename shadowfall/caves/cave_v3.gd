@@ -440,7 +440,7 @@ func under(h: HeroSide) -> bool:
 
 ## Everything that throws light now: [point, reach in tiles].
 func lights() -> Array:
-	return lamps() + caps.filter(func(c): return c.burning()).map(func(c): return [cell_rect(c.cell).get_center(), V3Light.Cap.REACH])
+	return lamps() + caps.filter(func(c): return c.burning()).map(func(c): return [cell_rect(c.cell).get_center(), c.reach()])
 
 
 ## What the Hero lit himself: his lantern held up, and the niches. (A glow cap doesn't light another.)

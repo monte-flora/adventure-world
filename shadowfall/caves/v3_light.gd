@@ -16,6 +16,7 @@ class Cap extends RefCounted:
 	var cave
 	var cell := Vector2i.ZERO
 	var left := 0
+	var bright := false                            # in a guardian's hall: a far bigger light, and it reaches further
 	var kept := false                              # it burns for good (a guardian's hall, afterwards)
 	var pool: LightPool
 
@@ -26,18 +27,21 @@ class Cap extends RefCounted:
 	func burning() -> bool:
 		return left > FADE
 
+	func reach() -> float:
+		return 4.5 if bright else REACH
+
 	## 0 dark .. 1 full
 	func glow() -> float:
 		return clampf(float(left) / FADE, 0.0, 1.0)
 
 	func tick() -> void:
 		var was := left
-		left = BURN + FADE if kept or cave.lit_by(cell, cave.lamps()) else maxi(0, left - 1)
+		left = BURN + FADE if kept or cave.lit_by(cell, cave.lamps().map(func(l): return [l[0], l[1] + (1.5 if bright else 0.0)])) else maxi(0, left - 1)
 		if was == 0 and left > 0:
 			Juice.burst(cave, cave.cell_rect(cell).get_center(), GLOW, 9, 26.0, 0.9, 2.0, -20.0)
 			pool = cave.light.add_crystal(cave, cave.cell_rect(cell).get_center(), POOL)
 		if pool:
-			pool.radius = POOL * (0.25 + 0.75 * glow())
+			pool.radius = (420.0 if bright else POOL) * (0.25 + 0.75 * glow())
 			if left == 0:
 				pool.queue_free()
 				pool = null
@@ -152,13 +156,43 @@ class Roost extends RefCounted:
 
 # ---------------------------------------------------------------- drawing
 
+static var _soft: GradientTexture2D
+
+## A soft round light, white in the middle.
+static func _blaze() -> Texture2D:
+	if _soft == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.25, 0.6, 1.0])
+		g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.13), Color(1, 1, 1, 0)])
+		_soft = GradientTexture2D.new()
+		_soft.gradient = g
+		_soft.width = 256
+		_soft.height = 256
+		_soft.fill = GradientTexture2D.FILL_RADIAL
+		_soft.fill_from = Vector2(0.5, 0.5)
+		_soft.fill_to = Vector2(1.0, 0.5)
+	return _soft
+
+
+## A bright cap's light, drawn over the dark: it floods the hall.
+static func draw_blaze(ci: CanvasItem, c: Cap, clock: int) -> void:
+	var beat := c.glow() * (0.94 + 0.06 * sin(clock * 0.07 + c.cell.x))
+	if c.left < Cap.FADE and (c.left / 5) % 3 == 0:
+		beat *= 0.3                                 # it gutters as it dies
+	if beat <= 0.0:
+		return
+	var mid := Vector2(c.cell) * T + Vector2(T / 2.0, T - 16.0)
+	for r in [[380.0, 0.34], [190.0, 0.42], [60.0, 0.8]]:
+		ci.draw_texture_rect(_blaze(), Rect2(mid - Vector2(r[0], r[0]), Vector2(r[0], r[0]) * 2.0), false, Color(GLOW.lerp(Color.WHITE, 0.3), r[1] * beat))
+
+
 static func draw_cap(look: V3Look, ci: CanvasItem, c: Cap, alpha: float) -> void:
 	var foot := look._floor(c.cell)
 	var g := c.glow()
 	if g > 0.0:
 		for i in 20:
 			ci.draw_circle(foot + Vector2(0, -10), 62.0 - i * 3.0, Color(GLOW, 0.011 * g * alpha))
-	var tint := Color(0.55, 0.58, 0.56).lerp(Color(1.25, 1.35, 1.2), g)
+	var tint := Color(0.55, 0.58, 0.56).lerp(Color(3.0, 3.1, 2.7) if c.bright else Color(1.25, 1.35, 1.2), g)
 	if not look.stamp(ci, "cap", foot + Vector2(0, 5), c.cell, {"tint": Color(tint, alpha), "flip": false}):
 		for q in [[-10, 9, 6], [0, 16, 8], [9, 11, 6]]:
 			var top := foot + Vector2(q[0], -q[1])

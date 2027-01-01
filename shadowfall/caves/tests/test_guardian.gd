@@ -19,6 +19,7 @@ func _in(file: String) -> CaveV3:
 ## The hall, him waiting, and you at x.
 func _hall(x := 8.0) -> CaveV3:
 	Game.flags["guardian_met:vargoth"] = true
+	Game.flags["learned:guardian"] = true               # the caps are dark
 	var cave := await _in(HALL)
 	cave.hero.set_meta("test", true)
 	cave.hero.position.x = x * 32.0
@@ -210,7 +211,6 @@ func test_a_blow_shows_on_him() -> void:
 	_spent(g)
 	await physics_frames(33)
 	check_eq(g.rig.tint, Color.WHITE, "unhurt: his own colours")
-	check(g.hint().begins_with("Now!"), "open: you are told to strike")
 	cave.hero.facing = -1
 	cave.hero.attack_pressed = true
 	for i in 24:
@@ -225,19 +225,37 @@ func test_a_blow_shows_on_him() -> void:
 	check_eq(g.rig.position.x, 0.0, "he stands where he is")
 
 
-func test_you_are_told_what_to_do() -> void:
-	var cave := await _hall(14.2)
+func test_the_hall_shows_how() -> void:
+	Game.flags.erase("learned:guardian")
+	var cave := await _hall(12.0)
+	Game.flags.erase("learned:guardian")
+	var g: Vargoth = cave.guardian
+	g.reset()
+	await physics_frames(3)
+	check(cave.caps.all(func(c): return c.burning()), "the first time both caps burn")
+	check_eq(g.hint(), "", "no words")
+	_spent(g, 9.0)
+	await physics_frames(35)
+	check_eq(g.open, 1.0, "he stops in their light: open")
+	await physics_frames(Vargoth.SPENT + 70)
+	check(cave.caps.all(func(c): return c.left == 0), "then they die")
+	g.place(g.home)
+	g.go("rest")
+	g.watch = 0
+	await physics_frames(60)
+	check_eq(g.state, "rest", "in the dark he holds back")
+	cave.caps[1].left = 600
+	await physics_frames(3)
+	check_eq(g.state, "rush_tell", "a light, and he comes for it")
+
+
+func test_a_barred_blow_throws_you_back() -> void:
+	var cave := await _hall(19.8)
 	var g: Vargoth = cave.guardian
 	g.awake = true
 	g.go("rest")
-	check(g.hint().contains("glow cap"), "first: a light")
-	cave.caps[1].left = 600
-	check(g.hint().contains("let him charge"), "then: bring him to it")
-	cave.caps[1].left = 0
-	_spent(g)
-	check(g.hint().contains("in the dark"), "why the blade does nothing")
-	Game.flags["learned:guardian"] = true
-	check_eq(g.hint(), "", "learned: not said again")
-	g.go("kneel")
-	g.t = Vargoth.KNEEL + 1
-	check(g.hint().contains("beaten"), "the end is always said")
+	cave.hero.facing = 1
+	cave.hero.attack_pressed = true
+	await physics_frames(24)
+	check_eq(g.hp, 36, "no harm")
+	check(cave.hero.position.x / 32.0 < 19.3, "thrown back off him (%.2f)" % (cave.hero.position.x / 32.0))
