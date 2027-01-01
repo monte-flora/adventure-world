@@ -211,10 +211,11 @@ func _no_trap(taken: bool) -> void:
 	var v := CaveRobot.new(cave).v3
 	var back := {}
 	var places := []
+	var near := v._reachable()                       # before the lode: only where he can get to at all
 	for y in cave.level.height:
 		for x in cave.level.width:
 			var p := Vector2i(x, y)
-			if not cave.solid(cave.letter(p)) and (v.lands(p) or v._root(p) or v.floats(p)):
+			if not cave.solid(cave.letter(p)) and (v.lands(p) or v._root(p) or v.floats(p)) and (taken or near.has(p)):
 				places.append(p)
 				for m in v.moves(p):
 					back[m[1]] = back.get(m[1], []) + [p]
@@ -239,9 +240,7 @@ func test_no_way_down_from_the_low_hall() -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 	await physics_frames(3)
 	var bot := CaveRobot.new(Scenes.screen)
-	Scenes.screen.hero.position = Scenes.screen._cell_spot(Vector2i(17, 23))
-	Scenes.screen.hero.raised = 1.0
-	Scenes.screen.set_letter(Vector2i(21, 22), ".")      # the loose stone over the first step has come down
+	Scenes.screen.hero.position = Scenes.screen._cell_spot(Vector2i(23, 29))
 	await physics_frames(20)
 	var ways := bot.v3._reachable()
 	check(ways.has(Vector2i(24, 72)), "the stair pool is in reach")

@@ -117,7 +117,7 @@ func test_a_dropping_spider_lands_on_the_root_and_never_pins_the_hero() -> void:
 	var cave: CaveV3 = Scenes.screen
 	var h: HeroSide = cave.hero
 	h.set_meta("test", true)
-	h.position = cave._cell_spot(Vector2i(34, 24))
+	h.position = cave._cell_spot(Vector2i(42, 24))
 	h.velocity = Vector2.ZERO
 	var spider: CaveMonster = null
 	for m in cave.monsters.get_children():
