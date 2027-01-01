@@ -3,6 +3,7 @@ extends TestCase
 
 const TAPROOT := "v3/01_the_taproot.txt"
 const T := 32.0
+const Losses := preload("res://caves/tests/test_v3_robot.gd").Losses
 ## From, to: every jump of the three shafts (maze round 2, 2027-01-01), mostly onto stones 2 wide that hang free. The widest are 4 squares over and 1 up: 88 % of his reach.
 const JUMPS := [
 	[Vector2i(83, 61), Vector2i(87, 60)], [Vector2i(88, 60), Vector2i(91, 58)], [Vector2i(89, 55), Vector2i(85, 53)], [Vector2i(84, 53), Vector2i(82, 51)],
@@ -206,11 +207,12 @@ func test_he_passes_with_another_clock_and_with_sextons_that_never_die() -> void
 				f.queue_free()
 		check_eq(flyers.size(), 3 if m[2] else 0, "three sextons, or none")
 		var t := Engine.get_physics_frames()
+		var lost := Losses.new()
 		var bot := CaveRobot.new(cave)
 		var ok: bool = await bot.run(self)
-		printerr("    %s: %s, %.0f s, %d hearts" % [m[0], ok, (Engine.get_physics_frames() - t) / 60.0, Game.hearts])
+		printerr("    %s: %s, %.0f s, %d hearts lost" % [m[0], ok, (Engine.get_physics_frames() - t) / 60.0, lost.n])
 		check(ok, "%s: the lode and out\n%s" % [m[0], "\n".join(bot.log.slice(-25))])
-		check_eq(Game.hearts, 5, "%s: no heart lost" % m[0])
+		check_eq(lost.n, 0, "%s: no heart lost" % m[0])
 		check(dead.is_empty(), "and no sexton died")
 
 
@@ -235,12 +237,13 @@ func test_the_two_climbs_are_walked_down_and_up_again() -> void:
 		await physics_frames(20)
 		var bot := CaveRobot.new(cave)
 		bot._tc = self
+		var lost := Losses.new()
 		for leg in [["down", m[2]], ["up", m[1]]]:
 			var t := Engine.get_physics_frames()
 			var ok: bool = await bot.v3._go([leg[1]])
-			printerr("    %s, %s: %s, %.0f s, %d hearts" % [m[0], leg[0], ok, (Engine.get_physics_frames() - t) / 60.0, Game.hearts])
+			printerr("    %s, %s: %s, %.0f s, %d hearts lost" % [m[0], leg[0], ok, (Engine.get_physics_frames() - t) / 60.0, lost.n])
 			check(ok, "%s, %s: he is at %s\n%s" % [m[0], leg[0], bot.here(), "\n".join(bot.log.slice(-12))])
-		check_eq(Game.hearts, 5, "%s: no heart lost" % m[0])
+		check_eq(lost.n, 0, "%s: no heart lost" % m[0])
 
 
 ## Nothing floats: each stone that hangs free, in every cave, has hairs up to both sides, and each hair ends in rock or a root.
