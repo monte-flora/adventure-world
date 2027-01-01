@@ -69,6 +69,8 @@ func _ready() -> void:
 		if realm == "nightfall":
 			Story.on_shrines()
 		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
+		if realm == "light" and Opening.due():
+			add_child(Opening.new(self))
 
 
 func _play_story() -> void:
@@ -234,7 +236,8 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
-		show_banner(world.land_name(id), world.lands[id].says)
+		if not (starting and Opening.due()):       # it shows the name itself, after the song
+			show_banner(world.land_name(id), world.lands[id].says)
 	if starting and world.at(c) in "MSPC":
 		return
 	match world.at(c):

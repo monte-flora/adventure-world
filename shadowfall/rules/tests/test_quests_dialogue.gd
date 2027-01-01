@@ -129,8 +129,7 @@ func test_smith_opens_the_forge_and_takes_ore() -> void:
 
 func test_first_time_and_names_fill_in() -> void:
 	Game.flags["hero_name"] = "Kael"
-	var c := Conversation.new("maera")
-	check(c.page().contains("Kael"), "{hero} filled in")
+	check(Conversation.new("garrick").fill("{hero}") == "Kael", "{hero} filled in")
 	_talk("maera")
 	check(not Conversation.new("maera").first_time, "only the first time")
 	check_eq(Conversation.new("tamsin").name(), "Tamsin the Pedlar", "name")

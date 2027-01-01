@@ -116,6 +116,7 @@ func choose(item: String) -> void:
 		"New journey":
 			Game.reset()
 			Quests.start_main()             # the first quest is in the log from the first step
+			Game.flags["opening"] = true    # the lamp goes out (overworld/opening.gd)
 			movie = Intro.new()
 			add_child(movie)
 			movie.finished.connect(_story_done)

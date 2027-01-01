@@ -81,7 +81,7 @@ func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	Scenes.screen.movie.finished.emit()
 	await frames(2)
 	var ow := await _map()
-	check(_says("maera").begins_with("So. You are the one"), "Maera sends you down")
+	check(_says("maera").begins_with("That one was full."), "Maera sends you down")
 	check(not _has(ow, RealmProps.WellWater), "the well is dry")
 	check_eq(_step(), "Mine", "first the Mine")
 	check(not await _down(VIGIL), "the Vigil is shut")

@@ -21,6 +21,7 @@ const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 
 const FLAT := ["mirefen_boardwalk", "mirefen_boardwalk_2"]
 const WELL_FILLS := "cave_done:caves/01_the_easy_moss_cave.txt"      # The Taproot sets it too (CaveV3)
 const CELLAR_OPENS := "cave_done:caves/02_the_vine_garden.txt"     # so does The Root Cellars
+const GLASS := 12                          # px under a lamp's flame its glass ends
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
 	"lamppost": LAMP, "campfire": FIRE, "hearth_fire": FIRE,
@@ -90,7 +91,43 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			roots.position = Vector2(58, 61) - anchor        # the middle of its mouth
 			roots.use_parent_material = true
 			s.add_child(roots)
+	if Game.flags.has("lamp_out") and Story.ending() == "":
+		var lamp := dying_lamp(out)
+		if lamp:
+			put_out(lamp)
 	return out
+
+
+## The lamp that goes out as the story begins (Opening): the lamppost nearest the town fire, over Warden
+## Maera. null when there is none.
+static func dying_lamp(sprites: Array[Sprite2D]) -> Sprite2D:
+	var fire: Sprite2D = null
+	for s in sprites:
+		if s.get_meta("prop") == "hearth_fire":
+			fire = s
+	var best: Sprite2D = null
+	for s in sprites:
+		if fire and s.get_meta("prop") == "lamppost" \
+				and (best == null or s.position.distance_to(fire.position) < best.position.distance_to(fire.position)):
+			best = s
+	return best
+
+
+## A lamp with no flame: its light is gone, and so is the glow painted on its glass.
+static func put_out(lamp: Sprite2D) -> void:
+	var l := lamp.get_node("light")
+	var at: Vector2 = l.position - lamp.offset
+	lamp.remove_child(l)
+	l.queue_free()
+	var img: Image = lamp.texture.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	for y in mini(img.get_height(), int(at.y) + GLASS):
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0 and c.v > 0.3:
+				img.set_pixel(x, y, Color(Color("20242c").lerp(Color("3a4048"), c.v), c.a))
+	lamp.texture = ImageTexture.create_from_image(img)
 
 
 ## Is this the mouth of a Mine that waits for others (CaveV3.shut_by)? Only lands with new caves have those.
