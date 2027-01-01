@@ -586,8 +586,20 @@ def back_layer(cave, art, spec, pieces, size):
         if p["piece"] not in pieces:
             continue
         img = graded(pieces[p["piece"]], p)
+        if p.get("soft"):                                      # its top comes up out of the dark: no cut edge in the open
+            a = np.asarray(img).copy()
+            far = lambda n, px: np.clip(np.arange(n) * p.get("scale", 1.0) / px, 0, 1)
+            ph, pw = a.shape[:2]                                 # nor at its foot or sides
+            a[..., 3] = (a[..., 3] * (far(ph, p["soft"]) * far(ph, 90)[::-1])[:, None] * (far(pw, 24) * far(pw, 24)[::-1])[None, :]).astype(np.uint8)
+            img = Image.fromarray(a)
         at = [p["at"][0] * T * s + VIEW[0] / 2 * (1 - s), p["at"][1] * T * s + VIEW[1] / 2 * (1 - s)]
         place(out, img, at, p.get("hang", False), p.get("scale", 1.0), p.get("flip", False), unit=1)
+    for side, (at, px) in spec.get("fade", {}).items():         # "top": [row, px], "left": [col, px]: it comes up out of the layer behind it; "bottom": [row, px]: it goes back into it
+        i = 0 if side == "left" else 1
+        mid = at * T * s + VIEW[i] / 2 * (1 - s)
+        ramp = np.clip((np.arange([w, h][i]) - mid) / px + 0.5, 0, 1)
+        ramp = 1 - ramp if side == "bottom" else ramp
+        out[..., 3] *= ramp[None, :] if i == 0 else ramp[:, None]
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
 

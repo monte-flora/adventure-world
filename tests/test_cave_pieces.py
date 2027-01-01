@@ -6,7 +6,7 @@ import pytest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..", "levels")
 V3 = os.path.join(ROOT, "v3")
-SOLID = "#rd*qtBs"                                   # shadowfall/caves/tiles.gd V3_SOLID
+SOLID = "#rd*qtBsY"                                  # shadowfall/caves/tiles.gd V3_SOLID
 ON_THE_WALL = ("lamp_", "tally", "hook", "rack",     # they are part of the wall behind
                "stair_head", "stump", "rib")        # and these are built into the wall or pillar beside them
 
@@ -43,5 +43,5 @@ def test_chests_are_few_and_stand_on_rock(cave):
     lines = open(os.path.join(V3, cave + ".txt")).read().rstrip("\n").split("\n")
     rows = lines[next(i for i, line in enumerate(lines) if line.startswith("####")):]
     chests = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "C"]
-    assert len(chests) <= 5
+    assert len(chests) <= (6 if len(rows) * len(rows[0]) > 10000 else 5)      # a maze twice the size has one more
     assert [c for c in chests if rows[c[1] + 1][c[0]] not in SOLID] == []

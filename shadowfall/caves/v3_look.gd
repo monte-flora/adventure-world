@@ -226,7 +226,7 @@ func _process(_dt: float) -> void:
 	view = behind.get_viewport().get_canvas_transform().affine_inverse() * behind.get_viewport_rect()
 	for n in [behind, over, front, rim]:
 		n.queue_redraw()
-	var now := [runs("H"), runs("^")]
+	var now := [runs("H"), runs("^"), runs("Y")]
 	if now != _still_of:
 		_still_of = now
 		still_behind.queue_redraw()
@@ -344,6 +344,38 @@ func _draw_still_behind() -> void:
 
 func _draw_still_over() -> void:                    # over the taproot's picture: you climb the root itself
 	_tangles(still_over, false)
+	for k in cave.knots:
+		if not k.cut:
+			_knot(k)
+
+
+## A knot of dead root, grown into the rock on both sides: thick dark ropes wound round each other, a clenched fist of
+## them at its foot, where a blade gets in.
+func _knot(k: Dictionary) -> void:
+	var foot: Vector2i = cave.knot_foot(k)
+	var x0: int = k.cells.map(func(c): return c.x).min()
+	var x1: int = k.cells.map(func(c): return c.x).max() + 1
+	var y0: int = k.cells.map(func(c): return c.y).min()
+	var mid := (x0 + x1) * T / 2.0
+	var w := (x1 - x0) * T
+	var long := (foot.y + 1 - y0) * T
+	still_over.draw_rect(Rect2(x0 * T - 2, y0 * T + 3, w + 4, long - 14), ramp[0])
+	for i in 7:
+		var key := Vector2i(x0 * 5 + i, y0)
+		var pts := PackedVector2Array()
+		for s in 25:
+			var t := s / 24.0
+			pts.append(Vector2(mid + sin(t * long / 34.0 + i * TAU / 7.0 + rnd(key)) * (w * 0.5 - 2.0), y0 * T + 5.0 + t * (long - 12.0)))
+		strip(still_over, pts, 17.0, 13.0, ramp[3].lerp(ramp[2], rnd(key, 1)), "bark", i * 41.0)
+	for i in 6:                                       # wound across it, out of the rock on one side into the other
+		var key := Vector2i(x0 * 7 + i, foot.y)
+		var y := (foot.y + 1) * T - 10.0 - i * minf(13.0, (long - 20.0) / 6.0)
+		var tilt := (rnd(key) - 0.5) * 26.0
+		var pts := PackedVector2Array()
+		for s in 13:
+			var t := s / 12.0
+			pts.append(Vector2(lerpf(x0 * T - 9.0, x1 * T + 9.0, t), y + tilt * (t - 0.5) + sin(t * PI) * (7.0 if i < 3 else 3.0)))
+		strip(still_over, pts, 12.0, 9.0, ramp[3].lerp(ramp[4], 0.5 * rnd(key, 2)), "bark", i * 29.0)
 
 
 func _draw_behind() -> void:
