@@ -79,9 +79,11 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
   - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
   - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave. 2026-12-31: the Taproot maze is built (108 x 107, three new shafts; robot 175 s, test players 4-7 hits, 0 deaths), played by the user in about 5 minutes: right for the first cave. 2027-01-01: Root Cellars (92 x 86; test players 257-294 s, 5-9 hits, 0 deaths) and Crumbling Vigil (110 x 118; 299-322 s, 8-10 hits, 0 deaths) built; waiting for the user's play before cave 4.
-  - [~] Taproot: stuck at the foot of the left shaft (the Climb Out), reached early (asked 2027-01-01). Its roots now hang into the water, and roots under water are dark and still: no lantern opens those.
-  - [~] Climbing: hands on the roots, not feet; roots get rungs (asked 2027-01-01). Built, in test.
-  - [~] Cave backgrounds: ethereal, blurred, simple, hinting at a far bigger place (asked 2027-01-01). First one still per cave (Taproot, Root Cellars, Vigil) to iterate on; nothing in the game until one is picked.
+  - [x] 2027-01-01 Taproot: stuck at the foot of the left shaft (the Climb Out), reached early (asked 2027-01-01). Its roots now hang into the water, and roots under water are dark and still: no lantern opens those.
+  - [x] 2027-01-01 Climbing: hands on the roots, not feet; roots get rungs (asked 2027-01-01). Built and tested.
+  - [~] Cave backgrounds: ethereal, blurred, simple, hinting at a far bigger place (asked 2027-01-01). The three stills are approved (2027-01-01).
+    - [x] 2027-01-01 The Crumbling Vigil: one far picture for the whole cave, the stone watcher above and a misty gulf below. Built and tested; the user has not walked through it yet.
+    - [ ] The Taproot and the Root Cellars the same way, once the user has walked through the Vigil.
   - [~] Each cave harder than the one before; the Taproot maze is the easiest (asked 2026-12-31).
   - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31). Taproot, Root Cellars and Vigil built 2027-01-01; the user has not played them yet.
   - [x] 2027-01-01 A few flying bugs that disturb your jumps (asked 2026-12-31): the sexton beetle, three in the Taproot; it shoves, takes no heart, never starts at a man in the air.
