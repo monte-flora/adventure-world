@@ -77,7 +77,7 @@ func test_walk_home_to_a_mine_opens_its_cave() -> void:
 	await _walk(ow, route)
 	check(opened.size() == 1 and opened[0][0] == "cave", "walking onto the Mine opens the cave: %s" % [opened])
 	if opened.size() == 1:
-		check_eq(opened[0][1].get("file"), w.cave_of[mine], "it plays that Mine's cave")
+		check_eq(opened[0][1].get("file"), CaveV3.swap({"file": w.cave_of[mine]}).file, "it plays that Mine's cave")
 
 
 func test_back_from_a_cave_stands_beside_the_mine() -> void:
@@ -322,7 +322,7 @@ func test_realm_art_per_land() -> void:
 				decor = true
 		var none: bool = "none" in w.lands[w.land(tree)].forest       # a dressed land places each tree itself (`prop:` lines)
 		check(decor != none, "and the overworld draws a decor tree there, unless the land says `forest: none`")
-	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_top"), "the hero uses the top-down sheet")
+	check(ow.hero.sprite.sprite_frames == ArtSheet.frames("hero_map"), "the hero uses the top-down sheet")
 	for m in ow.monsters:
 		check(MapMonster.KINDS.has(m.kind) and m.sprite.sprite_frames == ArtSheet.frames("monster_" + m.kind),
 			"monster %s has its sheet" % m.kind)

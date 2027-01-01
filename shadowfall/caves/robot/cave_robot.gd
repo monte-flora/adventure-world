@@ -2,19 +2,28 @@ class_name CaveRobot
 extends RefCounted
 ## A robot that beats a cave with real physics: it only presses the Hero's buttons (ix, iy, jump,
 ## attack, interact) and never moves the Hero by hand. It plans a route over the cells you can stand
-## in (walk, jump up to 3, drop, climb, ride a geyser or mushroom), does one move, looks where it really
+## in (walk, jump up to 3, drop, climb, grab a hanging vine, ride a geyser, mushroom or lift), does one move, looks where it really
 ## landed, and plans again. Goal: take the diamond (*), then touch E.
 ##   var bot := CaveRobot.new(cave); var ok: bool = await bot.run(test_case, 20000)
 
 const T := 32.0
 const AVOID := "^~!nAJ"
+const PATIENCE := 3600                           # frames (60 s) with nothing new: no square he had not been on, nothing taken, dug or opened
 
 var cave: CaveScene
 var h: HeroSide
 var log := PackedStringArray()                   # what it did, for a failing test's message
 var _tc                                           # the TestCase (for physics_frames)
+var beaten := false                              # the last run got the lode and out (tests keep it here)
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
 var _left := false                               # it walked out through E
+var v3: V3Moves                                  # what it knows about `format: 3` caves, or null
+var patience := PATIENCE                         # a test that waits for him to give up may ask for less
+var stalled := false                             # it gave up: PATIENCE ran out
+var longest_wait := 0                            # the most frames it ever went with nothing new
+var _seen := {}                                  # squares he has been on since the cave last changed
+var _fewest := 1 << 30                           # letters left in the cave, at the fewest
+var _waited := 0
 var _star_left := true                           # the diamond was still there when it left
 
 
@@ -22,6 +31,8 @@ func _init(c: CaveScene) -> void:
 	cave = c
 	h = c.hero
 	h.set_meta("test", true)
+	if c is CaveV3:
+		v3 = V3Moves.new(self)
 	c.left_cave.connect(func(_f): _left = true; _star_left = _has("*"))
 
 
@@ -39,6 +50,8 @@ func _l(c: Vector2i) -> String:
 
 
 func _free(c: Vector2i) -> bool:
+	if v3:
+		return v3.air(c)
 	var ch := _l(c)
 	if ch == "B" and _dig_ok:
 		return true
@@ -53,6 +66,8 @@ func _jet_fire(c: Vector2i) -> bool:
 
 
 func _support(c: Vector2i) -> bool:
+	if v3:
+		return v3.support(c)
 	var ch := _l(c)
 	return CaveTiles.is_solid(ch) or ch in "=-" or cave.ladder_top(c)
 
@@ -63,18 +78,26 @@ func standable(c: Vector2i) -> bool:
 
 ## Walk, drop or jump here and you stand on something (a ladder's middle you only reach by climbing).
 func _landable(c: Vector2i) -> bool:
+	if v3:
+		return v3.lands(c)
 	return standable(c) and _support(c + Vector2i.DOWN)
 
 
 ## Where the Hero stands now (its cell), or the cell below if it is still in the air.
 func here() -> Vector2i:
-	return cave.cell_of(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 4))
+	if v3 and h.state == HeroSide.CLIMB:
+		return v3.hanging()
+	if v3 and cave.deep(h):
+		return v3.wet_here()
+	return cave.cell_of(h.position + Vector2(0, h.size.y / 2.0 - 4))
 
 
 # ------------------------------------------------------------------ moves
 
-## Moves from a cell: [kind, target]. kind: walk, drop, jump, climb, launch.
+## Moves from a cell: [kind, target]. kind: walk, drop, jump, climb, launch, grab, ride.
 func moves(c: Vector2i) -> Array:
+	if v3:
+		return v3.moves(c)
 	var out := []
 	for d in [-1, 1]:
 		var n := c + Vector2i(d, 0)
@@ -117,6 +140,10 @@ func moves(c: Vector2i) -> Array:
 				continue                                    # flat and solid all the way: just walk
 			if dy >= 3 and lift == 3 and absi(dx) > 1 and not _box_clear(c, t):
 				continue                                    # you rise 3 before you can steer: no time left to go over
+			if dy < 0 and _pass(c + Vector2i(0, -3)) and not _pass(c + Vector2i(signi(dx), -3)):
+				continue                                    # a wall over the way: a jump rises along it and lands back here (drop instead)
+			if dy <= 0 and _l(t) == "=":
+				continue                                    # you land on a ledge, never in it (a vine's top right under one)
 			if _landable(t) and _arc_clear(c, t, maxi(dy, 0)):
 				out.append(["launch" if lift > 3 else "jump", t])
 	if _l(c) in CaveTiles.CLIMB or _l(c + Vector2i.DOWN) in CaveTiles.CLIMB:
@@ -134,7 +161,51 @@ func moves(c: Vector2i) -> Array:
 			if standable(dn) and _support(dn + Vector2i.DOWN):
 				out.append(["climb", dn])
 				break
+	for dy in range(-3, (3 if _support(c + Vector2i.DOWN) else 2)):   # jump and catch a vine that hangs in the air
+		for dx in range(-4, 5):
+			var t := c + Vector2i(dx, -dy)
+			if (dx == 0 and dy <= 0) or (absi(dx) > 3 and dy > 0) or _l(t) not in CaveTiles.CLIMB or _support(t + Vector2i.DOWN) or cave.ladder_top(t):
+				continue
+			if dy < 0 and _open_top(t):
+				continue                                    # you climb down that one from its top
+			if _arc_clear(c, t, maxi(dy, 0), true):
+				out.append(["grab", t])
+	if _l(c) in CaveTiles.CLIMB:                     # down a vine a little, for a lower jump
+		var v := c + Vector2i.DOWN
+		while _l(v) in CaveTiles.CLIMB:
+			out.append(["climb", v])
+			v += Vector2i.DOWN
+	for b in _lifts():                               # step on a lift here, step off beside it at another height
+		if c.y + 1 < b.position.y or c.y + 1 >= b.end.y or c.x not in [b.position.x - 1, b.end.x]:
+			continue
+		for y in range(b.position.y - 1, b.end.y - 1):
+			for x in [b.position.x - 1, b.end.x]:
+				if y != c.y and _landable(Vector2i(x, y)):
+					out.append(["ride", Vector2i(x, y)])
 	return out
+
+
+## The ladder or vine at c ends in the open: its top is a place to stand.
+func _open_top(c: Vector2i) -> bool:
+	while _l(c) in CaveTiles.CLIMB:
+		c += Vector2i.UP
+	return _free(c)
+
+
+## The shafts of the lifts (U), in cells.
+func _lifts() -> Array[Rect2i]:
+	var out: Array[Rect2i] = []
+	for p in cave.props.get_children():
+		if p is CaveProps.Platform and p.a.x == p.b.x:
+			out.append(Rect2i(cave.cell_of(p.a), Vector2i(roundi(p.size.x / T), roundi((p.b.y - p.a.y) / T) + 1)))
+	return out
+
+
+func _lift_beside(c: Vector2i) -> CaveProps.Platform:
+	for p in cave.props.get_children():
+		if p is CaveProps.Platform and p.a.x == p.b.x and c.x in [int(p.a.x / T) - 1, int((p.a.x + p.size.x) / T)]:
+			return p
+	return null
 
 
 func _walkable(a: Vector2i, b: Vector2i) -> bool:
@@ -147,7 +218,7 @@ func _walkable(a: Vector2i, b: Vector2i) -> bool:
 
 
 ## Room for the arc: headroom over the start, a clear corridor along the higher end, and down into the target.
-func _arc_clear(a: Vector2i, b: Vector2i, up: int) -> bool:
+func _arc_clear(a: Vector2i, b: Vector2i, up: int, catch := false) -> bool:
 	for k in range(1, maxi(up, 1) + 1):
 		if not _pass(a + Vector2i(0, -k)):
 			return false
@@ -166,7 +237,7 @@ func _arc_clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 		for y in col:
 			if not _pass(Vector2i(x, y)):
 				return false
-			if x == b.x and y < b.y and cave.ladder_top(Vector2i(x, y)):
+			if x == b.x and y < b.y and not catch and cave.ladder_top(Vector2i(x, y)):
 				return false                              # you'd land on the ladder top
 	return true
 
@@ -194,6 +265,8 @@ func _pass(c: Vector2i) -> bool:
 
 ## Breadth-first route to any goal cell: a list of [kind, cell].
 func route(goals: Array) -> Array:
+	if v3:
+		v3._lands.clear()
 	var start := here()
 	var prev := {start: null}
 	var q := [start]
@@ -216,6 +289,31 @@ func route(goals: Array) -> Array:
 
 func _frames(n := 1) -> void:
 	await _tc.physics_frames(n)
+	if not _done():
+		_watch(n)
+
+
+## Is it getting anywhere? Something gone from the cave for good (the lode, a gate, dug rock) starts the squares afresh:
+## the way back out is new too. Crumbled ledges come back, so they don't count.
+func _watch(n: int) -> void:
+	_waited += n
+	var at := cave.cell_of(h.position)
+	var fresh := not _seen.has(at)
+	_seen[at] = true
+	if fresh or _waited % 30 < n:
+		var left := 0
+		for row in cave.grid:
+			left += row.length() - row.count(".") - row.count("-")
+		if left < _fewest:
+			_fewest = left
+			_seen = {at: true}
+			fresh = true
+	longest_wait = maxi(longest_wait, _waited)
+	if fresh:
+		_waited = 0
+	elif _waited >= patience:
+		stalled = true
+		log.append("gave up at %s: nothing new for %d s" % [at, patience / 60])
 
 
 func _cx(c: Vector2i) -> float:
@@ -223,7 +321,7 @@ func _cx(c: Vector2i) -> float:
 
 
 func _done() -> bool:
-	return _left or not is_instance_valid(cave) or not is_instance_valid(h) or cave.leaving
+	return _left or stalled or not is_instance_valid(cave) or not is_instance_valid(h) or cave.leaving
 
 
 func _wait_trap_safe() -> void:
@@ -254,14 +352,21 @@ func _fight() -> void:
 			h.attack_pressed = true
 
 
+## Asked every frame of a long push: the playtester looks up from it (play_robot.gd).
+func _on_guard() -> void:
+	pass
+
+
 func do_move(kind: String, t: Vector2i) -> void:
+	if v3 and await v3.did(kind, t):
+		return
 	var from := here()
 	var crosses := false
 	for x in range(mini(from.x, t.x), maxi(from.x, t.x) + 1):
 		for y in range(mini(from.y, t.y) - 1, maxi(from.y, t.y) + 2):
 			if _l(Vector2i(x, y)) in "AJ":
 				crosses = true
-	if kind in ["jump", "launch", "climb", "sink"] and _l(from + Vector2i.DOWN) != "-":   # no time on a crumbly ledge
+	if kind in ["jump", "launch", "climb", "sink", "grab", "ride"] and _l(from + Vector2i.DOWN) not in ["-", "_"]:   # no time on a crumbly ledge
 		await _center_on(from)
 		if _done():
 			return
@@ -287,6 +392,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
 					break
+				if v3 and v3.back and kind == "walk" and i > 6 and absf(h.velocity.x) < 1.0 and h.is_on_floor():
+					h.jump_pressed = true                  # off a shelf that has sagged, over the edge of the next
 				if kind == "walk" and i > 30 and absf(h.velocity.x) < 1.0:
 					await _clear_ahead(signf(dx))
 					if _done():
@@ -311,6 +418,45 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done() or (h.is_on_floor() and absf(tx - h.position.x) < 5.0):
 					break
+		"grab":
+			h.ix = signf(tx - h.position.x) if t.x != from.x else 0.0
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 90:
+				await _frames()
+				if _done() or (i > 3 and (h.state == HeroSide.CLIMB or h.is_on_floor())):
+					break
+				var dx := tx - h.position.x
+				h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
+				h.iy = -1.0 if absf(dx) < 12.0 else 0.0     # UP catches it
+		"ride":
+			var lift := _lift_beside(from)
+			var mid := lift.a.x + lift.size.x / 2.0
+			var side := signf(mid - h.position.x)
+			var brink := (lift.a.x if side > 0.0 else lift.a.x + lift.size.x) - side * (h.size.x / 2.0 + 1.0)
+			for i in 900:                                 # at the brink, wait until it is about level, then hop on (a lift 1 px up is a wall)
+				var gap := lift.position.y - (from.y + 1) * T
+				var off := brink - h.position.x
+				if absf(gap) < 12.0 and absf(off) < 3.0:
+					break
+				h.ix = clampf(off / 12.0, -1.0, 1.0) if absf(off) > 1.0 else 0.0
+				await _frames()
+				if _done():
+					return
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 900:                                 # stand in its middle until it is level with the way off
+				h.ix = clampf((mid - h.position.x) / 12.0, -1.0, 1.0)
+				await _frames()
+				if _done():
+					return
+				if i > 3 and h.is_on_floor() and absf(lift.position.y - floor_y) < 2.0:
+					break
+			for i in 60:
+				h.ix = clampf((tx - h.position.x) / 8.0, -1.0, 1.0)
+				await _frames()
+				if _done() or (absf(tx - h.position.x) < 5.0 and h.is_on_floor()):
+					break
 		"jump", "launch":
 			if kind == "launch":                       # wait for the geyser to throw you (a mushroom bounces anyway)
 				for i in 200:
@@ -329,12 +475,17 @@ func do_move(kind: String, t: Vector2i) -> void:
 				await _frames()
 				if _done():
 					break
-				var bottom := h.position.y + HeroSide.SIZE.y / 2.0
+				var bottom := h.position.y + h.size.y / 2.0
 				if wide or bottom < floor_y - 4.0 or h.velocity.y > 0.0:
 					var dx := tx - h.position.x
 					h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 				if i > 3 and h.is_on_floor():
 					break
+	for i in 20:                                    # v3: landed with his heels over the lip: a step on, or he "falls" back and tries again
+		if v3 == null or _done() or kind != "jump" or here() == t or here().y != t.y or not h.is_on_floor() or _l(here() + Vector2i.DOWN) != ".":
+			break
+		h.ix = signf(tx - h.position.x)
+		await _frames()
 	if _done():
 		return
 	h.jump_held = false
@@ -365,6 +516,8 @@ func _goals_next_to(letters: String) -> Array:
 				for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
 					if standable(Vector2i(c, r) + d):
 						out.append(Vector2i(c, r) + d)
+				if v3 and letters == "*":
+					out.append_array(v3.wet_beside(Vector2i(c, r)))
 	return out
 
 
@@ -430,6 +583,8 @@ func run(tc, max_moves := 400) -> bool:
 			stuck += 1
 			if _has("*") and stuck > 4:
 				return false
+			continue
+		if path.is_empty() and v3 and here() not in goals and await v3.open_way():
 			continue
 		if path.is_empty():
 			var lever := route(_goals_next_to("L"))

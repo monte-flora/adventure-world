@@ -47,6 +47,7 @@ var dark_rect: ColorRect
 var glow: Node2D
 var king_spr: AnimatedSprite2D
 var hero_spr: AnimatedSprite2D
+var smear := SwordSmear.new()
 var stage: Node2D                       # the hall (or the void): darkens with the gloom stage
 ## The hall painted by Gemini (levels/polish/throne_room/painted.*, pixi run gemini-caves): drawn behind
 ## the fight in place of the drawn hall, until the floor breaks into the void.
@@ -228,8 +229,9 @@ func _start_throne() -> void:
 	king_spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(king_spr)
 	hero_spr = AnimatedSprite2D.new()
-	hero_spr.sprite_frames = ArtSheet.frames("hero_side")
-	hero_spr.offset = ArtSheet.offset("hero_side")
+	hero_spr.sprite_frames = ArtSheet.frames("hero_small")
+	hero_spr.offset = ArtSheet.offset("hero_small")
+	hero_spr.add_child(smear)
 	hero_spr.play("idle")
 	add_child(hero_spr)
 	light = GloomLight.new()
@@ -421,20 +423,30 @@ func _king_anim(f: ThroneFight) -> void:
 ## Which row of the hero's side sheet fits what ArenaHero is doing.
 func _hero_anim(h: ArenaHero) -> void:
 	var anim := "idle"
+	var t := roundi(h.swing * 60.0)                  # frames into a slash
+	var slash := false
 	if fight.lost:
 		anim = "death"
 	elif h.lock > 0.0:
 		anim = "hurt"
 	elif h.dashing():
 		anim = "dash"
-	elif h.swinging():
-		anim = "pogo" if h.swing_down else ("attack" if h.on_floor else "air_attack")
+	elif h.swinging() and h.swing_down:
+		anim = "pogo"
+	elif h.swing >= 0.0 and not h.swing_down:
+		slash = true
+		anim = "attack" if h.on_floor else "air_attack"
 	elif not h.on_floor:
 		anim = "jump" if h.vel.y < 0.0 else "fall"
 	elif absf(h.vel.x) > 10.0:
 		anim = "run"
 	if hero_spr.animation != anim:
 		hero_spr.play(anim)
+	var ticks := [ArenaHero.SWING_START, ArenaHero.SWING_ACTIVE, ArenaHero.SWING_END].map(func(s): return roundi(s * 60.0))
+	if slash:
+		hero_spr.pause()
+		hero_spr.frame = HeroSide.swing_frame(t, ticks[0], ticks[1], ticks[2])
+	smear.show_at("hero_small", anim, HeroSide.swing_clock(t, ticks[0], ticks[1]) if slash else -1.0, h.facing < 0)
 	hero_spr.position = h.pos + Vector2(0, ArenaHero.SIZE.y / 2.0)
 	hero_spr.flip_h = h.facing < 0
 	hero_spr.visible = not (h.safe > 0.0 and int(h.safe * 20.0) % 2 == 0)
@@ -676,8 +688,8 @@ func _draw_hazard(z: Dictionary, glowing: bool, ci: CanvasItem = self) -> void:
 			ci.draw_rect(r, Color(LIGHT, 0.5), false, 1)
 
 
-func _draw_hero(h: ArenaHero) -> void:            # the sprite is hero_spr; this is the blade's flash
-	if h.swinging():
+func _draw_hero(h: ArenaHero) -> void:            # the sprite is hero_spr; this is the down strike's flash
+	if h.swinging() and h.swing_down:
 		var b := h.blade()
 		draw_rect(b, Color(GOLD, 0.35))
 		draw_rect(b.grow(-6), Color(LIGHT, 0.8))

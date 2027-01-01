@@ -1,0 +1,29 @@
+{
+ "name": "hearth_fire",
+ "size": [
+  92,
+  97
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [
+  [
+   44,
+   40,
+   140
+  ]
+ ],
+ "foot": [
+  1,
+  26,
+  90,
+  62
+ ],
+ "anchor": [
+  46,
+  88
+ ],
+ "base": 88,
+ "round": true
+}

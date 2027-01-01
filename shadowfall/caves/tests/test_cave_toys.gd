@@ -26,14 +26,14 @@ func test_touching_E_returns_to_the_overworld() -> void:
 
 
 func test_E_in_a_real_cave() -> void:
-	Scenes.goto("cave", {"file": "caves/01_the_easy_moss_cave.txt"})
+	Scenes.goto("cave", {"file": "caves/04_the_old_stone_cave.txt"})
 	await physics_frames(5)
 	var cave = Scenes.screen
 	var e: Vector2i = cave.level.find("E")[0]
 	cave.hero.position = cave.cell_rect(e).get_center()
 	await physics_frames(3)
 	check_eq(Scenes.current, "overworld", "back to the overworld from cave 01")
-	check_eq(Scenes.args.get("from_cave"), "caves/01_the_easy_moss_cave.txt", "the overworld hears which cave")
+	check_eq(Scenes.args.get("from_cave"), "caves/04_the_old_stone_cave.txt", "the overworld hears which cave")
 
 
 func test_exit_goes_back_to_the_mine() -> void:

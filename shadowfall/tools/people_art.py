@@ -2,11 +2,12 @@
 """people_art.py: the map people painted on this Mac in the overworld set's look (see realm_art.py).
 
 One picture per person holds three views side by side (front, side facing right, back). Each view is cut out,
-shrunk to the old sheet's height, kept in its own richer colours (people read before props), outlined; the 4 idle and 4 walk frames of each view are made by code (a breath, a step). Same cells, rows and .json
-as the old sheets (people_<who>.json is copied, never changed).
+shrunk to the drawn sheet's height x BIG, kept in its own richer colours (people read before props), outlined; the 4 idle and 4 walk frames of each view are made by code (a breath, a step). Same rows as the
+drawn sheets; the cell is BIG times theirs and the .json says so ("scale"), so overworld/person.gd doesn't enlarge it again.
 
   python3 shadowfall/tools/people_art.py paint [WHO ...] [--redo] [--seed N]   (heavy: through ~/local-art-test/tools/heavy.sh)
   python3 shadowfall/tools/people_art.py build [WHO ...]                       -> $REALM_ART_OUT/set/sheets/people_<who>.png + .json
+  python3 shadowfall/tools/people_art.py gear                                  what they carry, the drawn sheets at the same size
   python3 shadowfall/tools/people_art.py monsters [WHO ...]                    paints (heavy) and builds the MONSTERS
   python3 shadowfall/tools/people_art.py sheet [OUT.png]                       everyone, 4x
 """
@@ -23,7 +24,8 @@ import realm_art as ra
 RAW = os.path.join(ra.OUT, "raw_people")
 SHEETS = os.path.join(ra.SET, "sheets")
 OLD = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "art", "sheets")
-CELL, ORIGIN = (32, 48), (16, 46)
+BIG = 1.3                                    # as overworld/person.gd BIG: people beside the bigger Hero (user, 2026-12-31)
+CELL, ORIGIN = (42, 62), (21, 60)            # the drawn sheets' 32x48, feet at 16,46, x BIG
 SIZE = (1152, 640)
 VIEWS = ("down", "side", "up")               # left to right in the picture
 ROWS = ("idle_down", "idle_up", "idle_side", "walk_down", "walk_up", "walk_side")
@@ -39,7 +41,7 @@ DOG = ("Three pictures of the same %s side by side, evenly spaced, same size, a 
        "the left it sits facing the viewer, in the middle it stands on four legs seen from the side facing right, on the right it sits "
        "seen from behind. No text, no ground, no shadow. The background is one flat solid pure %s everywhere.")
 MAGENTA, GREEN = "magenta colour (#FF00FF)", "green colour (#00FF00)"
-# who: (what they look like, height px, "robe" = no legs to move)
+# who: (what they look like, height px before BIG, "robe" = no legs to move)
 PEOPLE = {
     "bogger": ("stooped old fen man with a grey beard, a battered straw hat, a brown sack coat and muddy olive trousers", 42),
     "child": ("thin girl of ten with long brown hair, a faded rust-orange patched dress and worn boots", 31),
@@ -202,6 +204,7 @@ def frame(fig, kind, view, step, walk):
         spread = (0, 0)
         up = -2 if kind != "robe" else -1
         lift = {0: (up, 0), 2: (0, up)}.get(step, (0, 0))
+    spread, lift = [round(v * BIG) for v in spread], [round(v * BIG) for v in lift]
     for part, dx, dy in ((left, spread[0], lift[0]), (right, spread[1], lift[1])):
         p = shifted(part, dy)
         if dx:                                       # from the hip: the further down, the further out (no gap)
@@ -216,6 +219,54 @@ def frame(fig, kind, view, step, walk):
     m = body[..., 3] > 0
     out[m] = body[m]
     return out
+
+
+def big_json(name):
+    """The drawn sheet's .json at BIG times its size."""
+    meta = json.load(open(os.path.join(OLD, name + ".json")))
+    grow = BIG / meta.get("scale", 1.0)
+    meta.update(cell=list(CELL), origin=list(ORIGIN), scale=BIG)
+    if "light" in meta:
+        meta["light"] = {d: [round(v * grow, 1) for v in at] for d, at in meta["light"].items()}
+    with open(os.path.join(SHEETS, name + ".json"), "w") as f:
+        json.dump(meta, f, indent=1)
+    return meta
+
+
+def cmd_gear():
+    """The drawn gear sheets (art/src/make_people.py) x BIG, cell by cell with the feet kept in place: a pixel takes the
+    colour that fills most of it, so lines stay whole and no colour is mixed."""
+    os.makedirs(SHEETS, exist_ok=True)
+    for path in sorted(os.listdir(OLD)):
+        if not (path.startswith("gear_") and path.endswith(".json")):
+            continue
+        name = path[:-5]
+        old = json.load(open(os.path.join(OLD, path)))
+        if old.get("scale"):
+            print("%-16s is big already" % name)
+            continue
+        src = np.asarray(Image.open(os.path.join(OLD, name + ".png")).convert("RGBA"))
+        (cw, ch), (ox, oy) = old["cell"], old["origin"]
+        cols, rows = src.shape[1] // cw, src.shape[0] // ch
+        sheet = np.zeros((rows * CELL[1], cols * CELL[0], 4), dtype=np.uint8)
+        sub = (np.arange(5) + 0.5) / 5
+        for r in range(rows):
+            for c in range(cols):
+                cell = src[r * ch:(r + 1) * ch, c * cw:(c + 1) * cw]
+                for y in range(CELL[1]):
+                    ys = np.floor((y + sub - ORIGIN[1]) / BIG + oy).astype(int)
+                    for x in range(CELL[0]):
+                        xs = np.floor((x + sub - ORIGIN[0]) / BIG + ox).astype(int)
+                        votes = {}
+                        for yy in ys[(ys >= 0) & (ys < ch)]:
+                            for xx in xs[(xs >= 0) & (xs < cw)]:
+                                p = tuple(int(v) for v in cell[yy, xx])
+                                votes[p] = votes.get(p, 0) + 1
+                        best = max(votes, key=votes.get) if votes else (0, 0, 0, 0)
+                        sheet[r * CELL[1] + y, c * CELL[0] + x] = best if best[3] else 0
+        Image.fromarray(sheet).save(os.path.join(SHEETS, name + ".png"))
+        big_json(name)
+        print(name)
 
 
 def cmd_build(names):
@@ -233,7 +284,7 @@ def cmd_build(names):
         for view, cut in zip(VIEWS, cuts):
             if view == "side" and who in LEFT:
                 cut = cut.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-            rgb, solid = small(cut, PEOPLE[who][1])
+            rgb, solid = small(cut, round(PEOPLE[who][1] * BIG))
             h, w = solid.shape
             cell = np.zeros((CELL[1], CELL[0], 4), dtype=np.uint8)
             y, x = ORIGIN[1] - h + 1, ORIGIN[0] - w // 2
@@ -247,39 +298,40 @@ def cmd_build(names):
             for k in range(4):
                 sheet[r * CELL[1]:(r + 1) * CELL[1], k * CELL[0]:(k + 1) * CELL[0]] = frame(figs[view], kind, view, k, move == "walk")
         Image.fromarray(sheet).save(os.path.join(SHEETS, "people_%s.png" % who))
-        shutil.copy(os.path.join(OLD, "people_%s.json" % who), SHEETS)
-        meta = json.load(open(os.path.join(SHEETS, "people_%s.json" % who)))
-        assert meta["cell"] == list(CELL) and all(meta["anims"][a]["row"] == r for r, a in enumerate(ROWS)), who
+        meta = big_json("people_" + who)
+        assert all(meta["anims"][a]["row"] == r for r, a in enumerate(ROWS)), who
         print("%-10s %s" % (who, [f[..., 3].any(axis=0).sum() for f in figs.values()]))
 
 
 def cmd_sheet(dst):
     names = [n for n in PEOPLE if os.path.exists(os.path.join(SHEETS, "people_%s.png" % n))]
-    pic = Image.new("RGBA", (6 * 130, (len(names) + 5) // 6 * 118), (92, 98, 92, 255))
+    pic = Image.new("RGBA", (6 * 170, (len(names) + 5) // 6 * 146), (92, 98, 92, 255))
     for i, n in enumerate(names):
         s = Image.open(os.path.join(SHEETS, "people_%s.png" % n))
-        x, y = i % 6 * 130, i // 6 * 118
+        x, y = i % 6 * 170, i // 6 * 146
         for k, row in enumerate((0, 2, 1)):          # front, side, back
-            pic.alpha_composite(s.crop((0, row * 48, 32, row * 48 + 48)), (x + 4 + k * 32, y + 2))
+            pic.alpha_composite(s.crop((0, row * CELL[1], CELL[0], (row + 1) * CELL[1])), (x + 4 + k * CELL[0], y + 2))
         for k in range(4):                           # the walk, side
-            pic.alpha_composite(s.crop((k * 32, 5 * 48, k * 32 + 32, 6 * 48)), (x + k * 32, y + 54))
+            pic.alpha_composite(s.crop((k * CELL[0], 5 * CELL[1], (k + 1) * CELL[0], 6 * CELL[1])), (x + k * CELL[0], y + 68))
     pic = pic.resize((pic.width * 2, pic.height * 2), Image.NEAREST)
     d = ImageDraw.Draw(pic)
     for i, n in enumerate(names):
-        d.text((i % 6 * 260 + 6, (i // 6 + 1) * 236 - 16), n, fill=(255, 255, 255))
+        d.text((i % 6 * 340 + 6, (i // 6 + 1) * 292 - 16), n, fill=(255, 255, 255))
     pic.convert("RGB").save(dst)
     print(dst)
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("cmd", choices=["paint", "build", "sheet", "monsters"])
+    ap.add_argument("cmd", choices=["paint", "build", "gear", "sheet", "monsters"])
     ap.add_argument("names", nargs="*")
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "sheet":
         return cmd_sheet(a.names[0] if a.names else os.path.join(ra.OUT, "people.png"))
+    if a.cmd == "gear":
+        return cmd_gear()
     if a.cmd == "monsters":
         return cmd_monsters(a.names, a.seed, a.redo)
     names = a.names or list(PEOPLE)

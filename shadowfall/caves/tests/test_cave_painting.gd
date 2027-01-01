@@ -146,6 +146,7 @@ func _collision(cave) -> Array:
 ## The real painting (levels/polish/02_the_vine_garden). The Godot robot can't route this cave yet
 ## (vines, painted or not); the robot test above covers a painted cave, this checks collision is the same.
 func test_the_painted_vine_garden_keeps_every_block() -> void:
+	Game.flags["caves_v3"] = false                    # the old caves: Emberhold's play new ones, painted another way
 	const VINE := "caves/02_the_vine_garden.txt"
 	CaveArt.polish_root = ProjectSettings.globalize_path("user://polish_none")
 	Scenes.goto("cave", {"file": VINE})
@@ -183,6 +184,7 @@ func test_a_painting_follows_the_gloom_and_the_dark() -> void:
 ## pixi run gemini-caves paints every folder: the stone, secret, shadow and castle caves find theirs too
 ## (by the file's name), and a castle level shows it inside the boss scene.
 func test_every_cave_folder_finds_its_painting() -> void:
+	Game.flags["caves_v3"] = false                    # the old caves: Emberhold's play new ones, painted another way
 	var root := ProjectSettings.globalize_path("user://polish_folders")
 	var img := Image.create(64, 36, false, Image.FORMAT_RGB8)
 	img.fill(Color("3a2a50"))

@@ -3,6 +3,8 @@ extends RefCounted
 ## How a player's hands turn what they mean to press into what they press (the playtester's skill).
 ## The robot decides what to press; KidHands, seeded, makes it late and wobbly like a 7-8 year old:
 ##   pro  presses exactly what the robot means, at once (frame-perfect).
+##   route  pro with endless hearts: can the robot find its way at all? If not, avg's failures there say
+##        nothing about difficulty ("robot can't").
 ##   kid  the model below. Every number is here so the report can quote it.
 ## Kid model (simple on purpose, all from one seeded RandomNumberGenerator, so a run repeats):
 ##   - thinks before each move: stands still REACT_MS (350-500 ms)
@@ -12,6 +14,10 @@ extends RefCounted
 ##   - holds a direction too long (OVERHOLD_CHANCE): keeps pushing 4-12 frames after meaning to stop
 ##   - lets go of jump early sometimes (SHORT_HOP_CHANCE): a short hop
 ##   - gives up a place after GIVE_UP knockouts (all hearts lost): "a kid would be stuck here"
+##   avg  the average teen or adult who plays games (difficulty pass 2026-12-29): the same model with AVG's
+##        numbers: reacts in 200-300 ms (human ~250 ms), small timing and aim mistakes, and learns: after
+##        each knockout in a place every mistake gets LEARN times rarer and smaller (never under LEARN_FLOOR).
+##        Gives up a place after 12 knockouts, so "tries" (knockouts + 1) can be counted up to 12.
 
 const REACT_MS := Vector2(350.0, 500.0)
 const JUMP_LATE := 5                  # frames
@@ -22,9 +28,16 @@ const OVERHOLD_CHANCE := 0.3
 const OVERHOLD := Vector2i(4, 12)
 const SHORT_HOP_CHANCE := 0.15
 const SHORT_HOP := Vector2i(5, 10)
-const GIVE_UP := {"kid": 3, "pro": 8}
+const GIVE_UP := {"kid": 3, "avg": 12, "pro": 8, "route": 999}
+const AVG := {"react_ms": Vector2(200.0, 300.0), "jump_late": 2, "late_chance": 0.06, "late_extra": Vector2i(4, 8),
+	"aim_noise": 0.15, "overhold_chance": 0.12, "short_hop_chance": 0.06}
+const LEARN := 0.8                    # avg: mistakes after each knockout in the same place
+const LEARN_FLOOR := 0.4
 
 var skill := "pro"
+var m := {"react_ms": REACT_MS, "jump_late": JUMP_LATE, "late_chance": LATE_CHANCE, "late_extra": LATE_EXTRA,
+	"aim_noise": AIM_NOISE, "overhold_chance": OVERHOLD_CHANCE, "short_hop_chance": SHORT_HOP_CHANCE}
+var deaths := 0                       # knockouts in this place so far (the runner sets it): avg learns from them
 var rng := RandomNumberGenerator.new()
 # what the robot means right now (kept apart from what the hero gets)
 var _ix := 0.0
@@ -44,10 +57,18 @@ var log := PackedStringArray()        # every random choice, for the repeatabili
 func _init(skill_name := "pro", seed_value := 1) -> void:
 	skill = skill_name
 	rng.seed = seed_value
+	if skill == "avg":
+		m = AVG
 
 
+## A human's hands (kid or avg), not the frame-perfect pro.
 func is_kid() -> bool:
-	return skill == "kid"
+	return skill not in ["pro", "route"]
+
+
+## How much of the model's mistakes are left: 1.0, or less once avg has learned from knockouts here.
+func slip() -> float:
+	return maxf(LEARN_FLOOR, pow(LEARN, deaths)) if skill == "avg" else 1.0
 
 
 func give_up_after() -> int:
@@ -58,7 +79,7 @@ func give_up_after() -> int:
 func react_frames() -> int:
 	if not is_kid():
 		return 0
-	var f := int(round(rng.randf_range(REACT_MS.x, REACT_MS.y) * 60.0 / 1000.0))
+	var f := int(round(rng.randf_range(m["react_ms"].x, m["react_ms"].y) * 60.0 / 1000.0))
 	log.append("react %d" % f)
 	return f
 
@@ -75,11 +96,12 @@ func before(h) -> void:
 	# jump: late, sometimes very late
 	if h.jump_pressed:
 		h.jump_pressed = false
-		_jump_wait = rng.randi_range(0, JUMP_LATE)
-		if rng.randf() < LATE_CHANCE:
-			_jump_wait += rng.randi_range(LATE_EXTRA.x, LATE_EXTRA.y)
-		_aim = rng.randfn(0.0, AIM_NOISE)
-		_hop_left = rng.randi_range(SHORT_HOP.x, SHORT_HOP.y) if rng.randf() < SHORT_HOP_CHANCE else -1
+		var k := slip()
+		_jump_wait = rng.randi_range(0, m["jump_late"])
+		if rng.randf() < m["late_chance"] * k:
+			_jump_wait += rng.randi_range(m["late_extra"].x, m["late_extra"].y)
+		_aim = rng.randfn(0.0, m["aim_noise"] * k)
+		_hop_left = rng.randi_range(SHORT_HOP.x, SHORT_HOP.y) if rng.randf() < m["short_hop_chance"] * k else -1
 		log.append("jump late %d aim %.2f hop %d" % [_jump_wait, _aim, _hop_left])
 	if _jump_wait == 0:
 		h.jump_pressed = true
@@ -95,7 +117,7 @@ func before(h) -> void:
 	if _attack_wait >= 0:
 		_attack_wait -= 1
 	# holding a direction too long
-	if absf(_over_ix) > 0.1 and absf(_ix) < 0.1 and _over_left == 0 and rng.randf() < OVERHOLD_CHANCE:
+	if absf(_over_ix) > 0.1 and absf(_ix) < 0.1 and _over_left == 0 and rng.randf() < m["overhold_chance"] * slip():
 		_over_left = rng.randi_range(OVERHOLD.x, OVERHOLD.y)
 		log.append("overhold %d" % _over_left)
 	if _over_left > 0 and absf(_ix) < 0.1:

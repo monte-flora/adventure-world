@@ -263,7 +263,7 @@ static func import_one(src: String, name: String, a: Dictionary) -> String:
 			return "! nothing left after keying out " + src
 		if fr.size() > 2:
 			fr = figures(img, 2)
-		out = people_sheet(fit_all(fr, Vector2i(int(b[0]), int(b[1]))), meta)
+		out = people_sheet(fit_all(fr, Vector2i(Vector2(b[0], b[1]) * float(meta.get("scale", 1.0)))), meta)
 	else:
 		var h: Dictionary = a["hero"]
 		var meta := ArtSheet.meta(str(h["like"]))

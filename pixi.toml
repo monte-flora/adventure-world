@@ -73,6 +73,8 @@ numpy = "*"
 
 [feature.music.tasks]
 render-music = { cmd = "python shadowfall/audio/render/render_music.py", description = "Shadowfall: play the tunes on sampled instruments and save the .ogg music stems" }
+render-caves = { cmd = "python shadowfall/audio/render/cave_music.py", description = "Shadowfall: the caves' music, one quiet loop each, to audio/music/cave_*.ogg" }
+render-cave-sfx = { cmd = "python shadowfall/audio/render/render_cave_sfx.py", description = "Shadowfall: steps, sword, water, hurt and the caves' own noises, to audio/sfx/*.ogg" }
 render-sfx = { cmd = "python shadowfall/audio/render/render_sfx.py", description = "Shadowfall: render the boss and castle-door sound effects to audio/sfx/*.ogg" }
 
 [environments]

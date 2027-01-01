@@ -2,7 +2,7 @@ extends Node
 ## The automated playtester: plays Shadowfall start to end like a player would, and writes what
 ## happened to <out>/run_<skill>.json for tools/playtest/report.py.
 ##   godot --path shadowfall --fixed-fps 60 --audio-driver Dummy res://tools/playtest/playtest.tscn -- \
-##     --skill=kid|pro [--seed=1] [--only=03_blue] [--out=/abs/dir] [--no-shots] [--minutes=8]
+##     --skill=avg|pro|kid|route [--seed=1] [--only=03_blue|throne|castle|castle-route] [--out=/abs/dir] [--no-shots] [--minutes=8]
 ## The journey: title, then each land in story order: walk the map to each of its Mines (nearest
 ## first), play the cave with the robot (PlayRobot + KidHands), talk to the land's people; then the
 ## Shadowgate, the Portal, Nightfall's caves, the 5 castle levels and the Shadow King.
@@ -75,6 +75,7 @@ func setup(skill_name: String, s: int) -> void:
 	skill = skill_name
 	seed_value = s
 	hands = KidHands.new(skill, s)
+	seed(s)                                  # the game's own randi() (the Shadow King's retries) repeats too
 	seen = {}
 	run = {"skill": skill, "seed": seed_value, "date": Time.get_datetime_string_from_system(true) + "Z",
 		"godot": Engine.get_version_info().string, "model": _model(), "areas": [], "legs": [], "story": [],
@@ -82,14 +83,31 @@ func setup(skill_name: String, s: int) -> void:
 
 
 func _model() -> Dictionary:
-	return {"react_ms": [KidHands.REACT_MS.x, KidHands.REACT_MS.y], "jump_late_frames": KidHands.JUMP_LATE,
-		"late_chance": KidHands.LATE_CHANCE, "aim_noise": KidHands.AIM_NOISE,
-		"overhold_chance": KidHands.OVERHOLD_CHANCE, "short_hop_chance": KidHands.SHORT_HOP_CHANCE,
+	var m := hands.m
+	return {"react_ms": [m["react_ms"].x, m["react_ms"].y], "jump_late_frames": m["jump_late"],
+		"late_chance": m["late_chance"], "aim_noise": m["aim_noise"],
+		"overhold_chance": m["overhold_chance"], "short_hop_chance": m["short_hop_chance"],
+		"learn": KidHands.LEARN if skill == "avg" else 1.0,
 		"give_up_knockouts": hands.give_up_after(), "area_minutes": area_minutes}
 
 
 func play() -> void:
 	setup(skill, seed_value)
+	if only == "throne":                     # --only=throne: just the Shadow King (all 7 stones, Sunfang)
+		for st in Game.STONES:
+			Game.take_stone(st)
+		Castle.forge_sunfang()
+		await play_throne()
+		return
+	if only == "castle-route":               # --only=castle-route: does the robot's planner find start -> key/lever -> door?
+		for n in range(1, Castle.LEVELS + 1):
+			print("  route castle %d: %s" % [n, await castle_route(n)])
+		return
+	if only.begins_with("castle"):           # --only=castle: the 5 castle levels in a row; --only=castle3: just level 3
+		for n in range(1, Castle.LEVELS + 1):
+			if only == "castle" or only == "castle%d" % n:
+				await play_castle(n)
+		return
 	if only != "":
 		for f in _all_cave_files():
 			if only in f:
@@ -120,7 +138,7 @@ func _story_cards() -> void:
 
 func _all_cave_files() -> PackedStringArray:
 	var out := PackedStringArray()
-	for d in ["stone", "caves", "secret", "shadow", "castle"]:
+	for d in ["stone", "caves", "secret", "shadow", "castle", "v3"]:
 		out.append_array(Paths.level_files(d))
 	return out
 
@@ -286,7 +304,7 @@ func _new_area(file: String, land: String, kind: String) -> Dictionary:
 
 func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 	if Scenes.current != "cave" or Scenes.screen == null or Scenes.screen.get("file") != file:
-		var args := {"file": file}
+		var args := {"file": file, "guardian": false}
 		if mine.x >= 0:
 			args["mine"] = mine
 			args["realm"] = "nightfall" if file.begins_with("shadow/") else "light"
@@ -294,7 +312,45 @@ func play_cave(file: String, land: String, mine: Vector2i) -> Dictionary:
 		await physics_frames(2)
 	var cave: CaveScene = Scenes.screen
 	var r := _new_area(file, land, file.get_slice("/", 0))
+	if cave is CaveV3 and cave.guardian:
+		return await _play_guardian(cave, r)
 	return await _play_level(cave, r, false, null)
+
+
+## A guardian's hall: GuardianBot fights him until the Stone is in hand, the hands' knockouts run out, or 60 s go by
+## without a blow. Odd seeds fight from the east side of the hall, even ones from the west.
+func _play_guardian(cave: CaveV3, r: Dictionary) -> Dictionary:
+	Game.hearts = Game.max_hearts
+	hands.deaths = 0
+	var bot := GuardianBot.new(cave, {"site": "east" if seed_value % 2 else "west", "hands": hands})
+	PlayWatch.pair(cave, cave, r, seen, func(kind, d): _on_area_event(kind, d))
+	_entry_shot.call_deferred()
+	var start := frame
+	var fighting := [true]
+	var keeper := func() -> void:
+		while fighting[0] and skill == "route":
+			Game.hearts = Game.max_hearts
+			await get_tree().physics_frame
+	keeper.call()
+	var losses: int = bot.g.losses()
+	var won := false
+	while not won and r["why"] == "":
+		won = await bot.run(self, int(area_minutes * 3600))
+		if won:
+			break
+		hands.deaths = bot.g.losses() - losses if is_instance_valid(bot.g) else hands.deaths
+		if bot.stalled:
+			r["why"] = "robot: no blow for %d s" % (bot.patience / 60)
+		elif bot.frames >= int(area_minutes * 3600):
+			r["why"] = "over %d minutes" % int(area_minutes)
+		elif not is_instance_valid(cave) or cave.leaving:
+			r["why"] = "robot: left the hall"
+		elif hands.deaths >= hands.give_up_after():
+			r["why"] = "%d knockouts" % hands.deaths
+	fighting[0] = false
+	r["completed"] = won
+	r["gave_up"] = not won
+	return await _close_level(r, start, PackedStringArray(), false)
 
 
 ## Plays a cave scene with the robot, watched. castle: the boss screen's level (key, door).
@@ -302,12 +358,16 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	Game.hearts = Game.max_hearts
 	var bot := PlayRobot.new(cave, hands, castle, boss)
 	hands.attach(cave.hero, cave)
+	hands.deaths = 0
 	var ws := PlayWatch.pair(cave, cave, r, seen, func(kind, d): _on_area_event(kind, d))
 	_entry_shot.call_deferred()
 	var limit := int(area_minutes * 3600)
 	var start := frame
 	var keeper := func() -> void:
 		while is_instance_valid(cave) and not bot._done():
+			if skill == "route":
+				Game.hearts = Game.max_hearts
+			hands.deaths = r["knockouts"].size()        # avg learns from each knockout here
 			if r["knockouts"].size() >= hands.give_up_after():
 				bot.gave_up = true
 				r["why"] = "%d knockouts" % r["knockouts"].size()
@@ -321,10 +381,15 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	r["gave_up"] = bot.gave_up
 	if not ok and r["why"] == "":
 		r["why"] = "robot: " + (bot.log[-1] if bot.log.size() > 0 else "no route")
-	r["outcome"] = outcome(r)
-	r["robot_log"] = Array(bot.log.slice(maxi(0, bot.log.size() - 8)))
-	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	bot.gave_up = true                           # stops the keeper
+	return await _close_level(r, start, bot.log, castle)
+
+
+## The place is over: what came of it, back to the map, and its line.
+func _close_level(r: Dictionary, start: int, log: PackedStringArray, castle: bool) -> Dictionary:
+	r["outcome"] = outcome(r)
+	r["robot_log"] = Array(log.slice(maxi(0, log.size() - 8)))
+	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	await physics_frames(2)
 	if not castle and Scenes.current == "cave":    # didn't walk out: back to the map by hand
 		var back := {}
@@ -335,7 +400,9 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 	if get_tree().current_scene == self:
 		save()                                     # after every place: a run cut short keeps what it saw
 	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
-		r["hits"].size(), r["knockouts"].size(), r["seconds"], r["why"]])
+		r["hits"].size(), r["knockouts"].size(), r["seconds"], "" if r["completed"] else "[%s] %s" % [r["outcome"], r["why"]]])
+	if OS.has_environment("ROBOT_LOG") and not r["completed"]:
+		print("    log " + " | ".join(log.slice(maxi(0, log.size() - 25))))
 	return r
 
 
@@ -403,6 +470,27 @@ func play_endgame(world: WorldMap) -> void:
 	await play_throne()
 
 
+## The planner's check of a castle level (no physics): a route from the start to the key (or next
+## to the lever), and from there to the door. "ok", or which leg has no route.
+func castle_route(n: int) -> String:
+	Scenes.goto("boss", {"castle": n})
+	await physics_frames(3)
+	var boss = Scenes.screen
+	var bot := PlayRobot.new(boss.cave, KidHands.new("pro", 1), true, boss)
+	var first: Array = boss.key_cells.filter(func(c): return bot.standable(c)) if not boss.key_cells.is_empty() else bot._goals_next_to("L")
+	var to_key := bot.route(first)
+	if to_key.is_empty() and bot.here() not in first:
+		return "no route to the key/lever"
+	if first.is_empty():
+		return "no key/lever cell"
+	var at: Vector2i = to_key[-1][1] if not to_key.is_empty() else bot.here()
+	boss.cave.hero.position = boss.cave._cell_spot(at)
+	boss.has_key = true
+	boss.cave.pull_lever()
+	var to_door := bot.route(bot._goals_on("D"))
+	return "ok (%d + %d moves)" % [to_key.size(), to_door.size()] if not to_door.is_empty() else "no route from the key to the door"
+
+
 func play_castle(n: int) -> void:
 	Scenes.goto("boss", {"castle": n})
 	await physics_frames(3)
@@ -442,6 +530,7 @@ func play_throne() -> void:
 	boss.add_child(hook)
 	var start := frame
 	var losses := 0
+	hands.deaths = 0
 	var phase := 0
 	var hearts := Game.hearts
 	await shot("entry", "the throne room")
@@ -453,6 +542,7 @@ func play_throne() -> void:
 			losses = boss.losses
 			r["knockouts"].append({"t": snappedf((frame - start) / 60.0, 0.1), "cause": "the Shadow King (phase %d)" % phase})
 			hearts = Game.hearts
+			hands.deaths = losses
 			if losses >= hands.give_up_after():
 				r["gave_up"] = true
 				r["why"] = "%d losses" % losses
@@ -461,7 +551,8 @@ func play_throne() -> void:
 			phase = f.phase
 			r["new"].append({"t": snappedf((frame - start) / 60.0, 0.1), "what": "Shadow King phase %d" % phase})
 		if Game.hearts < hearts:
-			r["hits"].append({"t": snappedf((frame - start) / 60.0, 0.1), "cause": "the Shadow King (phase %d)" % phase})
+			r["hits"].append({"t": snappedf((frame - start) / 60.0, 0.1), "cause": "the Shadow King (phase %d)" % phase,
+				"attack": f.state, "hazards": f.hazards.map(func(z): return z.get("kind", ""))})
 		hearts = Game.hearts
 		bot.drive(f)
 		hands.before(f.hero)

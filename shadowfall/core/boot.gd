@@ -8,5 +8,6 @@ func _ready() -> void:
 		push_error("Shadowfall: can't find the levels folder at " + dir)
 	print("Shadowfall boot: Godot %s, levels at %s" % [Engine.get_version_info().string, dir])
 	var opts := Paths.cmdline()
+	GameScreen.start(opts)
 	var target: String = opts.get("scene", "title")
 	Scenes.goto.call_deferred(target, opts)

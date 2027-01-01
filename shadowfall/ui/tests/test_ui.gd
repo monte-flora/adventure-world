@@ -54,6 +54,58 @@ func test_title_opens_and_menu_starts() -> void:
 	_after()
 
 
+func test_title_has_the_name_and_nothing_under_it() -> void:
+	_before()
+	Scenes.goto("title")
+	await frames(2)
+	var texts: Array = Scenes.screen.find_children("*", "Label", true, false).map(func(l): return l.text)
+	check_eq(texts.size(), Scenes.screen.items.size() + 1, "only the menu and the key hint: %s" % [texts])
+	_after()
+
+
+func test_the_window_size_is_kept() -> void:
+	_before()
+	check_eq(UiSettings.screen, "large", "a first run fills the screen")
+	UiSettings.step_screen(1)
+	check_eq(UiSettings.screen, "full", "the next one is full screen")
+	UiSettings.screen = "large"
+	UiSettings.load_and_apply()
+	check_eq(UiSettings.screen, "full", "saved and read back")
+	UiSettings.step_screen(1)
+	check_eq(UiSettings.screen, "window", "and round again")
+	UiSettings.screen = "large"
+	UiSettings.load_screen()
+	check_eq(UiSettings.screen, "window", "the start reads it on its own")
+	_after()
+
+
+func test_window_sizes_and_draw_scale() -> void:
+	var room := Vector2i(3456, 1930)
+	check_eq(GameScreen.window_size("window", room), Vector2i(1920, 1080), "the plain window")
+	var large := GameScreen.window_size("large", room)
+	check(large.y == 1930 and absf(large.x / float(large.y) - 16.0 / 9.0) < 0.002, "large fills the height at 16:9: %s" % large)
+	check_eq(GameScreen.window_size("window", Vector2i(1440, 810)), Vector2i(1440, 810), "never bigger than the display")
+	check_eq(GameScreen.draw_scale(Vector2(1920, 1080)), 2, "fits exactly: as it is")
+	check_eq(GameScreen.draw_scale(Vector2(3456, 2168)), 4, "3.6x: drawn at 4x, then shrunk")
+	check_eq(GameScreen.draw_scale(Vector2(800, 450)), 1, "a tiny window")
+	check(not GameScreen.can_change(), "headless: there is no window to change")
+
+
+func test_full_screen_keys_are_free() -> void:
+	var e := InputEventKey.new()
+	e.pressed = true
+	e.physical_keycode = KEY_ENTER
+	check(not GameScreen.is_full_key(e), "ENTER alone is not it")
+	e.alt_pressed = true
+	check(GameScreen.is_full_key(e), "ALT+ENTER is")
+	e.alt_pressed = false
+	e.physical_keycode = GameScreen.FULL_KEY
+	check(GameScreen.is_full_key(e), "F11 is")
+	for a in Controls.BINDINGS:
+		for k in [GameScreen.FULL_KEY, KEY_ENTER]:
+			check(k not in Controls.BINDINGS[a][0], "%s doesn't use it" % a)
+
+
 func test_hud_shows_hearts_stones_gold() -> void:
 	var hud = load("res://ui/hud.tscn").instantiate()
 	add_child(hud)
@@ -91,6 +143,25 @@ func test_dialogue_box_three_lines_and_pages() -> void:
 	for i in box.pages.size() * 2 + 1:
 		box.advance()
 	check(done[0] and not box.visible, "closes after the last page")
+	box.queue_free()
+
+
+func test_dialogue_says_what_goes_on_once_the_page_is_all_there() -> void:
+	var box = load("res://ui/dialogue_box.tscn").instantiate()
+	add_child(box)
+	box.say("Warden Maera", "Keep your lantern lit, and stay on the road until the last of the lamps is behind you.")
+	await frames(2)
+	check_eq(box.more.modulate.a, 0.0, "not while the words type")
+	box.advance()
+	await frames(2)
+	check_eq(box.more.modulate.a, 1.0, "once the page is all there")
+	check_eq(box.more.text, "Press %s to continue" % Controls.key("jump"), "with the key that does it")
+	var r: Rect2 = box.more.get_global_rect()
+	check(r.position.y >= box.text.get_global_rect().end.y and box._panel.get_global_rect().encloses(r), "under the words, inside the box")
+	box.ask("Warden Maera", PackedStringArray(["Yes", "No"]))
+	await frames(2)
+	check_eq(box.more.modulate.a, 0.0, "not over a choice")
+	box._pick(0)
 	box.queue_free()
 
 
@@ -165,7 +236,7 @@ func test_pause_opens_every_tab() -> void:
 		await frames(1)
 		check(p._content.get_child_count() > 0, p.TABS[i] + " has content")
 		_fits(p, "pause " + p.TABS[i])
-	p.show_tab(0)
+	p.show_tab(p.TABS.find("JOURNEY"))
 	var log: Array = p.quest_entries()
 	check_eq(log.size(), 1, "quest log lists the main quest")
 	if log.size() == 1:
@@ -189,7 +260,7 @@ func test_pause_opens_every_tab() -> void:
 func test_volume_steps_and_saves() -> void:
 	_before()
 	var p = await _open_pause()
-	p.show_tab(p.TABS.find("SOUND"))
+	p.show_tab(p.TABS.find("SETTINGS"))
 	var before: float = UiSettings.volume["Master"]
 	p.press("move_left")
 	check(is_equal_approx(UiSettings.volume["Master"], before - 0.1), "LEFT lowers master 10%")
@@ -204,7 +275,7 @@ func test_volume_steps_and_saves() -> void:
 func test_screen_shake_row_toggles_and_saves() -> void:
 	_before()
 	var p = await _open_pause()
-	p.show_tab(p.TABS.find("SOUND"))
+	p.show_tab(p.TABS.find("SETTINGS"))
 	p.cursor = UiSettings.BUSES.size()
 	check_eq(p.rows[p.cursor].text, "Screen shake", "the row is under the volumes")
 	UiSettings.screen_shake = true

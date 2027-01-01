@@ -1,0 +1,1091 @@
+{
+ "_": "What to paint for The Crumbling Vigil: cave_layers.py paint / build stone_1_the_crumbling_vigil. Pieces shared with The Taproot have the same words and seeds.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted colours: grey limestone, slate, umber, bone, rust. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no letters, no people.",
+ "style": "",
+ "sky": "060608",
+ "ramps": {
+  "stone": [
+   "0e0e11",
+   "23232a",
+   "3f3d42",
+   "5e5850",
+   "85796a",
+   "b3a48c"
+  ],
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ],
+  "timber": [
+   "100b08",
+   "261a12",
+   "433022",
+   "644a34",
+   "876a4c",
+   "a98d6b"
+  ],
+  "thorn": [
+   "0a080a",
+   "1a1416",
+   "2e2426",
+   "48393a",
+   "6b5650",
+   "94806e"
+  ]
+ },
+ "terrain": {
+  "texture": "tex_rock",
+  "ramp": "stone",
+  "grain": 256,
+  "rim": 40,
+  "deep": 0.15,
+  "wobble": 0.75,
+  "strands": 0.06,
+  "strand_len": 16,
+  "strand_ramp": "earth",
+  "regions": [
+   {
+    "rect": [
+     37,
+     0,
+     63,
+     23
+    ],
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "wobble": 0.35,
+    "rim": 40,
+    "strands": 0.04
+   },
+   {
+    "rect": [
+     74,
+     11,
+     81,
+     27
+    ],
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "wobble": 0.4,
+    "rim": 44,
+    "strands": 0.05
+   },
+   {
+    "rect": [
+     0,
+     0,
+     12,
+     14
+    ],
+    "texture": "tex_earth",
+    "ramp": "earth",
+    "grain": 224,
+    "wobble": 1.0,
+    "rim": 44,
+    "strands": 0.14
+   },
+   {
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     43,
+     30,
+     97,
+     39
+    ],
+    "wobble": 0.5
+   },
+   {
+    "rect": [
+     16,
+     41,
+     97,
+     53
+    ],
+    "texture": "tex_earth",
+    "ramp": "earth",
+    "grain": 224,
+    "wobble": 0.75,
+    "rim": 44,
+    "strands": 0.14
+   },
+   {
+    "texture": "tex_cut",
+    "ramp": "stone",
+    "grain": 832,
+    "rim": 40,
+    "strands": 0.05,
+    "rect": [
+     97,
+     11,
+     110,
+     53
+    ],
+    "wobble": 0.45
+   }
+  ]
+ },
+ "walls": [
+  {
+   "rect": [
+    38,
+    3,
+    63,
+    22
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.4,
+   "edge": 60,
+   "open": "l"
+  },
+  {
+   "rect": [
+    64,
+    3,
+    66,
+    28
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.4,
+   "edge": 60,
+   "open": "r"
+  },
+  {
+   "rect": [
+    19,
+    6,
+    37,
+    15
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.3,
+   "edge": 90,
+   "open": "lr"
+  },
+  {
+   "rect": [
+    30,
+    16,
+    38,
+    21
+   ],
+   "texture": "tex_cut",
+   "ramp": "stone",
+   "grain": 832,
+   "light": 0.34
+  },
+  {
+   "rect": [
+    24,
+    45,
+    97,
+    52
+   ],
+   "texture": "tex_earth",
+   "ramp": "earth",
+   "grain": 224,
+   "light": 0.3,
+   "edge": 60,
+   "open": "lr",
+   "wrap": true
+  }
+ ],
+ "paint": {
+  "tex_rock": {
+   "kind": "texture",
+   "words": "The raw broken wall of a natural limestone cave, rough lumpy grey stone, irregular cracks running every way, small pits and pebbles. Not a built wall, no blocks, no bricks, no straight lines.",
+   "seed": 205
+  },
+  "tex_cut": {
+   "kind": "texture",
+   "size": [
+    1024,
+    1024
+   ],
+   "words": "A great very old wall of worn dressed limestone blocks seen straight on, many small courses of different heights, some blocks very long and some short, joints never lined up, rounded corners, faint chisel marks, thin black gaps, a few cracks, damp stains.",
+   "seed": 382
+  },
+  "tex_earth": {
+   "kind": "texture",
+   "words": "Packed dark earth with small stones, thin white rootlets and clay streaks.",
+   "seed": 5
+  },
+  "far": {
+   "kind": "wide",
+   "words": "The inside of a vast ancient stone hall deep underground, enormous broken pillars going up out of sight into darkness, one behind another, a deep black chasm between them, tree roots coming down through the cracked ceiling. Almost black, cold grey, no light source, no windows, no doors, very low contrast.",
+   "seed": 92
+  },
+  "lamp_1": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 40,
+   "seed": 61,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "lamp_2": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 38,
+   "seed": 62,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "lamp_3": {
+   "words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.",
+   "w": 42,
+   "seed": 63,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "size": [
+    512,
+    704
+   ]
+  },
+  "lamp_cold": {
+   "words": "A stone carving of an old hand lantern standing out from a tall slab of clean pale grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow, clean and cold, chisel marks, dust. All one grey stone, nothing lit. Taller than wide.",
+   "w": 58,
+   "seed": 64,
+   "ramp": [
+    "stone",
+    0.7
+   ],
+   "size": [
+    512,
+    768
+   ]
+  },
+  "stump": {
+   "words": "The broken end of an ancient stone bridge seen exactly from the side, big worn blocks, flat on top, the right side snapped off jagged in mid air, half an arch under it.",
+   "w": 150,
+   "seed": 74,
+   "ramp": [
+    "stone",
+    0.75
+   ],
+   "size": [
+    832,
+    640
+   ]
+  },
+  "arch": {
+   "words": "A great arch of thick black bramble stems with long thorns grown around old bleached rib bones and deer antlers, both feet on the ground, dark empty space under the arch, wider than tall.",
+   "w": 260,
+   "seed": 75,
+   "ramp": [
+    "thorn",
+    0.45
+   ],
+   "size": [
+    1024,
+    768
+   ]
+  },
+  "door": {
+   "words": "A broken old stone doorway of a hall, two leaning grey stone posts and a cracked lintel, one rotten plank door hanging from it, dark inside, roots grown over it, taller than wide.",
+   "w": 104,
+   "seed": 77,
+   "ramp": [
+    "stone",
+    0.5
+   ],
+   "size": [
+    640,
+    832
+   ]
+  },
+  "candles": {
+   "words": "Several stubs of old melted yellow-grey wax candles in a puddle of hard wax on a flat stone, unlit.",
+   "w": 26,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.25
+   ]
+  },
+  "rootlets_1": {
+   "words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.",
+   "w": 46,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "size": [
+    448,
+    768
+   ]
+  },
+  "far_row": {
+   "kind": "texture",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 412,
+   "words": "A rough natural grey limestone wall deep underground seen flat and straight on, filled edge to edge, the same all over: low lumps and folds worn by water, thin cracks running every way, wet stains. No ledges, no shelves, no holes, no hollows, no steps, no blocks, no bricks, no roots. Very dark, low contrast, no light, no border, no floor."
+  },
+  "far_garden": {
+   "kind": "texture",
+   "size": [
+    1216,
+    704
+   ],
+   "seed": 267,
+   "words": "A wall of very old packed dark earth deep underground, filled edge to edge, the same from top to bottom: clay streaks, round stones of many sizes pressed into it, thin dead roots hanging down, a few hollows. Almost black, low contrast, no light, no floor, no border, no frame, no wood."
+  },
+  "far_stair": {
+   "kind": "texture",
+   "size": [
+    704,
+    1216
+   ],
+   "seed": 339,
+   "words": "A rough natural limestone cliff wall deep underground seen flat and straight on, filled edge to edge, the same from top to bottom: long uneven upright cracks and folds worn by water, bulges, wet stains, a few thin dry roots hanging down. No wood, no stumps, no stairs, no circle, no frame, no blocks. Very dark, low contrast, no light, no border, no floor."
+  },
+  "bedroll": {
+   "words": "A thin flat worn-out straw mat lying on the ground seen exactly from the side, very low and long, grey rags on it pressed flat, frayed ends, straw sticking out. Empty, nothing under the rags, no body, no pillow. Ten times wider than tall.",
+   "w": 84,
+   "seed": 241,
+   "ramp": [
+    "earth",
+    0.55
+   ],
+   "size": [
+    832,
+    448
+   ]
+  },
+  "pillar": {
+   "words": "One thick rough natural pillar of packed dark earth and stones left standing in a dug-out cave, seen straight on, standing upright in the middle of the picture from the bottom edge to the top edge, spreading wider at the top and at the foot, uneven sides, thin roots growing down it. Much taller than wide, wide empty space on both sides.",
+   "w": 124,
+   "seed": 151,
+   "ramp": [
+    "earth",
+    0.6
+   ],
+   "size": [
+    576,
+    960
+   ]
+  }
+ },
+ "back": [
+  {
+   "name": "far",
+   "scroll": 0.25,
+   "image": "far",
+   "tint": [
+    "0a0a0d",
+    0.12
+   ],
+   "light": 1.0,
+   "size": [
+    110,
+    30
+   ]
+  },
+  {
+   "name": "lamps",
+   "scroll": 1.0,
+   "pieces": [
+    {
+     "piece": "lamp_3",
+     "at": [
+      40.31,
+      6.16
+     ],
+     "scale": 0.74,
+     "tint": [
+      "0e0e11",
+      0.68
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      42.29,
+      6.19
+     ],
+     "scale": 0.74,
+     "tint": [
+      "0e0e11",
+      0.72
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      43.87,
+      6.15
+     ],
+     "scale": 0.85,
+     "tint": [
+      "0e0e11",
+      0.75
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      45.55,
+      6.12
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.7
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      47.02,
+      6.37
+     ],
+     "scale": 0.81,
+     "tint": [
+      "0e0e11",
+      0.74
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      48.44,
+      6.12
+     ],
+     "scale": 0.9,
+     "tint": [
+      "0e0e11",
+      0.75
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      50.51,
+      6.24
+     ],
+     "scale": 0.74,
+     "tint": [
+      "0e0e11",
+      0.69
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      51.86,
+      6.24
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.74
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      56.92,
+      6.45
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.75
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      40.88,
+      8.34
+     ],
+     "scale": 0.73,
+     "tint": [
+      "0e0e11",
+      0.7
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      42.9,
+      8.7
+     ],
+     "scale": 0.92,
+     "tint": [
+      "0e0e11",
+      0.65
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      44.64,
+      8.44
+     ],
+     "scale": 0.9,
+     "tint": [
+      "0e0e11",
+      0.68
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      45.79,
+      8.46
+     ],
+     "scale": 0.81,
+     "tint": [
+      "0e0e11",
+      0.63
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      47.3,
+      8.47
+     ],
+     "scale": 0.88,
+     "tint": [
+      "0e0e11",
+      0.7
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      48.95,
+      8.33
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.7
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      50.65,
+      8.3
+     ],
+     "scale": 0.79,
+     "tint": [
+      "0e0e11",
+      0.66
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      52.45,
+      8.68
+     ],
+     "scale": 0.93,
+     "tint": [
+      "0e0e11",
+      0.71
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      41.68,
+      10.64
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      43.24,
+      10.74
+     ],
+     "scale": 0.95,
+     "tint": [
+      "0e0e11",
+      0.58
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      44.99,
+      10.63
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.61
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      46.73,
+      10.68
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.61
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      48.2,
+      10.99
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.65
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      49.92,
+      10.69
+     ],
+     "scale": 0.77,
+     "tint": [
+      "0e0e11",
+      0.63
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      52.01,
+      10.94
+     ],
+     "scale": 0.9,
+     "tint": [
+      "0e0e11",
+      0.67
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      41.21,
+      13.04
+     ],
+     "scale": 0.77,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      42.48,
+      13.15
+     ],
+     "scale": 0.93,
+     "tint": [
+      "0e0e11",
+      0.62
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      44.29,
+      13.23
+     ],
+     "scale": 0.89,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      45.7,
+      13.22
+     ],
+     "scale": 0.81,
+     "tint": [
+      "0e0e11",
+      0.62
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      47.69,
+      13.19
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      49.18,
+      13.14
+     ],
+     "scale": 0.76,
+     "tint": [
+      "0e0e11",
+      0.58
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      50.53,
+      13.22
+     ],
+     "scale": 0.93,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      52.58,
+      13.23
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.55
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      40.48,
+      15.63
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.57
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      41.92,
+      15.65
+     ],
+     "scale": 0.76,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      43.66,
+      15.52
+     ],
+     "scale": 0.83,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      45.5,
+      15.32
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.48
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      47.12,
+      15.66
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.54
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      48.4,
+      15.5
+     ],
+     "scale": 0.88,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      50.54,
+      15.4
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.58
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      51.79,
+      15.33
+     ],
+     "scale": 0.79,
+     "tint": [
+      "0e0e11",
+      0.48
+     ]
+    },
+    {
+     "piece": "lamp_3",
+     "at": [
+      41.29,
+      17.87
+     ],
+     "scale": 0.82,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      42.68,
+      17.88
+     ],
+     "scale": 0.8,
+     "tint": [
+      "0e0e11",
+      0.51
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      44.49,
+      17.95
+     ],
+     "scale": 0.75,
+     "tint": [
+      "0e0e11",
+      0.46
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      46.07,
+      18.15
+     ],
+     "scale": 0.78,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      47.67,
+      18.16
+     ],
+     "scale": 0.84,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      49.36,
+      17.93
+     ],
+     "scale": 0.82,
+     "tint": [
+      "0e0e11",
+      0.52
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      51.06,
+      18.05
+     ],
+     "scale": 0.74,
+     "tint": [
+      "0e0e11",
+      0.43
+     ]
+    },
+    {
+     "piece": "lamp_2",
+     "at": [
+      52.62,
+      17.94
+     ],
+     "scale": 0.86,
+     "tint": [
+      "0e0e11",
+      0.53
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      54.21,
+      18.18
+     ],
+     "scale": 0.77,
+     "tint": [
+      "0e0e11",
+      0.45
+     ]
+    },
+    {
+     "piece": "lamp_1",
+     "at": [
+      55.58,
+      18.1
+     ],
+     "scale": 0.78,
+     "tint": [
+      "0e0e11",
+      0.48
+     ]
+    }
+   ],
+   "size": [
+    110,
+    30
+   ]
+  },
+  {
+   "name": "far_row",
+   "scroll": 0.25,
+   "image": "far_row",
+   "view": [
+    52,
+    34.5
+   ],
+   "w": 1700,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "tint": [
+    "0a0a0d",
+    0.2
+   ],
+   "light": 0.45
+  },
+  {
+   "name": "far_garden",
+   "scroll": 0.25,
+   "image": "far_garden",
+   "view": [
+    50,
+    47
+   ],
+   "w": 1700,
+   "ramp": [
+    "earth",
+    0.8
+   ],
+   "tint": [
+    "120a08",
+    0.25
+   ],
+   "light": 0.45
+  },
+  {
+   "name": "far_stair",
+   "scroll": 0.25,
+   "image": "far_stair",
+   "view": [
+    103,
+    32
+   ],
+   "w": 760,
+   "ramp": [
+    "stone",
+    0.8
+   ],
+   "tint": [
+    "0a0a0d",
+    0.2
+   ],
+   "light": 0.4
+  }
+ ]
+}

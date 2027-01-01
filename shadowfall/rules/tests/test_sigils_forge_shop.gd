@@ -63,17 +63,18 @@ func test_forge_tiers_and_sunfang() -> void:
 
 
 func test_shop() -> void:
-	check(Shop.buy_problem("tamsin", "arrows") == "Not enough gold.", "no gold")
+	check(Shop.buy_problem("tamsin", "tonic") == "Not enough gold.", "no gold")
 	Game.gold = 200
-	check(Shop.buy("tamsin", "arrows"), "buy arrows")
-	check_eq(Vitals.count("arrows"), 5, "+5 arrows")
-	check_eq(Shop.stock("tamsin", "arrows"), -1, "arrows never run out")
+	check(Shop.buy("tamsin", "tonic"), "buy a tonic")
+	check_eq(Vitals.count("tonic"), 1, "in the pack")
+	check_eq(Shop.stock("tamsin", "tonic"), -1, "tonics never run out")
+	check_eq(Shop.buy_problem("tamsin", "arrows"), "Not for sale here.", "no arrows while there is no bow")
 	check(Shop.buy("tamsin", "shard"), "buy a heart shard")
 	check_eq(Shop.buy_problem("tamsin", "shard"), "Sold out.", "only 1")
 	check(Shop.buy("tamsin", "fortune"), "buy a sigil")
 	check(Sigils.owned().has("fortune"), "you own it")
 	check_eq(Shop.buy_problem("tamsin", "swiftfoot"), "Not for sale here.", "Tamsin doesn't sell it")
-	check_eq(Game.gold, 200 - 6 - 60 - 80, "gold spent")
+	check_eq(Game.gold, 200 - 8 - 60 - 80, "gold spent")
 	check(Shop.buy("tamsin", "sun_ore") and Shop.sell("sun_ore"), "buy and sell ore")
 	check(not Shop.sell("sun_ore"), "none left to sell")
 	check(not Shop.sell("sword"), "the sword is never sold or mended")

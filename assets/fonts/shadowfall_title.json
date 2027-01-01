@@ -16,7 +16,21 @@
   "key_down": "\ue011",
   "key_left": "\ue012",
   "key_right": "\ue013",
-  "key_r": "\ue014"
+  "key_r": "\ue014",
+  "ps_cross": "\ue020",
+  "ps_circle": "\ue021",
+  "ps_square": "\ue022",
+  "ps_triangle": "\ue023",
+  "ps_up": "\ue024",
+  "ps_down": "\ue025",
+  "ps_left": "\ue026",
+  "ps_right": "\ue027",
+  "ps_l1": "\ue028",
+  "ps_r1": "\ue029",
+  "ps_l2": "\ue02a",
+  "ps_r2": "\ue02b",
+  "ps_options": "\ue02c",
+  "ps_create": "\ue02d"
  },
  "kerning": {},
  "glyphs": {

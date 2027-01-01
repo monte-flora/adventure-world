@@ -40,6 +40,8 @@ static func buy_problem(trader: String, id: String) -> String:
 	var sigil: String = it.get("gives", {}).get("sigil", "")
 	if sigil != "" and sigil in Sigils.owned():
 		return "You have it already."
+	if it.get("gives", {}).keys().any(func(k): return not Pack.room(k)):
+		return "You can carry no more."
 	if Game.gold < int(it["price"]):
 		return "Not enough gold."
 	return ""

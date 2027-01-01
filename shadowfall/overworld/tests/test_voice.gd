@@ -199,7 +199,7 @@ func test_the_beacon_burns_blue_once_and_maera_will_not_say() -> void:
 	var i := talk.choice_texts().find("The Beacon burned blue.")
 	check(i >= 0, "a thing to ask")
 	talk.choose(i)
-	check_eq(talk.page(), "Old oil. Keep your lantern lit, Wanderer.", "all she says")
+	check_eq(talk.page(), "Old oil. Keep your lantern lit.", "all she says")
 	talk.next_page()
 	check(not "The Beacon burned blue." in talk.choice_texts(), "asked once")
 	_hold_stones(7)

@@ -3,6 +3,8 @@
 **Music** (`audio/music/*.ogg`) is our own tunes (`audio/tunes.gd`), played on sampled instruments by
 `audio/render/render_music.py` (FluidSynth). The SoundFont is downloaded by that script into
 `audio/render/.cache/` (git-ignored); only the rendered stems are in the repo.
+The caves' music (`cave_*.ogg`) is ours too, same SoundFont, by `audio/render/cave_music.py`; the caves' sounds are made from
+noise by `audio/render/render_cave_sfx.py`, with no samples.
 **Sound effects** are made in code by `audio/synth.gd` from the recipes in `audio/sfx.gd`. The code synth
 also stays as the music fallback when a stem file is missing.
 

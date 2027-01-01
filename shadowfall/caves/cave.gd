@@ -54,6 +54,7 @@ var lava_top := INF                              # top of the rising lava, in pi
 var lava_wait := 0
 var lava_stop := 0.0                             # the lava never rises above this
 var springs := {}                                # Vector2i -> frames until a used spring is full again
+var min_tell := 0                                # no foe warns for less than this (frames)
 var leaving := false
 var heal := LumenHeal.new()                      # Q, standing still: a Lumen charge becomes a heart
 var _solid_index := {}
@@ -134,7 +135,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	add_child(monsters)
 	hero = HeroSide.new()
 	hero.cave = self
-	checkpoint = Vector2(lf.start()) * TILE + Vector2(TILE / 2.0, TILE - HeroSide.SIZE.y / 2.0)
+	checkpoint = Vector2(lf.start()) * TILE + Vector2(TILE / 2.0, TILE - hero.size.y / 2.0)
 	hero.position = checkpoint
 	add_child(hero)
 	_spawn_monsters()
@@ -168,6 +169,8 @@ func build(lf: LevelFile, from_file := "") -> void:
 		painting.material = light.painted_material     # a smooth gloom grade: the palette swap bands paintings
 	light.follow(hero)
 	add_child(preload("res://ui/hud.tscn").instantiate())
+	add_child(CaveSound.new(self))
+	CaveLayers.dress(self)                           # levels/polish/<cave>/scene.json: depth, set pieces, light, life
 
 
 ## F3 (dev, not in the pause menu): show the collision a painting hides, to check its alignment.
@@ -184,6 +187,11 @@ func letter(cell: Vector2i) -> String:
 	if cell.y < 0 or cell.y >= grid.size() or cell.x < 0 or cell.x >= grid[cell.y].length():
 		return "#" if cell.x >= 0 else "."              # off the left edge is the way out
 	return grid[cell.y][cell.x]
+
+
+## Does this letter stop you? (cave_v3.gd has its own table)
+func solid(ch: String) -> bool:
+	return CaveTiles.is_solid(ch)
 
 
 func cell_of(p: Vector2) -> Vector2i:
@@ -272,20 +280,20 @@ func ladder_top(cell: Vector2i) -> bool:
 # ---------------------------------------------------------------- what the Hero asks
 
 func floor_letter(h: HeroSide) -> String:
-	return letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 + 2))
+	return letter_at(h.position + Vector2(0, h.size.y / 2.0 + 2))
 
 
 func wall_letter(h: HeroSide, d: int) -> String:
-	return letter_at(h.position + Vector2(d * (HeroSide.SIZE.x / 2.0 + 2), 0))
+	return letter_at(h.position + Vector2(d * (h.size.x / 2.0 + 2), 0))
 
 
 func ladder_at(h: HeroSide) -> bool:
-	return letter_at(h.position) in CaveTiles.CLIMB or letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 - 2)) in CaveTiles.CLIMB
+	return letter_at(h.position) in CaveTiles.CLIMB or letter_at(h.position + Vector2(0, h.size.y / 2.0 - 2)) in CaveTiles.CLIMB
 
 
 ## Standing on the top of a ladder: DOWN climbs down it.
 func ladder_below(h: HeroSide) -> bool:
-	return letter_at(h.position + Vector2(0, HeroSide.SIZE.y / 2.0 + 4)) in CaveTiles.CLIMB
+	return letter_at(h.position + Vector2(0, h.size.y / 2.0 + 4)) in CaveTiles.CLIMB
 
 
 ## The middle of the ladder the Hero is on (hands on the middle, like pygame).
@@ -294,10 +302,10 @@ func ladder_x(h: HeroSide) -> float:
 
 
 func is_safe_ground(h: HeroSide) -> bool:
-	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x + HeroSide.SIZE.x / 2.0]:
+	var y := h.position.y + h.size.y / 2.0 + 2
+	for x in [h.position.x - h.size.x / 2.0, h.position.x + h.size.x / 2.0]:
 		var under := letter_at(Vector2(x, y))
-		if not CaveTiles.is_solid(under) and under != "=" and under not in CaveTiles.CLIMB:
+		if not solid(under) and under != "=" and under not in CaveTiles.CLIMB:
 			return false
 	for cell in cells_in(h.rect().grow(TILE)):
 		if letter(cell) in CaveTiles.HAZARD:
@@ -314,8 +322,8 @@ func rope_at(h: HeroSide):
 
 ## The Hero stands on something: mushrooms bounce, geysers throw, crumbly ledges start to shake.
 func landed_on(h: HeroSide) -> void:
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0 + 1, h.position.x + HeroSide.SIZE.x / 2.0 - 1]:
-		var cell := cell_of(Vector2(x, h.position.y + HeroSide.SIZE.y / 2.0 + 2))
+	for x in [h.position.x - h.size.x / 2.0 + 1, h.position.x + h.size.x / 2.0 - 1]:
+		var cell := cell_of(Vector2(x, h.position.y + h.size.y / 2.0 + 2))
 		match letter(cell):
 			"o":
 				h.velocity.y = -sqrt(2.0 * HeroSide.GRAVITY * MUSHROOM_HEIGHT * TILE)
@@ -332,14 +340,14 @@ func landed_on(h: HeroSide) -> void:
 
 ## A hard landing: dust at the Hero's feet.
 func landed_hard(h: HeroSide) -> void:
-	juice.dust(h.position + Vector2(0, HeroSide.SIZE.y / 2.0))
+	juice.dust(h.position + Vector2(0, h.size.y / 2.0))
 
 
 ## Kingsfall landed: break the cracked rock under the Hero.
 func pounded(h: HeroSide) -> void:
-	var y := h.position.y + HeroSide.SIZE.y / 2.0 + 2
+	var y := h.position.y + h.size.y / 2.0 + 2
 	juice.slam(Vector2(h.position.x, y - 2))
-	for x in [h.position.x - HeroSide.SIZE.x / 2.0, h.position.x, h.position.x + HeroSide.SIZE.x / 2.0]:
+	for x in [h.position.x - h.size.x / 2.0, h.position.x, h.position.x + h.size.x / 2.0]:
 		var cell := cell_of(Vector2(x, y))
 		if letter(cell) == "B":
 			set_letter(cell, ".")
@@ -347,14 +355,14 @@ func pounded(h: HeroSide) -> void:
 
 func roof_above(p: Vector2) -> Vector2:
 	var cell := cell_of(p)
-	while cell.y > 0 and not CaveTiles.is_solid(letter(cell + Vector2i(0, -1))):
+	while cell.y > 0 and not solid(letter(cell + Vector2i(0, -1))):
 		cell.y -= 1
 	return Vector2(p.x, cell.y * TILE)
 
 
 func ground_ahead(m: Node2D, d: float) -> bool:
 	var p: Vector2 = m.position + Vector2(d * TILE * 0.6, TILE)
-	return CaveTiles.is_solid(letter_at(p)) or letter_at(p) == "="
+	return solid(letter_at(p)) or letter_at(p) == "="
 
 
 func shoot(from: Vector2, v: Vector2, _by: Node) -> void:
@@ -491,7 +499,7 @@ func _touch() -> void:
 
 
 func _cell_spot(cell: Vector2i) -> Vector2:
-	return Vector2(cell) * TILE + Vector2(TILE / 2.0, TILE - HeroSide.SIZE.y / 2.0)
+	return Vector2(cell) * TILE + Vector2(TILE / 2.0, TILE - hero.size.y / 2.0)
 
 
 ## Spikes, fire, lava, pits: lose a heart and go back to the last safe ground.
@@ -544,18 +552,24 @@ func _take(cell: Vector2i, ch: String) -> void:
 			if lava_rises and level.find("*").is_empty():
 				_start_lava()
 		"*":
-			var stone := stone_id()
-			if stone != "":
-				Game.take_stone(stone)
-			else:
-				Game.gold += DIAMOND_GOLD
-			Game.flags["cave_done:" + file] = true
-			Game.save()
+			win_treasure()
 			if lava_rises:
 				_start_lava()
 		"s":
 			Game.flags["sun_ore"] = int(Game.flags.get("sun_ore", 0)) + 1
 	Game.changed.emit()
+
+
+## The cave is beaten: its Light Stone (or gold), and it counts as done. The one place a cave gives a Stone: a guardian's
+## fight calls it too. The ability, the count, the gate and the memory all follow from Game.take_stone, once.
+func win_treasure() -> void:
+	var stone := stone_id()
+	if stone != "":
+		Game.take_stone(stone)
+	else:
+		Game.gold += DIAMOND_GOLD
+	Game.flags["cave_done:" + file] = true
+	Game.save()
 
 
 ## The treasure woke the lava: it waits a moment, then rises from the floor (never above the exit).
@@ -598,19 +612,26 @@ func _attack() -> void:
 			m.velocity = -m.velocity
 			bounced = true
 	for cell in cells_in(box):
-		var ch := letter(cell)
-		if ch == "L" and cell not in hero.attack_hits:
-			hero.attack_hits.append(cell)
-			pull_lever()
-		elif ch in "B*s" and cell not in hero.attack_hits:
-			hero.attack_hits.append(cell)
-			_break(cell)
-		elif ch in "^n" or (ch == "A" and trap_up()):
+		if _strike(cell):
 			bounced = true
 	if down and bounced and hero.attack_hits.find("pogo") == -1:
 		hero.attack_hits.append("pogo")
 		juice.spark(Vector2(box.get_center().x, box.end.y))
 		hero.pogo()
+
+
+## The sword meets a square. True: a down strike bounces off it.
+func _strike(cell: Vector2i) -> bool:
+	var ch := letter(cell)
+	if ch == "L" and cell not in hero.attack_hits:
+		hero.attack_hits.append(cell)
+		pull_lever()
+	elif ch in "B*s" and cell not in hero.attack_hits:
+		hero.attack_hits.append(cell)
+		_break(cell)
+	elif ch in "^n" or (ch == "A" and trap_up()):
+		return true
+	return false
 
 
 func pull_lever() -> void:
@@ -623,9 +644,9 @@ func pull_lever() -> void:
 ## G (interact): dig the cracked rock in front of you or under you, or pull a lever.
 func dig() -> void:
 	var p := hero.position
-	for spot in [p + Vector2(hero.facing * (HeroSide.SIZE.x / 2.0 + 8), 0),
-			p + Vector2(hero.facing * (HeroSide.SIZE.x / 2.0 + 8), HeroSide.SIZE.y / 2.0 - 4),
-			p + Vector2(0, HeroSide.SIZE.y / 2.0 + 8)]:
+	for spot in [p + Vector2(hero.facing * (hero.size.x / 2.0 + 8), 0),
+			p + Vector2(hero.facing * (hero.size.x / 2.0 + 8), hero.size.y / 2.0 - 4),
+			p + Vector2(0, hero.size.y / 2.0 + 8)]:
 		var cell := cell_of(spot)
 		if letter(cell) in "B*s":
 			_break(cell)

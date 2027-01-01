@@ -183,7 +183,7 @@ func _ready() -> void:
 	_words.size = Vector2(VIEW.x - 120, 48)
 	_words.add_theme_constant_override("outline_size", 8)
 	_words.add_theme_color_override("font_outline_color", Color.BLACK)
-	_hint = UiStyle.label("SPACE next   ESC skip", "small", UiStyle.INK5, UiStyle.SMALL * 2)
+	_hint = Controls.show_words(UiStyle.label("", "small", UiStyle.INK5, UiStyle.SMALL * 2), "{jump} next   {pause} skip")
 	_hint.name = "Hint"
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hint.position = Vector2(0, VIEW.y - 32)

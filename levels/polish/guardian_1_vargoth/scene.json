@@ -1,0 +1,164 @@
+{
+ "_": "The Thornwarden's Hall, layer by layer (shadowfall/caves/LAYERS.md). v3_look.gd draws the elements, caves/guardian_vargoth.gd the guardian.",
+ "size": [
+  30,
+  17
+ ],
+ "layers": [
+  {
+   "image": "layers/far.webp",
+   "scroll": 0.25
+  },
+  {
+   "image": "layers/wall.webp"
+  },
+  {
+   "image": "layers/lamps.webp"
+  },
+  {
+   "image": "layers/terrain.webp"
+  }
+ ],
+ "pieces": [
+  {
+   "image": "pieces/rib.webp",
+   "at": [
+    11.0,
+    9.05
+   ],
+   "over": true
+  },
+  {
+   "image": "pieces/thicket.webp",
+   "at": [
+    28.0,
+    13.3
+   ],
+   "over": true
+  },
+  {
+   "image": "pieces/thicket.webp",
+   "at": [
+    28.6,
+    7.5
+   ],
+   "over": true,
+   "flip": true
+  },
+  {
+   "image": "pieces/bones.webp",
+   "at": [
+    5.0,
+    13.15
+   ],
+   "scale": 0.62
+  },
+  {
+   "image": "pieces/bramble.webp",
+   "at": [
+    25.0,
+    13.2
+   ],
+   "scale": 0.75
+  },
+  {
+   "image": "pieces/bones.webp",
+   "at": [
+    24.6,
+    13.15
+   ],
+   "scale": 0.5,
+   "flip": true
+  },
+  {
+   "image": "pieces/candles.webp",
+   "at": [
+    2.7,
+    13.1
+   ],
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/stones.webp",
+   "at": [
+    18.8,
+    13.15
+   ],
+   "scale": 0.4
+  },
+  {
+   "image": "pieces/blocks.webp",
+   "at": [
+    13.9,
+    13.2
+   ],
+   "scale": 0.35
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    5.0,
+    2.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    15.4,
+    2.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.7
+  },
+  {
+   "image": "pieces/rootlets_2.webp",
+   "at": [
+    18.2,
+    2.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 1.0
+  },
+  {
+   "image": "pieces/rootlets_1.webp",
+   "at": [
+    21.6,
+    2.8
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.9,
+   "flip": true
+  },
+  {
+   "image": "pieces/curtain.webp",
+   "at": [
+    24.6,
+    2.7
+   ],
+   "hang": true,
+   "sway": 0.045,
+   "scale": 0.8,
+   "flip": true
+  }
+ ],
+ "motes": [
+  {
+   "rect": [
+    2,
+    4,
+    24,
+    9
+   ],
+   "kind": "dust",
+   "count": 36,
+   "color": "85796a",
+   "alpha": 0.35
+  }
+ ]
+}

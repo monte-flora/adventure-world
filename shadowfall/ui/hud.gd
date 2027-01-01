@@ -11,6 +11,8 @@ var hearts: Label      # full hearts (ember)
 var lost: Label        # emptied hearts (ink3), right after the full ones
 var stones: Label
 var gold: Label
+var item: Control      # under the stones: the tonic or oil R2 uses, and how many; nothing when he has neither
+var oil: Control       # and how long the blade stays oiled
 var _shown := []
 
 
@@ -23,7 +25,21 @@ func _ready() -> void:
 	gold.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	gold.position = Vector2(UiStyle.VIEW.x - MARGIN - 200, MARGIN)
 	gold.size.x = 200
+	item = Control.new()
+	item.position = Vector2(MARGIN, MARGIN + (SIZE + 4) * 2)
+	add_child(item)
+	oil = Control.new()
+	add_child(oil)
+	Controls.touched.connect(refresh)
 	refresh()
+
+
+## R2: drink or oil, in the middle of anything.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("use") and Pack.quick() != "":
+		if Pack.use(Pack.quick()):
+			Audio.play_sfx("checkpoint")
+		get_viewport().set_input_as_handled()
 
 
 func _add(color: Color, pos: Vector2) -> Label:
@@ -39,7 +55,7 @@ func _process(_delta: float) -> void:
 
 
 func _state() -> Array:
-	return [Game.hearts, Game.max_hearts, Game.stones.size(), Game.gold, Game.flags.has("ending:mercy")]
+	return [Game.hearts, Game.max_hearts, Game.stones.size(), Game.gold, Game.flags.has("ending:mercy"), Pack.quick(), Vitals.count(Pack.quick()), ceili(Pack.oil_left())]
 
 
 func refresh() -> void:
@@ -51,3 +67,20 @@ func refresh() -> void:
 	stones.visible = not Game.flags.has("ending:mercy")      # the light is out of them
 	stones.text = "%s %d/%d" % [UiStyle.STONE, Game.stones.size(), Game.STONES.size()]
 	gold.text = "%s %d" % [UiStyle.COIN, Game.gold]
+	for c in item.get_children() + oil.get_children():
+		c.queue_free()
+	var id := Pack.quick()
+	if id != "":
+		item.add_child(Pack.picture(id, 24))
+		var n := UiStyle.label("%d  %s" % [Vitals.count(id), Controls.key("use")], "body", UiStyle.INK7)
+		n.position = Vector2(28, 5)
+		item.add_child(n)
+	oil.position = item.position + Vector2(0, 30 if id != "" else 0)
+	if Pack.oil_left() > 0.0:
+		oil.add_child(Pack.picture("oil", 16))
+		for bar in [[1.0, UiStyle.INK3], [Pack.oil_left() / Pack.OIL_SECONDS, UiStyle.EMBER3]]:
+			var r := ColorRect.new()
+			r.color = bar[1]
+			r.position = Vector2(22, 6)
+			r.size = Vector2(roundf(48.0 * bar[0]), 4)
+			oil.add_child(r)

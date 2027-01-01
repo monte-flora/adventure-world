@@ -48,7 +48,7 @@ func _ready() -> void:
 	_note = UiStyle.label("", "body", UiStyle.EMBER3)
 	_note.position = BOX.position + Vector2(24, BOX.size.y - 52)
 	add_child(_note)
-	var hint := UiStyle.label("LEFT/RIGHT buy or sell   UP/DOWN choose   SPACE ok   ESC leave", "small", UiStyle.INK4)
+	var hint := Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{move_left}/{move_right} buy or sell   {move_up}/{move_down} choose   {jump} ok   {back} leave")
 	hint.position = BOX.position + Vector2(16, BOX.size.y - 20)
 	add_child(hint)
 	refresh()
@@ -134,7 +134,11 @@ func press(action: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	for a in ["move_up", "move_down", "move_left", "move_right", "jump", "interact", "attack", "pause"]:
+	if Controls.is_back(event):
+		get_viewport().set_input_as_handled()
+		close()
+		return
+	for a in ["move_up", "move_down", "move_left", "move_right", "jump", "interact", "attack"]:
 		if event.is_action_pressed(a):
 			press(a)
 			break

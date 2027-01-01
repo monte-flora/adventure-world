@@ -12,9 +12,11 @@ const MOTE := Color("f7c64a")
 const DUST := Color("8a7a6a")
 
 var cave                                          # CaveScene
+var stop_hit := STOP_HIT
 var shake := Juice.Shake.new()
 var stop := 0                                     # frames of hit-stop left
 var edge: TextureRect
+var _broke := -1                                  # the frame rock last broke in
 var frozen: Array = []                            # what the hit-stop paused
 
 
@@ -70,11 +72,13 @@ func _freeze(on: bool) -> void:
 ## A sword (or a sent-back arrow) hits a monster: sparks and a short stop; a kill stops longer,
 ## shakes harder, plays the monster's poof and lets its light out as motes.
 func hit(m: CaveMonster, killed: bool) -> void:
+	CaveSound.play("cut")
 	if not killed:
-		hit_stop(STOP_HIT)
+		hit_stop(stop_hit)
 		shake.add(1, 4)
 		Juice.burst(cave, m.position, SPARK, 6, 90.0, 0.2)
 		return
+	CaveSound.play("kill")
 	hit_stop(STOP_KILL)
 	shake.add(2, 6)
 	var poof := AnimatedSprite2D.new()
@@ -85,12 +89,14 @@ func hit(m: CaveMonster, killed: bool) -> void:
 	poof.animation_finished.connect(poof.queue_free)
 	cave.add_child(poof)
 	poof.play("poof")
+	m.laid_to_rest(poof)
 	Juice.burst(cave, m.position, MOTE, 16, 70.0, 0.9, 2.0, -40.0)
 
 
 ## The Hero is hurt: the longest stop, a hard shake and the screen edge pulses red. The last heart
 ## has no stop: you wake at the shrine straight away.
 func hurt() -> void:
+	CaveSound.play("wound")
 	if Game.hearts > 0:
 		hit_stop(STOP_HURT)
 	shake.add(5, 12)
@@ -100,6 +106,7 @@ func hurt() -> void:
 
 ## A down strike bounces off spikes or a monster: a spray of sparks under the blade.
 func spark(at: Vector2) -> void:
+	CaveSound.play("clang", 0.8)
 	Juice.burst(cave, at, SPARK, 5, 110.0, 0.18)
 
 
@@ -110,12 +117,16 @@ func dust(at: Vector2, n := 6) -> void:
 
 ## Kingsfall lands: the heaviest shake (no stop) and a wide dust cloud.
 func slam(at: Vector2) -> void:
+	CaveSound.play("slam")
 	shake.add(8, 20)
 	Juice.burst(cave, at, DUST, 14, 140.0, 0.5, 3.0, 120.0)
 
 
 ## Rock breaks: chips fly and fall.
 func chips(at: Vector2, color: Color) -> void:
+	if Engine.get_physics_frames() != _broke:        # a whole wall goes at once: one sound
+		_broke = Engine.get_physics_frames()
+		CaveSound.play("rock_break")
 	Juice.burst(cave, at, color, 10, 120.0, 0.5, 3.0, 500.0)
 
 

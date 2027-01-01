@@ -2,7 +2,7 @@ land: emberhold
 at: 21 0
 screens: A3 B2 B3
 landmark: The Ember Beacon
-says: The last hearth fire of the realm still burns here. Warden Maera keeps it. Speak with her at the fire.
+says: The last hearth fire of the realm still burns here.
 about: Home. Open from the start: the Weepingwold. Ivy cliffs (Y) to Hollowcrown, rubble (O) to the Mere, thorns (K) to the Mirefen: you see all three from here.
 home: 31 56
 village: Emberwick 32 61
@@ -172,11 +172,11 @@ prop: broken_wheel 32.8 30
 prop: pebbles 32.8 40.5
 prop: pebbles_2 32.8 42.2
 prop: bush_2 32.9 17.8
-prop: campfire 32.9 61.4
 prop: bones 33 28
 prop: pebbles_2 33.2 41.1
 prop: tuft_3 33.3 35.1
 prop: tuft_2 33.4 5.7
+prop: hearth_fire 33.47 62
 prop: dead_tree 33.6 25.6
 prop: pebbles 33.6 39.7
 prop: old_tool 33.6 43.6

@@ -90,5 +90,5 @@ func test_the_cave_is_drawn_from_the_art_sheets() -> void:
 	var cave := await _open("theme: moss\n#####\n#S.E#\n#####")
 	check_eq(cave.art_sheet, "tiles_moss", "the theme's tile sheet")
 	check_eq(cave.parallax.size(), 4, "four parallax layers")
-	check_eq(cave.hero.sprite.sprite_frames, ArtSheet.frames("hero_side"), "the Hero uses hero_side")
+	check_eq(cave.hero.sprite.sprite_frames, ArtSheet.frames("hero_small"), "the Hero uses hero_small")
 	check_eq(cave.map.get_cell_atlas_coords(Vector2i(2, 2)), Vector2i(2 | 4 | 8, 1), "floor rock: rock east, south and west")

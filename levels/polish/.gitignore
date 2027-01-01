@@ -6,3 +6,10 @@
 !*/painted.webp
 # what pixi run local-caves paints a cave from (rock, background, words)
 */local/
+# the layer system and the v3 kits (shadowfall/tools/cave_layers.py): every picture is made on this Mac, none is kept
+*/raw/
+*/pieces/
+*/layers/
+[0-9]*_the_taproot/painted.webp
+[0-9]*_the_root_cellars/painted.webp
+stone_1_the_crumbling_vigil/painted.webp

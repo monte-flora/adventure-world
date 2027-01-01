@@ -38,6 +38,7 @@ func _ready() -> void:
 
 func _run() -> void:
 	OS.add_logger(_errors)
+	Controls._plugged(0, false)                   # a pad that happens to be on doesn't change what the screens say
 	Game.save_path = Game.TEST_SAVE_PATH          # tests never touch the player's save
 	var want := Engine.get_version_info()
 	var pinned := FileAccess.get_file_as_string("res://GODOT_VERSION").strip_edges()

@@ -13,6 +13,7 @@ const SCENES := {
 	"cave": "res://caves/cave.tscn",
 	"boss": "res://boss/boss.tscn",
 }
+const CAVE_V3 := "res://caves/cave_v3.tscn"
 const PAUSE_SCENE := "res://ui/pause.tscn"
 const PAUSABLE := ["overworld", "cave", "boss"]
 
@@ -32,15 +33,16 @@ func goto(scene_name: String, scene_args := {}) -> void:
 	assert(SCENES.has(scene_name), "no such screen: " + scene_name)
 	resume()
 	current = scene_name
-	args = scene_args
+	args = CaveV3.swap(scene_args) if scene_name == "cave" else scene_args
+	var path: String = CAVE_V3 if scene_name == "cave" and CaveV3.wants(args) else SCENES[scene_name]
 	if host:
 		for c in host.get_children():
 			host.remove_child(c)       # gone this frame, not the next
 			c.queue_free()
-		screen = load(SCENES[scene_name]).instantiate()
+		screen = load(path).instantiate()
 		host.add_child(screen)
 	else:
-		get_tree().change_scene_to_file(SCENES[scene_name])
+		get_tree().change_scene_to_file(path)
 		screen = null
 	Game.gloom_running = scene_name in PAUSABLE
 	switched.emit(scene_name)
@@ -64,6 +66,13 @@ func resume() -> void:
 		_pause.queue_free()
 		_pause = null
 	get_tree().paused = false
+
+
+## F11 / ALT+ENTER: full screen and back, anywhere (before a key put on ENTER can act).
+func _input(event: InputEvent) -> void:
+	if GameScreen.can_change() and GameScreen.is_full_key(event):
+		GameScreen.toggle_full()
+		get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:

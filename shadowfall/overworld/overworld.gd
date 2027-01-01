@@ -26,7 +26,7 @@ var decor := {}                               # painted lands' trees, crags and 
 var entities: Node2D                          # y-sorted: objects, hero, people, monsters
 var dusk: RealmLight                          # CanvasModulate tint + warm PointLight2Ds
 var see: SeeThrough                            # tall props fade while the hero is behind them
-var chest_hint: PanelContainer                # "[G] Open" beside a shut chest (MapChest)
+var chest_hint: PanelContainer                # "[G] Open" beside a shut chest, "[G] to talk" over whoever is near (MapChest)
 var gates_layer: Node2D
 var hero: HeroTop
 var cam: Camera2D
@@ -40,8 +40,8 @@ var box: CanvasLayer                          # ui/dialogue_box.tscn
 var talking := false
 var screen: CanvasLayer                       # the shop or forge, while open (ui/)
 const ON_TOP := "HL+TVPC"                    # on these squares he stands in front of the picture (a door, a waystone ...)
-const TALK_REACH := 1.4 * TILE                # px from the hero to a person you face
-const TALK_ROOM := 48.0                       # px below a person where the hero no longer covers them
+const TALK_REACH := Person.NEAR                 # px from the hero to a person you face
+const TALK_ROOM := 56.0                       # px below a person where the hero no longer covers them
 const TALK_Z := 5                             # the two who talk: over the roofs and trees around them
 var heal := LumenHeal.new()                   # Q, standing still: a Lumen charge becomes a heart
 ## Game feel (docs/teen/gameplay §4): hit-stop freezes hero and monsters for a few frames.
@@ -69,6 +69,8 @@ func _ready() -> void:
 		if realm == "nightfall":
 			Story.on_shrines()
 		_play_story.call_deferred()           # a new Stone's memory, once the screen's own tune has started
+		if realm == "light" and Opening.due():
+			add_child(Opening.new(self))
 
 
 func _play_story() -> void:
@@ -134,6 +136,10 @@ func build(w: WorldMap) -> void:
 			var p: PackedStringArray = at.split(",")
 			at = Vector2i(int(p[0]), int(p[1]))
 		start = _beside(at)
+	elif Scenes.args.has("from_cave"):       # out of a cave the map didn't send him into (-- --scene=cave --file=...)
+		var mine: Variant = _mine_of(str(Scenes.args["from_cave"]))
+		if mine != null:
+			start = _beside(mine)
 	_stand(start)
 	last_cell = hero.cell()
 	_fit_save()
@@ -186,6 +192,7 @@ func build(w: WorldMap) -> void:
 	banner_line.position.y = UiStyle.BODY * 3 + 12
 	banner_line.size.x = 960
 	banner_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	banner_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	banner_line.add_theme_font_override("font", UiStyle.font("body"))
 	banner_line.add_theme_font_size_override("font_size", UiStyle.BODY)
 	banner_line.add_theme_color_override("font_color", UiStyle.INK7)
@@ -229,14 +236,15 @@ func _arrive(c: Vector2i, starting := false) -> void:
 	dusk.enter(WorldMap.realm_id(id) if id != "" else "drowned_mere", starting)    # no land: the open lake
 	if id != "" and not Game.flags.get("seen_land_" + id, false):
 		Game.flags["seen_land_" + id] = true
-		show_banner(world.land_name(id), world.lands[id].says)
+		if not (starting and Opening.due()):       # it shows the name itself, after the song
+			show_banner(world.land_name(id), world.lands[id].says)
 	if starting and world.at(c) in "MSPC":
 		return
 	match world.at(c):
 		"L":
 			light_waystone(c)
 		"M", "S":
-			if world.cave_of.has(c):
+			if world.cave_of.has(c) and not _shut(c):
 				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c,
 						"land": WorldMap.names_id(id)})
 		"C":
@@ -247,6 +255,25 @@ func _arrive(c: Vector2i, starting := false) -> void:
 				Scenes.goto("overworld", {"realm": "light", "at": _portal_in_light()})
 			elif Game.stones.size() >= Game.STONES.size():
 				_cross()
+
+
+## A Mine that waits for others (CaveV3.shut_by): the words over the map say why, and where to go. True: it stays shut.
+func _shut(c: Vector2i) -> bool:
+	var need := CaveV3.shut_by(world.cave_of[c])
+	if need.is_empty():
+		return false
+	var where := []
+	for f in need:
+		var new := LevelFile.load_file(Paths.level(CaveV3.swap({"file": f})["file"]))
+		var at = world.cave_of.find_key(f)
+		where.append(new.setting("name") + (" (%s)" % _compass(Vector2(at - c)) if at != null else ""))
+	var door := LevelFile.load_file(Paths.level(CaveV3.swap({"file": world.cave_of[c]})["file"]))
+	show_banner(door.setting("name"), "%s %s." % [door.setting("shut", "The way in is shut. First:"), " and ".join(where)])
+	return true
+
+
+static func _compass(v: Vector2) -> String:
+	return ["east", "south-east", "south", "south-west", "west", "north-west", "north", "north-east"][posmod(roundi(v.angle() / (PI / 4.0)), 8)]
 
 
 ## Through the Shadowgate. The first time, a night in front of it comes first.
@@ -332,7 +359,7 @@ func travel_from(c: Vector2i) -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed("interact") or talking:
 		return
-	var p := person_in_front()
+	var p := person_near()
 	if p != null:
 		get_viewport().set_input_as_handled()
 		talk(p)
@@ -353,12 +380,30 @@ func person_in_front() -> Person:
 	return best
 
 
+## Who the talk button talks to: whoever he faces, else the nearest in reach whichever way he looks (a chest or a
+## waystone he stands at comes first then).
+func person_near() -> Person:
+	var best := person_in_front()
+	if best != null or MapChest.near(self).x >= 0 or world.at(hero.cell()) == "L":
+		return best
+	for p in people:
+		var d := p.position.distance_to(hero.position)
+		if p.visible and d <= TALK_REACH and (best == null or d < best.position.distance_to(hero.position)):
+			best = p
+	return best
+
+
 ## A whole talk with p: everyone stands still, the music dips; then the shop or forge if it says so.
 ## Returns what the talk opened ("shop", "forge" or "").
 func talk(p: Person) -> String:
 	talking = true
 	hero.velocity = Vector2.ZERO
+	var d := p.position - hero.position
+	if d != Vector2.ZERO and d.normalized().dot(hero.facing) <= 0.3:      # he had his back to them: he turns
+		hero.facing = Vector2(signf(d.x), 0) if absf(d.x) > absf(d.y) else Vector2(0, signf(d.y))
+		hero._animate()
 	_freeze(true)
+	_show_people()                            # no "!" over the talk
 	p.face(hero.position)
 	var stood := hero.position
 	var back := _step_back(p)
@@ -463,6 +508,7 @@ func _can_stand(q: Vector2i) -> bool:
 func _show_people() -> void:
 	for p in people:
 		p.visible = Conversation.visible(p.id)
+		p.mark.visible = not talking and Quests.waits_for(p.id)
 
 
 ## A save from the smaller map (30 × 17 screens) holds squares of that map. A lit waystone that is
@@ -688,6 +734,14 @@ func _see(dt: float) -> void:
 	if not talking:                           # talk() draws the two over the roofs
 		hero.z_index = 1 if top else 0
 	see.step(hero.position, dt, c if top else Vector2i(-1, -1))
+
+
+## The Mine that leads to this cave file, or null.
+func _mine_of(file: String) -> Variant:
+	for c: Vector2i in world.cave_of:
+		if file in [world.cave_of[c], CaveV3.swap({"file": world.cave_of[c]})["file"]]:
+			return c
+	return null
 
 
 ## The walkable square next to a Mine (so coming back doesn't walk straight back in).

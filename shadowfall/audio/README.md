@@ -13,6 +13,9 @@ The music is our own tunes played by sampled orchestra instruments; the sound ef
 | `sfx.gd` | The sound effects, one recipe each (`Audio.play_sfx("jump")`); `RECORDED` lists the ones in `sfx/` |
 | `sfx/<name>.ogg` | The big one-shots on real instruments (mono): the Shadow King's fight (`boss_slash`, `boss_beam`, `boss_phase`, `boss_hit`, `boss_defeat`), `sunfang`, the castle doors (`door_open`, `door_locked`), the `victory` sting |
 | `render/render_sfx.py` | Renders `sfx/`: orchestra hit, taiko, timpani, choir, brass, reverse cymbal on the same SoundFont, plus numpy whooshes and rumbles. `pixi run -e music render-sfx` |
+| `music/cave_<name>.ogg` | The caves' tunes, one quiet loop of a minute or more each (one stem). `caves/cave_sound.gd` picks it: `music:` in the level file, else the tune named like the file, else the land's |
+| `render/cave_music.py` | The caves' tunes as text (chords, violin and flute, harp, soft drum). A new cave: add an entry, `pixi run -e music render-caves <name>`, commit the .ogg |
+| `render/render_cave_sfx.py` | The caves' steps, sword, water, blows, drips, bats, wind, made from noise. `pixi run -e music render-cave-sfx` |
 | `CREDITS-audio.md` | The SoundFont's source, licence and URL |
 
 **Changed a tune or an instrument?** `pixi run -e music render-music` (macOS/Linux; it downloads the 40 MB

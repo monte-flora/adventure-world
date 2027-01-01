@@ -48,6 +48,19 @@ func test_everyone_has_a_place_and_a_look() -> void:
 		check(all.any(func(d): return d.get("role", "") == role), "someone is the " + role)
 
 
+func test_people_are_as_big_as_the_hero() -> void:
+	var ow = await _open()
+	for p: Person in ow.people:
+		var sheet := "people_" + str(p.data.look)
+		var made := float(ArtSheet.meta(sheet).get("scale", 1.0))       # the painted sheets are made bigger, the drawn ones enlarged
+		check(is_equal_approx(p.sprite.scale.x * made, 1.3) and p.sprite.scale.x == p.sprite.scale.y, p.id + ": 30% bigger than drawn")
+		check_eq(p.sprite.position + p.sprite.offset * p.sprite.scale, Vector2(0, 12) + ArtSheet.offset(sheet) * p.sprite.scale, p.id + ": feet where they were")
+		check(absf(ArtSheet.cell(sheet).y * p.sprite.scale.y - 48 * 1.3) < 1.0, p.id + ": the cell is 62 px high")
+		for item in p.gear():
+			var s: Sprite2D = p._gear[item]
+			check(absf(ArtSheet.cell(p.gear_sheet(item)).y * s.scale.y * p.sprite.scale.y - 48 * 1.3) < 1.0, "%s: the %s grew too" % [p.id, item])
+
+
 func test_pacers_pace_and_stop_for_the_hero() -> void:
 	var ow = await _open()
 	var p: Person = _person(ow, "wren")
@@ -86,6 +99,37 @@ func test_face_maera_press_talk_and_she_speaks() -> void:
 	check(not ow.talking and not ow.box.is_open(), "the talk ends")
 	check(not Audio.ducked, "the music comes back")
 	check(Game.flags.has("met:maera"), "she remembers you")
+
+
+func test_the_key_to_talk_floats_over_whoever_is_near() -> void:
+	var ow = await _open()
+	var m: Person = _person(ow, "maera")
+	check(not ow.chest_hint.visible, "nothing with nobody near")
+	ow.hero.place(m.cell + Vector2i(0, 1))
+	ow.hero.facing = Vector2.UP
+	await physics_frames(2)
+	var row: Node = ow.chest_hint.get_child(0)
+	check(ow.chest_hint.visible and row.get_child(1).text == "to talk", "[key] to talk, over Maera")
+	check_eq(row.get_child(0).text, "[%s]" % UiSettings.key_name("interact"), "the key or button that does it")
+	ow.talk(m)
+	await _click_through(ow)
+	await physics_frames(2)
+	check(ow.chest_hint.visible, "every time, not only the first")
+	ow.hero.facing = Vector2.DOWN
+	await physics_frames(2)
+	check(ow.chest_hint.visible, "with his back to her too")
+	ow.talk(ow.person_near())
+	await physics_frames(2)
+	check(ow.hero.facing == Vector2.UP and not ow.chest_hint.visible, "he turns to her, and it is gone while they talk")
+	await _click_through(ow)
+	for p: Person in ow.people:
+		p.hero = null
+		if p.visible:
+			ow.hero.position = p.position + Vector2(0, 30)
+			check(ow.person_near() != null, p.id + " can be talked to")
+	ow.hero.place(m.cell + Vector2i(0, 4))
+	await physics_frames(2)
+	check(not ow.chest_hint.visible, "gone when he walks away")
 
 
 func test_talking_from_below_hides_nobody() -> void:
@@ -148,3 +192,34 @@ func test_the_pedlar_opens_her_shop_and_the_smith_his_forge() -> void:
 		ow.screen.close()
 		await frames(2)
 		check(not ow.talking and ow.screen == null, "and the walk goes on after")
+
+
+## A "!" over whoever the main story waits for, and over nobody else.
+func test_the_mark_is_over_whoever_the_story_waits_for() -> void:
+	Game.reset()
+	Quests.start_main()
+	var ow = await _open()
+	var marked := func() -> Array: return ow.people.filter(func(p): return p.mark.visible).map(func(p): return p.id)
+	check_eq(marked.call(), ["maera"], "a new game: Maera")
+	var maera := _person(ow, "maera")
+	maera.position = ow.hero.position + Vector2(0, -40)
+	ow.talk(maera)
+	check_eq(marked.call(), [], "none while they speak")
+	await _click_through(ow)
+	check(not ow.talking, "the talk is over")
+	check_eq(marked.call(), [], "she has told you: into the Mine")
+	Quests.advance("main_home")
+	check_eq(marked.call(), ["maera"], "back to Maera")
+	var chapters := 0
+	for id in RulesData.get_file("main_quest")["quests"]:                 # every step that sends you to someone marks them
+		for n in Quests.steps(id).size():
+			Game.flags["quests"] = {id: n}
+			var to: String = Quests.step_target(id)
+			if to.begins_with("person:"):
+				chapters += 1
+				ow._show_people()
+				check(to.substr(7) in marked.call(), "%s step %d: %s" % [id, n, to])
+	check(chapters >= 14, "%d such steps" % chapters)
+	Game.flags["quests"] = {"lost_hound": 0}
+	ow._show_people()
+	check_eq(marked.call(), [], "a side quest marks nobody")

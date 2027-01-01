@@ -1,11 +1,11 @@
 extends CanvasLayer
 ## The pause screen, opened by Scenes.pause() (ESC / Start; ESC again resumes).
-## Tabs: JOURNEY (resume, save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SOUND (volumes, screen shake) · CONTROLS (remap).
+## Tabs: PACK (gold, hearts, what he carries and can use: pack_page.gd) · JOURNEY (resume, back to the last niche (format 3 caves), save and quit, Memories: the story scenes to see again, quest log) · MAP · SIGILS · SETTINGS (volumes, screen shake, window size) · CONTROLS (remap).
 ## Q / E (LB / LT) change tab, UP/DOWN choose, LEFT/RIGHT change a value, SPACE / G confirm.
 ## TAB opens straight on the map. Quests come from Quests.log_entries(), sigils from Sigils
 ## (rules/), the map from Game.flags ("map_screen": [x, y], "map_seen": [[x, y], ...]).
 
-const TABS := ["JOURNEY", "MAP", "SIGILS", "SOUND", "CONTROLS"]
+const TABS := ["PACK", "JOURNEY", "MAP", "SIGILS", "SETTINGS", "CONTROLS"]
 const BOX := Rect2(80, 40, 800, 460)
 const GRID := Vector2i(6, 5)          # the realm's screen grid (B1)
 const CELL := Vector2(56, 40)
@@ -16,6 +16,7 @@ const PORTRAIT := "res://art/ui/hero_portrait.png"  # the Lanternbearer, on the 
 var tab := 0
 var cursor := 0
 var rows: Array = []                  # [{text, ok: Callable, change: Callable}] for this tab
+var pack: PackPage                    # the PACK tab
 var memories := false                 # the JOURNEY tab shows the Memories page
 var remapping := ""                   # action waiting for a key, or ""
 var _content: VBoxContainer
@@ -45,7 +46,7 @@ func _ready() -> void:
 	_content.size = Vector2(BOX.size.x - 48, BOX.size.y - 80)
 	_content.add_theme_constant_override("separation", 4)
 	add_child(_content)
-	_hint = UiStyle.label("Q/E tab   UP/DOWN choose   LEFT/RIGHT change   SPACE ok   ESC back", "small", UiStyle.INK4)
+	_hint = Controls.show_words(UiStyle.label("", "small", UiStyle.INK4), "{heal}/{next_tab} tab   {move_up}/{move_down} choose   {move_left}/{move_right} change   {jump} ok   {back} back")
 	_hint.position = BOX.position + Vector2(16, BOX.size.y - 20)
 	add_child(_hint)
 	_portrait = TextureRect.new()
@@ -55,6 +56,7 @@ func _ready() -> void:
 	_portrait.size = _portrait.texture.get_size()
 	_portrait.position = BOX.end - _portrait.size - Vector2(24, 28)
 	add_child(_portrait)
+	get_tree().root.size_changed.connect(_window_changed)
 	show_tab(0)
 
 
@@ -63,7 +65,7 @@ func show_tab(i: int) -> void:
 	cursor = 0
 	remapping = ""
 	memories = false
-	_portrait.visible = tab == 0
+	_portrait.visible = TABS[tab] == "JOURNEY"
 	_build()
 
 
@@ -76,6 +78,7 @@ func _build() -> void:
 		_content.remove_child(c)
 		c.queue_free()
 	rows = []
+	pack = null
 	call("_tab_" + TABS[tab].to_lower())
 	_draw_rows()
 
@@ -117,11 +120,18 @@ func _draw_rows() -> void:
 
 # --- tabs ----------------------------------------------------------------------------------
 
+func _tab_pack() -> void:
+	pack = PackPage.new()
+	_content.add_child(pack)
+
+
 func _tab_journey() -> void:
 	if memories:
 		_memories_page()
 		return
 	_row("Resume", "", Scenes.resume)
+	if _cave():
+		_row("Back to the last niche", "", back_to_niche)
 	_row("Save and return to the title", "", save_and_quit)
 	var seen := Story.entries()
 	if not seen.is_empty():
@@ -149,10 +159,21 @@ func _memories_page() -> void:
 	_row("Back", "", show_memories.bind(false))
 
 
+## The `format: 3` cave you are in, or null.
+func _cave() -> CaveV3:
+	return (Scenes.screen if Scenes.screen else get_tree().current_scene) as CaveV3
+
+
+## A boulder pushed where it can't be used, say: the cave's loose things go back, and you stand at the last niche.
+func back_to_niche() -> void:
+	_cave().rewind()
+	Scenes.resume()
+
+
 func show_memories(on: bool) -> void:
 	memories = on
 	_build()
-	cursor = 0 if on else 2                 # back on the Memories row
+	cursor = 0 if on else maxi(0, rows.map(func(r): return r.text).find("Memories"))      # back on its row
 	_draw_rows()
 
 
@@ -222,33 +243,52 @@ func _sigil_line(id: String) -> String:
 	return "%s  (%d)  %s" % [Sigils.display_name(id), Sigils.cost(id), what]
 
 
-func _tab_sound() -> void:
+func _tab_settings() -> void:
 	for b in UiSettings.BUSES:
 		_row(b, "", Callable(), _change_volume.bind(b))
 	_row("Screen shake", "", _toggle_shake, _toggle_shake.unbind(1))
-	_relabel_sound()
+	if GameScreen.can_change():
+		_row("Screen", "", _step_screen.bind(1), _step_screen)
+	_relabel_settings()
+	if GameScreen.can_change() and not Controls.pad:
+		_note(("OPTION+ENTER" if OS.get_name() == "macOS" else "F11 or ALT+ENTER") + ": full screen, anywhere", UiStyle.INK4, "small")
 
 
-func _relabel_sound() -> void:
+func _relabel_settings() -> void:
 	for i in UiSettings.BUSES.size():
 		var b: String = UiSettings.BUSES[i]
 		var v: float = UiSettings.volume[b]
 		var steps := int(round(v * 10))
 		rows[i].value = "<%s%s>  %d%%" % ["|".repeat(steps), ".".repeat(10 - steps), steps * 10]
 	rows[UiSettings.BUSES.size()].value = "ON" if UiSettings.screen_shake else "OFF"
+	if rows.size() > UiSettings.BUSES.size() + 1:
+		rows[-1].value = "<%s>" % GameScreen.NAMES[UiSettings.screen]
+
+
+func _step_screen(dir: int) -> void:
+	UiSettings.step_screen(dir)
+	_relabel_settings()
+	_draw_rows()
+
+
+## The key (ALT+ENTER) changed it while this tab is open.
+func _window_changed() -> void:
+	if TABS[tab] == "SETTINGS":
+		_relabel_settings()
+		_draw_rows()
 
 
 func _toggle_shake() -> void:
 	UiSettings.screen_shake = not UiSettings.screen_shake
 	UiSettings.save()
-	_relabel_sound()
+	_relabel_settings()
 	_draw_rows()
 
 
 func _change_volume(dir: int, bus: String) -> void:
 	UiSettings.set_volume(bus, UiSettings.volume[bus] + 0.1 * dir)
 	UiSettings.save()
-	_relabel_sound()
+	_relabel_settings()
 
 
 func _tab_controls() -> void:
@@ -267,7 +307,7 @@ func _reset_controls() -> void:
 
 func begin_remap(action: String) -> void:
 	remapping = action
-	rows[cursor].value = "press a key or button... (ESC cancels)"
+	rows[cursor].value = Controls.words("press a key or button... ({pause} cancels)")
 	_draw_rows()
 
 
@@ -277,17 +317,18 @@ func capture(event: InputEvent) -> bool:
 		return false
 	if event is InputEventKey:
 		var k: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		if k != KEY_ESCAPE:
+		if k != KEY_ESCAPE and k != GameScreen.FULL_KEY:
 			UiSettings.remap_key(remapping, k)
 	elif event is InputEventJoypadButton:
 		if event.button_index != JOY_BUTTON_START:
 			UiSettings.remap_button(remapping, event.button_index)
+	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_TRIGGER_LEFT, JOY_AXIS_TRIGGER_RIGHT]:
+		UiSettings.remap_button(remapping, UiSettings.TRIGGER + event.axis)
 	else:
 		return false
 	UiSettings.save()
 	var keep := cursor
 	remapping = ""
-	_portrait.visible = tab == 0
 	_build()
 	cursor = keep
 	_draw_rows()
@@ -325,10 +366,19 @@ func save_and_quit() -> void:
 
 
 func press(action: String) -> void:
+	if pack and action.begins_with("move_"):
+		pack.move(action)
+		return
+	if pack and action in ["jump", "interact"]:
+		pack.use()
+		return
 	match action:
+		"attack":
+			if pack:
+				pack.put_on_quick()
 		"heal":
 			show_tab(tab - 1)
-		"tool":
+		"tool", "dash":
 			show_tab(tab + 1)
 		"map":
 			show_tab(TABS.find("MAP"))
@@ -351,11 +401,14 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if memories and event.is_action_pressed("pause"):       # ESC: back to the journey, not to the game
-		show_memories(false)
+	if Controls.is_back(event) and (memories or not event.is_action_pressed("pause")):       # (Scenes hears the pause key itself)
 		get_viewport().set_input_as_handled()
+		if memories:                                         # back to the journey, not to the game
+			show_memories(false)
+		else:
+			Scenes.resume()
 		return
-	for a in ["heal", "tool", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact"]:
+	for a in ["heal", "tool", "dash", "map", "move_up", "move_down", "move_left", "move_right", "jump", "interact", "attack"]:
 		if event.is_action_pressed(a):
 			press(a)
 			get_viewport().set_input_as_handled()

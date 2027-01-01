@@ -42,6 +42,55 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] 5. Shadowfall: visions, the brother, the Last Forge.
   - [~] Hrefna offers the side quest "Wolves of the Pass" once her chapter is done (asked 2026-12-30).
   - [ ] 6. The seven guardians (after the new caves' slice).
+- [~] Play notes on the joined build (user, 2026-12-31):
+  - [x] 2026-12-31 The first cave is slow: it drew everything 60 times a second, seen or not (162 ms a frame, now 4).
+  - [x] 2026-12-31 The cave feels clunky: quicker start, stop, air steering, climb and pull-up; only long falls crouch.
+  - [x] 2026-12-31 The first big root is too high: it hangs within a jump of the floor.
+  - [x] 2026-12-31 What to do next is unclear: the first root, pale roots and dam say their key.
+  - [x] 2026-12-31 The sword: a quick, big swipe, not a stab.
+  - [x] 2026-12-31 Bigger screen: large window and full screen. Title: only the name. People on the map 30% bigger.
+  - [x] 2026-12-31 Water: he floats at the top for ever; DOWN dives and he swims under water; five pale blue dots are his breath.
+  - [x] 2026-12-31 Out of a cave you stand beside its own mine, also when you started straight in the cave.
+  - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
+  - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
+  - [x] 2026-12-31 The Root Cellars and The Crumbling Vigil are longer (asked 2026-12-31: 5-7 minutes). Robot 145 s and 136 s, average test player 184-190 s and 190-220 s; no person has timed them.
+  - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
+    - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
+    - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
+    - [ ] Drowned Mere: The Tide Cellars, The Glass Pools, The Drowned Bell Road
+    - [ ] Wintermarch: The Frozen Falls, The Glacier Crossing, The Wintermarch Climb
+    - [ ] Cinder Wastes: The Clinker Seep, The Fire Mountain, The Bellows Road
+    - [ ] Mirefen: The Stake Road, The Reed Tunnels, The Mirefen Maw
+    - [ ] Shadowfall: The Whisper Hollow, The Hollow Stair, The Shadow Stairs
+  - [~] Then a test player goes through every cave: each can be finished, none is unfair (asked 2026-12-31). The Emberhold ones pass; new files are picked up by themselves.
+  - [x] 2026-12-31 A "!" over whoever the main story waits for, first Warden Maera (asked 2026-12-31). It goes once you have talked; side quests get none.
+  - [x] 2026-12-31 The Taproot works forwards and backwards (asked 2026-12-31, stuck after diving down the shaft): roots on both sides of the last wall, no spikes there, light down the flooded shaft, the lantern goes up in a dive too. Same rule for every new cave; tests check every place has a way out.
+  - [x] 2026-12-31 The well rope in the Taproot leads somewhere: a hollow with a chest and a spider. Rule for every cave: no random features; what invites use leads to a way on, a reward, a danger or the story (asked 2026-12-31).
+  - [x] 2026-12-31 Two sword swipes in the caves that take turns when you hammer the button: down, then a rising backhand; in the air too (asked 2026-12-31).
+  - [x] 2026-12-31 Spikes in the new caves look deadly, not like plants: thick stained fangs, knee-high, seen in the dark (asked 2026-12-31).
+  - [x] 2026-12-31 No gold veins in the new caves; a few chests to find instead (letter `C`, G opens it, 20 gold in Emberhold, once for good). Asked 2026-12-31.
+  - [x] 2026-12-31 Taproot: fewer props; keep only what helps the level, the player or the story (asked 2026-12-31). Same rule for every new cave.
+  - [x] 2026-12-31 Nothing floats in the caves: roots, pale roots and shelf fungus grow out of rock (asked 2026-12-31); `tests/test_cave_pieces.py` checks every painted piece.
+  - [x] 2026-12-31 The mud dead looked torn: a rim drawn 4 pixels off when they face left, and two of them in one spot.
+  - [x] 2026-12-31 The map says which key talks ("[CIRCLE] Talk"), until the first talk (asked 2026-12-31).
+  - [x] 2026-12-31 Talk boxes say "Press X to continue", bottom right, once the words are all there (asked 2026-12-31). The PS5 cross button is called X everywhere.
+  - [x] 2026-12-31 Taproot: no lantern under water; the roots down there let go by themselves once the light is taken (asked 2026-12-31).
+  - [x] 2026-12-31 Made for a PS5 pad: PlayStation button pictures everywhere, CIRCLE goes back in menus, L1/R1 turn its tabs, changed buttons are kept (asked 2026-12-31).
+  - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
+  - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
+  - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave.
+  - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
+  - [x] 2026-12-31 The stag Vargoth (asked 2026-12-31): a blow flashes red and knocks him back, a health bar, wood and bone sounds instead of a metal clang.
+  - [x] 2026-12-31 The stag's fight is found out, not told (asked 2026-12-31): no tips. Both mushrooms blaze as you come in, so his first charge shows what light does to him; then they die and their spores stream to your lantern; lighting one makes him charge, and its light is used up each time it has opened him; a blow in the dark throws you back; the climbing roots hang two squares lower. The user beat him 2026-12-31 and calls him good to go.
+  - [x] 2026-12-31 Cave sound (asked 2026-12-31): steps, sword, hits, hurt, jump, swimming, drips, bats, wind; music quieter; own sad tune for each new Emberhold cave.
+  - [ ] Each new cave of the other lands gets its own tune when it is built (its land's tune plays until then).
+  - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
+  - [x] 2026-12-31 Maera's new opening (asked 2026-12-31): Wren sings at the well, the lamp by the fire dies, Maera speaks as the one who raised him; what the dark, the King and the Stones are is there to ask.
+  - [x] 2026-12-31 The town fire burns: its flame moves (asked 2026-12-31).
+  - [~] Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). Starts after the town fire.
+  - [x] 2026-12-31 Emberhold: the town fire bigger, and solid (asked 2026-12-31).
+  - [x] 2026-12-31 Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
+  - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).
 
 ## Now: being built in parallel sessions (asked 2026-11-08)
 

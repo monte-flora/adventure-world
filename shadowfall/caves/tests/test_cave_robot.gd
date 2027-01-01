@@ -5,7 +5,7 @@ extends TestCase
 
 
 func _beat(file: String) -> void:
-	Scenes.goto("cave", {"file": file})
+	Scenes.goto("cave", {"file": file, "guardian": false})
 	await physics_frames(2)
 	Game.hearts = 99
 	Game.max_hearts = 99

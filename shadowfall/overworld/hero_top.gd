@@ -3,7 +3,7 @@ extends Entity
 ## The hooded wanderer on the map (top-down), docs/teen/gameplay §4 "Overworld": 8-way walk at
 ## 5.5 squares/s (0→max 5 f, stop 3 f), sword arc on R, roll on SHIFT once Wraithstep (dash) is owned.
 ## Collides square by square with WorldMap.walkable(), so ability gates open the moment Game has the
-## ability. Art: art/sheets/hero_top (AnimatedSprite2D, feet on the bottom of the box). B1 owns this file.
+## ability. Art: art/sheets/hero_map (AnimatedSprite2D, feet on the bottom of the box). B1 owns this file.
 ## The lantern: `light` (LanternLight.HERO, the strongest light in the realm) sits on the lantern in his
 ## hand and moves with his facing; `embers` are a few sparks drifting up from it.
 
@@ -15,9 +15,9 @@ const STOP := WALK / (3.0 / 60.0)
 const ROLL_SPEED := 17.5 * TILE             # 12 f = 3.5 squares
 const ROLL_FRAMES := 12
 const ROLL_COOLDOWN := 27
-const ATTACK := [3, 6, 8]                   # startup, active, recovery frames
+const ATTACK := [3, 5, 9]                   # startup, active, recovery frames
 const REACH := 1.25 * TILE
-const ARC := deg_to_rad(100.0)
+const ARC := deg_to_rad(150.0)
 const HURT_IFRAMES := 60
 const HURT_LOCK := 10
 const KNOCKBACK := 2.0 * TILE / (10.0 / 60.0)
@@ -37,17 +37,20 @@ var iframes := 0
 var lock_frames := 0
 var light: LanternLight
 var embers: CPUParticles2D
-## Where the lantern hangs, from the middle of the box, by facing (the side one is for facing right).
-const LANTERN_AT := {"_down": Vector2(9, 0), "_up": Vector2(-8, 0), "_side": Vector2(-5, 3)}
+var smear := SwordSmear.new()
+const SHEET := "hero_map"
+var paces := 0.0                            # frames into his stride: it goes with the ground, not the clock
 
 
 func _ready() -> void:
 	gear_set = "tall"                                 # his sheet is taller: gear_tall_<item> (none drawn yet)
 	sprite = AnimatedSprite2D.new()
-	sprite.sprite_frames = ArtSheet.frames("hero_top")
-	sprite.offset = ArtSheet.offset("hero_top")
+	sprite.sprite_frames = ArtSheet.frames(SHEET)
+	sprite.offset = ArtSheet.offset(SHEET)
 	sprite.position = Vector2(0, HALF.y + 2)          # the feet, just below the box's middle
 	add_child(sprite)
+	sprite.add_child(smear)
+	smear.gain = 1.6                                  # the realm is brighter than a cave
 	sprite.play("idle_down")
 	light = LanternLight.new(LanternLight.HERO)
 	light.name = "LanternLight"
@@ -85,9 +88,8 @@ func _make_embers() -> CPUParticles2D:
 
 
 func _place_lantern() -> void:
-	var at: Vector2 = LANTERN_AT[_dir()]
-	if facing.x < -0.01 and _dir() == "_side":
-		at.x = -at.x
+	var lamp: Array = ArtSheet.meta(SHEET)["lantern"][sprite.animation][sprite.frame]     # where this picture has it
+	var at := sprite.position + Vector2(-lamp[0] if sprite.flip_h else lamp[0], lamp[1])
 	light.position = at
 	light.gain = Story.lantern_gain()
 	embers.position = at
@@ -119,8 +121,14 @@ func _animate() -> void:
 	sprite.flip_h = facing.x < -0.01 and _dir() == "_side"
 	if sprite.animation != anim:
 		sprite.play(anim)
-	elif anim.begins_with("attack") and attack_frame == 0:
-		sprite.frame = 0
+	if anim.begins_with("attack"):
+		sprite.pause()
+		sprite.frame = HeroSide.swing_frame(attack_frame, ATTACK[0], ATTACK[1], ATTACK[2])
+	elif anim.begins_with("walk"):
+		paces = fposmod(paces + velocity.length() / 60.0 / ArtSheet.meta(SHEET)["travel"][anim], 8.0)
+		sprite.pause()
+		sprite.frame = int(paces)
+	smear.show_at(SHEET, anim, HeroSide.swing_clock(attack_frame, ATTACK[0], ATTACK[1]) if anim.begins_with("attack") else -1.0, sprite.flip_h)
 	sprite.visible = not (iframes > 0 and (iframes / 4) % 2 == 0)
 	_place_lantern()
 
@@ -174,7 +182,6 @@ func _physics_process(dt: float) -> void:
 		if attack_frame >= ATTACK[0] + ATTACK[1] + ATTACK[2]:
 			attack_frame = -1
 	_animate()
-	queue_redraw()
 
 
 func roll() -> bool:
@@ -245,12 +252,3 @@ func _fits(p: Vector2) -> bool:
 		if not world.walkable(Vector2i(floor(q.x / TILE), floor(q.y / TILE))):
 			return false
 	return not world.prop_blocks(Rect2(p - HALF, HALF * 2.0))
-
-
-func _draw() -> void:
-	if attack_frame > ATTACK[0] and attack_frame <= ATTACK[0] + ATTACK[1]:   # the blade's arc
-		var a := facing.angle()
-		var t := float(attack_frame - ATTACK[0]) / ATTACK[1]
-		var sweep := lerpf(-ARC / 2.0, ARC / 2.0, t)
-		draw_arc(Vector2.ZERO, REACH, a - ARC / 2.0, a + sweep, 12, Color("f4f1ea"), 3.0)
-		draw_arc(Vector2.ZERO, REACH - 4, a - ARC / 2.0, a + sweep, 12, Color("9c93b0"), 2.0)

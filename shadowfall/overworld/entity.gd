@@ -11,6 +11,7 @@ extends Node2D
 
 var sprite: AnimatedSprite2D
 var gear_set := ""
+var art_scale := 1.0                         # the body sheet's "scale" (1 = the drawn 32x48 cell); an item of another scale is fitted to it
 var _gear := {}                              # item -> its Sprite2D
 
 
@@ -35,6 +36,7 @@ func equip(item: String, on := true) -> bool:
 	s.texture = ArtSheet.texture(sheet)
 	s.region_enabled = true
 	s.offset = ArtSheet.offset(sheet)
+	s.scale = Vector2.ONE * art_scale / float(ArtSheet.meta(sheet).get("scale", 1.0))
 	s.set_meta("sheet", sheet)
 	sprite.add_child(s)
 	_gear[item] = s
@@ -65,7 +67,7 @@ func gear_light_at(item: String) -> Vector2:
 	p += ArtSheet.offset(gear_sheet(item))
 	if sprite.flip_h:
 		p.x = -p.x
-	return sprite.position + p
+	return sprite.position + p * sprite.scale * art_scale / float(meta.get("scale", 1.0))
 
 
 func _gear_dir() -> String:

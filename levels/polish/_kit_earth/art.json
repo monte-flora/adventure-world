@@ -1,0 +1,426 @@
+{
+ "_": "The earth kit of format 3 caves (docs/teen/redesign/caves_v3.md 6.3): cave_layers.py paint / cut _kit_earth. v3_look.gd draws these.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted earth colours: umber, clay, slate, bone, rust, dull moss. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "ramps": {
+  "earth": [
+   "120a08",
+   "2a1c12",
+   "4a3423",
+   "6b4e33",
+   "8f7350",
+   "b79a6c"
+  ],
+  "bone": [
+   "1a1210",
+   "3d2f24",
+   "6b5a46",
+   "978368",
+   "c0ad8c",
+   "ddd0b0"
+  ]
+ },
+ "paint": {
+  "roost_1": {"words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.", "w": 68, "seed": 31, "ramp": ["earth", 0.3], "size": [960, 512], "crop": [0, 0.24, 1, 1]},
+  "roost_2": {"words": "A tight row of seven small brown bats asleep, hanging upside down side by side from a thin strip of dark rock at the top edge, wings folded tight round their bodies, small heads at the bottom. Wide and low.", "w": 68, "seed": 32, "ramp": ["earth", 0.3], "size": [960, 512], "crop": [0, 0.33, 1, 1]},
+  "shard_1": {
+   "words": "Four huge thick thorns of dark hardened tree root growing up out of the ground, slightly curved like the claws of a beast, each very wide and heavy at its foot and narrowing to one needle-sharp pale bone-white point, old dark red-brown blood dried below the points. Standing close together, their feet touching, different heights, leaning a little different ways. Deadly. No branches, no twigs, no leaves, no grass.",
+   "w": 46,
+   "seed": 42,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "shard_2": {
+   "words": "Four huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 52,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "shard_3": {
+   "words": "Three huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 44,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "shard_4": {
+   "words": "Three huge rough natural fangs of dark rock standing up out of the ground, each very wide and heavy at its foot and narrowing to one razor-sharp point, chipped uneven edges, pale broken edges near the points, old dark red-brown blood dried on them. Standing close together, their feet touching, very different heights, leaning different ways. Natural stone, not carved, not smooth cones. Deadly.",
+   "w": 46,
+   "seed": 51,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "stalactite_1": {
+   "words": "A single long wet stone stalactite, broad at the top and hanging straight down to a thin point, a dark crack across it near the top, taller than wide.",
+   "w": 22,
+   "seed": 3,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15,
+   "h": 54
+  },
+  "stalactite_2": {
+   "words": "A single rough crooked stalactite of brown stone, wide at the top, tapering down to a broken point, a crack near the top, taller than wide.",
+   "w": 22,
+   "seed": 8,
+   "size": [
+    384,
+    768
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.15,
+   "rot": 180,
+   "h": 50
+  },
+  "dam": {
+   "words": "A tall narrow bank of dried silt, clay and wedged sticks and small stones, packed like a beaver dam seen from the side, damp and dark at the bottom, taller than wide.",
+   "w": 46,
+   "seed": 6,
+   "size": [
+    384,
+    960
+   ],
+   "ramp": [
+    "earth",
+    0.6
+   ]
+  },
+  "log": {
+   "words": "A fallen tree trunk lying level, bark half gone, soaked dark, one short broken branch stub, flat along the top, wide and low.",
+   "w": 72,
+   "seed": 2,
+   "size": [
+    1024,
+    384
+   ],
+   "ramp": [
+    "earth",
+    0.45
+   ],
+   "light": 1.35
+  },
+  "seep": {
+   "words": "A mossy wet dark stone with a thin trickle of clear water running down it into a small hollow of water at its foot.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "pack": {
+   "words": "A dead miner's old canvas pack slumped on the ground, buckled leather straps, a broken pick handle and a dented tin cup beside it, long abandoned, dusty.",
+   "w": 44,
+   "seed": 5,
+   "ramp": [
+    "earth",
+    0.3
+   ]
+  },
+  "lode": {
+   "words": "A rough fist of pale grey-white crystal grown out of a lump of dark rock, blunt uneven crystals, dusty, cloudy.",
+   "w": 46,
+   "seed": 7
+  },
+  "bark": {
+   "kind": "strip",
+   "words": "Twisted wet brown tree root bark seen close, long grooves and ridges running straight up and down the picture, knots, soil caught in the grooves.",
+   "w": 32,
+   "seed": 4,
+   "ramp": [
+    "bone",
+    0.35
+   ]
+  },
+  "pale": {
+   "kind": "strip",
+   "words": "Smooth pale bloodless root skin seen close, off-white and grey, fine wrinkles and long faint grooves running straight up and down the picture, small dark specks.",
+   "w": 24,
+   "seed": 4
+  },
+  "bracket_1": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 21,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_2": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 22,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "bracket_3": {
+   "words": "A cluster of old oyster mushrooms growing sideways out of a rotten root, wide fleshy fan-shaped grey-brown caps overlapping in layers, thick soft wavy edge, pale ridged gills under the caps, flat upper side. Real tree fungus, wide and low.",
+   "w": 76,
+   "seed": 23,
+   "size": [
+    832,
+    448
+   ],
+   "ramp": [
+    "bone",
+    0.5
+   ],
+   "light": 0.8
+  },
+  "stub_1": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 46,
+   "seed": 4,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.27,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "stub_2": {
+   "words": "A thick squat broken lump of wet grey-brown limestone, a fallen stalactite standing on its blunt end, layered drip stone rings on its sides, its top snapped off level, chips of stone around the foot. Rock, not wood.",
+   "w": 48,
+   "seed": 9,
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 1.1,
+   "crop": [
+    0,
+    0.3,
+    1,
+    1
+   ],
+   "h": 37
+  },
+  "niche": {
+   "words": "A crooked upright outcrop of wet brown rock and packed earth, wide at its foot, with a deep dark hollow worn into its middle; old wax has run down out of the hollow in thick drips, a short melted candle stub in it, unlit, black soot above. Natural rock, not built, no ring of stones.",
+   "w": 50,
+   "seed": 51,
+   "size": [
+    512,
+    640
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ]
+  },
+  "plank_1": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 61,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0,
+    0,
+    0.5,
+    1
+   ]
+  },
+  "plank_2": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 62,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0.5,
+    0,
+    1,
+    1
+   ]
+  },
+  "plank_3": {
+   "words": "One short old floor plank seen exactly from its long side, a thin flat horizontal board, grey and soft with rot, split along the grain, dark wet fungus spots, a rusted nail head, ends broken and splintered. Much wider than tall.",
+   "w": 38,
+   "h": 13,
+   "seed": 63,
+   "size": [
+    960,
+    320
+   ],
+   "ramp": [
+    "bone",
+    0.55
+   ],
+   "light": 0.8,
+   "crop": [
+    0,
+    0,
+    0.5,
+    1
+   ]
+  },
+  "thin_1": {
+   "words": "A slab of old packed clay floor seen from the side, a thin horizontal crust, level on top, crumbling ragged underside with a few straws and pebbles hanging out of it, a deep crack through it. Much wider than tall.",
+   "w": 40,
+   "seed": 64,
+   "size": [
+    896,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 0.85,
+   "crop": [
+    0,
+    0,
+    0.48,
+    1
+   ]
+  },
+  "thin_2": {
+   "words": "A slab of old packed clay floor seen from the side, a thin horizontal crust, level on top, crumbling ragged underside with a few straws and pebbles hanging out of it, a deep crack through it. Much wider than tall.",
+   "w": 40,
+   "seed": 65,
+   "size": [
+    896,
+    448
+   ],
+   "ramp": [
+    "earth",
+    0.5
+   ],
+   "light": 0.85,
+   "crop": [
+    0.56,
+    0,
+    1,
+    1
+   ]
+  },
+  "rubble_1": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 166,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "rubble_2": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 167,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "rubble_3": {
+   "words": "A solid square block of collapsed wall: broken rough grey-brown building stones of very different sizes jammed tightly together with dark clay between them, as tall as it is wide, uneven edges. Stones only, no wood, no sticks.",
+   "w": 44,
+   "seed": 168,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.8,
+   "h": 44
+  },
+  "boulder_1": {
+   "words": "One single large rounded river boulder, roughly round but lumpy and uneven, chipped on one side, grey-brown, wet, pitted, a crack across it, a little dull lichen.",
+   "w": 34,
+   "h": 34,
+   "seed": 171,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.9
+  },
+  "boulder_2": {
+   "words": "One single large rounded river boulder, roughly round but lumpy and uneven, chipped on one side, grey-brown, wet, pitted, a crack across it, a little dull lichen.",
+   "w": 34,
+   "h": 34,
+   "seed": 172,
+   "ramp": [
+    "bone",
+    0.45
+   ],
+   "light": 0.9
+  },
+  "sun_ore": {
+   "words": "A squat lump of black rock split open, with one thick pale warm honey-yellow vein of dull metal running across it, not shining, dusty.",
+   "w": 42,
+   "seed": 73
+  },
+  "bucket": {
+   "words": "A dented old wooden well bucket with rusty iron hoops and an iron handle standing up, hanging, wet, moss on it, taller than wide.",
+   "w": 44,
+   "seed": 7,
+   "size": [
+    512,
+    576
+   ],
+   "ramp": [
+    "earth",
+    0.3
+   ],
+   "h": 48
+  }
+ }
+}

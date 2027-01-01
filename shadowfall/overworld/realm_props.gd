@@ -19,9 +19,12 @@ const EMBER := {"energy": 0.6, "color": Color("f0784a"), "amount": 0.15, "speed"
 const FIRE := {"energy": 1.0, "color": Color("f0784a"), "amount": 0.3, "speed": 10.0}
 ## Props that lie flat on the ground: the hero walks over them, so they sort by their TOP edge.
 const FLAT := ["mirefen_boardwalk", "mirefen_boardwalk_2"]
+const WELL_FILLS := "cave_done:caves/01_the_easy_moss_cave.txt"      # The Taproot sets it too (CaveV3)
+const CELLAR_OPENS := "cave_done:caves/02_the_vine_garden.txt"     # so does The Root Cellars
+const GLASS := 12                          # px under a lamp's flame its glass ends
 const HALO_SHARE := 0.3                   # a halo is this share of its light's pool across
 const LIGHTS := {"cottage_a": WINDOW, "cottage_b": WINDOW, "tavern": WINDOW, "smithy": FORGE,
-	"lamppost": LAMP, "campfire": FIRE,
+	"lamppost": LAMP, "campfire": FIRE, "hearth_fire": FIRE,
 	"drowned_mere_lighthouse": RUNE, "drowned_mere_lantern_post": RUNE,
 	"shadowgate_portal_arch": WISP, "shadowgate_rune_brazier": RUNE, "shadowgate_rune_brazier_2": RUNE,
 	"shadowgate_rune_slab": GLINT, "shadowgate_rune_slab_2": GLINT,
@@ -68,7 +71,155 @@ static func build(world: WorldMap, sorted: Node2D, over: Node2D = null) -> Array
 			s.set_meta("front", f)
 		for l in m.get("lights", []):
 			light(s, p.name, Vector2(l[0], l[1]) - anchor, float(l[2]))
+		var burn := texture(p.name + "_burn")           # a fire that moves: its frames side by side (tools/flame_frames.py)
+		if burn != null:
+			s.texture = burn
+			s.hframes = burn.get_width() / tex.get_width()
+			s.add_child(Burn.new())
+		if p.name == "well" and Game.flags.get(WELL_FILLS, false):
+			var water := WellWater.new()
+			water.position = Vector2(28, 32) - anchor
+			water.use_parent_material = true
+			s.add_child(water)
+		if p.name == "cottage_b":                       # Tollan's
+			var cellar := CellarDoor.new()
+			cellar.position = Vector2(104, 137) - anchor
+			cellar.use_parent_material = true
+			s.add_child(cellar)
+		if p.name == "mine_mouth" and _shut_mine(world, p.at):
+			var roots := MineRoots.new()
+			roots.position = Vector2(58, 61) - anchor        # the middle of its mouth
+			roots.use_parent_material = true
+			s.add_child(roots)
+	if Game.flags.has("lamp_out") and Story.ending() == "":
+		var lamp := dying_lamp(out)
+		if lamp:
+			put_out(lamp)
 	return out
+
+
+## The lamp that goes out as the story begins (Opening): the lamppost nearest the town fire, over Warden
+## Maera. null when there is none.
+static func dying_lamp(sprites: Array[Sprite2D]) -> Sprite2D:
+	var fire: Sprite2D = null
+	for s in sprites:
+		if s.get_meta("prop") == "hearth_fire":
+			fire = s
+	var best: Sprite2D = null
+	for s in sprites:
+		if fire and s.get_meta("prop") == "lamppost" \
+				and (best == null or s.position.distance_to(fire.position) < best.position.distance_to(fire.position)):
+			best = s
+	return best
+
+
+## A lamp with no flame: its light is gone, and so is the glow painted on its glass.
+static func put_out(lamp: Sprite2D) -> void:
+	var l := lamp.get_node("light")
+	var at: Vector2 = l.position - lamp.offset
+	lamp.remove_child(l)
+	l.queue_free()
+	var img: Image = lamp.texture.get_image().duplicate()
+	if img.is_compressed():
+		img.decompress()
+	for y in mini(img.get_height(), int(at.y) + GLASS):
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a > 0.0 and c.v > 0.3:
+				img.set_pixel(x, y, Color(Color("20242c").lerp(Color("3a4048"), c.v), c.a))
+	lamp.texture = ImageTexture.create_from_image(img)
+
+
+## Is this the mouth of a Mine that waits for others (CaveV3.shut_by)? Only lands with new caves have those.
+static func _shut_mine(world: WorldMap, at: Vector2) -> bool:
+	var c := Vector2i((at / LevelFile.TILE).floor())
+	return world.land(c) in CaveV3.NEW_LANDS and world.cave_of.has(c) and not CaveV3.shut_by(world.cave_of[c]).is_empty()
+
+
+## Steps its parent's frames, round and round.
+class Burn extends Node:
+	const FPS := 11.0
+	var _t := 0.0
+
+	func _process(dt: float) -> void:
+		_t += dt
+		var s: Sprite2D = get_parent()
+		s.frame = int(_t * FPS) % s.hframes
+
+
+
+## The living roots over a shut Mine, gone when it opens (the map is built anew after every cave). Painted, when its
+## picture is there (`mine_roots`, not in git); else drawn plainly.
+class MineRoots extends Node2D:
+	const BARK := [Color("4a3c30"), Color("6b5744"), Color("5a4838")]
+	const EDGE := Color("1a1412")
+
+	func _ready() -> void:
+		var tex := RealmProps.texture("mine_roots")
+		if tex:
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.use_parent_material = true
+			add_child(s)
+
+	func _draw() -> void:
+		if get_child_count() > 0:
+			return
+		draw_rect(Rect2(-20, -24, 40, 48), EDGE)
+		for i in 9:                                     # down, and leaning, one over the other
+			var x := -20.0 + i * 5.0
+			_root(PackedVector2Array([Vector2(x, -27), Vector2(x + 5.0 * sin(i * 2.0), -8), Vector2(x - 5.0 * sin(i * 3.0), 10), Vector2(x * 1.2, 27)]), i)
+		for i in 5:                                     # and across, from post to post
+			var y := -20.0 + i * 10.0
+			_root(PackedVector2Array([Vector2(-26, y + 4.0 * sin(i * 2.0)), Vector2(-6, y + 5), Vector2(8, y - 3), Vector2(26, y + 4.0 * cos(i * 3.0))]), i + 1)
+
+	func _root(pts: PackedVector2Array, i: int) -> void:
+		draw_polyline(pts, EDGE, 6.0)
+		draw_polyline(pts, BARK[i % 3], 4.0)
+		draw_polyline(pts, BARK[i % 3].lightened(0.15), 1.0)
+
+
+## The hatch to Tollan's cellar, under his window: two shut boards; open, with steps down, once The Root Cellars is done.
+class CellarDoor extends Node2D:
+	const EDGE := Color("1a1412")
+	const WOOD := Color("5a4636")
+	const LIGHT := Color("7a624c")
+
+	func _draw() -> void:
+		var open: bool = Game.flags.get(CELLAR_OPENS, false)
+		draw_rect(Rect2(-17, -6, 34, 16), EDGE)
+		if not open:
+			for x in [-16, 1]:
+				draw_rect(Rect2(x, -5, 15, 14), WOOD)
+				draw_rect(Rect2(x, -5, 15, 1), LIGHT)
+				draw_rect(Rect2(x + 7, -4, 1, 13), EDGE)
+				draw_rect(Rect2(x + 1, -1, 13, 2), Color("34302e"))
+			return
+		for i in 4:                                     # steps, each darker than the one above it
+			draw_rect(Rect2(-14 + i, 7 - i * 4, 28 - i * 2, 2), Color("6f675e").darkened(0.2 * i))
+		for side in [-1, 1]:                            # the boards, thrown back on the ground
+			var x := -29 if side < 0 else 18
+			draw_rect(Rect2(x, -6, 11, 16), EDGE)
+			draw_rect(Rect2(x + 1, -5, 9, 14), WOOD)
+			draw_rect(Rect2(x + 1, -5, 9, 1), LIGHT)
+			draw_rect(Rect2(x + 1, 0, 9, 2), Color("34302e"))
+
+
+## The village well has water again once The Taproot under it is done: a grey gleam where it was black.
+class WellWater extends Node2D:
+	var clock := 0.0
+
+	func _process(dt: float) -> void:
+		clock += dt
+		queue_redraw()
+
+	func _draw() -> void:
+		for y in range(-3, 4):                          # whole pixels, like the picture
+			var w := roundf(12.0 * sqrt(1.0 - y * y / 12.5))
+			draw_rect(Rect2(-w, y, w * 2.0, 1), Color("3d5860") if y > -2 else Color("22343c"))
+		for i in 3:
+			var x := roundf(-7.0 + i * 5.0 + 2.0 * sin(clock * (0.7 + 0.2 * i) + i * 2.0))
+			draw_rect(Rect2(x, -1 + i, 4, 1), Color("9fb8bc"))
 
 
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):

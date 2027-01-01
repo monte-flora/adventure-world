@@ -1,5 +1,5 @@
 {
-  "about": "The main quest (rules/quests.gd reads it). Chapters in order: one Light Stone per land, then the Shadowgate. Like quests.json, plus 'relic' (the stone id you are given when the chapter ends) and 'next'. Goals: cave:LAND, defeat:LAND:KIND:N (KIND a map monster, overworld/map_monster.gd; any = any foe), lookout:LAND (its waystone), stones:N, found:ID, has:ITEM:N, portal, castle, king. LAND is a land id (rules/names.gd). 'story' holds the story cards: [title, words, picture]. {hero} is the player's name, {relic} the stone, {count} how many are held. {blade}, {prince} and {evening} are names from rules/names.gd.",
+  "about": "The main quest (rules/quests.gd reads it). Chapters in order: one Light Stone per land, then the Shadowgate. Like quests.json, plus 'relic' (the stone id you are given when the chapter ends; with 'found' you found it yourself, in a cave) and 'next'. Goals: cave:LAND, defeat:LAND:KIND:N (KIND a map monster, overworld/map_monster.gd; any = any foe), lookout:LAND (its waystone), stones:N, found:ID, has:ITEM:N, done:CAVE FILE (that cave is beaten), stone:ID (you hold it), portal, castle, king. LAND is a land id (rules/names.gd). 'story' holds the story cards: [title, words, picture]. {hero} is the player's name, {relic} the stone, {count} how many are held. {blade}, {prince} and {evening} are names from rules/names.gd.",
   "first": "main_home",
   "story": {
     "opening": [
@@ -15,10 +15,13 @@
   },
   "quests": {
     "main_home": {
-      "title": "The Dawnstone", "main": true, "giver": "maera", "relic": "dawn", "next": "main_woods",
+      "title": "The Dawnstone", "main": true, "giver": "maera", "relic": "dawn", "found": true, "next": "main_woods",
       "steps": [
-        {"text": "Warden Maera waits at the watch-fire. Go down into the Mine beneath Emberhold and walk out again", "goal": "cave:home", "to": "mine:home"},
-        {"text": "Return to Warden Maera at the watch-fire", "to": "person:maera"}
+        {"text": "Warden Maera waits at the watch-fire. Go down into the Mine beneath Emberhold and walk out again", "goal": "done:caves/01_the_easy_moss_cave.txt", "to": "mine:home"},
+        {"text": "Return to Warden Maera at the watch-fire", "to": "person:maera"},
+        {"text": "Go down into the Root Cellars, north-west of the watch-fire", "goal": "done:caves/02_the_vine_garden.txt", "to": "mine:home"},
+        {"text": "Go down into the Crumbling Vigil, west of Emberhold, and find what its last chamber holds", "goal": "stone:dawn", "to": "mine:home"},
+        {"text": "Tell Warden Maera at the watch-fire", "to": "person:maera"}
       ],
       "reward": {"gold": 20}
     },
@@ -30,7 +33,7 @@
         {"text": "Stand at the waystone in the Weepingwold and look on the wold", "goal": "lookout:woods", "to": "lookout:woods"},
         {"text": "Return to Old Mother Wenna", "to": "person:wenna"}
       ],
-      "reward": {"gold": 25, "arrows": 5}
+      "reward": {"gold": 25, "tonic": 2}
     },
     "main_ruins": {
       "title": "The Crown of Ash", "main": true, "giver": "aldric", "relic": "crown", "next": "main_lake",
@@ -39,7 +42,7 @@
         {"text": "Lay 3 of the risen bonewalkers of Hollowcrown back to rest", "goal": "defeat:ruins:barrow_wight:3", "to": "land:ruins"},
         {"text": "Return to Ser Aldric", "to": "person:aldric"}
       ],
-      "reward": {"gold": 30, "arrows": 10}
+      "reward": {"gold": 30, "oil": 2}
     },
     "main_lake": {
       "title": "The Drowned Pearl", "main": true, "giver": "corran", "relic": "tide", "next": "main_frost",

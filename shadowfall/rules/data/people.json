@@ -58,11 +58,12 @@
      },
      {
       "if": [
-       "quest_step:main_home:1"
+       "quest_active:main_home",
+       "stone:dawn"
       ],
       "say": [
        "You came back. Most don't, the first time.",
-       "Then this is yours. The Dawnstone, first of the seven. Hold it high and the dark will remember what it fears.",
+       "The Dawnstone, first of the seven. Hold it high and the dark will remember what it fears.",
        "Go north to the Weepingwold. Old Mother Wenna has kept the second secret longer than I have been alive."
       ],
       "do": [
@@ -72,14 +73,40 @@
      },
      {
       "if": [
+       "quest_step:main_home:1",
+       "flag:cave_done:caves/02_the_vine_garden.txt"
+      ],
+      "say": [
+       "You walked out. Now the Vigil, west of here. What I keep is in its last chamber."
+      ],
+      "do": [
+       "advance_quest:main_home"
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:1"
+      ],
+      "say": [
+       "You walked out. Now the Root Cellars, north-west. Then the Vigil. What I keep is down there."
+      ],
+      "do": [
+       "advance_quest:main_home"
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
        "first_time"
       ],
       "say": [
-       "So. You are the one the fires chose, {hero}.",
-       "I am Maera, Warden of Emberhold. Every night the Shadow King drinks more of our light, and soon there will be none left to drink.",
-       "Seven Light Stones can seal the Shadowgate. I keep the first. But I will not hand it to someone who has never faced the dark.",
-       "There is a Mine below the village. Go down. Walk out again. Then we will talk.",
-       "Lose your way, and ESC will show what is asked of you."
+       "That one was full. I watched Bram fill it at noon.",
+       "Don't look at me like that. I taught you to trim a wick before you could tie a boot. It isn't the oil.",
+       "Something drinks the light, and it has found our street.",
+       "There is a thing I keep in the Vigil, west of here. Tonight I would like not to be the only one who knows the way.",
+       "You hunt what comes up. I need to see what you are where it comes from. The Mine, below the village. To the bottom, and out again.",
+       "Then we will talk. Lose your way, and {pause} will show what is asked of you."
       ],
       "next": "menu"
      },
@@ -94,10 +121,28 @@
      },
      {
       "if": [
+       "quest_step:main_home:2"
+      ],
+      "say": [
+       "The Root Cellars, north-west of here. Then the Vigil."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
+       "quest_step:main_home:3"
+      ],
+      "say": [
+       "The Vigil, west of here. What I keep is in its last chamber."
+      ],
+      "next": "menu"
+     },
+     {
+      "if": [
        "quest_active:main_home"
       ],
       "say": [
-       "The Mine waits below the village, {hero}. The dark will not come up to meet you."
+       "The Mine waits below the village. What is down there will not come up to spare you the walk."
       ],
       "next": "menu"
      },
@@ -112,7 +157,7 @@
      },
      {
       "say": [
-       "Keep your lantern lit, {hero}."
+       "Keep your lantern lit."
       ],
       "next": "menu"
      }
@@ -123,6 +168,13 @@
        "Ask what you must."
       ],
       "choices": [
+       {
+        "if": [
+         "quest_active:main_home"
+        ],
+        "text": "Tell me about the dark.",
+        "go": "dark"
+       },
        {
         "text": "How do I mend my wounds?",
         "go": "heal"
@@ -149,7 +201,7 @@
      {
       "say": [
        "Strike your foes and your lantern drinks their light: that is Lumen.",
-       "Stand still, hold Q, and it will close a wound. Take a blow while you do it and the light is wasted."
+       "Stand still, hold {heal}, and it will close a wound. Take a blow while you do it and the light is wasted."
       ],
       "next": "menu"
      }
@@ -166,7 +218,7 @@
     "blue": [
      {
       "say": [
-       "Old oil. Keep your lantern lit, {hero}."
+       "Old oil. Keep your lantern lit."
       ],
       "do": [
        "set_flag:maera_asked"
@@ -192,6 +244,68 @@
        "set_flag:epilogue_maera",
        "advance_quest:epilogue"
       ]
+     }
+    ],
+    "dark": [
+     {
+      "say": [
+       "Ask it, then. Better here by the fire."
+      ],
+      "choices": [
+       {
+        "text": "Why are the lamps dying?",
+        "go": "lamps"
+       },
+       {
+        "text": "Is the Shadow King real?",
+        "go": "king"
+       },
+       {
+        "text": "What do you keep in the Vigil?",
+        "go": "keeps"
+       },
+       {
+        "text": "Something else.",
+        "go": "menu"
+       }
+      ]
+     }
+    ],
+    "lamps": [
+     {
+      "say": [
+       "Ask ten people and you'll get damp, bad wicks, and sin. Ask me and I'll point.",
+       "That spire, past the hills. It was not there last year. Nobody mentions it, the way nobody mentions a cough.",
+       "The days were longer before it came. Not by much. The barley noticed first."
+      ],
+      "next": "dark"
+     }
+    ],
+    "king": [
+     {
+      "say": [
+       "He was a story for getting children in at dusk. It was told to me, and I told it to you.",
+       "A king who sits in the dark and is thirsty, and what he drinks is light. I never met anyone who had seen him.",
+       "Then the spire went up, and I found I had stopped telling it."
+      ],
+      "next": "dark"
+     }
+    ],
+    "keeps": [
+     {
+      "say": [
+       "A stone. One of seven, if Wren's song is right, and it has been right about more than I like.",
+       "Each Warden hears it from the last one, at the bedside. Seven together will seal the Shadowgate. Mine was short of breath. That was all of it."
+      ],
+      "next": "why_not"
+     }
+    ],
+    "why_not": [
+     {
+      "say": [
+       "There is a difficulty. Something old lies across the door. It let me by once, twenty years ago. It has not been in the mood since."
+      ],
+      "next": "dark"
      }
     ]
    },
@@ -310,8 +424,8 @@
    ],
    "role": "shop",
    "sells": [
-    "arrows",
     "tonic",
+    "oil",
     "lumen",
     "sun_ore",
     "shard",
@@ -425,6 +539,18 @@
      },
      {
       "if": [
+       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
+       "not:flag:well_wren"
+      ],
+      "say": [
+       "The well talks again. Listen."
+      ],
+      "do": [
+       "set_flag:well_wren"
+      ]
+     },
+     {
+      "if": [
        "quest_active:lost_hound"
       ],
       "say": [
@@ -513,7 +639,16 @@
      }
     ]
    },
-   "move": "pace"
+   "move": "pace",
+   "moved": {
+    "if": "flag:opening",
+    "place": {
+     "land": "emberhold",
+     "row": 34,
+     "col": 58
+    },
+    "move": "idle"
+   }
   },
   {
    "id": "ash",
@@ -1115,7 +1250,7 @@
      },
      {
       "say": [
-       "Halt. Oh. You're the one Maera sent below.",
+       "I filled that lamp myself. To the brim. Maera will tell you.",
        "Mind the road past the Ember Beacon. Things walk it now that never used to."
       ],
       "if": [
@@ -1201,10 +1336,34 @@
      },
      {
       "if": [
+       "flag:cave_done:caves/02_the_vine_garden.txt",
+       "not:flag:cellar_tollan"
+      ],
+      "say": [
+       "A cellar again. Somebody else's barley in it, a hundred years old. I'll take it."
+      ],
+      "do": [
+       "set_flag:cellar_tollan"
+      ]
+     },
+     {
+      "if": [
+       "flag:cave_done:caves/01_the_easy_moss_cave.txt",
+       "not:flag:well_tollan"
+      ],
+      "say": [
+       "Water in the well. I'd stopped letting the bucket down."
+      ],
+      "do": [
+       "set_flag:well_tollan"
+      ]
+     },
+     {
+      "if": [
        "stones:6"
       ],
       "say": [
-       "Barley's in. Thin, but in. I've a cellar again."
+       "Barley's in. Thin, but in."
       ]
      },
      {

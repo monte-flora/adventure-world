@@ -47,7 +47,7 @@ var sprite: AnimatedSprite2D
 func setup(letter: String, at: Vector2, c) -> void:
 	kind = letter
 	hp = KINDS[kind][0]
-	size = KINDS[kind][1]
+	size = box()
 	color = KINDS[kind][2]
 	cave = c
 	position = at
@@ -59,7 +59,7 @@ func setup(letter: String, at: Vector2, c) -> void:
 	r.size = size
 	shape.shape = r
 	add_child(shape)
-	var sheet: String = CaveArt.MONSTER[kind]
+	var sheet := sheet_name()
 	sprite = AnimatedSprite2D.new()
 	sprite.sprite_frames = ArtSheet.frames(sheet)
 	sprite.offset = ArtSheet.offset(sheet)
@@ -69,6 +69,20 @@ func setup(letter: String, at: Vector2, c) -> void:
 	if kind == "x":                               # a spider hangs from the roof above its letter
 		position = c.roof_above(at) + Vector2(0, size.y / 2.0)
 		home = position
+
+
+## Its hit box and its art sheet (the natural caves have bigger bodies: v3_foe.gd).
+func box() -> Vector2:
+	return KINDS[kind][1]
+
+
+func sheet_name() -> String:
+	return CaveArt.MONSTER[kind]
+
+
+## Its last picture (cave_juice.gd plays "poof" in it): a body that was up in the air may fall.
+func laid_to_rest(_poof: AnimatedSprite2D) -> void:
+	pass
 
 
 func rect() -> Rect2:
@@ -193,7 +207,7 @@ func _spider(to: Vector2) -> void:
 			act = 0
 			velocity = Vector2(0, SPIDER_DROP)
 	elif to.y > 0 and absf(to.x) < 1.5 * T and to.y < 10.0 * T and cool == 0:
-		tell = SPIDER_TELL
+		tell = maxi(SPIDER_TELL, cave.min_tell)
 		cool = 150
 
 
@@ -230,7 +244,7 @@ class Arrow extends Node2D:
 	func _physics_process(dt: float) -> void:
 		position += velocity * dt
 		life -= 1
-		if life <= 0 or CaveTiles.is_solid(cave.letter_at(position)):
+		if life <= 0 or cave.solid(cave.letter_at(position)):
 			queue_free()
 			return
 		cave.arrow_moved(self)

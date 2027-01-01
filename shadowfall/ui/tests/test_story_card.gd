@@ -166,6 +166,7 @@ func test_memories_page_replays_a_missed_scene() -> void:
 	Scenes.pause()
 	await frames(1)
 	var p = Scenes._pause
+	p.show_tab(p.TABS.find("JOURNEY"))
 	check_eq(p.rows[2].text, "Memories", "a row on the JOURNEY tab")
 	check_eq(p.rows[2].value, "4 unread", "3 Stones and a voice")
 	p.cursor = 2
