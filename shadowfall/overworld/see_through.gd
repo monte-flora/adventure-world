@@ -16,7 +16,7 @@ static var _solid := {}                   # texture -> BitMap of its painted pix
 
 func _init(sprites: Array) -> void:
 	for s: Sprite2D in sprites:
-		if s.texture and s.texture.get_height() >= TALL:
+		if s.texture and s.texture.get_height() >= TALL and not s.get_meta("still", false):      # still: a low edge that only hides his shins
 			tall.append(s)
 
 

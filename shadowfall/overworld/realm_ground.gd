@@ -92,9 +92,9 @@ func build() -> bool:
 			img.convert(Image.FORMAT_RGBA8)
 			atlas_image.blit_rect(img, Rect2i(0, 0, size, size), Vector2i(v, i) * size)
 		have[order[i]] = i + 1
-	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RGB8)     # r: the texture, g: 1 = a cliff top, b: its height (RANK)
+	map_image = Image.create(world.size.x, world.size.y, false, Image.FORMAT_RGB8)     # r: the texture, g: 1 = a cliff top, less = a land border (RealmBorders.MARK), b: its height (RANK)
 	for p in cell_tex:
-		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else 0, cell_rank[p]))
+		map_image.set_pixelv(p, Color8(have[cell_tex[p]], 255 if is_cliff(p) else RealmBorders.mark(world, p), cell_rank[p]))
 	texture = ImageTexture.create_from_image(map_image)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://overworld/realm_ground.gdshader")
@@ -119,7 +119,7 @@ func build() -> bool:
 ## Is p a wall square (X, not a gate rock)? The shader draws a rock face under its south edge, so
 ## walls read as one raised cliff that joins up, not as a row of stamps.
 func is_cliff(p: Vector2i) -> bool:
-	return world.at(p) == "X" and not world.gates.has(p)
+	return world.at(p) == "X" and not world.gates.has(p) and RealmBorders.of(world, p).is_empty()
 
 
 ## The texture a land draws a role with: its `paint:` pick, else the shared one, else the fallback.
@@ -140,6 +140,9 @@ func texture_for(land_id: String, role: String) -> String:
 ## Which ground role a square gets from its letter.
 func role_at(p: Vector2i, villages: Array = []) -> String:
 	var ch := world.at(p)
+	var border := RealmBorders.role(world, p)
+	if border != "":
+		return border
 	if ch in "R#":
 		for v in villages:
 			if (Vector2(p) - v).length() <= VILLAGE_COBBLES:

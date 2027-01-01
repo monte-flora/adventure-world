@@ -2,6 +2,7 @@ shader_type canvas_item;
 // The realm's painted ground (RealmGround): TEXTURE is the material map, one texel per square
 // (r: 0 = none: the tiles underneath show, 1..n = a ground texture in `atlas`, 256 px each, a row per
 // texture with its 3 variants side by side, laid in big crisp-edged patches so no repeat shows; g: a cliff top;
+// g under 0.5: a land border;
 // b: how high the ground lies (RealmGround.RANK): the lower of two grounds gets a thin dark rim).
 // Each game pixel shows ONE square's texture: the square is picked with the pixel's place pushed about
 // by value noise, snapped to `chunk`-px blocks, so a road's edge is crisp, chunky and irregular (no blur).
@@ -62,6 +63,7 @@ vec2 warp(vec2 pb) {
 // block pb shows, and: is square c a cliff top?
 #define map_at(c) texelFetch(TEXTURE, clamp(c, ivec2(0), cells - 1), 0)
 #define map_of(pb) map_at(ivec2(floor((pb) / tile + warp(pb))))
+#define mark_at(c) int(round(map_at(c).g * 255.0))
 #define cliff_at(c) (map_at(c).g > 0.5)
 
 void fragment() {
@@ -75,12 +77,42 @@ void fragment() {
 	int m = int(round(t.r * 255.0));
 	vec4 col = tex_at(m, px, TIME);
 	bool here = t.g > 0.5;
+	int mark = here ? 0 : int(round(t.g * 255.0));       // a land border (RealmBorders.MARK): 50 forest, 75 the fall, 100 a gorge
+	float drop = -1.0;                                   // px below a gorge's far lip
+	if (mark == 100) {
+		drop = fr.y * tile;
+		for (int k = 1; k < 8 && mark_at(c - ivec2(0, k)) == 100; k++) drop += tile;
+	}
+	else if (mark == 0 && !here && fr.y < 0.28 && mark_at(c - ivec2(0, 1)) == 100) drop = 65.0;      // the near bank is undercut
+	if (drop >= 0.0 || mark == 75) {                     // the river, running west
+		int mr = mark > 0 ? m : int(round(map_at(c - ivec2(0, 1)).r * 255.0));
+		float fast = mark == 75 ? 60.0 : 26.0;
+		vec2 f = vec2(px.x + floor(TIME * fast), px.y);
+		float foam = noise(vec2(f.x / 17.0, f.y / 2.6));
+		col = tex_at(mr, f, 0.0);
+		col.rgb *= mark == 75 ? 1.1 : 0.9;
+		bool pours = mark == 75 && mark_at(c - ivec2(1, 0)) == 100;                     // over the edge, into the gorge
+		if (pours) foam = noise(vec2(px.x / 2.6, (px.y - floor(TIME * 70.0)) / 15.0)) + (mark_at(c + ivec2(0, 1)) != 75 && fr.y > 0.55 ? 0.3 : 0.0);
+		float top = pours ? 0.45 : mark == 75 ? 0.6 : 0.68;
+		if (foam > top) col.rgb = mix(col.rgb, vec3(0.66, 0.74, 0.78), mark == 75 ? 0.75 : 0.55);
+		if (drop >= 0.0 && drop < 46.0) col.rgb = tex_at(mr, vec2(px.x * 2.0, px.y), 0.0).rgb * 0.2;       // the dark under the rock face
+		else if (drop >= 0.0) {                          // a little mist at its foot
+			float mist = noise(vec2((px.x + TIME * 5.0) / 31.0, px.y / 9.0));
+			col.rgb = mix(col.rgb, vec3(0.5, 0.56, 0.6), floor(clamp(mist - 0.45, 0.0, 0.5) * 8.0) / 8.0 * 0.6);
+		}
+	}
+	ivec2 flat_c = ivec2(floor(pb / tile));
+	if (mark == 100 && drop < 24.0 && mark_at(flat_c) == 0 && flat_c.y < c.y + 1) {     // the edge wobbled up past the lip: still land
+		col = tex_at(int(round(map_at(flat_c).r * 255.0)), px, 0.0);
+	}
+	else if (!here && mark == 0 && fr.y > 0.9 && mark_at(c + ivec2(0, 1)) == 100) col.rgb *= 1.25;      // the lit lip
+	else if (mark == 50) col.rgb *= 0.45;                // dark under the trees
 	bool lower = false;                                  // a higher ground right beside this block?
 	for (int k = 0; k < 4; k++) {
 		vec2 d = k == 0 ? vec2(1, 0) : (k == 1 ? vec2(-1, 0) : (k == 2 ? vec2(0, 1) : vec2(0, -1)));
 		lower = lower || map_of(pb + d * chunk).b > t.b + 0.01;
 	}
-	if (lower) col.rgb *= rim;
+	if (lower && drop < 0.0) col.rgb *= rim;
 	bool cn = cliff_at(c - ivec2(0, 1)), cs = cliff_at(c + ivec2(0, 1));
 	bool cw = cliff_at(c - ivec2(1, 0)), ce = cliff_at(c + ivec2(1, 0));
 	bool cnw = cliff_at(c - ivec2(1, 1));

@@ -195,7 +195,7 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	var gates := {}
 	var stones := {}
 	var chests := {}
-	for d in decor_spots(world):
+	for d in decor_spots(world) + RealmBorders.spots(world):
 		var s := Sprite2D.new()
 		s.name = "decor_" + d.name
 		s.texture = texture(d.art)
@@ -203,6 +203,9 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 		s.offset = -d.anchor
 		s.position = d.at
 		s.set_meta("prop", d.name)
+		if d.has("border"):
+			s.set_meta("border", d.border)
+			s.set_meta("still", d.still)
 		sorted.add_child(s)
 		out.append(s)
 		if d.gate:

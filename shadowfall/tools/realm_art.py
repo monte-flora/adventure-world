@@ -285,6 +285,39 @@ SPEC = {
         "of the crown bare broken twisted grey branches, the other side sparse dull olive leaves, long grey "
         "moss hanging like tears, wet black sap running down the bark, thick spreading gnarled roots, natural "
         "bark with folds, no holes, no eyes.", 196, "tree"),
+    # the land borders (RealmBorders): pieces that stand side by side as one wall, and the gorge
+    "weepingwold_wall_1": (
+        "A very tall narrow ancient forest tree, a straight thick dark mossy trunk, a narrow dense crown of muted deep olive leaves that starts halfway up, its foot packed with dark ferns, brambles and roots so nobody could pass.", 66, "wall"),
+    "weepingwold_wall_2": (
+        "A very tall narrow old fir tree, ragged dense drooping muted grey-green branches from top to bottom, a dark mossy trunk, a broken top, its foot packed with dark ferns, brambles and roots so nobody could pass.", 62, "wall"),
+    "weepingwold_wall_3": (
+        "A huge tall ancient oak tree, a massive gnarled mossy trunk, a dense heavy dark olive crown with a ragged outline, its foot packed with dark ferns, brambles and roots so nobody could pass.", 100, "wall"),
+    "weepingwold_wall_4": (
+        "A huge tall twisted old beech tree, a massive crooked mossy grey trunk that forks low, a dense ragged crown of muted brown-green leaves, its foot packed with dark ferns, brambles and roots so nobody could pass.", 96, "wall"),
+    "weepingwold_wall_5": (
+        "Two giant ancient trees grown tightly together, their mossy trunks side by side and black dark between them, one shared dense ragged dark olive crown, one side taller than the other, its foot packed with dark ferns, brambles and roots so nobody could pass.", 128, "wall"),
+    "weepingwold_wall_6": (
+        "Three tall old trees standing tightly packed in a clump, trunks close together with black darkness between them, dense ragged crowns of different heights in muted olive and grey-green, its foot packed with dark ferns, brambles and roots so nobody could pass.", 132, "wall"),
+    "weepingwold_wall_low_1": (
+        "A thick broken old tree trunk, snapped off high up, wrapped in ivy and moss, with young leafy shoots, its foot buried in brambles.", 56, "wall"),
+    "weepingwold_wall_low_2": (
+        "A dense tall tangle of young trees and holly grown together, dark muted green leaves, thin dark trunks, brambles at the foot.", 68, "wall"),
+    "weepingwold_wall_brush_1": (
+        "A low wide dense thicket of brambles, ferns and twisted roots, dark muted green and brown, a ragged outline.", 72, "wall"),
+    "weepingwold_wall_brush_2": (
+        "A low wide mass of thick twisted mossy tree roots with dark ferns growing between them.", 66, "wall"),
+    "mirefen_gorge_1": (
+        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 112, "cliff", {"paint": (768, 512), "height": 64}),
+    "mirefen_gorge_2": (
+        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 128, "cliff", {"paint": (768, 512), "height": 67}),
+    "mirefen_gorge_3": (
+        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 76, "cliff", {"height": 64}),
+    "mirefen_gorge_bank": (
+        "A low wide tangle of thick wet black-brown roots gripping a few flat stones, dull moss.", 70, "cliff", {"paint": (768, 384), "height": 20}),
+    "mirefen_gorge_bridge": (
+        "A wide old wooden footbridge seen from directly above, like a map. Long heavy weathered grey-brown planks lie horizontally, each plank reaching from the left edge to the right edge, stacked like the rungs of a ladder from top to bottom, dark thin gaps between them, a few cracked and mossy boards, iron nails. One thick vertical log railing with posts runs along the left edge and one along the right edge. The top and bottom edges are open. No water.", 208, "flat", {"paint": (768, 384), "height": 102}),
+    "mirefen_gorge_bridge_7": (
+        "A wide old wooden footbridge seen from directly above, like a map. Long heavy weathered grey-brown planks lie horizontally, each plank reaching from the left edge to the right edge, stacked like the rungs of a ladder from top to bottom, dark thin gaps between them, a few cracked and mossy boards, iron nails. One thick vertical log railing with posts runs along the left edge and one along the right edge. The top and bottom edges are open. No water.", 240, "flat", {"paint": (768, 384), "height": 102, "raw": "mirefen_gorge_bridge"}),
     "weepingwold_hollow_stump": (
         "A wide old rotten tree stump, splintered jagged broken top, a dark ragged rotten hollow in its front, "
         "grey-brown bark peeling, dull moss, a few pale thin fungi.", 58, "block"),
@@ -1216,7 +1249,7 @@ def lights_of(rgb, solid, name):
 
 
 def foot_of(kind, w, h):
-    if kind in ("flat", "water", "litter", "wading"):
+    if kind in ("flat", "water", "litter", "wading", "wall", "cliff"):       # a border piece stands on a wall square: that stops him already
         return []
     if kind == "tree":
         fw = max(12, round(w * 0.22))
@@ -1379,6 +1412,12 @@ def build_prop(name):
             grey = a.mean(axis=2, keepdims=True) * np.array([1.0, 0.97, 1.02])
             rgb = np.clip(a * (1 - glow) + np.minimum(grey, 128) * (1 - 0.45 * glow) * glow, 0, 255).astype(np.uint8)
         alpha = solid * 255
+        if kind == "cliff" and "bank" not in name:                                # its foot sinks into the gorge's dark
+            deep = np.linspace(0, 1, len(alpha))[:, None]
+            rgb = (rgb * np.clip(1.05 - deep[..., None], 0.3, 0.9)).astype(np.uint8)
+            for x in range(0, alpha.shape[1], 3):              # the land breaks off ragged: no outline, no flat top
+                alpha[:3 + (x * 7 // 5 + x * x // 11) % 6, x:x + 3] = 0
+            alpha = (alpha * np.ceil(np.clip((1 - deep) * 8, 0, 1) * 5) / 5)
         if kind == "wading":
             alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])
             rgb, alpha = ripple_ring(rgb, alpha)
@@ -1395,7 +1434,7 @@ def build_prop(name):
         fw = min(w, base + 8)
         foot = [(w - fw) // 2, h - 10, fw, 10]
     pad = 0
-    if kind not in ("flat", "water", "litter", "wading"):          # the same soft contact shadow under everything that stands
+    if kind not in ("flat", "water", "litter", "wading", "cliff"):          # the same soft contact shadow under everything that stands
         sw = round(w * (0.6 if kind == "tree" else 0.95)) if kind == "tree" or not foot or "foot" in more else foot[2] + 8
         sw = min(sw, base + 14) if kind == "post" else sw
         sh = max(6, min(18, round(sw * 0.3)))
