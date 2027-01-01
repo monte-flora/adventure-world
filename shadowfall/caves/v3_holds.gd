@@ -7,7 +7,7 @@ class_name V3Holds
 const T := 32.0
 const MOST := 8                                  # squares: a bigger piece is the cave's own rock
 const ROCKY := "#^rdY*tBs"                        # what makes a piece part of the rock beside it
-const FAR := 10                                  # squares a hold may be away
+const FAR := 12                                  # squares a hold may be away
 const HAIR := Color("b3aa98")                    # (the bark picture darkens it)
 
 
@@ -55,8 +55,8 @@ static func _hold(rows: PackedStringArray, end: Vector2i, side: int) -> Vector2i
 
 static func _clear(rows: PackedStringArray, a: Vector2i, b: Vector2i) -> bool:
 	var n := maxi(absi(b.x - a.x), absi(b.y - a.y)) * 4
-	for i in range(1, n):
-		var c := Vector2i((Vector2(a) + Vector2(0.5, 0.5)).lerp(Vector2(b) + Vector2(0.5, 0.5), float(i) / n).floor())
+	for i in n:                                     # between the squares' corners: a way that only touches one is clear
+		var c := Vector2i((Vector2(a) + Vector2(0.5, 0.5)).lerp(Vector2(b) + Vector2(0.5, 0.5), (i + 0.5) / n).floor())
 		if c != a and c != b and _at(rows, c) in "#rdY*-_":
 			return false
 	return true
@@ -81,7 +81,10 @@ static func hairs(rows: PackedStringArray, s: Dictionary) -> Array:
 		var p := from + way * 24.0
 		while p.distance_to(from) < to.distance_to(from) and not (_at(rows, Vector2i((p / T).floor())) == "#" and p.y < s.at.y * T - 2.0):
 			p += way * 2.0
-		out.append([from, p + way * 12.0, false])
+		var deep := 12.0                                # into the rock, not out at its other side
+		while deep > 0.0 and _at(rows, Vector2i(((p + way * deep) / T).floor())) != "#":
+			deep -= 2.0
+		out.append([from, p + way * deep, false])
 	return out
 
 

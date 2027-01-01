@@ -424,7 +424,7 @@ func do_move(kind: String, t: Vector2i) -> void:
 				var dx := tx - h.position.x
 				h.ix = clampf(dx / 8.0, -1.0, 1.0)
 				await _frames()
-				if _done() or (absf(dx) < 5.0 and h.is_on_floor()):
+				if _done() or (absf(dx) < 5.0 and h.is_on_floor() and (v3 == null or kind == "walk" or here().y != from.y)):
 					break
 				if v3 and v3.back and kind == "walk" and i > 6 and absf(h.velocity.x) < 1.0 and h.is_on_floor():
 					h.jump_pressed = true                  # off a shelf that has sagged, over the edge of the next

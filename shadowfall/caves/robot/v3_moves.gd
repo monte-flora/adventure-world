@@ -639,6 +639,11 @@ func open_way() -> bool:
 		if _shut(r) and not V3Light.is_floor(r.cells):
 			first = _far(ways, _quiet(_spots(r.cells)))
 			break
+	for b in cave.rubble:                            # nor past cracked rock to a lamp far behind it
+		for c in b.cells:
+			for x in [-1, 1]:
+				if cave.letter(c) == "B" and ways.has(c + Vector2i(x, 0)):
+					first = mini(first, ways[c + Vector2i(x, 0)])
 	var dark: Array = cave.niches.keys().filter(func(n): return not cave.niches[n] and ways.has(n))
 	dark.sort_custom(func(a, b): return ways[a] < ways[b])
 	for n in dark:
