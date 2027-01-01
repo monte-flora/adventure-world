@@ -78,7 +78,11 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Made for a PS5 pad: PlayStation button pictures everywhere, CIRCLE goes back in menus, L1/R1 turn its tabs, changed buttons are kept (asked 2026-12-31).
   - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
   - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
-  - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave. 2026-12-31: the Taproot maze is built (108 x 107, three new shafts; robot 175 s, test players 4-7 hits, 0 deaths), waiting for the user's play.
+  - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave. 2026-12-31: the Taproot maze is built (108 x 107, three new shafts; robot 175 s, test players 4-7 hits, 0 deaths), played by the user in about 5 minutes: right for the first cave.
+  - [~] Each cave harder than the one before; the Taproot maze is the easiest (asked 2026-12-31).
+  - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31).
+  - [~] A few flying bugs that disturb your jumps (asked 2026-12-31).
+  - [~] The Light Stone at the bottom of a cave sparkles or shines, so you see it matters (asked 2026-12-31).
   - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
   - [x] 2026-12-31 The stag Vargoth (asked 2026-12-31): a blow flashes red and knocks him back, a health bar, wood and bone sounds instead of a metal clang.
   - [x] 2026-12-31 The stag's fight is found out, not told (asked 2026-12-31): no tips. Both mushrooms blaze as you come in, so his first charge shows what light does to him; then they die and their spores stream to your lantern; lighting one makes him charge, and its light is used up each time it has opened him; a blow in the dark throws you back; the climbing roots hang two squares lower. The user beat him 2026-12-31 and calls him good to go.
