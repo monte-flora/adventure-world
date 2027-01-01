@@ -168,7 +168,9 @@ func build(lf: LevelFile, from_file := "") -> void:
 	if painting:
 		painting.material = light.painted_material     # a smooth gloom grade: the palette swap bands paintings
 	light.follow(hero)
-	add_child(preload("res://ui/hud.tscn").instantiate())
+	var hud := preload("res://ui/hud.tscn").instantiate()
+	hud.counts_stones = stone_id() != ""
+	add_child(hud)
 	add_child(CaveSound.new(self))
 	CaveLayers.dress(self)                           # levels/polish/<cave>/scene.json: depth, set pieces, light, life
 

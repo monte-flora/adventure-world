@@ -471,6 +471,8 @@ func do_move(kind: String, t: Vector2i) -> void:
 				h.jump_pressed = true
 			h.jump_held = true
 			var wide := t.y >= from.y or _box_clear(from, t)   # else rise first, then steer over the lip
+			if v3 and not wide and absi(t.x - from.x) >= 3:      # 2 squares of open air before the lip: steer at once, or he falls short
+				wide = _box_clear(from, Vector2i(t.x - signi(t.x - from.x), t.y))
 			for i in 150:
 				await _frames()
 				if _done():

@@ -13,6 +13,7 @@ var stones: Label
 var gold: Label
 var item: Control      # under the stones: the tonic or oil R2 uses, and how many; nothing when he has neither
 var oil: Control       # and how long the blade stays oiled
+var counts_stones := true      # not in a cave that holds no Light Stone: its gold would be taken for one of the seven
 var _shown := []
 
 
@@ -64,7 +65,7 @@ func refresh() -> void:
 	lost.text = UiStyle.HEART.repeat(maxi(Game.max_hearts - Game.hearts, 0))
 	hearts.size = Vector2.ZERO
 	lost.position.x = MARGIN + (hearts.get_minimum_size().x if Game.hearts > 0 else 0.0)
-	stones.visible = not Game.flags.has("ending:mercy")      # the light is out of them
+	stones.visible = counts_stones and not Game.flags.has("ending:mercy")      # the light is out of them
 	stones.text = "%s %d/%d" % [UiStyle.STONE, Game.stones.size(), Game.STONES.size()]
 	gold.text = "%s %d" % [UiStyle.COIN, Game.gold]
 	for c in item.get_children() + oil.get_children():
@@ -75,6 +76,7 @@ func refresh() -> void:
 		var n := UiStyle.label("%d  %s" % [Vitals.count(id), Controls.key("use")], "body", UiStyle.INK7)
 		n.position = Vector2(28, 5)
 		item.add_child(n)
+	item.position.y = stones.position.y + (SIZE + 4 if counts_stones else 0)
 	oil.position = item.position + Vector2(0, 30 if id != "" else 0)
 	if Pack.oil_left() > 0.0:
 		oil.add_child(Pack.picture("oil", 16))

@@ -170,9 +170,9 @@ func _catches(c: Vector2i, t: Vector2i) -> bool:
 ## run, with 3 free rows over the whole way.
 func _leaps(c: Vector2i, d: int) -> Array:
 	var out := []
-	if lands(c + Vector2i(d, 0)) or cave.letter(c + Vector2i.DOWN) == "-":
+	if lands(c + Vector2i(d, 0)):
 		return out
-	for dy in range(-4, 3):
+	for dy in range(2 if cave.letter(c + Vector2i.DOWN) == "-" else -4, 3):      # off a shelf that sags: only 3 over and 2 up, at once
 		var far := 4 if dy == 2 else (5 if dy > -2 else 6)
 		var t := c + Vector2i(far * d, -dy)
 		if not lands(t) or (dy < 0 and (_catches(c, t) or _held(c, t))):
@@ -415,7 +415,8 @@ func did(kind: String, t: Vector2i) -> bool:
 		"dive":
 			await _dive(t)
 		"leap":
-			await bot._center_on(bot.here())
+			if cave.letter(bot.here() + Vector2i.DOWN) != "-":      # no time on a shelf that sags
+				await bot._center_on(bot.here())
 			var d := signf(tx - h.position.x)
 			var edge := (bot.here().x + (1 if d > 0.0 else 0)) * T
 			for i in 40:                              # a run, and off from its last finger's width

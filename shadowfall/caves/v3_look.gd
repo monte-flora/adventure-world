@@ -51,6 +51,7 @@ var _moving := true                              # water is rising or falling
 var deep_behind := Node2D.new()                  # the water no surface runs through: drawn once and kept
 var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
+var hung: Array = []                             # the stones that hang free, each with its hairs (V3Holds)
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
@@ -60,6 +61,9 @@ func setup(c) -> void:
 	for h in KITS.get(c.level.setting("kit"), KITS["earth"]):
 		ramp.append(Color(h))
 	_dir = (CaveArt.polish_root if CaveArt.polish_root != "" else Paths.level("polish")).path_join("_kit_" + c.level.setting("kit", "earth")).path_join("pieces")
+	hung = V3Holds.find(c.grid)
+	for s in hung:
+		s.hairs = V3Holds.hairs(c.grid, s)
 	var layers = c.get_node_or_null("CaveLayers")
 	painted = layers != null
 	for n in [behind, over, front]:
@@ -336,6 +340,7 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 # ---------------------------------------------------------------- behind the rock's edge
 
 func _draw_still_behind() -> void:
+	V3Holds.draw_hairs(self, still_behind, hung)
 	_shards(still_behind, Color.WHITE)
 	for b in cave.brackets:
 		_arm(b)
@@ -347,6 +352,7 @@ func _draw_still_over() -> void:                    # over the taproot's picture
 	for k in cave.knots:
 		if not k.cut:
 			_knot(k)
+	V3Holds.draw_grip(self, still_over, hung)
 
 
 ## A knot of dead root, grown into the rock on both sides: thick dark ropes wound round each other, a clenched fist of
@@ -483,7 +489,7 @@ func _arm(b: V3Props.Bracket) -> void:
 		for dx in range(1, 5):
 			for dy in [1, 2, 0]:
 				var c := cell + Vector2i(way * dx, dy)
-				if cave.solid(cave.letter(c)):
+				if cave.solid(cave.letter(c)) and not hung.any(func(s): return c.y == s.at.y and c.x >= s.at.x and c.x < s.at.x + s.n):
 					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
 					if best == Vector2.INF or absf(at.x - under.x) < absf(best.x - under.x):
 						best = at
@@ -729,7 +735,7 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			continue
 		var cell: Vector2i = r[0]
 		var n := 0
-		while cave.letter(cell + Vector2i(0, n)) == "H":
+		while range(r[1]).all(func(x): return cave.letter(cell + Vector2i(x, n)) == "H"):      # a strand that hangs from a bough is a patch of its own
 			for x in r[1]:
 				done[cell + Vector2i(x, n)] = true
 			n += 1
@@ -746,7 +752,7 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
 		var above: String = cave.letter(cell + Vector2i.UP)
-		var loose: bool = not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
+		var loose: bool = above != "H" and not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
 		var sides := [_hold_of(cell, -1), _hold_of(cell + Vector2i(r[1] - 1, 0), 1)]
 		var many := int(w / 13.0) + (1 if w > T else 2)
 		for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
