@@ -211,16 +211,11 @@ func think() -> void:
 				_attack_him()
 		"turn", "home", "flinch", "sweep_tell", "sweep", "sweep_rest", "bellow_tell", "bellow":
 			_keep_off(up, wait, cap)
-		"kneel":
-			if h.state == HeroSide.CLIMB:
-				come_down()
-			elif walk_to(19.6):
-				h.tool_held = true
 		"stand", "fall":
 			pass
 		"fallen":
 			if g.stone < 0:
-				walk_to(13.5)
+				walk_to(g.stone_to().x + 0.5)
 
 
 ## The lantern up until the cap has this much left. (`none` never does.)

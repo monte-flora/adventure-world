@@ -3,7 +3,7 @@ extends Node
 ##   godot --path shadowfall --audio-driver Dummy --fixed-fps 60 res://tools/guardian_film.tscn -- --frames=/abs/dir [--site=east]
 ##       [--start=vigil]    begins at the Vigil's last niche and reaches for the Stone there
 ##       [--lose]           stands still the first time, so he is knocked out once
-##       [--beats="open:guardian.open >= 1.0;kneel:guardian.state == \"kneel\"" --out=/abs/dir]   a still when its words come true
+##       [--beats="open:guardian.open >= 1.0;fall:guardian.state == \"fall\"" --out=/abs/dir]   a still when its words come true
 ##       [--poses --out=/abs/dir]    every pose alone, three times as big, for counting legs
 
 func physics_frames(n: int) -> void:
@@ -102,7 +102,7 @@ func _poses(out: String) -> void:
 	cave.look.rim.get_parent().visible = false
 	var want := [["mound", "mound", 5, 0], ["rise_30", "rise", 39, 0], ["rise_60", "rise", 62, 0], ["rest", "rest", 40, 0], ["paw_a", "rush_tell", 6, 0], ["paw_b", "rush_tell", 14, 0], ["aim", "rush_tell", 52, 0],
 		["spent", "spent", 30, 0], ["rear", "thorn_tell", 40, 0], ["stamp", "thorns", 8, 0], ["away", "sweep_tell", 36, 0], ["swept", "sweep", 9, 0], ["reel", "flinch", 12, 0], ["bellow", "bellow", 20, 0],
-		["kneel", "kneel", 80, 0], ["tree", "stand", 39, 0], ["fall_50", "fall", 60, 0], ["fall_85", "fall", 85, 0], ["fallen", "fallen", 60, 0]]
+		["tree", "stand", 39, 0], ["fall_50", "fall", 60, 0], ["fall_85", "fall", 85, 0], ["fallen", "fallen", 60, 0]]
 	for i in 8:
 		want.append(["walk_%d" % i, "home", 40, VargothPoses.STRIDE * i / 8.0])
 	for i in 8:

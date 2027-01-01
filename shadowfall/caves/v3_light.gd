@@ -41,7 +41,7 @@ class Cap extends RefCounted:
 			Juice.burst(cave, cave.cell_rect(cell).get_center(), GLOW, 9, 26.0, 0.9, 2.0, -20.0)
 			pool = cave.light.add_crystal(cave, cave.cell_rect(cell).get_center(), POOL)
 		if pool:
-			pool.radius = (360.0 if bright else POOL) * (0.25 + 0.75 * glow())
+			pool.radius = (300.0 if bright else POOL) * (0.25 + 0.75 * glow())
 			if left == 0:
 				pool.queue_free()
 				pool = null
@@ -182,7 +182,7 @@ static func draw_blaze(ci: CanvasItem, c: Cap, clock: int) -> void:
 	if beat <= 0.0:
 		return
 	var mid := Vector2(c.cell) * T + Vector2(T / 2.0, T - 16.0)
-	for r in [[340.0, 0.22], [170.0, 0.28], [52.0, 0.5]]:
+	for r in [[340.0, 0.15], [170.0, 0.2], [52.0, 0.35]]:
 		ci.draw_texture_rect(_blaze(), Rect2(mid - Vector2(r[0], r[0]), Vector2(r[0], r[0]) * 2.0), false, Color(GLOW.lerp(Color.WHITE, 0.3), r[1] * beat))
 
 
@@ -192,7 +192,7 @@ static func draw_cap(look: V3Look, ci: CanvasItem, c: Cap, alpha: float) -> void
 	if g > 0.0:
 		for i in 20:
 			ci.draw_circle(foot + Vector2(0, -10), 62.0 - i * 3.0, Color(GLOW, 0.011 * g * alpha))
-	var tint := Color(0.55, 0.58, 0.56).lerp(Color(2.2, 2.3, 2.0) if c.bright else Color(1.25, 1.35, 1.2), g)
+	var tint := Color(0.55, 0.58, 0.56).lerp(Color(1.7, 1.8, 1.55) if c.bright else Color(1.25, 1.35, 1.2), g)
 	if not look.stamp(ci, "cap", foot + Vector2(0, 5), c.cell, {"tint": Color(tint, alpha), "flip": false}):
 		for q in [[-10, 9, 6], [0, 16, 8], [9, 11, 6]]:
 			var top := foot + Vector2(q[0], -q[1])

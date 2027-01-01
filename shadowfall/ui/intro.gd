@@ -20,6 +20,9 @@ const VIEW := Vector2(960, 540)
 const BACK := Vector2(1344, 768)        # a picture; the spots below are in its pixels
 const MID := BACK / 2
 const K := 0.75                         # picture pixels -> screen pixels at zoom 1 (the picture just fills the view)
+const SHADE := "mem_shade"              # a story still's whisperer: a black shape on nothing...
+const SHADE_MOUTH := Vector2(376, 205)  # ...its mouth, in its own pixels...
+const SHADE_GLIDE := 2.4                # ...and how long it takes from one ear to the next, s
 const TUNE := "cave"                    # the quiet, sad tune (slow strings, a lone cello)
 ## The shots, by the card's shot word: how long each plays by itself, and how much of the music's dark stem it lets in.
 const SHOTS := {
@@ -48,7 +51,7 @@ const SPOTS := {
 }
 const GOLD := Color(1.0, 0.86, 0.5)
 const VIOLET := Color(0.7, 0.4, 1.0)
-const WARM := "third_morning"           # the one story picture that keeps all its colour
+const COLOUR := {"third_morning": 1.0, "mem_eight": 0.4}      # the story pictures that keep more of their colour: all of it, and enough to tell the kings apart
 const WINDOWS := "castle_windows"
 const ASH := Color(0.62, 0.6, 0.58, 0.5)
 
@@ -256,8 +259,7 @@ func still(pic: String, panned := false, reach := 9.0) -> void:
 	_new_scene("Still")
 	if picture(pic) != null:
 		var s := _pic(pic)
-		if pic == WARM:
-			s.material.set_shader_parameter("colour", 1.0)
+		s.material.set_shader_parameter("colour", COLOUR.get(pic, 0.1))
 		s.material.set_shader_parameter("reach", reach)
 	elif pic == WINDOWS:
 		_castle_windows()
@@ -269,6 +271,38 @@ func still(pic: String, panned := false, reach := 9.0) -> void:
 		pan(0.0)
 	else:
 		t.tween_method(_push, 1.0, 1.03, 25.0)
+
+
+## Over a still: a tall dark shape with its mouth at `to` [x, y, size] (the picture's pixels). It comes up out of the
+## dark there, or glides over from where it was; [] and it is gone.
+func shade(to: Array) -> void:
+	var s: Sprite2D = world.get_node_or_null("Shade")
+	if to.is_empty():
+		if s:
+			_tw().tween_property(s, "modulate:a", 0.0, SHADE_GLIDE / 2.0)
+		return
+	var at := Vector2(to[0], to[1])
+	var size := Vector2.ONE * float(to[2])
+	if s == null:
+		if picture(SHADE) == null:
+			return
+		s = Sprite2D.new()
+		s.name = "Shade"
+		s.texture = picture(SHADE)
+		s.centered = false
+		s.offset = -SHADE_MOUTH
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		s.position = at - Vector2(40, 0)
+		s.scale = size
+		s.modulate.a = 0.0
+		world.add_child(s)
+		var still_now: Sprite2D = world.get_child(0)
+		if picture(still_now.name + "_front"):           # whoever sits before it
+			_pic(still_now.name + "_front").material = still_now.material
+	var t := _tw()
+	t.tween_property(s, "position", at, SHADE_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	t.tween_property(s, "scale", size, SHADE_GLIDE)
+	t.tween_property(s, "modulate:a", 1.0, SHADE_GLIDE)
 
 
 ## The castle from below, at night: black towers on a violet haze, and a light in every window.

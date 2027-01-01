@@ -4,11 +4,10 @@ extends Node2D
 ## `format: 3` cave (levels/v3/guardian_N_<id>.txt, header `guardian: <id>`, letter `G` = his post), and a script of his
 ## own (KINDS) that says what he does each frame. Reaching for the Stone in the cave before it leads there.
 ## The rules: the sword does nothing until the cave's own trick has opened him; one blow never crosses a phase line;
-## he guards a post and never crosses a line on the floor; a knockout costs half a second's walk; he ends by release.
+## he guards a post and never crosses a line on the floor; a knockout costs half a second's walk; the last blow fells him where he is.
 ## Lengths are squares and frames at 60 fps, x is the column, heights are over the hall's floor.
 
-# --- choices, each switched here (the other two are not confirmed by the user yet, 2026-12-31) ---
-const BY_LANTERN := true                         # false: the last blow fells him, no lantern needed
+# --- choices, each switched here ---
 const HEALTH_BAR := true                         # a bar on top of the screen (asked 2026-12-31)
 const NARRATOR := false                          # true: the hall file's `says before:` and `says after:` are shown
 
@@ -18,8 +17,6 @@ const MERCY_AFTER := 3                           # this many knockouts...
 const MERCY := 1.25                              # ...and every warning is longer
 const OPENS := 30                                # frames of light to open him...
 const SHUTS := 8                                 # ...and to shut again
-const RELEASE := 60                              # frames of raised lantern, all told
-const RELEASE_NEAR := 4.0
 const STOP_HIT := 4
 const BARRED := 7                                # frames it throws you back when the sword does not bite
 const HURT := 16                                 # frames he shows red and reels from a blow
@@ -40,10 +37,9 @@ var lines: Array[int] = [0]
 var trunk := Rect2()                             # what the sword can hurt: x from..., height from..., wide, high
 var spent := false                               # tired out: light can open him now
 var open := 0.0
-var held := 0                                    # frames of the release so far
 var struck_t := 99                               # frames since the sword bit
 var barred_t := 99                               # frames since it bounced off him
-var done := false                                # released, now or on an earlier day
+var done := false                                # felled, now or on an earlier day
 
 
 static func flag(what: String, who: String) -> String:
@@ -88,7 +84,7 @@ func act() -> void:                               # one frame
 	pass
 
 
-func let_go() -> void:                            # the lantern has released him
+func let_go() -> void:                            # his strength is gone: how he dies
 	pass
 
 
@@ -176,7 +172,7 @@ func tick() -> void:
 	t += 1
 	struck_t += 1
 	barred_t += 1
-	if barred_t <= BARRED and state != "kneel":                           # his roots clench and throw you back off him
+	if barred_t <= BARRED:                           # his roots clench and throw you back off him
 		cave.hero.move_and_collide(Vector2(signf(hero_x() - x) * 5.0, 0))
 	if spent and in_light():
 		if open == 0.0:
@@ -220,13 +216,6 @@ func hurting() -> float:
 	return clampf(1.0 - float(struck_t) / HURT, 0.0, 1.0)
 
 
-## Held up beside him, all told a second of it: the end.
-func releasing() -> bool:
-	if cave.hero.raised >= 1.0 and absf(hero_x() - x) <= RELEASE_NEAR:
-		held += 1
-	return held >= RELEASE
-
-
 func release() -> void:
 	done = true
 	spent = false
@@ -248,7 +237,6 @@ func reset() -> void:
 	phase = 1
 	spent = false
 	open = 0.0
-	held = 0
 	place(home)
 	f = -1.0
 	start()

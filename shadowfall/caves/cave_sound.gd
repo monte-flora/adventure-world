@@ -167,7 +167,7 @@ func _physics_process(dt: float) -> void:
 			HeroSide.DASH:
 				play("rush")
 			HeroSide.MANTLE, HeroSide.ROPE, HeroSide.CLIMB:
-				play("grip")
+				play("grip", 0.7)
 	if now.rush and not was.rush:
 		play("water_rush")
 	if now.lit > was.lit:
@@ -215,7 +215,8 @@ func _feet(h: HeroSide, now: Dictionary, was: Dictionary) -> void:
 		foot = h.sprite.frame / 4 if h.sprite.sprite_frames.get_frame_count(anim) == 8 else h.sprite.frame / 3
 	if foot >= 0 and foot != _paces and was.floor == now.floor:
 		if h.state == HeroSide.CLIMB:
-			play("grip", 0.7)
+			if foot == 0:                                 # every other hand
+				play("grip", 0.5)
 		elif anim == "drag" or anim == "shove":
 			play("drag")
 		else:

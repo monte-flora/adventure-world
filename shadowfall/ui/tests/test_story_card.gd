@@ -42,8 +42,9 @@ func test_a_new_stone_plays_its_memory_on_the_map_once() -> void:
 		said.append(c.words.text)
 		_key("jump")                          # the whole line at once
 		_key("jump")                          # the next line
-	check_eq(said.size(), 7, "the relic card, the lantern's weight and 5 lines, one at a time")
-	check_eq(said[-1], "No one answers her. That is the answer.", "to the end")
+	check_eq(said.size(), 12, "the relic card, the lantern's weight and 10 lines, one at a time")
+	check("There is not enough for eight. One must go." in said[-3], "all of them say it")
+	check("You are in the hall again" in said[-1], "to the end: back where he stood")
 	check(_card() == null and not get_tree().paused, "then the game goes on")
 	check_eq(Audio.track, "overworld", "with the map's tune")
 	check(Story.seen("memory_dawn") and Game.flags["memory:dawn"] is bool, "marked as seen")

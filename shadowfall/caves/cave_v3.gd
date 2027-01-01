@@ -1042,6 +1042,7 @@ func _take(cell: Vector2i, ch: String) -> void:
 		look.prize.taken(cell)
 		if guardian:
 			guardian.stone_taken()
+		_see_what_it_saw()
 	var at := cell_rect(cell).get_center()
 	if ch != "*":                                     # the prize has its own way (V3Prize)
 		Juice.burst(self, at, Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
@@ -1061,6 +1062,15 @@ func _attack() -> void:
 		hero.attack_hits.append("pogo")
 		hero.pogo()
 	super()
+
+
+## A Light Stone in his hand: its card and what it remembers, here and now, once its light has gone into him.
+func _see_what_it_saw() -> void:
+	if stone_id() == "":
+		return
+	await get_tree().create_timer(V3Prize.CARD, false, true).timeout
+	if is_inside_tree() and not leaving:
+		Story.play_due(self)
 
 
 func win_treasure() -> void:

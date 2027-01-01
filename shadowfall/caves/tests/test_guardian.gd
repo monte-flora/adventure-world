@@ -141,31 +141,29 @@ func test_a_knockout_starts_it_again() -> void:
 	check_eq(g.warn(40), 50, "a quarter longer from three knockouts on")
 
 
-func test_the_lantern_lets_him_go_and_the_stone_is_given_once() -> void:
-	var cave := await _hall(19.6)
+func test_the_last_blow_fells_him_where_he_is_and_the_stone_is_given_once() -> void:
+	var cave := await _hall(12.2)
 	var g: Vargoth = cave.guardian
-	g.awake = true
-	g.hp = 0
-	g.phase = 3
-	g.go("kneel")
-	cave.hero.facing = 1
-	await _swing(cave, 4)
-	check_eq(g.state, "kneel", "the sword does nothing now")
-	cave.hero.tool_held = true
-	await physics_frames(60)
-	check(not g.done, "not at once")
-	for i in 40:
-		cave.hero.tool_held = true
-		await physics_frames(1)
-	check(g.done and Game.flags.get("guardian:vargoth", false), "a second of light, and it is written down at once")
-	cave.hero.tool_held = false
+	_spent(g, 9.0)
+	g.phase = 2
+	g.hp = 2
+	g.open = 1.0
+	cave.caps[0].left = 600
+	cave.hero.facing = -1
+	await _swing(cave, 1)
+	check_eq([g.hp, g.done, g.x], [0, true, 9.0], "dead at once, where he stands")
+	check(g.state in ["stand", "fall"], "no walk home (%s)" % g.state)
+	check(Game.flags.get("guardian:vargoth", false), "and it is written down at once")
 	var given := []
 	var count := func(stone: String) -> void: given.append(stone)
 	Game.stone_taken.connect(count)
 	await physics_frames(Vargoth.STAND + Vargoth.FALL + Vargoth.STONE_ROLLS + 20)
 	check_eq(Game.hearts, 5, "his fall hurts nobody")
-	if cave.letter(LODE) == "*":
-		cave.hero.position = cave.cell_rect(LODE).get_center()
+	check_eq([g.x, g.f], [9.0, 1.0], "he fell with the room in front of him")
+	var lode := g.stone_to()
+	check(lode.x > 15 and lode.x < 23, "the Stone lies past his head (%d)" % lode.x)
+	if cave.letter(lode) == "*":
+		cave.hero.position = cave.cell_rect(lode).get_center()
 	await physics_frames(4)
 	cave.win_treasure()
 	Game.stone_taken.disconnect(count)
@@ -174,6 +172,17 @@ func test_the_lantern_lets_him_go_and_the_stone_is_given_once() -> void:
 	for f in [VIGIL, OLD]:
 		check(Game.flags.get("cave_done:" + f, false), f + " is done")
 	check("memory_dawn" in Game.flags.get("story_queue", []) or Story.seen("memory_dawn"), "its memory waits")
+	for i in 120:
+		await get_tree().process_frame
+		if cave.get_children().any(func(c): return c is StoryCard):
+			break
+	var card = cave.get_children().filter(func(c): return c is StoryCard)
+	check(not card.is_empty(), "and he sees it here, before he leaves")
+	if not card.is_empty():
+		check_eq(card[0].who.text, "The Dawnstone", "the Stone's card first")
+		card[0].skip()
+	g = (await _hall(4.0)).guardian
+	check_eq([g.x, g.f, g.state], [9.0, 1.0, "fallen"], "another day he still lies where he fell")
 
 
 ## Left (or quit) after he fell, before the Stone was in hand.
@@ -266,3 +275,20 @@ func test_a_barred_blow_throws_you_back() -> void:
 	await physics_frames(24)
 	check_eq(g.hp, 36, "no harm")
 	check(cave.hero.position.x / 32.0 < 19.3, "thrown back off him (%.2f)" % (cave.hero.position.x / 32.0))
+
+
+## On the roots both hands are busy: no blow, and so no blow without a picture (the user found it, 2027-01-01).
+func test_no_blow_from_the_roots() -> void:
+	var cave := await _hall(8.0)
+	var g: Vargoth = cave.guardian
+	cave.hero.position = Vector2(8.0, 10.2) * 32.0
+	for i in 30:
+		cave.hero.iy = -1.0 if cave.hero.state != HeroSide.CLIMB else 0.0
+		await physics_frames(1)
+	check_eq(cave.hero.state, HeroSide.CLIMB, "he hangs on the lowest rungs")
+	_spent(g, 8.0)
+	g.open = 1.0
+	cave.caps[0].left = 600
+	cave.hero.iy = 0.0
+	await _swing(cave, 3)
+	check_eq([cave.hero.state, cave.hero.attack_t, g.hp], [HeroSide.CLIMB, -1, 36], "square does nothing up there")

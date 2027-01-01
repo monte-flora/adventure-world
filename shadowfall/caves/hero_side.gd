@@ -541,6 +541,7 @@ func _normal_step(steer: float, dt: float) -> void:
 		if r:
 			rope = r
 			state = ROPE
+			attack_t = -1
 			r.grab(self)
 
 
@@ -722,6 +723,7 @@ func _wall_ok(d: int) -> bool:
 
 func _grab_ladder() -> void:
 	state = CLIMB
+	attack_t = -1
 	velocity = Vector2.ZERO
 	buffer = 0
 	collision_mask = 1                           # pass through the ladder's top rung
@@ -797,7 +799,7 @@ func _attack_step() -> void:
 	else:
 		attack_rest += 1
 	attack_buffer = ATTACK_BUFFER if attack_pressed else maxi(0, attack_buffer - 1)
-	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state != DASH and state != MANTLE and raised == 0.0 and not diving:
+	if attack_buffer > 0 and attack_t < 0 and hurt_lock == 0 and state not in [DASH, MANTLE, CLIMB, ROPE] and raised == 0.0 and not diving:      # both hands on the roots: no blow
 		attack_t = 0
 		attack_buffer = 0
 		attack_hits.clear()

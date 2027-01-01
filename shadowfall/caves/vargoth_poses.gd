@@ -13,8 +13,6 @@ const TOPPLED := 62.0
 const MOUND := {"y": 41.0, "turn": -1.0, "neck": -52.0, "skull": 12.0, "near_fore:x": -20.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -8.0, "far_fore:y": 5.0, "far_fore:pitch": -125.0,
 	"near_hind:x": 34.0, "near_hind:y": 4.0, "near_hind:pitch": -20.0, "far_hind:x": 22.0, "far_hind:y": 0.0, "far_hind:pitch": -20.0}
 const HIND_UP := {"y": 25.0, "x": 3.0, "turn": -19.0, "neck": -20.0, "skull": 18.0, "near_fore:x": -26.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -12.0, "far_fore:y": 4.0, "far_fore:pitch": -125.0}
-const KNEEL := {"y": 26.0, "x": 2.0, "turn": -17.0, "neck": -30.0, "skull": 2.0, "near_fore:x": -28.0, "near_fore:y": 5.0, "near_fore:pitch": -125.0, "far_fore:x": -14.0, "far_fore:y": 4.0, "far_fore:pitch": -125.0,
-	"near_hind:x": 4.0}
 const RISEN := {"y": -1.0, "neck": 16.0, "skull": -8.0}
 const LOW := {"y": 4.0, "x": -7.0, "turn": -4.0, "neck": -34.0, "skull": -46.0}
 const SPENT := {"y": 9.0, "turn": -5.0, "neck": -66.0, "skull": 14.0, "near_fore:x": 7.0, "far_fore:x": -12.0, "near_hind:x": -5.0, "far_hind:x": 8.0}
@@ -55,7 +53,7 @@ static func of(g: Vargoth) -> Array:
 		"turn":
 			return ["turn", _step_round(t), 10]
 		"home":
-			return ["walk", _walk(g.gone / g.rig.grow, 1.0 if g.x > 6.0 and g.x < 16.0 else (0.0 if g.phase < 3 else 0.6)), 8]
+			return ["walk", _walk(g.gone / g.rig.grow, 1.0 if g.x > 6.0 and g.x < 16.0 else 0.0), 8]
 		"sweep_tell":
 			return ["away", AWAY, 22]
 		"sweep":
@@ -69,8 +67,6 @@ static func of(g: Vargoth) -> Array:
 			b["skull"] += 2.5 * sin(t * 1.3)
 			b["neck"] += 1.5 * sin(t * 0.9)
 			return ["bellow", b, 40]
-		"kneel":
-			return ["kneel", _breath(KNEEL, g, 1.6), 50]
 		"stand", "fall":
 			return ["tree", TREE, 38]
 		"fallen":

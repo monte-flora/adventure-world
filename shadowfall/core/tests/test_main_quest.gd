@@ -64,7 +64,7 @@ func _beat(old: String) -> void:
 		if Scenes.screen.get("summons"):                     # a guardian stands before this one: his hall, and its Stone
 			await physics_frames(80)
 			check(Scenes.screen.guardian != null, "the guardian's hall")
-			Scenes.screen._take(Vargoth.STONE_TO, "*")
+			Scenes.screen._take(Scenes.screen.guardian.stone_to(), "*")
 		Scenes.screen.leave()
 		await frames(2)
 
