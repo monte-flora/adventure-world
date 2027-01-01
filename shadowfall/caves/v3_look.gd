@@ -422,7 +422,7 @@ func _draw_behind() -> void:
 	for i in cave.roots.size():
 		if cave.water.has(cave.roots[i].cells[0]) or not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
 			continue
-		if V3Light.is_floor(cave.roots[i].cells):
+		if V3Light.is_floor(cave.roots[i].cells) or _pale_stone(cave.roots[i].cells):
 			V3Light.draw_root_floor(self, cave.roots[i])
 		else:
 			_pale(behind, cave.roots[i], _curls[i])
@@ -557,6 +557,11 @@ func _strands(cells: Array) -> Array:
 				"side": from, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
 	out.sort_custom(func(a, b): return a.shade < b.shade)
 	return out
+
+
+## Two squares of pale root side by side with nothing under them: he stands on it, so it is drawn level, not hanging.
+func _pale_stone(cells: Array) -> bool:
+	return cells.size() == 2 and cells[0].y == cells[1].y and cells.all(func(c): return cave.letter(c + Vector2i.DOWN) == ".")
 
 
 func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
