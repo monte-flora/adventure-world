@@ -44,6 +44,7 @@ var planks: Array = []
 var boulders: Array = []
 var thin: Array = []                             # patches of thin floor (t)
 var rubble: Array = []                           # {cells, hits}
+var knots: Array = []                            # {cells, cut}: dead root, cut from below (Y)
 var caps: Array = []                             # glow caps (g) and sleeping bats (b): v3_light.gd
 var roosts: Array = []
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
@@ -182,6 +183,8 @@ func _find_things() -> void:
 					_add_plank(cell)
 				"t":
 					thin.append(_patch(cell, "t", seen))
+				"Y":
+					knots.append({"cells": _patch(cell, "Y", seen), "cut": false})
 				"B":
 					rubble.append({"cells": _patch(cell, "B", seen), "hits": 0})
 				"O":
@@ -198,6 +201,9 @@ func _find_things() -> void:
 				"s":
 					if Game.flags.has(_ore_flag(cell)):      # one piece a cave, however often you come
 						set_letter(cell, ".")
+	for i in knots.size():
+		if Game.flags.has(_knot_flag(i)):
+			_untie(knots[i])
 	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
 	for ch in "*CHrs" + CaveTiles.MONSTER:
 		in_pools.append_array(level.find(ch))
@@ -214,6 +220,46 @@ func _find_things() -> void:
 func _ore_flag(cell: Vector2i) -> String:
 	var n := level.find("s").find(cell)
 	return "ore_taken:" + file + (":%d" % (n + 1) if n > 0 else "")
+
+
+## A knot stays cut, whoever comes back.
+func _knot_flag(i: int) -> String:
+	return "knot_cut:%s:%d" % [file, i + 1]
+
+
+## The lowest square of a knot: the only one a blade gets through.
+func knot_foot(k: Dictionary) -> Vector2i:
+	return k.cells.reduce(func(a, b): return b if b.y > a.y else a)
+
+
+func _hit_knot(cell: Vector2i) -> void:
+	for i in knots.size():
+		var k: Dictionary = knots[i]
+		if k.cut or cell not in k.cells or cell.y < knot_foot(k).y:
+			continue
+		Game.flags[_knot_flag(i)] = true
+		_untie(k)
+		for c in k.cells:
+			juice.chips(cell_rect(c).get_center(), Color("4a3a2a"))
+		juice.dust(cell_rect(cell).get_center(), 14)
+		juice.shake.add(3, 10)
+		CaveSound.play("creak")
+		CaveSound.play("rock_break")
+		Game.save()
+
+
+## The knot lets go: its roots hang straight down, to the floor.
+func _untie(k: Dictionary) -> void:
+	k.cut = true
+	var cells: Array = k.cells.duplicate()
+	cells.sort_custom(func(a, b): return a.y < b.y)
+	for c: Vector2i in cells:
+		set_letter(c, "H")
+	for c: Vector2i in cells:
+		var n := c + Vector2i.DOWN
+		while letter(n) in ".H":
+			set_letter(n, "H")                          # (a root that was there has lost its top: you climb on through)
+			n += Vector2i.DOWN
 
 
 ## A chest is opened once, like the chests on the map.
@@ -977,6 +1023,8 @@ func _strike(cell: Vector2i) -> bool:
 				_take(cell, letter(cell))
 		"B":
 			_hit_rubble(cell)
+		"Y":
+			_hit_knot(cell)
 		"!":
 			for s in stones:
 				if s.cell == cell:

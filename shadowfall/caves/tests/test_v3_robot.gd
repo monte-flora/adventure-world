@@ -120,7 +120,7 @@ func test_dam_as_rock_stops_at_the_well_hollow() -> void:
 
 
 func test_no_stone_over_the_hall_stops_before_the_trench() -> void:
-	_stops("no first stone in the hall", await _run(_square([Vector2i(72, 26)], ".")), 71, 81)
+	_stops("no first stone in the hall", await _run(_square([Vector2i(72, 26)], ".")), 53, 107, 0, 66)
 
 
 func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
@@ -130,28 +130,28 @@ func test_the_lid_as_rock_stops_under_the_first_pit() -> void:
 # ---- under the water: each thing down there is needed too
 
 func test_without_diving_it_stops_over_the_throat() -> void:
-	_stops("no dive", await _run({"file": TAPROOT}, {}, false), 30, 57, 21, 31)
+	_stops("no dive", await _run({"file": TAPROOT}, {}, false), 30, 57, 21, 73)
 
 
 func test_the_curtain_as_rock_stops_in_the_last_camp() -> void:
-	_stops("the camp's curtain made rock", await _run(_square(_box(72, 73, 33, 37), "#")), 62, 71, 33, 40)
+	_stops("the camp's curtain made rock", await _run(_square(_box(72, 73, 75, 79), "#")), 62, 71, 75, 82)
 
 
 ## (The robot goes back as far as the camp to look for another way.)
 func test_the_lode_plugs_the_only_way_west() -> void:
 	_stops("a rock where the lode is, the lode behind it", await _run(_changed(func(rows):
-		rows[59][37] = "#"
-		rows[55][30] = "*")), 36, 80, 33, 62)
+		rows[101][37] = "#"
+		rows[97][30] = "*")), 36, 80, 75, 104)
 
 
 func test_the_risers_roots_as_rock_stop_at_the_west_bell() -> void:
-	_stops("the riser's roots made rock", await _run(_square(_box(27, 28, 49, 50), "#")), 28, 80, 33, 62)
+	_stops("the riser's roots made rock", await _run(_square(_box(27, 28, 91, 92), "#")), 28, 80, 75, 104)
 
 
 ## (He reaches the last bank, then goes back as far as the camp to look for another way.)
 func test_the_last_roots_as_rock_stop_at_the_last_bank() -> void:
-	var bot := await _run(_square(_box(23, 24, 40, 41), "#"))
-	_stops("the chimney's roots made rock", bot, 5, 80, 33, 62)
+	var bot := await _run(_square(_box(23, 24, 82, 83), "#"))
+	_stops("the chimney's roots made rock", bot, 5, 80, 75, 104)
 	check(not bot._has("*"), "with the lode in hand")
 
 
@@ -162,7 +162,7 @@ func test_the_drowned_roots_let_go_when_the_light_is_taken() -> void:
 	await physics_frames(3)
 	var cave: CaveV3 = Scenes.screen
 	var h: HeroSide = cave.hero
-	h.position = cave._cell_spot(Vector2i(23, 38))
+	h.position = cave._cell_spot(Vector2i(23, 80))
 	h.diving = true
 	h.tool_held = true
 	h.set_meta("test", true)
@@ -182,8 +182,13 @@ func test_the_drowned_roots_let_go_when_the_light_is_taken() -> void:
 	check(wet.all(func(r): return cave.letter(r.cells[0]) == "."), "and stay open in the dark")
 
 
-## From wherever he can stand, float or hang, once the lode is his: a way out (roots drawn back, the water up, a stub in each pit).
+## From wherever he can stand, float or hang: a way to the lode, and once it is his, a way out (roots drawn back, the water up, a stub in each pit).
 func test_no_place_in_the_taproot_is_a_trap() -> void:
+	for taken in [false, true]:
+		await _no_trap(taken)
+
+
+func _no_trap(taken: bool) -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 	await physics_frames(3)
 	var cave: CaveV3 = Scenes.screen
@@ -199,8 +204,10 @@ func test_no_place_in_the_taproot_is_a_trap() -> void:
 			cave.set_letter(s.cell, ".")
 			cave.set_letter(Vector2i(s.cell.x, y), "q")
 	for r in cave.roots:
-		cave._root_letters(r, ".")
-	cave.set_letter(cave.level.find("*")[0], ".")
+		if taken or not cave.drowned(r):
+			cave._root_letters(r, ".")
+	if taken:
+		cave.set_letter(cave.level.find("*")[0], ".")
 	var v := CaveRobot.new(cave).v3
 	var back := {}
 	var places := []
@@ -213,6 +220,10 @@ func test_no_place_in_the_taproot_is_a_trap() -> void:
 					back[m[1]] = back.get(m[1], []) + [p]
 	var out: Vector2i = cave.level.find("E")[0]
 	var ok := {out: true, out + Vector2i.RIGHT: true}
+	if not taken:
+		ok = {}
+		for c in v.wet_beside(cave.level.find("*")[0]):
+			ok[c] = true
 	var next := ok.keys()
 	while not next.is_empty():
 		for p in back.get(next.pop_front(), []):
@@ -220,20 +231,21 @@ func test_no_place_in_the_taproot_is_a_trap() -> void:
 				ok[p] = true
 				next.append(p)
 	check(places.size() > 300, "%d places looked at" % places.size())
-	check_eq(places.filter(func(p): return not ok.has(p)), [], "no way out from here")
+	check_eq(places.filter(func(p): return not ok.has(p)), [], "no way %s from here" % ("out" if taken else "to the lode"))
 
 
-## In at the bottom of the lid (the short cut of the built cave): the pool there goes no further down than its roots.
+## In at the bottom of the lid (the short cut of the built cave): down the climb as far as its pool, and no further than the roots under it.
 func test_no_way_down_from_the_low_hall() -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 	await physics_frames(3)
 	var bot := CaveRobot.new(Scenes.screen)
 	Scenes.screen.hero.position = Scenes.screen._cell_spot(Vector2i(17, 23))
 	Scenes.screen.hero.raised = 1.0
+	Scenes.screen.set_letter(Vector2i(21, 22), ".")      # the loose stone over the first step has come down
 	await physics_frames(20)
 	var ways := bot.v3._reachable()
-	check(ways.has(Vector2i(24, 30)), "the stair pool is in reach")
-	check(not ways.keys().any(func(c): return c.y > 41), "and nothing under its roots")
+	check(ways.has(Vector2i(24, 72)), "the stair pool is in reach")
+	check(not ways.keys().any(func(c): return c.y > 83), "and nothing under its roots")
 
 
 ## Out of breath: one heart, and he stands on the last bank. Every place he can float has a way out within a dive.
@@ -245,16 +257,16 @@ func test_out_of_breath_puts_him_on_the_last_bank() -> void:
 	var cave: CaveV3 = Scenes.screen
 	var h: HeroSide = cave.hero
 	h.set_meta("test", true)
-	h.position = cave._cell_spot(Vector2i(50, 48))
+	h.position = cave._cell_spot(Vector2i(50, 90))
 	await physics_frames(20)
-	h.position = Vector2(45, 58) * 32.0
+	h.position = Vector2(45, 100) * 32.0
 	cave.breath.air = 0.2
 	h.iy = 1.0
 	await physics_frames(40)
 	h.iy = 0.0
 	check_eq(Game.hearts, 4, "one heart")
 	var at := cave.cell_of(h.position)
-	check(at.x in [49, 50, 51] and at.y in [47, 48], "back on the east bell's bank (%s)" % at)
+	check(at.x in [49, 50, 51] and at.y in [89, 90], "back on the east bell's bank (%s)" % at)
 
 
 func test_every_pocket_of_air_has_a_way_out() -> void:
@@ -267,7 +279,7 @@ func test_every_pocket_of_air_has_a_way_out() -> void:
 		for d in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 			var beside := cave.letter(w + d)
 			check(w.y < 25 or cave.water.has(w + d) or cave.solid(beside), "no water stands beside or over air (%s)" % w)
-		if bot.v3.floats(w) and w.y > 31:
+		if bot.v3.floats(w) and w.y > 73:
 			n += 1
 			check(not bot.v3.moves(w).is_empty(), "a way on from %s" % w)
 	check(n > 20, "there is air down there (%d)" % n)
@@ -311,7 +323,7 @@ func test_the_dry_hollow_is_too_wide() -> void:
 
 ## Fall into any of the three waters near a bank: out again. Do nothing at all: he floats, and nothing is lost.
 func test_every_water_lets_you_out() -> void:
-	for spot: Array in [[Vector2i(23, 30), 1.0, 5], [Vector2i(43, 30), 1.0, 5], [Vector2i(35, 30), 1.0, 5], [Vector2i(23, 30), 0.0, 5]]:
+	for spot: Array in [[Vector2i(23, 72), 1.0, 5], [Vector2i(43, 72), -1.0, 5], [Vector2i(35, 72), 1.0, 5], [Vector2i(23, 72), 0.0, 5]]:
 		Game.max_hearts = 5
 		Game.hearts = 5
 		Scenes.goto("cave", {"file": TAPROOT, "foes": false})
@@ -319,7 +331,7 @@ func test_every_water_lets_you_out() -> void:
 		var cave: CaveV3 = Scenes.screen
 		var h: HeroSide = cave.hero
 		h.set_meta("test", true)
-		h.position = cave._cell_spot(Vector2i(27, 29) if spot[0].x < 30 else Vector2i(47, 29))
+		h.position = cave._cell_spot(Vector2i(26, 71) if spot[0].x < 30 else Vector2i(41, 65))
 		await physics_frames(20)
 		h.position = cave._cell_spot(spot[0])
 		h.jump_held = true

@@ -17,6 +17,7 @@ var _lands := {}
 var _ways := 0
 var been := {}                                   # pale roots he has opened once: the way on is through the others
 var back := false                                # a test walks a cave from its end to its start: he opens lids from over them too
+var leaps := true                                # the long jumps, from the very edge: a test takes them away
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
@@ -131,12 +132,17 @@ func moves(c: Vector2i) -> Array:
 				continue
 			if t.y > c.y and (_held(c, t) if back else range(c.y + 1, t.y + 1).any(func(y): return cave.ladder_top(Vector2i(t.x, y)))):
 				continue                                # a shelf or the top of roots on the way down holds him: he climbs down, or walks off
-			if not stands and dy < 0 and absi(dx) == 1 and _by_a_top(c):
+			if t.y > c.y and _catches(c, t):
+				continue
+			if not stands and dy < 0 and absi(dx) == 1 and _by_a_top(c, dx):
 				continue                                # so near their top the jump lands him on it again: further down first
 			if dy <= 0 and range(1, absi(dx)).any(func(k): return cave.solid(cave.letter(c + Vector2i(k * signi(dx), -2)))):    # the lintel of a low door: walk in
 				continue
 			if lands(t) and _clear(c, t, maxi(dy, 0)):
 				out.append(["jump", t])
+	if stands and leaps:
+		for d in [-1, 1]:
+			out.append_array(_leaps(c, d))
 	if stands and h.feel.mantle > 0:                # a lip 3 up, right beside you
 		for d in [-1, 1]:
 			var t := c + Vector2i(d, -3)
@@ -148,6 +154,35 @@ func moves(c: Vector2i) -> Array:
 				var t := c + Vector2i(dx, -dy)
 				if _root(t) and not _root(c) and _clear(c, t, dy):
 					out.append(["catch", t])
+	return out
+
+
+## Does a sagging shelf or a rotten span lie in the way of a jump down? He would land on it.
+func _catches(c: Vector2i, t: Vector2i) -> bool:
+	for x in range(mini(c.x, t.x), maxi(c.x, t.x) + 1):
+		for y in range(c.y + 1, t.y + 1):
+			if x != c.x and cave.letter(Vector2i(x, y)) in "-_":
+				return true
+	return false
+
+
+## The long jumps, one square further than `moves` has: 4 over and 1 up is 88 % of what he can do. Only from an edge, at a
+## run, with 3 free rows over the whole way.
+func _leaps(c: Vector2i, d: int) -> Array:
+	var out := []
+	if lands(c + Vector2i(d, 0)) or cave.letter(c + Vector2i.DOWN) == "-":
+		return out
+	for dy in range(-4, 3):
+		var far := 4 if dy == 2 else (5 if dy > -2 else 6)
+		var t := c + Vector2i(far * d, -dy)
+		if not lands(t) or (dy < 0 and (_catches(c, t) or _held(c, t))):
+			continue
+		var free := true
+		for k in range(0, far + 1):
+			for y in range(c.y - 3, (t.y if k == far else mini(c.y, t.y)) + 1):
+				free = free and air(Vector2i(c.x + k * d, y))
+		if free:
+			out.append(["leap", t])
 	return out
 
 
@@ -184,7 +219,7 @@ func _wet_moves(c: Vector2i) -> Array:
 		for n in [c, c + Vector2i.UP]:                  # roots that hang into it
 			if _root(n + Vector2i.UP):
 				out.append(["roots", n + Vector2i.UP])
-	if dives:
+	if dives and not (_root(c) and [-1, 1].any(func(d): return floats(c + Vector2i(d, 0)))):      # not out of roots: they would catch him again
 		var from := _dives(c)
 		for b in from:
 			if _wet_star(b) or floats(b):
@@ -271,6 +306,8 @@ func _drop_in(t: Vector2i) -> void:
 
 
 func _float_to(t: Vector2i) -> void:
+	if h.state == HeroSide.CLIMB:                    # let go of the roots, to that side
+		h.jump_pressed = true
 	for i in 60:
 		var dx := bot._cx(t) - h.position.x
 		h.ix = clampf(dx / 6.0, -1.0, 1.0)
@@ -359,7 +396,7 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
-	if kind not in ["mantle", "catch", "roots", "let_go", "in", "out", "float", "dive"]:
+	if kind not in ["leap", "mantle", "catch", "roots", "let_go", "in", "out", "float", "dive"]:
 		return false
 	var tx := bot._cx(t)
 	match kind:
@@ -377,6 +414,28 @@ func did(kind: String, t: Vector2i) -> bool:
 			await _float_to(t)
 		"dive":
 			await _dive(t)
+		"leap":
+			await bot._center_on(bot.here())
+			var d := signf(tx - h.position.x)
+			var edge := (bot.here().x + (1 if d > 0.0 else 0)) * T
+			for i in 40:                              # a run, and off from its last finger's width
+				h.ix = d
+				if bot._done() or (h.position.x - edge) * d >= 0.0:
+					break
+				await bot._frames()
+			h.jump_pressed = true
+			h.jump_held = true
+			for i in 120:
+				await bot._frames()
+				if bot._done() or (i > 3 and h.is_on_floor() and h.state == HeroSide.NORMAL):
+					break
+				var dx := tx - h.position.x
+				h.ix = d if dx * d > 20.0 else (clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0)
+			for i in 12:                              # he lands with his heels over the lip: a step on
+				if bot._done() or bot.here() == t or bot.here().y != t.y or not h.is_on_floor():
+					break
+				h.ix = d
+				await bot._frames()
 		"mantle":
 			await bot._center_on(bot.here())
 			var from := bot.here()
@@ -384,6 +443,8 @@ func did(kind: String, t: Vector2i) -> bool:
 			h.ix = 0.0 if under else signf(tx - h.position.x)
 			for i in 12:                              # against the rock
 				await bot._frames()
+				if i > 1 and absf(h.velocity.x) < 1.0 and cave.letter(from + Vector2i.DOWN) == "-":
+					break                              # no time on a shelf that sags
 			h.jump_pressed = true
 			h.jump_held = true
 			for i in 90:
@@ -436,9 +497,10 @@ func did(kind: String, t: Vector2i) -> bool:
 	return true
 
 
-## On roots, with a top he can stand on within 2 squares?
-func _by_a_top(c: Vector2i) -> bool:
-	for k in [1, 2]:
+## On roots, with a top he can stand on within 2 squares, or 3 when rock over that side sends him straight up?
+func _by_a_top(c: Vector2i, side: int) -> bool:
+	var tight := cave.solid(cave.letter(c + Vector2i(side, -1)))
+	for k in range(1, 4 if tight else 3):
 		if not _root(c + Vector2i.UP * k):
 			return lands(c + Vector2i.UP * k)
 	return false
@@ -566,6 +628,24 @@ func open_way() -> bool:
 					been[r.cells[0]] = true
 					await _light_through(r)
 				return true
+	for k in cave.knots:
+		var foot := cave.knot_foot(k)
+		var beside := []
+		for x in [-1, 1]:
+			for y in [0, 1]:
+				if lands(foot + Vector2i(x, y)):
+					beside.append(foot + Vector2i(x, y))
+		if not k.cut and near.call(beside):
+			bot.log.append("cut the knot %s" % str(foot))
+			if await _go(beside):
+				await bot._center_on(bot.here())
+				for i in 6:
+					if bot._done() or k.cut:
+						break
+					h.facing = 1 if foot.x > bot.here().x else -1
+					h.attack_pressed = true
+					await bot._frames(20)
+			return true
 	for s in cave.stones.duplicate():
 		if not is_instance_valid(s) or s.falling:
 			continue

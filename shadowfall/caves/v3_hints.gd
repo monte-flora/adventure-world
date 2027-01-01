@@ -3,7 +3,7 @@ extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
 ## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
 
-const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "push": 1.5, "sleeper": 5.0}     # tiles
+const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "knot": 2.5, "push": 1.5, "sleeper": 5.0}     # tiles
 const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const DEEP := 6                                  # rows of air under an edge worth a look down
 const STUCK := 70                                # frames of leaning on a stone that won't go
@@ -36,7 +36,7 @@ func words(what: String) -> String:
 		"climb": return "%s to climb" % Controls.key("move_up")
 		"lantern": return "Hold %s to raise your lantern" % Controls.key("tool")
 		"dive": return "%s to dive" % Controls.key("move_down")
-		"dam", "strike": return "%s to strike it" % Controls.key("attack")
+		"dam", "strike", "knot": return "%s to strike it" % Controls.key("attack")
 		"push": return "Push it. Hold %s and step back to pull it" % Controls.key("interact")
 		"look": return "Hold %s to look down" % Controls.key("move_down")
 		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
@@ -60,6 +60,8 @@ func step() -> void:
 		Game.flags["learned:dam"] = true
 	if cave.rubble.any(func(b): return b.hits > 0):
 		Game.flags["learned:strike"] = true
+	if cave.knots.any(func(k): return k.cut):
+		Game.flags["learned:knot"] = true
 	if cave.boulders.any(func(b): return absf(b.position.x - b.home.x) > 16.0):
 		Game.flags["learned:push"] = true
 	if cave.down_t > 20:
@@ -100,6 +102,8 @@ func wanted() -> String:
 		return "dam"
 	if not learned("strike") and cave.rubble.any(func(b): return b.hits == 0 and _near(b.cells, "strike")):
 		return "strike"
+	if not learned("knot") and cave.knots.any(func(k): return not k.cut and cave.hero.position.y > cave.cell_rect(cave.knot_foot(k)).position.y and _near([cave.knot_foot(k)], "knot")):
+		return "knot"
 	if not learned("push") and cave.hero.is_on_floor() and cave.boulders.any(func(b): return _beside(b)):
 		return "push"
 	if not learned("climb") and cave.hero.state == HeroSide.NORMAL and _near(_climbs(), "climb"):
