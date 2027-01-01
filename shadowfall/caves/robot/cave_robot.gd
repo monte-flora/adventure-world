@@ -636,7 +636,8 @@ func run(tc, max_moves := 400) -> bool:
 				continue
 			if lever.is_empty():
 				log.append("no route from %s" % str(here()))
-				stuck += 3                           # crumbled ledges come back: wait and look again
+				if not (v3 and cave.brackets.any(func(b): return not b.up())):      # a shelf that tipped is back in 3 seconds
+					stuck += 3                       # crumbled ledges come back: wait and look again
 				if stuck > 12:
 					return false
 				await _frames(60)
