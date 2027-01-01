@@ -289,7 +289,7 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 			s.flip_h = d.get("turned", false)
 			for x: float in d.get("springs", []):
 				var spring := Spring.new()
-				spring.position = Vector2(x, 8)
+				spring.position = Vector2(x, 20)              # down into its pool
 				spring.use_parent_material = true
 				s.add_child(spring)
 		sorted.add_child(s)
