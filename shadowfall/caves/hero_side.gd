@@ -52,6 +52,7 @@ const SHOVE_FRAMES := 8
 # --- ladders ---
 const CLIMB_SPEED := 4.0 * T
 const WALL_CLIMB_SPEED := 3.0 * T                # hold UP on a climbing wall (%) to climb it
+const HANDS_UP := 88.0                           # v3: his upper hand over his feet when he climbs
 const LADDER_LAYER := 4                          # ladder tops (CaveScene.LADDER_LAYER): a climber passes them
 const SIZE := Vector2(20, 28)
 const SIZE_BIG := Vector2(24, 42)                # format 3: the 84 px Hero (the picture is half as big again)
@@ -132,6 +133,8 @@ var feel := FEEL_2
 var size := SIZE                                 # the body box; grow() makes it SIZE_BIG
 var sheet := "hero_small"
 var box: CollisionShape2D
+var held := {}                                   # v3: the roots he climbs (_roots_top)
+var grip_shift := Vector2.ZERO                        # v3, climbing: how far his picture is moved so that his hands have roots to hold
 var paces := 0.0                                 # frames into the stride (or the climb): it goes with the ground, not the clock
 var mantle_t := 0                                # frames into the pull-up...
 var mantle_skip := 0                             # ...which started here (caught higher than a full hang)
@@ -223,7 +226,9 @@ func _animate() -> void:
 		return
 	sprite.visible = iframes == 0 or (iframes / 4) % 2 == 1
 	sprite.flip_h = facing < 0
-	sprite.position = Vector2(0, size.y / 2.0)
+	var top := _roots_top()
+	_reach_for(top)
+	sprite.position = Vector2(0, size.y / 2.0) + grip_shift
 	sprite.rotation = 0.0
 	sprite.modulate = Color(2.0, 0.6, 0.6) if hurt_lock > HURT_LOCK - 4 else Color.WHITE   # hurt flash
 	var anim := "idle"
@@ -247,6 +252,17 @@ func _animate() -> void:
 		var across := absf(velocity.x) > absf(velocity.y)
 		anim = "climb_side" if across or (sprite.animation == "climb_side" and velocity == Vector2.ZERO) else "climb"
 		frame = _pace(anim, velocity.x if across else -velocity.y)
+		var feet := position.y + size.y / 2.0
+		if _over_the_edge(top) and anim == "climb":      # nothing left above to hold: hands on the edge, he pulls himself over it (or lets himself down)
+			anim = "mantle"
+			var lips: Array = ArtSheet.meta(sheet)["lip"]
+			frame = 0
+			while frame < lips.size() - 1 and -float(lips[frame][1]) > feet - top.y + 2.0:
+				frame += 1
+			sprite.flip_h = (top.side if top.side != 0 else facing) < 0
+			sprite.position.y = top.y - lips[frame][1] - position.y
+		elif top and anim == "climb":                # each picture belongs to a height: a hand comes down on every rung (V3Look.RUNG)
+			frame = int(fposmod(-(feet + grip_shift.y) / ArtSheet.meta(sheet)["travel"]["climb"], 8.0))
 	elif state == ROPE:
 		anim = "hang"
 		if is_instance_valid(rope):
@@ -310,6 +326,35 @@ func _animate() -> void:
 		sprite.play(anim)
 	if cave and cave.light and cave.light.lantern:
 		cave.light.lantern.position = lamp_at()
+
+
+## v3: the top of the roots he climbs (cave_v3.gd roots_top); {} when he doesn't.
+func _roots_top() -> Dictionary:
+	if state != CLIMB or feel.mantle == 0 or cave == null or not cave.has_method("roots_top"):
+		held = {}
+	else:
+		var now: Dictionary = cave.roots_top(self)
+		held = now if not now.is_empty() else held      # his feet just left them: still those
+	return held
+
+
+## Under open air, and so high that his hands would hold nothing.
+func _over_the_edge(top: Dictionary) -> bool:
+	return not top.is_empty() and not top.roof and position.y + size.y / 2.0 - top.y < HANDS_UP
+
+
+## Moves his picture (never him) so that both hands are in the roots: not past their sides, nor into the rock over them.
+func _reach_for(top: Dictionary) -> void:
+	var to := Vector2.ZERO
+	if not top.is_empty():
+		to.x = clampf(position.x, top.left + 11.0, top.right - 11.0) - position.x
+		var feet := position.y + size.y / 2.0
+		if top.roof or (sprite.animation == "climb_side" and velocity.y == 0.0):
+			var rung: float = ceilf((top.y + 6.0 - V3Look.RUNG_AT) / V3Look.RUNG) * V3Look.RUNG + V3Look.RUNG_AT      # the topmost
+			to.y = maxf(0.0, rung + HANDS_UP - 1.0 - feet)
+			while to.y > 0.0 and cave.solid(cave.letter_at(Vector2(position.x, feet + to.y - 2.0))):      # no deeper than the floor
+				to.y = maxf(0.0, to.y - 4.0)
+	grip_shift = grip_shift.move_toward(to, 6.0)
 
 
 ## The next picture of a stride (or a climb) at this speed: a boot on the ground stays on its spot.

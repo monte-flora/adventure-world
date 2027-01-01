@@ -413,6 +413,36 @@ func _holds(h: HeroSide, p: Vector2) -> bool:
 	return false
 
 
+## Where the roots he climbs end above him, and what is there: `y`, `roof` (rock: no way on), or the edge of a ledge beside
+## them on `side` (0: none). `left`, `right`: how wide they are at his chest.
+func roots_top(h: HeroSide) -> Dictionary:
+	var c := Vector2i.ZERO
+	for dy in [h.size.y / 2.0 - 2.0, 0.0, -h.size.y / 2.0 + 3.0]:
+		c = cell_of(h.position + Vector2(0, dy))
+		if letter(c) == "H":
+			break
+	if letter(c) != "H":
+		return {}
+	var l := c.x
+	var r := c.x
+	while letter(Vector2i(l - 1, c.y)) == "H":
+		l -= 1
+	while letter(Vector2i(r + 1, c.y)) == "H":
+		r += 1
+	while letter(c + Vector2i.UP) == "H":
+		c.y -= 1
+	var out := {"y": c.y * TILE, "roof": solid(letter(c + Vector2i.UP)), "side": 0, "left": l * TILE, "right": (r + 1) * TILE}
+	if not out.roof:
+		for dy in [0, 1, -1]:
+			for side in [-1, 1]:
+				var n := c + Vector2i(side, dy)
+				if solid(letter(n)) and not solid(letter(n + Vector2i.UP)):
+					out.y = n.y * TILE
+					out.side = side
+					return out
+	return out
+
+
 func ladder_x(h: HeroSide) -> float:
 	return h.position.x
 
