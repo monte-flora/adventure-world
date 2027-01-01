@@ -81,6 +81,13 @@ func setup(c) -> void:
 		s[0].use_parent_material = true
 		s[0].draw.connect(s[2])
 		s[1].add_child(s[0])
+	for s in hung:                                    # each stone's hairs are an item of their own: what is off the screen costs nothing
+		for d: Array in [[still_behind, V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+			var n := Node2D.new()
+			n.show_behind_parent = d[2]
+			n.use_parent_material = true
+			n.draw.connect(d[1].bind(n, [s], self))
+			d[0].add_child(n)
 	for s in [[deep_behind, behind, 0.62], [deep_front, front, 0.22]]:      # after what else its layer shows
 		s[0].use_parent_material = true
 		s[0].draw.connect(_deep_water.bind(s[0], s[2]))
@@ -347,7 +354,6 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 # ---------------------------------------------------------------- behind the rock's edge
 
 func _draw_still_behind() -> void:
-	V3Holds.draw_hairs(self, still_behind, hung)
 	_shards(still_behind, Color.WHITE)
 	for b in cave.brackets:
 		_arm(b)
@@ -359,7 +365,6 @@ func _draw_still_over() -> void:                    # over the taproot's picture
 	for k in cave.knots:
 		if not k.cut:
 			_knot(k)
-	V3Holds.draw_grip(self, still_over, hung)
 
 
 ## A knot of dead root, grown into the rock on both sides: thick dark ropes wound round each other, a clenched fist of

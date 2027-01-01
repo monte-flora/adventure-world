@@ -19,6 +19,17 @@ func _run(args: Dictionary, feel := {}, dives := true) -> CaveRobot:
 	return bot
 
 
+## Hearts lost since, one by one: a lantern shrine fills them up again, so what is left at the end says little.
+class Losses:
+	var n := 0
+	var _last := Game.hearts
+	func _init() -> void:
+		Game.changed.connect(_look)
+	func _look() -> void:
+		n += maxi(0, _last - Game.hearts)
+		_last = Game.hearts
+
+
 func _log(bot: CaveRobot) -> String:
 	return "\n".join(bot.log.slice(maxi(0, bot.log.size() - 25)))
 
@@ -34,10 +45,11 @@ func test_every_v3_file_can_be_finished() -> void:
 			await _finish_hall(f)
 			continue
 		var t := Engine.get_physics_frames()
+		var lost := Losses.new()
 		var bot := await _run({"file": f})
-		printerr("    %s: %s, %.0f s, %d hearts, longest wait %.0f s" % [f, bot.beaten, (Engine.get_physics_frames() - t) / 60.0, Game.hearts, bot.longest_wait / 60.0])
+		printerr("    %s: %s, %.0f s, %d hearts lost, longest wait %.0f s" % [f, bot.beaten, (Engine.get_physics_frames() - t) / 60.0, lost.n, bot.longest_wait / 60.0])
 		check(bot.beaten, "%s: the lode and out\n%s" % [f, _log(bot)])
-		check_eq(Game.hearts, 5, "%s: no heart lost" % f)
+		check_eq(lost.n, 0, "%s: no heart lost" % f)
 		if bot.beaten:
 			await _finish_with_foes(f)
 
@@ -50,8 +62,10 @@ func _finish_with_foes(f: String) -> void:
 	await physics_frames(2)
 	var t := Engine.get_physics_frames()
 	var bot := PlayRobot.new(Scenes.screen, KidHands.new("route", 1))
+	var lost := Losses.new()
+	V3Flyer.bumps = 0
 	var ok := await bot.run(self, 600)
-	printerr("    %s, foes in: %s, %.0f s, %d hearts lost, longest wait %.0f s" % [f, ok, (Engine.get_physics_frames() - t) / 60.0, 99 - Game.hearts, bot.longest_wait / 60.0])
+	printerr("    %s, foes in: %s, %.0f s, %d hearts lost, %d bumps, longest wait %.0f s" % [f, ok, (Engine.get_physics_frames() - t) / 60.0, lost.n, V3Flyer.bumps, bot.longest_wait / 60.0])
 	check(ok, "%s: the lode and out, foes in\n%s" % [f, _log(bot)])
 
 

@@ -87,7 +87,7 @@ static func hairs(rows: PackedStringArray, s: Dictionary) -> Array:
 
 ## Under the rock's edge, so both ends go into it. A taut root, and two finer ones that leave it on the way down and
 ## come to the stone beside it, as a tree's own roots fork.
-static func draw_hairs(look: V3Look, ci: CanvasItem, all: Array) -> void:
+static func draw_hairs(ci: CanvasItem, all: Array, look: V3Look) -> void:
 	for s: Dictionary in all:
 		for h: Array in s.hairs:
 			var key := Vector2i(h[1])
@@ -107,7 +107,7 @@ static func draw_hairs(look: V3Look, ci: CanvasItem, all: Array) -> void:
 
 ## Over the rock: the root's fingers clutch the stone from both ends and close under it (its top stays bare, that is where
 ## he stands), and above, where it comes out of the rock, it has run over the rock's face.
-static func draw_grip(look: V3Look, ci: CanvasItem, all: Array) -> void:
+static func draw_grip(ci: CanvasItem, all: Array, look: V3Look) -> void:
 	for s: Dictionary in all:
 		for h: Array in s.hairs:
 			var key := Vector2i(h[1])
