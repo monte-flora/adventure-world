@@ -76,6 +76,8 @@ func test_taking_it_stops_draws_in_and_a_ring_shows_the_room() -> void:
 		c.hero.position = c._cell_spot(Vector2i(26, 7))
 		c._take(Vector2i(27, 7), "*")
 		check(c.juice.stopped(), "a stop")
+		c.light.refresh()
+		check(not c.light.bursting() and not c.light.flash.visible, "and no gold flash over the cold light")
 		await physics_frames(V3Prize.STOP + V3Prize.DRAW)
 		check(p.ring() < 0.5 * T and _colds().size() == 1, "the old light is gone, the ring starts")
 		await physics_frames(V3Prize.RUN)

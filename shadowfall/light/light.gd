@@ -44,6 +44,7 @@ var overlay := ColorRect.new()
 var flash := ColorRect.new()
 var lantern: LightPool
 var _dark_material := ShaderMaterial.new()
+var gold := true                     # a Light Stone's burst and flash are this light's to show (natural caves: V3Prize shows it, cold)
 var _burst_t := -1.0                 # seconds since the last Light Stone, or < 0
 
 
@@ -199,6 +200,8 @@ func bursting() -> bool:
 
 
 func _on_stone(_stone: String) -> void:
+	if not gold:
+		return
 	_burst_t = 0.0
 	refresh()
 

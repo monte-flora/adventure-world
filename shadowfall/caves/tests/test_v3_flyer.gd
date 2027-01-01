@@ -142,3 +142,16 @@ func test_its_wings_are_heard_from_ten_squares() -> void:
 		check_eq(CaveSound.near(c, f.position, CaveSound.DRONE_FAR) > 0.0, d[1], "%d squares" % d[0])
 	for s in ["sexton_whine", "sexton_thud", "sexton_crack", "sexton_tick"]:
 		check(Audio.sfx_stream(s) != null, s)
+
+
+## Fault b, 2027-01-01: dazed right over a floor it stood in it to its knees.
+func test_dazed_over_a_floor_its_feet_stay_on_it() -> void:
+	await _open()
+	c.hero.position = c._cell_spot(Vector2i(3, 7))
+	for high in [10.0, 15.0, 24.0]:
+		f.position = Vector2(20.5, 8.0) * T - Vector2(0, high)
+		f.to_mood(V3Flyer.DAZE)
+		await physics_frames(20)
+		for i in 25:
+			check(8.0 * T - f.position.y >= V3Flyer.FEET - 0.6, "from %d px over it: its middle is %.1f px over the floor" % [high, 8.0 * T - f.position.y])
+			await physics_frames(1)

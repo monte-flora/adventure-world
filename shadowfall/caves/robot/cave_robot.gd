@@ -370,6 +370,8 @@ func _meet(t: Vector2i) -> void:
 				break
 			var to: Vector2 = m.position - h.position
 			var near: bool = absf(to.x) < h.reach() + 8.0 and absf(to.y) < 1.2 * T
+			if m.hp > 1 and (m.mood in [V3Flyer.DAZE, V3Flyer.RETURN] or m.mood == V3Flyer.HOVER and m.cool > 0):
+				break                                      # no blow of his kills it: by while it can't
 			if (m.mood in [V3Flyer.DAZE, V3Flyer.RETURN] and not near) or (m.mood == V3Flyer.HOVER and m.cool == 0 and not m._sees(h, V3Flyer.SEES)):
 				break
 			h.ix = 0.0

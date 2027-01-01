@@ -22,6 +22,7 @@ The layers are used only when `painted.webp`, `scene.json` and every picture in 
 - `layers`: `{"image", "scroll"}` whole pictures. `scroll` 1 (default) sits on the blocks (the rock, the near
   wall); under 1 it slides slower (far): the picture is then `960 + scroll x (cave width - 960)` px wide.
   `"clip": [c0, r0, c1, r1]` shows it in that part of the cave only (its own far view; let the edges lie in rock).
+  An edge in open air: `"soft": [left, top, right, bottom]` squares it melts over, to each side of the clip's edge (0: hard).
 - `pieces`: `{"image", "at"}` stands with its bottom middle at `at`; `"hang": true` hangs from `at`. Also
   `scale`, `flip`, `alpha`, `over: true` (on top of the rock; by default a piece is behind the rock's edge), `z: "front"` (in front of the Hero; fades while the Hero is behind it), `scroll`
   (not 1: slides against the cave), `sway` (radians) with `speed` and `brush: true` (the Hero's passing kicks

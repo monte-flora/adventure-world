@@ -31,6 +31,7 @@ class Shelf extends AnimatableBody2D:
 ## A run of `-`: a fungus bracket. Loaded it sags for SAG frames, then tips you off; after a while it is back.
 class Bracket extends Shelf:
 	const SAG := 54
+	var holds_for := SAG                            # frames it bears him (a test asks for fewer, or for no end)
 	const DROP := 6.0                              # px it sinks before it goes
 	const GONE := 180
 	const BACK := 30                               # springs back over this many frames
@@ -53,7 +54,7 @@ class Bracket extends Shelf:
 
 	## 0 level .. 1 about to tip
 	func sag() -> float:
-		return load_t / SAG
+		return minf(1.0, load_t / holds_for)
 
 	func tick() -> void:
 		if gone_t > 0:
@@ -75,7 +76,7 @@ class Bracket extends Shelf:
 		if was == 0.0 and load_t > 0.0:
 			cave.creak(home + Vector2(width / 2.0, 4))
 		position.y = home.y + DROP * sag()
-		if load_t >= SAG:
+		if load_t >= holds_for:
 			tip()
 
 	func tip() -> void:

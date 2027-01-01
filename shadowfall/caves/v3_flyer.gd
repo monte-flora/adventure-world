@@ -16,6 +16,7 @@ const DART_SPEED := 9.0 * T
 const PAST := 1.5 * T                            # it overshoots him by this
 const DART_FAR := 7.0 * T
 const DAZE_LONG := 50
+const FEET := 21.0                               # px from its middle down to its hanging feet: dazed over a floor it stands on them
 const HOME_SPEED := 3.0 * T
 const AGAIN := 60                                # frames at its post before it looks at him again
 const RING := 1.2 * T                            # how wide it circles the light...
@@ -108,7 +109,10 @@ func _physics_process(_dt: float) -> void:
 				to_mood(DAZE)
 				CaveSound.play("sexton_tick", 0.6 * CaveSound.near(cave, position, CaveSound.DRONE_FAR))
 		DAZE:
-			velocity = Vector2(0, 10.0)              # it sinks a little
+			velocity = Vector2(0, 10.0)              # it sinks a little, no further than its feet on a floor
+			var floor_y := _floor()
+			if position.y + FEET > floor_y - 0.2:
+				velocity.y = clampf((floor_y - FEET - position.y) * 60.0, -90.0, 0.0)
 			if t >= DAZE_LONG:
 				to_mood(RETURN)
 		RETURN:
@@ -128,6 +132,15 @@ func _physics_process(_dt: float) -> void:
 				to_mood(DAZE)
 	move_and_slide()
 	_animate(signf(way.x) if mood in [TELL, DART, DAZE] else signf(h.position.x - position.x))
+
+
+## The top of the floor just under it, or far below.
+func _floor() -> float:
+	for x in [-10.0, 10.0]:
+		var foot := position + Vector2(x, FEET + 1.0)
+		if cave.solid(cave.letter_at(foot)) and not cave.solid(cave.letter_at(position + Vector2(x, 0.0))):
+			return floorf(foot.y / T) * T
+	return INF
 
 
 func _go(to: Vector2, speed: float) -> void:

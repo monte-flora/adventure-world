@@ -102,6 +102,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	hero.position = checkpoint
 	hero.safe_spot = checkpoint
 	light.dim = DIM
+	light.gold = false
 	light.lantern.radius = LANTERN
 	min_tell = 30
 	juice.stop_hit = 4

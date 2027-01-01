@@ -42,7 +42,7 @@ def drawn_body():
     d.polygon(FUR, fill=(183, 154, 108))
     d.polygon(CASES, fill=(26, 20, 24))
     d.polygon(FRONT, fill=(26, 20, 24))
-    d.polygon([(200, 158), (262, 150), (250, 230), (268, 300), (240, 400), (170, 400), (196, 320), (172, 250)], fill=(168, 90, 44))
+    d.polygon([(200, 158), (262, 150), (250, 230), (268, 300), (240, 400), (170, 400), (196, 320), (172, 250)], fill=(112, 60, 34))
     d.line([(120, 215), (200, 172), (330, 158), (440, 158)], fill=(74, 70, 80), width=14)
     d.line([(500, 172), (560, 182)], fill=(74, 70, 80), width=14)
     return im
@@ -56,12 +56,27 @@ def cut(im, shape):
     return out
 
 
+def matt(im):
+    """No shine, and bands no brighter than the rock it hangs before (the user's eye, 2027-01-01): grey-black shell, dull orange."""
+    out = []
+    for r, g, b in im.getdata():
+        v = (r * 3 + g * 5 + b * 2) / 10
+        warm = min(1.0, max(0.0, (r - b - 24) / 50))
+        dark = v * 0.45 if v < 70 else 31 + (v - 70) * 0.16
+        band = 0.30 + min(r, 220) / 220 * 0.70
+        out.append(tuple(int(dark * k * (1 - warm) + c * band * warm) for k, c in ((1.02, 112), (0.97, 60), (0.98, 34))))
+    im = im.copy()
+    im.putdata(out)
+    return im
+
+
 def parts(path):
     im = Image.open(path).convert("RGB") if path else drawn_body()
     warm = ImageChops.multiply(im.point(lambda v: min(255, int(v * 1.1 + 105))), Image.new("RGB", im.size, (196, 92, 40)))     # the second band keeps the shell's shading
     mask = Image.new("L", im.size, 0)
     ImageDraw.Draw(mask).polygon(BAND, fill=235)
     banded = Image.composite(warm, im, mask)
+    im, banded = (matt(im), matt(banded)) if path else (im, banded)
     k = LONG * S / 618.0
     size = (int(768 * k), int(576 * k))
     return k, [cut(p, s).resize(size, Image.LANCZOS) for p, s in ((banded, CASES), (im, FRONT), (im, FUR))]
@@ -126,7 +141,7 @@ def frame(k, kit, look):
         big.alpha_composite(p, (int(o[0]), int(o[1])))
     jaw = at((655, 205))
     d.line([jaw, (jaw[0] + 2.5 * S, jaw[1] - 3 * S), (jaw[0] + 5 * S, jaw[1] - 3.5 * S)], fill=LEG + (255,), width=int(0.9 * S))
-    d.ellipse([jaw[0] + 4.2 * S, jaw[1] - 4.6 * S, jaw[0] + 6.4 * S, jaw[1] - 2.6 * S], fill=(168, 90, 44, 255))
+    d.ellipse([jaw[0] + 4.2 * S, jaw[1] - 4.6 * S, jaw[0] + 6.4 * S, jaw[1] - 2.6 * S], fill=(112, 60, 34, 255))
     legs(False)
     wing(False)
     case(raised, False)

@@ -185,10 +185,11 @@ func test_the_drowned_roots_let_go_when_the_light_is_taken() -> void:
 ## From wherever he can stand, float or hang: a way to the lode, and once it is his, a way out (roots drawn back, the water up, a stub in each pit).
 func test_no_place_in_the_taproot_is_a_trap() -> void:
 	for taken in [false, true]:
-		await _no_trap(taken)
+		for cut in [false, true]:
+			await _no_trap(taken, cut)
 
 
-func _no_trap(taken: bool) -> void:
+func _no_trap(taken: bool, cut: bool) -> void:
 	Scenes.goto("cave", {"file": TAPROOT, "foes": false})
 	await physics_frames(3)
 	var cave: CaveV3 = Scenes.screen
@@ -208,6 +209,9 @@ func _no_trap(taken: bool) -> void:
 			cave._root_letters(r, ".")
 	if taken:
 		cave.set_letter(cave.level.find("*")[0], ".")
+	if cut:
+		for k in cave.knots:
+			cave._untie(k)
 	var v := CaveRobot.new(cave).v3
 	var back := {}
 	var places := []
@@ -231,7 +235,8 @@ func _no_trap(taken: bool) -> void:
 			if not ok.has(p):
 				ok[p] = true
 				next.append(p)
-	check(places.size() > 300, "%d places looked at" % places.size())
+	printerr("    light %s, knots %s: %d places" % ["taken" if taken else "there", "cut" if cut else "uncut", places.size()])
+	check(places.size() > 450, "%d places looked at" % places.size())
 	check_eq(places.filter(func(p): return not ok.has(p)), [], "no way %s from here" % ("out" if taken else "to the lode"))
 
 

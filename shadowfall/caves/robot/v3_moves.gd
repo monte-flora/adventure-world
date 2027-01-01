@@ -89,7 +89,7 @@ func moves(c: Vector2i) -> Array:
 		var n := c + Vector2i(d, 0)
 		if lands(n) and (stands or not _root(c)):
 			out.append(["walk", n])
-		elif air(n) and not _root(n) and (stands or not _root(c)):    # roots keep you: you only jump off them
+		elif air(n) and not _root(n) and (stands or not _root(c)) and not cave.solid(cave.letter(n + Vector2i.UP)):    # roots keep you: you only jump off them; and his head has to pass
 			var f := n
 			for k in 16:
 				f += Vector2i.DOWN

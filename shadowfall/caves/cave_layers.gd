@@ -11,6 +11,7 @@ extends Node
 const T := float(LevelFile.TILE)
 const VIEW := CaveArt.VIEW
 const FADE_ALPHA := 0.3                    # a front piece the Hero walks behind goes this see-through
+const SOFT_STEPS := 6                      # of a melting edge
 const SHY := 90.0                          # a critter moves off when the Hero is this close (px)
 ## Drifting specks: kind -> [lifetime s, speed min, speed max, gravity, spread deg, size max, additive]
 const MOTES := {
@@ -25,6 +26,7 @@ var back := Node2D.new()                   # behind the blocks
 var front := Node2D.new()                  # in front of the Hero
 var clock := 0.0
 var _scroll: Array = []                    # [node, base position, scroll, is a whole layer]
+var _soft: Array = []                      # [Polygon2D, its corners, scroll]: far views whose edges melt ("soft")
 var _sway: Array = []                      # [node, amplitude, speed, phase, kick]
 const NONE := Vector2i(-1, -1)
 var _glow: Array = []                      # [node, alpha, flicker, phase, the lode it comes from]
@@ -73,6 +75,9 @@ func _build(data: Dictionary) -> void:
 	cave.add_child(front)
 	cave.move_child(front, cave.parallax[3].get_index())
 	for l in data.get("layers", []):
+		if l.has("soft"):
+			_soft_view(l)
+			continue
 		var s := _sprite(str(l["image"]), false)
 		s.name = str(l["image"]).get_file().get_basename()
 		var at := Vector2.ZERO
@@ -108,6 +113,46 @@ func _build(data: Dictionary) -> void:
 		_motes(m)
 	cave.add_child(self)
 	_process(0.0)
+
+
+## A far view of one part of the cave whose edges lie in open air: "soft" [left, top, right, bottom], in squares. It comes
+## up out of the layer behind it from that far outside its clip's edge to that far inside (0: a hard edge, in rock).
+## The band stays where it is in the cave while the picture slides under it: a mesh whose corners carry the alpha.
+func _soft_view(l: Dictionary) -> void:
+	var box := [_px(l["clip"]), _px([l["clip"][2], l["clip"][3]])]
+	var lines := [[], []]                            # [place, alpha] across and down
+	for i in 2:
+		var a: float = float(l["soft"][i]) * T
+		var b: float = float(l["soft"][i + 2]) * T
+		for k in SOFT_STEPS + 1:
+			var q := k / float(SOFT_STEPS)
+			if a > 0.0 or k == 0:
+				lines[i].append([box[0][i] - a + 2.0 * a * q, smoothstep(0.0, 1.0, q) if a > 0.0 else 1.0])
+		for k in SOFT_STEPS + 1:
+			var q := k / float(SOFT_STEPS)
+			if b > 0.0 or k == 0:
+				lines[i].append([box[1][i] - b + 2.0 * b * q, smoothstep(1.0, 0.0, q) if b > 0.0 else 1.0])
+	var p := Polygon2D.new()
+	var corners := PackedVector2Array()
+	var colors := PackedColorArray()
+	var faces := []
+	var wide: int = lines[0].size()
+	for y in lines[1].size():
+		for x in wide:
+			corners.append(Vector2(lines[0][x][0], lines[1][y][0]))
+			colors.append(Color(1, 1, 1, lines[0][x][1] * lines[1][y][1]))
+			if x > 0 and y > 0:
+				var n: int = y * wide + x
+				faces.append(PackedInt32Array([n - wide - 1, n - wide, n, n - 1]))
+	p.name = str(l["image"]).get_file().get_basename()
+	p.texture = _texture(str(l["image"]))
+	p.material = _material
+	p.polygon = corners
+	p.uv = corners
+	p.vertex_colors = colors
+	p.polygons = faces
+	_group(l).add_child(p)
+	_soft.append([p, Rect2(corners[0], corners[-1] - corners[0]), float(l.get("scroll", 1.0))])
 
 
 func _group(d: Dictionary) -> Node2D:
@@ -261,6 +306,10 @@ func _process(dt: float) -> void:
 	for s in _scroll:                               # parallax: a whole layer hangs on the view's corner
 		var from: Vector2 = mid - VIEW / 2.0 if s[3] else mid - s[1]
 		s[0].position = (s[1] + from * (1.0 - s[2])).round()
+	for s in _soft:                                 # the same slide, in the mesh's picture: its corners stay
+		s[0].visible = s[1].intersects(Rect2(mid - VIEW / 2.0, VIEW).grow(T))
+		if s[0].visible:
+			s[0].texture_offset = -((mid - VIEW / 2.0) * (1.0 - s[2])).round()
 	var hero: Rect2 = cave.hero.rect() if cave.hero else Rect2()
 	var moving: bool = cave.hero != null and cave.hero.velocity.length() > 30.0
 	for s in _sway:
