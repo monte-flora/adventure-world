@@ -6,18 +6,19 @@ class_name V3Holds
 
 const T := 32.0
 const MOST := 8                                  # squares: a bigger piece is the cave's own rock
+const PALE := 3                                  # and so many of pale root: a knot he can stand on while it is dark
 const ROCKY := "#^rdY*tBs"                        # what makes a piece part of the rock beside it
 const FAR := 10                                  # squares a hold may be away
 const HAIR := Color("b3aa98")                    # (the bark picture darkens it)
 
 
-## Every hung stone: {"at": its first square, "n": how wide, "holds": [left square, right square]}. Vector2i(-1, -1): no hold there.
+## Every hung stone: {"at": its first square, "n": how wide, "pale": of pale root, "holds": [left square, right square]}. Vector2i(-1, -1): no hold there.
 static func find(rows: PackedStringArray) -> Array:
 	var out := []
 	var seen := {}
 	for y in rows.size():
 		for x in rows[y].length():
-			if rows[y][x] != "#" or seen.has(Vector2i(x, y)):
+			if rows[y][x] not in "#r" or seen.has(Vector2i(x, y)):
 				continue
 			var piece: Array[Vector2i] = [Vector2i(x, y)]
 			seen[piece[0]] = true
@@ -29,9 +30,12 @@ static func find(rows: PackedStringArray) -> Array:
 						seen[c] = true
 						piece.append(c)
 				i += 1
-			if piece.size() > MOST or piece.any(func(c): return c.y != y or c.x == 0 or c.x == rows[y].length() - 1 or rows[c.y][c.x] != "#"):
+			if piece.size() > MOST or piece.any(func(c): return c.y != y or c.x == 0 or c.x == rows[y].length() - 1 or rows[c.y][c.x] != rows[y][x]):
 				continue
-			out.append({"at": piece[0], "n": piece.size(), "holds": [_hold(rows, piece[0], -1), _hold(rows, piece[0] + Vector2i(piece.size() - 1, 0), 1)]})
+			var pale := rows[y][x] == "r"
+			if pale and piece.size() > PALE:
+				continue
+			out.append({"at": piece[0], "n": piece.size(), "pale": pale, "holds": [_hold(rows, piece[0], -1), _hold(rows, piece[0] + Vector2i(piece.size() - 1, 0), 1)]})
 	return out
 
 
@@ -40,16 +44,20 @@ static func _at(rows: PackedStringArray, c: Vector2i) -> String:
 
 
 ## The nearest rock or root up and to that side of a stone's end, with nothing in between.
-static func _hold(rows: PackedStringArray, end: Vector2i, side: int) -> Vector2i:
+static func _hold(rows: PackedStringArray, end: Vector2i, side: int, far := FAR) -> Vector2i:
 	var from := end + Vector2i.UP
 	var best := Vector2i(-1, -1)
 	var least := 99
-	for dy in range(1, FAR + 1):
-		for dx in range(1, FAR + 1):
+	for dy in range(1, far + 1):
+		for dx in range(1, far + 1):
 			var c := from + Vector2i(side * dx, -dy)
 			if dx + dy < least and dy >= dx * 0.6 and _at(rows, c) in "#H" and _clear(rows, from, c):
 				least = dx + dy
 				best = c
+	for dy in range(1, far + 1):                     # nothing to that side (a pale lid): straight up
+		var c := from - Vector2i(0, dy)
+		if best.x < 0 and _at(rows, c) in "#H" and _clear(rows, from, c):
+			best = c
 	return best
 
 
@@ -60,6 +68,16 @@ static func _clear(rows: PackedStringArray, a: Vector2i, b: Vector2i) -> bool:
 		if c != a and c != b and _at(rows, c) in "#rdY*-_":
 			return false
 	return true
+
+
+## A sagging shelf that no wall and no stump holds (V3Look): hung like a stone, by roots that give with it ("sags").
+static func shelf(rows: PackedStringArray, at: Vector2i, n: int) -> Dictionary:
+	var s := {"at": at, "n": n, "pale": false, "sags": true, "holds": [_hold(rows, at, -1), _hold(rows, at + Vector2i(n - 1, 0), 1)]}
+	for k in 2:
+		if s.holds[k].x < 0:                           # under a high roof
+			s.holds[k] = _hold(rows, at + Vector2i(k * (n - 1), 0), k * 2 - 1, 2 * FAR)
+	s.hairs = hairs(rows, s)
+	return s
 
 
 ## What holds one stone: [from, to, on a root], a root from each end. `from` is inside the stone, `to` a hand deep in what holds it.
@@ -81,7 +99,10 @@ static func hairs(rows: PackedStringArray, s: Dictionary) -> Array:
 		var p := from + way * 24.0
 		while p.distance_to(from) < to.distance_to(from) and not (_at(rows, Vector2i((p / T).floor())) == "#" and p.y < s.at.y * T - 2.0):
 			p += way * 2.0
-		out.append([from, p + way * 12.0, false])
+		var deep := 12.0
+		while deep > 2.0 and _at(rows, Vector2i(((p + way * deep) / T).floor())) != "#":      # by a corner: not out of the rock again
+			deep -= 2.0
+		out.append([from, p + way * deep, false])
 	return out
 
 
@@ -113,7 +134,7 @@ static func draw_grip(ci: CanvasItem, all: Array, look: V3Look) -> void:
 			var key := Vector2i(h[1])
 			var side := signf(h[0].x - (s.at.x + s.n / 2.0) * T)
 			var top := Vector2(h[0].x + side * 4.0, s.at.y * T + 5.0)
-			for i in 4:
+			for i in (0 if s.has("sags") else 4):                # (a shelf's roots go into it from below its caps)
 				var far: float = s.n * T * [0.20, 0.36, 0.56, 0.74][i] * (0.85 + 0.25 * look.rnd(key, i + 20))
 				var low: float = [30.0, 27.0, 22.0, 15.0][i] + 3.0 * look.rnd(key, i + 24)
 				var pts := PackedVector2Array()
