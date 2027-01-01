@@ -410,6 +410,9 @@ func _draw_behind() -> void:
 	for b in cave.brackets:
 		if seen(b.position):
 			_bracket(b)
+	for b in cave.beams:
+		if seen(b.position, 260.0):
+			_beam(b)
 	_weights()
 	_rootlets(behind, true)
 	for i in cave.roots.size():
@@ -458,6 +461,21 @@ func _shards(ci: CanvasItem, tint: Color) -> void:
 				var c: Color = [ramp[4], ramp[3], BONE.darkened(0.35)][i % 3]
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 11, y + 6), Vector2(x + lean, y - h), Vector2(x + 11, y + 6)]), Color(c, tint.a))
 				ci.draw_colored_polygon(PackedVector2Array([Vector2(x - 4 + lean * 0.6, y - h * 0.6), Vector2(x + lean, y - h), Vector2(x + 4 + lean * 0.6, y - h * 0.6)]), Color(BONE, tint.a))
+
+
+## The tally beam: one grey plank, worn hollow in the middle, lying on a round stone. What you see is how it lies.
+func _beam(b: V3Props.Beam) -> void:
+	var foot := b.position + Vector2(0, V3Props.Beam.MIDDLE)
+	behind.draw_set_transform(foot + Vector2(0, -15), 0.0, Vector2(1.25, 1.0))
+	behind.draw_circle(Vector2.ZERO, 15.0, Color("2c2a2b"))
+	behind.draw_circle(Vector2(-3, -3), 11.0, Color("3b3938"))
+	var long := b.width / 2.0
+	behind.draw_set_transform(b.position, b.rotation)
+	behind.draw_colored_polygon(PackedVector2Array([Vector2(-long, 0), Vector2(-20, 0), Vector2(0, 2), Vector2(20, 0), Vector2(long, 0), Vector2(long - 3, 8), Vector2(-long + 2, 8)]), Color("6a6660"))
+	behind.draw_line(Vector2(-long, 0.5), Vector2(long, 0.5), Color("938d83"), 1.5)
+	for k in [3.5, 6.0]:
+		behind.draw_line(Vector2(-long + 6.0 * k, k), Vector2(long - 9.0 * k, k), Color("47433f"), 1.0)
+	behind.draw_set_transform(Vector2.ZERO)
 
 
 func _bracket(b: V3Props.Bracket) -> void:

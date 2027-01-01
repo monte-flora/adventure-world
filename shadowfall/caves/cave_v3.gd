@@ -42,6 +42,7 @@ var chests := {}                                 # cell: opened, for good (a fla
 var packs: Array[Vector2i] = []                  # every pack in reading order: the second says `pack 2:`
 var planks: Array = []
 var boulders: Array = []
+var beams: Array = []
 var thin: Array = []                             # patches of thin floor (t)
 var rubble: Array = []                           # {cells, hits}
 var knots: Array = []                            # {cells, cut}: dead root, cut from below (Y)
@@ -162,6 +163,12 @@ func _find_things() -> void:
 						for x in run:
 							set_letter(x, ".")
 					props.add_child(shelf)
+				"=":
+					var b := V3Props.Beam.new()
+					for x in b.setup(self, cell):
+						seen[x] = true
+					beams.append(b)
+					props.add_child(b)
 				"!":
 					var s := V3Props.Stone.new()
 					s.setup(self, cell)
@@ -741,6 +748,14 @@ func boulder_at(cell: Vector2i, but: V3Props.Boulder = null) -> V3Props.Boulder:
 	return null
 
 
+## The tally beam over or under this point, or null.
+func beam_at(p: Vector2, more := 0.0) -> V3Props.Beam:
+	for b in beams:
+		if b.spans(p, more):
+			return b
+	return null
+
+
 ## Something heavy comes down on a square. True when that gave way (then it goes on falling).
 func smash(cell: Vector2i, fell: float) -> bool:
 	match letter(cell):
@@ -838,7 +853,7 @@ func rewind() -> void:
 	for patch in thin:
 		for c in patch:
 			set_letter(c, "t")
-	for b in brackets:
+	for b in brackets + beams:
 		b.mend()
 	for b in roosts:
 		b.sleep()
@@ -906,7 +921,7 @@ func _physics_process(dt: float) -> void:
 	if hero == null or leaving:
 		return
 	if not juice.stopped():
-		for s in brackets + logs + planks + boulders + stones.duplicate() + caps + roosts:
+		for s in brackets + beams + logs + planks + boulders + stones.duplicate() + caps + roosts:
 			s.tick()
 		if guardian:
 			guardian.tick()
