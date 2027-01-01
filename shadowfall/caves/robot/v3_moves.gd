@@ -125,6 +125,8 @@ func moves(c: Vector2i) -> Array:
 			out.append(["walk", n])
 		elif on and beam_row(c + Vector2i(d, 0)) < 0 and lands(c + Vector2i(d, 1)):
 			out.append(["walk", c + Vector2i(d, 1)])
+	if beam_row(c) >= 0 and pinned(cave.beam_at(cave.cell_rect(c).get_center())) == 0:      # along a loose beam he walks: it goes down under him, a jump meets the roof
+		out = out.filter(func(m): return m[0] != "jump" or beam_row(m[1]) < 0)
 	if _raised(c):
 		return out
 	var got := []
@@ -971,10 +973,29 @@ func _falls(at: Vector2i, d: int, so_far: Dictionary, ways: Dictionary, more: in
 			return p
 		if more > 0:
 			for side in [-1, 1]:
-				if ways.has(rest - Vector2i(side, 0)) and _falls(rest, side, then, ways, more - 1).x >= 0:
+				if ways.has(rest - Vector2i(side, 0)) and (_falls(rest, side, then, ways, more - 1).x >= 0 or _onto_a_beam(rest, side, then, ways)):
 					return p
 		return Vector2i(-1, -1)
 	return Vector2i(-1, -1)
+
+
+## Does the stone that lies at `at` then roll along its floor onto a beam, and open new ground there?
+func _onto_a_beam(at: Vector2i, d: int, so_far: Dictionary, ways: Dictionary) -> bool:
+	var p := at + Vector2i(d, 0)
+	while not cave.solid(cave.letter(p)) and cave.boulder_at(p) == null:
+		_if = so_far.duplicate()
+		_if[at] = "air"
+		var beam := cave.beam_at(cave.cell_rect(p).get_center())
+		if beam:
+			if absf(bot._cx(p) - beam.position.x) < V3Props.Beam.NEAREST:
+				return false
+			_if[p] = "O"
+			if _new_ground(p - Vector2i(d, 0), ways) > 5:
+				return true
+		elif _rest(p) != p:
+			return false
+		p += Vector2i(d, 0)
+	return false
 
 
 ## Where a stone at p comes to rest; the floors it breaks on the way are air (in _if).

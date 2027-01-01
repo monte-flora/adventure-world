@@ -1,8 +1,40 @@
 extends TestCase
-## What the two test files of The Root Cellars share (test_v3_cellars.gd: the upper half, test_v3_stores.gd: the lower).
+## What the two test files of The Root Cellars share (test_v3_cellars.gd: the upper half, test_v3_stores.gd and test_v3_stores_ways.gd: the lower).
 
 const CELLARS := "v3/02_the_root_cellars.txt"
 const T := 32.0
+
+
+func _cave() -> CaveV3:
+	return Scenes.screen
+
+
+func _open(foes := false) -> HeroSide:
+	Game.max_hearts = 5
+	Game.hearts = 5
+	Scenes.goto("cave", {"file": CELLARS, "foes": foes})
+	await physics_frames(3)
+	_cave().hero.set_meta("test", true)
+	return _cave().hero
+
+
+## "Back to the last niche" at this one, for a Hero who came from above: its niches are lit, its walls down and its two stones out of the way.
+## (Else the robot goes back up for them, and out at the door it passes.)
+func _back_to(niche: Vector2i) -> void:
+	for n in _cave().niches:
+		if n.y < 35 and n.x < 50:
+			_cave().light_niche(n)
+	for b in _cave().rubble:
+		if b.cells[0].y < 40:
+			for c in b.cells:
+				_cave().set_letter(c, ".")
+	_cave().light_niche(niche)
+	_cave().rewind()
+	for b in _cave().boulders.duplicate():
+		if _cave().cell_of(b.home) in [Vector2i(12, 18), Vector2i(31, 22)]:
+			_cave().boulders.erase(b)
+			b.queue_free()
+	await physics_frames(10)
 
 
 func _run(changes: Array, start := Vector2i.ZERO) -> CaveRobot:

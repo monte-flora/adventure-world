@@ -98,6 +98,11 @@ func setup(c) -> void:
 	else:
 		c.add_child(behind)
 		c.move_child(behind, c.map.get_index())
+		var bare := Node2D.new()                        # no painting: the plain ground is a node of its own, or it hides what shows behind `behind` (the hairs)
+		bare.material = behind.material
+		bare.draw.connect(func(): bare.draw_rect(Rect2(-800, -800, c.level.width * T + 1600, c.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35)))
+		c.add_child(bare)
+		c.move_child(bare, behind.get_index())
 	c.add_child(over)
 	c.move_child(over, c.overlay.get_index())
 	c.add_child(front)
@@ -397,8 +402,6 @@ func _knot(k: Dictionary) -> void:
 
 
 func _draw_behind() -> void:
-	if not painted:
-		behind.draw_rect(Rect2(-800, -800, cave.level.width * T + 1600, cave.level.height * T + 1600), ramp[0].lerp(ramp[1], 0.35))
 	for n in cave.niches:
 		if seen(_floor(n)):
 			_niche(n)

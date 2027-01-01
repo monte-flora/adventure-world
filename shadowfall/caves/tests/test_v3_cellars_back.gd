@@ -1,18 +1,14 @@
 extends "v3_cellars_run.gd"
-## Forwards and backwards: from the top of the way out he can go down again two ways (the stair's hole, the old shaft).
+## Forwards and backwards: from the top of the way out he can go down again two ways (the stair's hole, the old shaft), and from the landings of the lower half.
 ## Wherever that leaves him he gets out again, with the cave as he left it and after "Back to the last niche".
 
-const DOORSTEP := Vector2i(52, 8)                 # the top of the shaft; the door is at (36, 8)
-const DIVES := {"down the stair's hole": Vector2i(31, 8), "down the old shaft": Vector2i(51, 9), "onto the shaft's old floor": Vector2i(51, 26), "down the hoist": Vector2i(52, 40)}
+const DOOR := Vector2i(36, 8)
+const DIVES := {"down the stair's hole": Vector2i(31, 8), "down the old shaft": Vector2i(51, 9), "onto the shaft's old floor": Vector2i(51, 26), "down the capstone's hole": Vector2i(41, 32), "down the Hoist": Vector2i(82, 24), "down the Weighway": Vector2i(62, 35)}
 
 
 class ToTheTop extends CaveRobot:
 	func _done() -> bool:
 		return super() or (h.position.y < 9.0 * 32.0 and h.position.x > 40.0 * 32.0)
-
-
-func _cave() -> CaveV3:
-	return Scenes.screen
 
 
 func _tail(bot: CaveRobot) -> String:
@@ -64,27 +60,24 @@ func _traps(goal: Vector2i) -> Array:
 
 
 func test_down_again_with_the_cave_as_he_left_it() -> void:
+	await _played()
 	for d in DIVES:
-		await _played()
 		await _dive(DIVES[d])
 		printerr("    %s: to %s" % [d, _cave().cell_of(_cave().hero.position)])
-		if d == "down the stair's hole":
-			check_eq(_traps(Vector2i(36, 8)), [], "no square he can get to is a trap")
-		var bot := CaveRobot.new(_cave())
-		check(await bot.run(self), "%s, and out again\n%s" % [d, _tail(bot)])
+		check_eq(_traps(DOOR), [], "%s: no square he can get to is a trap" % d)
+		var bot := ToTheTop.new(_cave())
+		await bot.run(self)
+		check(_cave().hero.position.y < 9.0 * T, "%s, and out again\n%s" % [d, _tail(bot)])
 
 
 func test_down_again_after_back_to_the_last_niche() -> void:
+	await _played()
 	for d in DIVES:
-		await _played()
 		_cave().rewind()                             # every stone home, every thin floor whole; the walls stay down
 		await physics_frames(10)
 		await _dive(DIVES[d])
-		var bot := CaveRobot.new(_cave())
-		check(await bot.run(self), "%s, and out again\n%s" % [d, _tail(bot)])
-
-
-## Even with the last wall still up: it breaks from the hoist's side as well.
-func test_the_last_wall_breaks_from_behind() -> void:
-	var bot := await _run([["*", "."], [47, 68, "*"]], Vector2i(48, 68))
-	check(bot.beaten, "through it, and the stone brought back\n%s" % _tail(bot))
+		var bot := ToTheTop.new(_cave())
+		await bot.run(self)
+		check(_cave().hero.position.y < 9.0 * T, "%s, and out again\n%s" % [d, _tail(bot)])
+	var last := CaveRobot.new(_cave())
+	check(await last.run(self), "and out by the door\n%s" % _tail(last))
