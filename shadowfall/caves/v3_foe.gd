@@ -9,6 +9,7 @@ const BODY := {
 	"z": ["foe_mud", Vector2(28, 46)],
 	"k": ["foe_bone", Vector2(22, 46)],
 	"x": ["foe_spider", Vector2(40, 30)],
+	"f": ["foe_sexton", Vector2(26, 20)],
 }
 const STAND := 40                                # frames a sleeper needs to get up: it hurts nobody until then
 const LYING := Vector2(46, 22)                   # its box on the floor

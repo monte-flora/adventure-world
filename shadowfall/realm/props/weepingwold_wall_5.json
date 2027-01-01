@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_wall_5",
+ "size": [
+  128,
+  142
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  64,
+  133
+ ],
+ "base": 133
+}

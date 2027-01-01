@@ -51,15 +51,22 @@ var _moving := true                              # water is rising or falling
 var deep_behind := Node2D.new()                  # the water no surface runs through: drawn once and kept
 var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
+var prize: V3Prize
+var hung: Array = []                             # the stones that hang free, each with its hairs (V3Holds)
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
 func setup(c) -> void:
 	cave = c
 	name = "V3Look"
+	prize = V3Prize.new(c, self)
+	add_child(prize)
 	for h in KITS.get(c.level.setting("kit"), KITS["earth"]):
 		ramp.append(Color(h))
 	_dir = (CaveArt.polish_root if CaveArt.polish_root != "" else Paths.level("polish")).path_join("_kit_" + c.level.setting("kit", "earth")).path_join("pieces")
+	hung = V3Holds.find(c.grid)
+	for s in hung:
+		s.hairs = V3Holds.hairs(c.grid, s)
 	var layers = c.get_node_or_null("CaveLayers")
 	painted = layers != null
 	for n in [behind, over, front]:
@@ -74,6 +81,13 @@ func setup(c) -> void:
 		s[0].use_parent_material = true
 		s[0].draw.connect(s[2])
 		s[1].add_child(s[0])
+	for s in hung:                                    # each stone's hairs are an item of their own: what is off the screen costs nothing
+		for d: Array in [[still_behind, V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+			var n := Node2D.new()
+			n.show_behind_parent = d[2]
+			n.use_parent_material = true
+			n.draw.connect(d[1].bind(n, [s], self))
+			d[0].add_child(n)
 	for s in [[deep_behind, behind, 0.62], [deep_front, front, 0.22]]:      # after what else its layer shows
 		s[0].use_parent_material = true
 		s[0].draw.connect(_deep_water.bind(s[0], s[2]))
@@ -146,6 +160,7 @@ func step() -> void:
 	_label.modulate.a = minf(1.0, _label_t / 40.0)
 	for r in _rings:
 		r[2] += 1
+	prize.step()
 	_rings = _rings.filter(func(r): return r[2] < 24)
 	_fill()
 	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
@@ -284,7 +299,8 @@ func stamp(ci: CanvasItem, n: String, at: Vector2, key: Vector2i, o := {}) -> bo
 
 
 ## A root or rope along points: a bark picture bent along it, or a shaded band. w0, w1: width at each end.
-func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: Color, pic := "bark", shift := 0.0) -> void:
+## lead: the part of it over which it swells from a thread to w0, where its start is in sight.
+func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: Color, pic := "bark", shift := 0.0, lead := 0.0) -> void:
 	if pts.size() < 2:
 		return
 	var tex: Texture2D = pics(pic)[0] if not pics(pic).is_empty() else null
@@ -298,6 +314,8 @@ func strip(ci: CanvasItem, pts: PackedVector2Array, w0: float, w1: float, tint: 
 		var d := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
 		var n := Vector2(-d.y, d.x)
 		var w := lerpf(w0, w1, float(i) / (pts.size() - 1)) / 2.0
+		if lead > 0.0:
+			w *= lerpf(0.12, 1.0, smoothstep(0.0, lead, float(i) / (pts.size() - 1)))
 		if i > 0:
 			run += pts[i].distance_to(pts[i - 1])
 		for k in 4:                                   # across: dark edge, light, body, dark edge
@@ -483,7 +501,7 @@ func _arm(b: V3Props.Bracket) -> void:
 		for dx in range(1, 5):
 			for dy in [1, 2, 0]:
 				var c := cell + Vector2i(way * dx, dy)
-				if cave.solid(cave.letter(c)):
+				if cave.solid(cave.letter(c)) and not hung.any(func(s): return c.y == s.at.y and c.x >= s.at.x and c.x < s.at.x + s.n):
 					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
 					if best == Vector2.INF or absf(at.x - under.x) < absf(best.x - under.x):
 						best = at
@@ -729,7 +747,7 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 			continue
 		var cell: Vector2i = r[0]
 		var n := 0
-		while cave.letter(cell + Vector2i(0, n)) == "H":
+		while range(r[1]).all(func(x): return cave.letter(cell + Vector2i(x, n)) == "H"):      # a strand that hangs from a bough is a patch of its own
 			for x in r[1]:
 				done[cell + Vector2i(x, n)] = true
 			n += 1
@@ -746,7 +764,7 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 		var y0 := cell.y * T - 8.0
 		var long := n * T + 6.0
 		var above: String = cave.letter(cell + Vector2i.UP)
-		var loose: bool = not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
+		var loose: bool = above != "H" and not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
 		var sides := [_hold_of(cell, -1), _hold_of(cell + Vector2i(r[1] - 1, 0), 1)]
 		var many := int(w / 13.0) + (1 if w > T else 2)
 		for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
@@ -823,24 +841,30 @@ func _rooted(ci: CanvasItem, pts: PackedVector2Array, sides: Array, middle: floa
 	return rest
 
 
-## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level.
+## Roots that lie across a gap: you walk on them and climb about in them. The topmost is thick and nearly level,
+## and one root from end to end: two that met in the middle looked sawn through (2027-01-01).
 func _lying(ci: CanvasItem, cell: Vector2i, w: float, deep: float) -> void:
 	var at := Vector2(cell) * T
 	var under: bool = cave.solid(cave.letter(cell + Vector2i.UP))   # rock right above: they come down out of it
-	for i in range(5, -1, -1):                       # from the middle outward, thinner and thinner; two on top, crossing
+	var from_right: bool = _hold_of(cell, -1).is_empty()      # thickest where the rock holds it
+	for i in range(5, -1, -1):                       # two on top, all the way across; the rest from the middle outward, thinner and thinner
 		var key := Vector2i(cell.x + i * 5, cell.y)
 		var out := 1.0 if i % 2 == 0 else -1.0
 		var thick: float = [26.0, 23.0, 19.0, 17.0, 12.0, 10.0][i]
 		var top: float = [0.0, 1.0, 17.0, 20.0, 36.0, 40.0][i] * deep / 64.0
 		var from := w * (0.5 - out * (0.14 + 0.1 * rnd(key, 1)))
 		var to := (w + 14.0 if out > 0.0 else -14.0) - out * (0.0 if i < 2 else 70.0 * rnd(key, 2))
+		var whole := i < 2 and not under
+		if whole:
+			from = w + 14.0 if from_right else -14.0
+			to = w - from
 		var pts := PackedVector2Array()
 		for k in 25:
 			var t := k / 24.0
 			var half := lerpf(thick, thick * 0.38, t) / 2.0
 			var wave := sin(t * 11.0 + rnd(key, 3) * TAU) * (2.0 if i < 2 else 6.0) + sin(t * 27.0 + i) * 1.2
 			pts.append(at + Vector2(lerpf(from, to, t), top + half + maxf(wave, -1.0 if i < 2 else -6.0) + 10.0 * smoothstep(0.93, 1.0, t) - (70.0 * (1.0 - smoothstep(0.0, 0.16, t)) if under else 0.0)))
-		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0)
+		strip(ci, pts, thick, thick * 0.38, _wood(0.85 - 0.1 * i), "bark", rnd(key, 5) * 90.0, 0.0 if under else (0.14 if whole else 0.5))
 
 
 ## Rootlets that hang out of the lying roots, and stir.
@@ -894,9 +918,7 @@ func _draw_over() -> void:
 	for r in runs("T"):
 		if seen_run(r) and not stamp(over, "pack", _floor(r[0]) + Vector2(0, 4), r[0], {"flip": false}):
 			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
-	for r in runs("*"):
-		if seen_run(r, 140.0):
-			_lode(over, r[0], 1.0)
+	prize.draw_body(over)
 	for c in cave.caps:
 		if seen(_floor(c.cell), 160.0):
 			V3Light.draw_cap(self, over, c, 1.0)
@@ -966,27 +988,6 @@ func _chest(ci: CanvasItem, cell: Vector2i, tint: Color) -> void:
 		return
 	var size := tex.get_size() * CHEST_SIZE
 	ci.draw_texture_rect(tex, Rect2(at - Vector2(size.x / 2.0, size.y), size), false, tint)
-
-
-func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
-	var at := _floor(cell)
-	var glow := 0.75 + 0.25 * sin(clock * 0.04)
-	for g in 5:
-		ci.draw_circle(at + Vector2(0, -14), 110.0 - g * 14.0, Color(0.78, 0.86, 0.9, 0.014 * glow * alpha))
-	for g in 6:
-		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
-	if cave.stone_id() != "":                       # a Light Stone, in a knot of bramble
-		if not stamp(ci, "stone", at + Vector2(0, 5), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
-			_blob(ci, at + Vector2(0, -3), Vector2(17, 7), Color(ramp[1], alpha))
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-9, -8), at + Vector2(-5, -20), at + Vector2(4, -23), at + Vector2(10, -13), at + Vector2(5, -5), at + Vector2(-5, -5)]), Color(Color("dfe8ec"), alpha))
-			ci.draw_line(at + Vector2(-5, -20), at + Vector2(1, -9), Color(Color("a9bccb"), alpha), 1.5)
-		return
-	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
-		for i in 5:
-			var a := -PI / 2.0 + (i - 2) * 0.42
-			var tip := at + Vector2(0, 2) + Vector2(cos(a), sin(a)) * (34.0 - absf(i - 2) * 6.0)
-			var side := Vector2(-sin(a), cos(a)) * 5.0
-			ci.draw_colored_polygon(PackedVector2Array([at + side, tip, at - side]), Color(BONE.lerp(DAY, i / 5.0), alpha))
 
 
 ## No painting yet: the rock as one dark mass with an uneven, lighter skin.
@@ -1207,6 +1208,7 @@ static func rim_box(s: AnimatedSprite2D, size: Vector2) -> Rect2:
 
 
 func _draw_rim() -> void:
+	prize.draw_light(rim)
 	if cave.light == null or cave.light.darkness() <= 0.0:
 		return
 	var pools: Array = cave.light.screen_pools()

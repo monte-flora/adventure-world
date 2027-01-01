@@ -49,6 +49,7 @@ var caps: Array = []                             # glow caps (g) and sleeping ba
 var roosts: Array = []
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
+var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
 var look: V3Look
 var hints: V3Hints
 var down_t := 0
@@ -101,6 +102,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	hero.position = checkpoint
 	hero.safe_spot = checkpoint
 	light.dim = DIM
+	light.gold = false
 	light.lantern.radius = LANTERN
 	min_tell = 30
 	juice.stop_hit = 4
@@ -362,6 +364,10 @@ func _spawn_monsters() -> void:
 			if ch in CaveTiles.MONSTER + "Z":
 				var m := V3Foe.new()
 				m.setup(ch, Vector2(c * TILE + TILE / 2.0, (r + 1) * TILE - V3Foe.box_of(ch).y / 2.0), self)
+				monsters.add_child(m)
+			elif ch == "f" and not buried.has(Vector2i(c, r)):
+				var m := V3Flyer.new()
+				m.setup(ch, Vector2(c + 0.5, r + 0.5) * TILE, self)
 				monsters.add_child(m)
 
 
@@ -913,7 +919,7 @@ func _physics_process(dt: float) -> void:
 	var r := lerpf(LANTERN, LANTERN_UP, hero.raised)
 	if breath.air < 1.5 and under(hero):
 		r *= 0.55 + 0.15 * sin(clock * 0.9)              # the lantern gutters: get out
-	light.lantern.radius = r
+	light.lantern.radius = r * look.prize.lantern_gain()
 	_look_about()
 	hints.step()
 	if look:
@@ -964,7 +970,9 @@ func _touch() -> void:
 					return
 	for m in monsters.get_children():
 		if m is CaveMonster and m.rect().intersects(inner):
-			if m is V3Foe and m.down():               # asleep, or still getting up: it hurts nobody
+			if m is V3Flyer:
+				m.met(hero)
+			elif m is V3Foe and m.down():               # asleep, or still getting up: it hurts nobody
 				m.wake()
 			else:
 				hurt_hero(m.position, 1)
@@ -985,10 +993,13 @@ func _take(cell: Vector2i, ch: String) -> void:
 			add_child(summons)
 		return
 	super(cell, ch)
-	if ch == "*" and guardian:
-		guardian.stone_taken()
+	if ch == "*":
+		look.prize.taken(cell)
+		if guardian:
+			guardian.stone_taken()
 	var at := cell_rect(cell).get_center()
-	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 18, 50.0, 0.6, 2.0, 80.0)
+	if ch != "*":                                     # the prize has its own way (V3Prize)
+		Juice.burst(self, at, Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
 	if ch == "T":
 		var n := packs.find(cell)
 		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))

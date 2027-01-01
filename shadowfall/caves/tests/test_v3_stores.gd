@@ -174,6 +174,7 @@ func test_the_bats_carry_him_to_the_step_and_no_further() -> void:
 func test_back_to_the_last_niche_from_every_wrong_push() -> void:
 	for d in [["the capstone", Vector2i(34, 32), Vector2i(43, 26), 1.0], ["the road stone", Vector2i(45, 41), Vector2i(21, 46), 1.0], ["the last stone", Vector2i(14, 68), Vector2i(18, 68), -1.0],
 			["the Still Room", Vector2i(3, 56), Vector2i(12, 55), 0.0], ["the First Store", Vector2i(46, 60), Vector2i(45, 60), 0.0]]:
+		Game.flags.erase("learned:stuck")             # each is said once in a game
 		var h := await _open()
 		h.position = _cave()._cell_spot(d[1])
 		await physics_frames(20)

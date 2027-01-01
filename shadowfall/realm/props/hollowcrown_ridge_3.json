@@ -1,0 +1,17 @@
+{
+ "name": "hollowcrown_ridge_3",
+ "size": [
+  84,
+  137
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  42,
+  128
+ ],
+ "base": 128
+}

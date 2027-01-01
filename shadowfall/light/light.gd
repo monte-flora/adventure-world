@@ -44,6 +44,7 @@ var overlay := ColorRect.new()
 var flash := ColorRect.new()
 var lantern: LightPool
 var _dark_material := ShaderMaterial.new()
+var gold := true                     # a Light Stone's burst and flash are this light's to show (natural caves: V3Prize shows it, cold)
 var _burst_t := -1.0                 # seconds since the last Light Stone, or < 0
 
 
@@ -134,7 +135,7 @@ static func darkness_at(p: Vector2, base: float, pools: Array) -> float:
 
 ## The warm glow's alpha at a screen point: WARM_ALPHA where it's fully lit, none in the dark.
 static func warm_at(p: Vector2, pools: Array) -> float:
-	return WARM_ALPHA * (1.0 - dark_share(p, pools))
+	return WARM_ALPHA * (1.0 - dark_share(p, pools.filter(func(q): return q.size() < 3 or not q[2])))
 
 
 ## The light pools on screen now: [[screen position, screen radius], ...], the burst first.
@@ -156,7 +157,7 @@ func screen_pools() -> Array:
 		var xf := p.get_global_transform_with_canvas()
 		var r := p.radius * p.gain * xf.get_scale().x
 		if view.grow(r).has_point(xf.origin):
-			out.append([xf.origin, r])
+			out.append([xf.origin, r, p.cold])
 	return out.slice(0, MAX_POOLS)
 
 
@@ -172,16 +173,20 @@ func refresh() -> void:
 		var pools := screen_pools()
 		var pos := PackedVector2Array()
 		var radii := PackedFloat32Array()
+		var colds := PackedFloat32Array()
 		for p in pools:
 			pos.append(p[0])
 			radii.append(p[1])
+			colds.append(float(p.size() > 2 and p[2]))
 		pos.resize(MAX_POOLS)
 		radii.resize(MAX_POOLS)
+		colds.resize(MAX_POOLS)
 		_dark_material.set_shader_parameter("darkness", base)
 		_dark_material.set_shader_parameter("rect_size", _view_size())
 		_dark_material.set_shader_parameter("count", pools.size())
 		_dark_material.set_shader_parameter("pools", pos)
 		_dark_material.set_shader_parameter("radii", radii)
+		_dark_material.set_shader_parameter("colds", colds)
 	var f := 0.0
 	if _burst_t >= 0.0:
 		f = FLASH_ALPHA * clampf(1.0 - _burst_t / FLASH_SECONDS, 0.0, 1.0)
@@ -195,6 +200,8 @@ func bursting() -> bool:
 
 
 func _on_stone(_stone: String) -> void:
+	if not gold:
+		return
 	_burst_t = 0.0
 	refresh()
 

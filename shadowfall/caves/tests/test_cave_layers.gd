@@ -90,3 +90,22 @@ func test_robot_still_beats_a_cave_with_layers() -> void:
 	var bot := CaveRobot.new(cave)
 	var ok: bool = await bot.run(self)
 	check(ok, "the robot beats the cave with layers too")
+
+
+## A far view with "soft" edges (fault a, 2027-01-01): nothing at the outer corners, whole in the middle, the band stays where it is while the picture slides.
+func test_a_soft_view_melts_at_its_edge_and_slides_inside_it() -> void:
+	var size := _size()
+	var scene := _scene(size)
+	scene["layers"][0] = {"image": "layers/far.png", "scroll": 0.25, "clip": [4, 2, 20, 10], "soft": [2, 0, 1, 1]}
+	var cave := await _open(_root(scene))
+	var p: Polygon2D = cave.get_node("layers_back/far")
+	var xs := {}
+	for i in p.polygon.size():
+		if p.polygon[i].y == 64.0:                    # its top: a hard edge
+			xs[p.polygon[i].x / 32.0] = p.vertex_colors[i].a
+	check_eq([xs.keys().min(), xs.keys().max()], [2.0, 21.0], "from 2 squares outside on the left to 1 on the right")
+	check_eq([xs[2.0], xs[4.0], xs[6.0], xs[19.0], xs[21.0]], [0.0, 0.5, 1.0, 1.0, 0.0], "it melts")
+	var layers: CaveLayers = cave.get_node("CaveLayers")
+	layers._process(0.0)
+	var from := cave.cam.get_screen_center_position() - CaveLayers.VIEW / 2.0
+	check_eq(p.texture_offset, -(from * 0.75).round(), "the picture slides as the others do")

@@ -42,6 +42,7 @@ var monsters: Node2D
 var props: Node2D
 var overlay: Node2D
 var light: GloomLight
+var hud: CanvasLayer
 var dark_show: Node2D                            # `dark: yes` only: DARK_SHOW letters and vines drawn again over the dark
 var checkpoint := Vector2.ZERO                   # where you wake up
 var clock := 0                                   # frames since the cave opened
@@ -168,7 +169,9 @@ func build(lf: LevelFile, from_file := "") -> void:
 	if painting:
 		painting.material = light.painted_material     # a smooth gloom grade: the palette swap bands paintings
 	light.follow(hero)
-	add_child(preload("res://ui/hud.tscn").instantiate())
+	hud = preload("res://ui/hud.tscn").instantiate()
+	hud.counts_stones = stone_id() != ""
+	add_child(hud)
 	add_child(CaveSound.new(self))
 	CaveLayers.dress(self)                           # levels/polish/<cave>/scene.json: depth, set pieces, light, life
 

@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_wall_brush_2",
+ "size": [
+  66,
+  68
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  33,
+  59
+ ],
+ "base": 59
+}

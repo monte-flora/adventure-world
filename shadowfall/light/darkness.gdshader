@@ -14,17 +14,23 @@ uniform vec2 rect_size = vec2(960.0, 540.0);
 uniform int count = 0;
 uniform vec2 pools[MAX_POOLS];
 uniform float radii[MAX_POOLS];
+uniform float colds[MAX_POOLS];   // 1: this pool washes `cold`, not `warm` (a cave's prize)
+uniform vec4 cold : source_color = vec4(0.875, 0.910, 0.925, 1.0);
 
 void fragment() {
 	vec2 p = UV * rect_size;
-	float k = 1.0;
+	float kw = 1.0;
+	float kc = 1.0;
 	for (int i = 0; i < MAX_POOLS; i++) {
 		if (i >= count) {
 			break;
 		}
-		k *= smoothstep(soft_from, 1.0, distance(p, pools[i]) / max(radii[i], 0.001));
+		float d = smoothstep(soft_from, 1.0, distance(p, pools[i]) / max(radii[i], 0.001));
+		kw *= mix(d, 1.0, colds[i]);
+		kc *= mix(1.0, d, colds[i]);
 	}
-	float a = darkness * k;
-	float g = warm_alpha * (1.0 - k);
-	COLOR = vec4((ink.rgb * a + warm.rgb * g) / max(a + g, 0.0001), a + g);
+	float a = darkness * kw * kc;
+	float g = warm_alpha * (1.0 - kw);
+	float c = warm_alpha * 0.5 * (1.0 - kc);
+	COLOR = vec4((ink.rgb * a + warm.rgb * g + cold.rgb * c) / max(a + g + c, 0.0001), a + g + c);
 }

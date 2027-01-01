@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_peak_2",
+ "size": [
+  94,
+  169
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  47,
+  160
+ ],
+ "base": 160
+}

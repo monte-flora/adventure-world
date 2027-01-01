@@ -13,7 +13,58 @@ var stones: Label
 var gold: Label
 var item: Control      # under the stones: the tonic or oil R2 uses, and how many; nothing when he has neither
 var oil: Control       # and how long the blade stays oiled
+var sky := Control.new()      # the mote is drawn on it
+var counts_stones := true      # not in a cave that holds no Light Stone: its gold would be taken for one of the seven
+var breathing := false         # the Light Stone is on the screen: the counter breathes with it
+var mote := -1                 # frames since a mote of light left the prize; its count waits for it
+var _from := Vector2.ZERO
+var _to: Label
+var _pulse := -1
+var _counts := [0, 0]          # Stones and gold as shown
 var _shown := []
+const MOTE_FLIES := 32
+const PULSE := 20
+const LIT := 120
+
+
+## The prize is taken: a mote of its light goes up to its count, which changes when it gets there.
+func fly(from: Vector2, to_stones: bool) -> void:
+	mote = 0
+	_from = from
+	_to = stones if to_stones and stones.visible else gold
+
+
+func _physics_process(_dt: float) -> void:
+	if mote >= 0:
+		mote += 1
+		if mote > MOTE_FLIES:
+			mote = -1
+			_pulse = 0
+			refresh()
+		sky.queue_redraw()
+	if _pulse >= 0:
+		_pulse += 1
+		var w := _to.get_minimum_size().x
+		_to.pivot_offset = Vector2(_to.size.x - w / 2.0 if _to == gold else w / 2.0, _to.size.y / 2.0)
+		_to.scale = Vector2.ONE * (1.0 + 0.25 * sin(clampf(float(_pulse) / PULSE, 0.0, 1.0) * PI))
+		_to.modulate = Color.WHITE * (1.0 + 0.5 * (1.0 - smoothstep(LIT - 30.0, LIT, _pulse)))
+		_to.modulate.a = 1.0
+		if _pulse >= LIT:
+			_pulse = -1
+	elif breathing:
+		stones.modulate.a = 0.8 + 0.2 * sin(Engine.get_physics_frames() * TAU / V3Prize.BREATH)
+	else:
+		stones.modulate.a = 1.0
+
+
+func _draw_mote() -> void:
+	if mote < 0:
+		return
+	var k := smoothstep(0.0, 1.0, float(mote) / MOTE_FLIES)
+	var to := _to.position + Vector2(_to.size.x - 20.0 if _to == gold else 10.0, SIZE / 2.0)
+	for i in 5:
+		var u := maxf(0.0, k - i * 0.03)
+		sky.draw_circle(_from.lerp(to, u) + Vector2(0, -60.0 * sin(u * PI)), 3.0 - i * 0.5, Color(V3Prize.COLD, 0.9 - i * 0.17))
 
 
 func _ready() -> void:
@@ -30,6 +81,8 @@ func _ready() -> void:
 	add_child(item)
 	oil = Control.new()
 	add_child(oil)
+	sky.draw.connect(_draw_mote)
+	add_child(sky)
 	Controls.touched.connect(refresh)
 	refresh()
 
@@ -64,9 +117,11 @@ func refresh() -> void:
 	lost.text = UiStyle.HEART.repeat(maxi(Game.max_hearts - Game.hearts, 0))
 	hearts.size = Vector2.ZERO
 	lost.position.x = MARGIN + (hearts.get_minimum_size().x if Game.hearts > 0 else 0.0)
-	stones.visible = not Game.flags.has("ending:mercy")      # the light is out of them
-	stones.text = "%s %d/%d" % [UiStyle.STONE, Game.stones.size(), Game.STONES.size()]
-	gold.text = "%s %d" % [UiStyle.COIN, Game.gold]
+	if mote < 0:
+		_counts = [Game.stones.size(), Game.gold]
+	stones.visible = counts_stones and not Game.flags.has("ending:mercy")      # the light is out of them
+	stones.text = "%s %d/%d" % [UiStyle.STONE, _counts[0], Game.STONES.size()]
+	gold.text = "%s %d" % [UiStyle.COIN, _counts[1]]
 	for c in item.get_children() + oil.get_children():
 		c.queue_free()
 	var id := Pack.quick()
@@ -75,6 +130,7 @@ func refresh() -> void:
 		var n := UiStyle.label("%d  %s" % [Vitals.count(id), Controls.key("use")], "body", UiStyle.INK7)
 		n.position = Vector2(28, 5)
 		item.add_child(n)
+	item.position.y = stones.position.y + (SIZE + 4 if counts_stones else 0)
 	oil.position = item.position + Vector2(0, 30 if id != "" else 0)
 	if Pack.oil_left() > 0.0:
 		oil.add_child(Pack.picture("oil", 16))

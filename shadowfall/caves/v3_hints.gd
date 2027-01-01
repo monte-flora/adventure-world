@@ -1,21 +1,21 @@
 class_name V3Hints
 extends CanvasLayer
 ## What to press, said over the Hero's head beside the first thing that needs it (`format: 3` caves). Each is said
-## until you have done it once; the save remembers (`learned:<name>` in Game.flags).
+## once in a game, the first time it helps, or never if he has done it already; the save remembers (`learned:<name>` in
+## Game.flags). He wants to find things out alone (user, 2027-01-01). Only a guardian's hall says its own.
 
 const NEAR := {"climb": 1.6, "lantern": 4.0, "dam": 2.5, "strike": 2.5, "knot": 2.5, "push": 1.5, "sleeper": 5.0}     # tiles
-const LOST := 300                                # afloat this long with nothing done: the way on is down, so it is said again
 const DEEP := 6                                  # rows of air under an edge worth a look down
 const STUCK := 70                                # frames of leaning on a stone that won't go
 const READ := 150                                # frames the words on the first sleeper stay
+const SHOWN := 90                                # frames any words stay at least, so what is said once can be read
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
 var cave                                         # CaveV3
 var label := Label.new()
 var now := ""
 var _t := 0
-var _idle := 0
-var _read := 0
+var _said := 0                                   # frames the words have been up
 
 
 func _init(c) -> void:
@@ -29,6 +29,11 @@ func _init(c) -> void:
 	label.add_theme_constant_override("outline_size", 8)
 	label.visible = false
 	add_child(label)
+
+
+func _exit_tree() -> void:
+	if _said > 0 and cave.guardian == null:          # he left with the words still up: they were said
+		Game.flags["learned:" + now] = true
 
 
 func words(what: String) -> String:
@@ -66,18 +71,22 @@ func step() -> void:
 		Game.flags["learned:push"] = true
 	if cave.down_t > 20:
 		Game.flags["learned:look"] = true
-	var afloat: bool = cave.deep(h) and not h.diving
-	_idle = _idle + 1 if afloat and not cave.level.find("*").is_empty() and absf(h.velocity.x) < 60.0 else 0
-	if now == "sleeper":
-		_read += 1
-		if _read >= READ:
-			Game.flags["learned:sleeper"] = true
 	var want := wanted()
 	if now == "lantern" and h.raised >= 1.0 and _opening():
 		Game.flags["learned:lantern"] = true
+	if cave.guardian == null:
+		if _said > 0 and not learned(now):           # up: it stays long enough to read, then goes for good
+			if _said < SHOWN or (want == now and (now != "sleeper" or _said < READ)):
+				want = now
+			else:
+				Game.flags["learned:" + now] = true
+				want = ""
+		if learned(want):
+			want = ""
 	_t = _t + 1 if want == now and want != "" else 0
 	now = want
 	label.visible = now != "" and (_t >= WAIT or cave.guardian != null)
+	_said = _said + 1 if label.visible else 0
 	if label.visible:
 		label.text = words(now)
 		label.position = h.get_global_transform_with_canvas().origin + Vector2(-label.size.x / 2.0, -96.0)
@@ -86,14 +95,16 @@ func step() -> void:
 func wanted() -> String:
 	if cave.guardian:                                # no tips in his hall: it shows what to do
 		return cave.guardian.hint()
-	if cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
+	if not learned("stuck") and cave.boulders.any(func(b): return b.stuck > STUCK and absf(b.position.x - b.home.x) > 16.0 and absf(b.position.y - b.home.y) < 4.0):
 		return "stuck"                              # not one that has fallen: that did its work
-	if cave.chest_near().x >= 0:                     # said at every chest, as on the map
+	if cave.chests.values().has(true):
+		Game.flags["learned:chest"] = true
+	if not learned("chest") and cave.chest_near().x >= 0:
 		return "chest"
 	if cave.deep(cave.hero):
 		if cave.hero.diving:
 			return ""
-		return "" if learned("dive") and _idle < LOST else "dive"
+		return "" if learned("dive") else "dive"
 	if not learned("lantern") and cave.roots.any(func(r): return cave.letter(r.cells[0]) == "r" and not cave.drowned(r) and _near(r.cells, "lantern")):
 		return "lantern"
 	if not learned("sleeper") and cave.monsters.get_children().any(func(m): return m is V3Foe and m.asleep and _near([cave.cell_of(m.position)], "sleeper")):

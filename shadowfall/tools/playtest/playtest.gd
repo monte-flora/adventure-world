@@ -388,6 +388,7 @@ func _play_level(cave: CaveScene, r: Dictionary, castle: bool, boss: Node) -> Di
 ## The place is over: what came of it, back to the map, and its line.
 func _close_level(r: Dictionary, start: int, log: PackedStringArray, castle: bool) -> Dictionary:
 	r["outcome"] = outcome(r)
+	r["bumps"] = V3Flyer.bumps                    # shoves of a sexton: no heart lost
 	r["robot_log"] = Array(log.slice(maxi(0, log.size() - 8)))
 	r["seconds"] = snappedf((frame - start) / 60.0, 0.1)
 	await physics_frames(2)
@@ -399,8 +400,8 @@ func _close_level(r: Dictionary, start: int, log: PackedStringArray, castle: boo
 		await physics_frames(3)
 	if get_tree().current_scene == self:
 		save()                                     # after every place: a run cut short keeps what it saw
-	print("  %s %-38s %s  hits %d  ko %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
-		r["hits"].size(), r["knockouts"].size(), r["seconds"], "" if r["completed"] else "[%s] %s" % [r["outcome"], r["why"]]])
+	print("  %s %-38s %s  hits %d  ko %d  bumps %d  %.0fs %s" % [skill, r["file"], "ok  " if r["completed"] else "FAIL",
+		r["hits"].size(), r["knockouts"].size(), V3Flyer.bumps, r["seconds"], "" if r["completed"] else "[%s] %s" % [r["outcome"], r["why"]]])
 	if OS.has_environment("ROBOT_LOG") and not r["completed"]:
 		print("    log " + " | ".join(log.slice(maxi(0, log.size() - 25))))
 	return r
