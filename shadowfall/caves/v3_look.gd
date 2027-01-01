@@ -652,6 +652,8 @@ func _pale_stone(cells: Array) -> bool:
 
 ## How far pale roots shrink from the lantern at your belt: more light would open them.
 func _shy(r: Dictionary) -> float:
+	if cave.drowned(r):                             # not for his lantern: dark, and still (_pale)
+		return 0.0
 	var from: float = absf(cave.hero.position.x - (r.cells[0].x + 1) * T) + absf(cave.hero.position.y - cave.cell_rect(r.cells[-1]).position.y) * 0.5
 	return 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))
 
@@ -673,7 +675,9 @@ func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
 			a += bend * (1.0 - k) + k * s.side * 0.42 * t             # a curl: the bend grows to the tip
 			p += Vector2(cos(a), sin(a)) * length / n
 		var c := PALE.lerp(Color("5c5347"), 0.75 - 0.75 * s.shade)
-		if ci == over:
+		if cave.drowned(r):                          # drowned roots are no lock for a lantern, and don't look like one
+			c = c.lerp(ramp[0], 0.7)
+		elif ci == over:
 			c = c.lerp(SHALLOW, 0.4)
 		if s.has("way") or ci == over:                               # seen on the rock: it thins out where it goes in
 			strip(ci, pts.slice(0, 4), 1.5, s.w, c, "pale")

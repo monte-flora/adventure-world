@@ -246,6 +246,45 @@ func test_the_two_climbs_are_walked_down_and_up_again() -> void:
 		check_eq(lost.n, 0, "%s: no heart lost" % m[0])
 
 
+## The foot of the Climb Out (a player was stuck there, 2027-01-01): off the bank or out of the water, with UP held, he has the roots however he comes.
+func test_the_foot_of_the_climb_out_forgives() -> void:
+	var cave := await _cave()
+	var h: HeroSide = cave.hero
+	for way: String in ["jump", "step off", "swim"]:
+		var made := 0
+		var tries := 0
+		for off in range(0, 56, 8):
+			h.state = HeroSide.NORMAL
+			h.velocity = Vector2.ZERO
+			h.iy = 0.0
+			h.ix = 0.0
+			h.jump_held = false
+			h.diving = false
+			h.position = cave._cell_spot(Vector2i(25, 71)) + Vector2(off, 0) if way != "swim" else cave._cell_spot(Vector2i(20, 72)) + Vector2(off, 0)
+			h.fall_top = h.position.y
+			await physics_frames(20)
+			h.iy = -1.0
+			h.ix = -1.0 if way != "swim" else 1.0
+			if way == "jump":
+				h.jump_pressed = true
+				h.jump_held = true
+			tries += 1
+			for i in 90:
+				await physics_frames(1)
+				if h.state == HeroSide.CLIMB:
+					h.ix = 0.0
+					var top := h.position.y
+					for k in 60:
+						await physics_frames(1)
+						top = minf(top, h.position.y)
+					made += int(top < 69.0 * T)
+					break
+		h.iy = 0.0
+		h.ix = 0.0
+		printerr("    %s: %d of %d" % [way, made, tries])
+		check_eq(made, tries, "%s: he has the roots" % way)
+
+
 ## Nothing floats: each stone that hangs free, in every cave, has hairs up to both sides, and each hair ends in rock or a root.
 func test_every_hung_stone_is_held() -> void:
 	for f in Paths.level_files("v3"):
