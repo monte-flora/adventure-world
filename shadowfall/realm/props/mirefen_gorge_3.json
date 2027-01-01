@@ -1,8 +1,8 @@
 {
  "name": "mirefen_gorge_3",
  "size": [
-  76,
-  66
+  336,
+  142
  ],
  "placeholder": false,
  "keep": false,
@@ -10,8 +10,8 @@
  "lights": [],
  "foot": [],
  "anchor": [
-  38,
-  66
+  168,
+  142
  ],
- "base": 66
+ "base": 142
 }

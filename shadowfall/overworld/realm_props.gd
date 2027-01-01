@@ -222,6 +222,32 @@ class WellWater extends Node2D:
 			draw_rect(Rect2(x, -1 + i, 4, 1), Color("9fb8bc"))
 
 
+## A thin fall out of a crack in the rock (RealmBorders `springs`), 0 at its foot.
+class Spring extends Node2D:
+	const TALL := 92
+
+	func _ready() -> void:
+		var near := VisibleOnScreenEnabler2D.new()
+		near.rect = Rect2(-12, -TALL, 24, TALL + 8)
+		add_child(near)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := int(Time.get_ticks_msec() * 0.07)
+		draw_rect(Rect2(-5, -TALL, 11, 5), Color("15191b"))              # the crack
+		for x in range(-4, 5):
+			var top := -TALL + 3 + absi(x)
+			draw_rect(Rect2(x, top, 1, -top), Color("4d616a") if absi(x) < 4 else Color("2c3a40"))
+			for k in 4:                                                   # its bright drops, each column with its own beat
+				var y := top + posmod(t + x * x * 13 + x * 29 + k * 24, TALL - 6)
+				draw_rect(Rect2(x, y, 1, mini(9 + (x * 5 + k * 3) % 5, -y)), Color("a9bcc2") if (x + k) % 2 == 0 else Color("7d949c"))
+		for i in 7:                                                       # where it strikes the pool
+			var x := (i * 5 + t / 5) % 19 - 9
+			draw_rect(Rect2(x, -2 + (i * 3 + t / 7) % 6, 3, 1), Color("b9c8cc"))
+
+
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):
 ## every gate square gets its gate prop (shown while shut), and F and X squares a tree or a crag
 ## every other square (a checkerboard, nudged a little), from the land's `forest:` / `crags:` lists.
@@ -260,6 +286,12 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 		if d.has("border"):
 			s.set_meta("border", d.border)
 			s.set_meta("still", d.still)
+			s.flip_h = d.get("turned", false)
+			for x: float in d.get("springs", []):
+				var spring := Spring.new()
+				spring.position = Vector2(x, 8)
+				spring.use_parent_material = true
+				s.add_child(spring)
 		sorted.add_child(s)
 		out.append(s)
 		if d.gate:

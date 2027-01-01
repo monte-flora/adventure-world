@@ -1,9 +1,10 @@
 extends TestCase
-## The borders between lands (user, 2026-12-31): nobody would try to climb them. Forest between Emberhold and the Weepingwold,
-## a river gorge between Emberhold and the Mirefen (RealmBorders).
+## The borders between lands (user, 2026-12-31): nobody would try to climb them (RealmBorders). Forest between Emberhold and the
+## Weepingwold, a river gorge between Emberhold and the Mirefen, the highland's cliffs round Hollowcrown, the drowned shore of the Mere.
 
 const T := 32.0
-const TALL := 1.5                         # x the hero's drawn height
+const TALL := 1.5                         # x the hero's drawn height: trees ..
+const ROCK := 1.9                         # .. and every rock wall
 const GAP := 16.0                         # px: half a square
 
 
@@ -28,7 +29,8 @@ func _art(s: Sprite2D) -> Rect2:
 
 func test_every_wall_between_the_two_pairs_of_lands_is_in_the_table() -> void:
 	var w := WorldMap.load_realm()
-	for pair in [["emberhold", "weepingwold", "forest"], ["emberhold", "mirefen", "gorge"]]:
+	for pair in [["emberhold", "weepingwold", "forest", 60], ["emberhold", "mirefen", "gorge", 60], ["weepingwold", "hollowcrown", "ridge", 14],
+			["emberhold", "hollowcrown", "ridge", 20], ["drowned_mere", "hollowcrown", "ridge", 60], ["drowned_mere", "emberhold", "shore", 20]]:
 		var n := 0
 		for c: Vector2i in w.cells:
 			if w.at(c) != "X":
@@ -41,10 +43,10 @@ func test_every_wall_between_the_two_pairs_of_lands_is_in_the_table() -> void:
 						a = w.land(c - d * k)
 					if b == "" and w.walkable(c + d * k):
 						b = w.land(c + d * k)
-				if a != b and a in pair and b in pair:
+				if a != b and a in pair and b in pair and not (pair[1] == "hollowcrown" and c.x > 148):      # (the corner at the Wintermarch is its border's)
 					n += 1
 					check_eq(RealmBorders.of(w, c).get("kind", "rock"), pair[2], "%s between %s and %s" % [c, a, b])
-		check(n > 60, "%s: %d wall squares" % [pair, n])
+		check(n >= pair[3], "%s: %d wall squares" % [pair, n])
 
 
 func test_no_gap_in_a_border_and_all_of_it_tall() -> void:
@@ -52,12 +54,7 @@ func test_no_gap_in_a_border_and_all_of_it_tall() -> void:
 	var need := TALL * _hero_height(ow)
 	check(need > 60.0, "he is %.0f px tall" % (need / TALL))
 	var trees := _pieces(ow, "forest").filter(func(s): return s.texture.get_height() >= need)
-	var faces := _pieces(ow, "gorge")
-	for s in faces:
-		var deep := (64 * T + 9.0) - _art(s).position.y            # from the broken lip down to the near edge of the water
-		check(deep >= need and s.texture.get_height() > need / TALL, "%s: the drop is %.0f px, wanted %.0f" % [s.get_meta("prop"), deep, need])
-	for run in [[38, 50, 21, trees], [59, 76, 21, trees], [0, 13, 42, trees], [21, 38, 42, trees],
-			[0, 13, 62, faces], [19, 50, 62, faces], [57, 74, 62, faces]]:
+	for run in [[38, 50, 21, trees], [59, 75, 21, trees], [0, 13, 42, trees], [21, 38, 42, trees]]:
 		var spans := []
 		for s in run[3]:
 			if absf(s.position.y / T - run[2]) < 1.2:
@@ -69,6 +66,52 @@ func test_no_gap_in_a_border_and_all_of_it_tall() -> void:
 			if absf(s.position.x / T - 38.0) < 1.2:
 				spans.append([_art(s).position.y, s.position.y])
 		_covered(spans, run[0] * T, run[1] * T, "the wall at column 37")
+
+
+## Every 8 px along a rock wall: from the top of its painted rock down to its foot, at least ROCK times the hero.
+func test_no_rock_wall_is_low_anywhere() -> void:
+	var ow := await _map()
+	var need := ROCK * _hero_height(ow)
+	for run in [["gorge", 0, 13, 62], ["gorge", 19, 50, 62], ["gorge", 57, 74, 62], ["ridge", 79, 89, 42], ["ridge", 102, 114, 43],
+			["ridge", 104, 113, 27], ["ridge", 115, 126, 22], ["ridge", 75, 87, 20]]:
+		var line: float = run[3] * T
+		var wall := _pieces(ow, run[0]).filter(func(s): return absf(s.position.y - line) < 6.0)
+		var least := 999.0
+		var most := 0.0
+		var at := 0.0
+		for x in range(int(run[1] * T) + 12, int(run[2] * T) - 12, 8):
+			var top := line
+			var foot := line
+			for s in wall:
+				var p := int(x - _art(s).position.x)
+				if p < 0 or p >= s.texture.get_width():
+					continue
+				var bits := SeeThrough._bits(s.texture)
+				if s.flip_h:
+					p = s.texture.get_width() - 1 - p
+				for y in s.texture.get_height():
+					if bits.get_bit(p, y):
+						top = minf(top, _art(s).position.y + y)
+						foot = maxf(foot, _art(s).position.y + y)
+			if foot - top < least:
+				least = foot - top
+				at = x / T
+			most = maxf(most, foot - top)
+		print("  %s row %d: %.0f to %.0f px, %.1f to %.1f x the hero" % [run[0], run[3], least, most, least * ROCK / need, most * ROCK / need])
+		check(least >= need, "%s at row %d, column %.1f: %.0f px, wanted %.0f" % [run[0], run[3], at, least, need])
+		check(most - least > 20.0, "%s at row %d: a broken skyline" % [run[0], run[3]])
+
+
+func test_the_walls_that_run_north_south_have_no_gap_and_no_low_piece() -> void:
+	var ow := await _map()
+	var need := ROCK * _hero_height(ow)
+	for run in [["ridge", 76.0, 5, 8], ["ridge", 76.0, 13, 18], ["ridge", 76.0, 23, 28], ["ridge", 76.0, 35, 40], ["ridge", 113.5, 23, 40], ["shore", 76.0, 43, 49], ["shore", 76.0, 56, 62]]:
+		var spans := []
+		for s in _pieces(ow, run[0]):
+			if absf(s.position.x / T - run[1]) < 1.3 and s.position.y > run[2] * T and s.position.y < (run[3] + 1) * T:
+				spans.append([_art(s).position.y, s.position.y])
+				check(WorldMap.prop_meta(s.get_meta("prop")).base >= need - 2.0, "%s at %s is %d px tall, wanted %.0f" % [s.get_meta("prop"), s.position / T, WorldMap.prop_meta(s.get_meta("prop")).base, need])
+		_covered(spans, run[2] * T, run[3] * T - 6.0, "%s at column %.0f" % [run[0], run[1]])
 
 
 func _covered(spans: Array, from: float, to: float, what: String) -> void:
@@ -85,7 +128,8 @@ func _covered(spans: Array, from: float, to: float, what: String) -> void:
 func test_pieces_stand_on_walls_and_hide_nothing() -> void:
 	var ow := await _map()
 	var w: WorldMap = ow.world
-	for s in _pieces(ow, "forest") + _pieces(ow, "gorge"):
+	var tall := _pieces(ow, "forest") + _pieces(ow, "gorge") + _pieces(ow, "ridge") + _pieces(ow, "shore")
+	for s in tall:
 		var c := Vector2i((s.position / T).floor())
 		check_eq(w.at(c), "X", "%s at %s stands on a wall" % [s.get_meta("prop"), c])
 	var keep := {}
@@ -94,9 +138,14 @@ func test_pieces_stand_on_walls_and_hide_nothing() -> void:
 			keep[Vector2(c) + Vector2(0.5, 0.5)] = w.at(c)
 	for p in ow.people:
 		keep[p.position / T] = "a person"
-	for s in _pieces(ow, "forest") + _pieces(ow, "gorge") + _pieces(ow, "bank"):
+	for s in tall + _pieces(ow, "bank"):
+		var bits := SeeThrough._bits(s.texture)
 		for k in keep:
-			check(not (_art(s).grow(-6).has_point(k * T) and k.y * T < s.position.y), "%s at %s hides %s" % [s.get_meta("prop"), s.position / T, keep[k]])
+			var p := Vector2i(k * T - _art(s).position)
+			if s.flip_h:
+				p.x = s.texture.get_width() - 1 - p.x
+			if k.y * T < s.position.y and Rect2i(Vector2i.ZERO, Vector2i(s.texture.get_size())).has_point(p):
+				check(not bits.get_bitv(p), "%s at %s hides %s at %s" % [s.get_meta("prop"), s.position / T, keep[k], k])
 
 
 func test_a_bridge_at_each_crossing_and_the_river_reaches_the_lake_and_the_maps_edge() -> void:

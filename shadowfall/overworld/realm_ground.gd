@@ -119,7 +119,7 @@ func build() -> bool:
 ## Is p a wall square (X, not a gate rock)? The shader draws a rock face under its south edge, so
 ## walls read as one raised cliff that joins up, not as a row of stamps.
 func is_cliff(p: Vector2i) -> bool:
-	return world.at(p) == "X" and not world.gates.has(p) and RealmBorders.of(world, p).is_empty()
+	return world.at(p) == "X" and not world.gates.has(p) and RealmBorders.is_rock(world, p)
 
 
 ## The texture a land draws a role with: its `paint:` pick, else the shared one, else the fallback.

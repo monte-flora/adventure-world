@@ -307,17 +307,57 @@ SPEC = {
     "weepingwold_wall_brush_2": (
         "A low wide mass of thick twisted mossy tree roots with dark ferns growing between them.", 66, "wall"),
     "mirefen_gorge_1": (
-        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 112, "cliff", {"paint": (768, 512), "height": 64}),
+        "A long wide stretch of a high broken cliff seen straight from the front, filling the picture from the left edge to the right edge: dark wet grey-brown rock. Its skyline is very uneven, one tall broken tooth left of the middle, a deep notch to the right of it, then low broken steps. Big rough buttresses stick out towards us at uneven distances with black clefts between them, slabs hang half broken off, heaps of fallen blocks of very different sizes lie along the foot. Strong light on the tops, the lower half in deep shadow. Only bare rock with a little dull moss, no water, no trees, no cave, no buildings, no bricks.", 300, "cliff", {"paint": (1280, 512), "height": 138, "level": 0.85}),
     "mirefen_gorge_2": (
-        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 128, "cliff", {"paint": (768, 512), "height": 67}),
+        "A long wide stretch of a high broken cliff seen straight from the front, filling the picture from the left edge to the right edge: dark wet grey-brown rock. Its skyline is very uneven, low on the left, climbing in rough steps to a high leaning crag at the right. Big rough buttresses stick out towards us at uneven distances with black clefts between them, slabs hang half broken off, heaps of fallen blocks of very different sizes lie along the foot. Strong light on the tops, the lower half in deep shadow. Only bare rock with a little dull moss, no water, no trees, no cave, no buildings, no bricks.", 260, "cliff", {"paint": (1280, 512), "height": 140, "level": 0.86}),
     "mirefen_gorge_3": (
-        "A flat vertical slab of sheer cliff seen straight from the front: dark wet grey-brown rock in rough broken layers with deep upright cracks, a pale lit ragged rock edge along the top with a little dull grass on it, the lower part darker and darker. Its left and right sides are ragged rock. Only bare rock, no water, no trees, no cave, no buildings.", 76, "cliff", {"height": 64}),
+        "A long wide stretch of a high broken cliff seen straight from the front, filling the picture from the left edge to the right edge: dark wet grey-brown rock. Its skyline is very uneven, a wide high block in the middle, torn down on both sides, a split pinnacle near the left end. Big rough buttresses stick out towards us at uneven distances with black clefts between them, slabs hang half broken off, heaps of fallen blocks of very different sizes lie along the foot. Strong light on the tops, the lower half in deep shadow. Only bare rock with a little dull moss, no water, no trees, no cave, no buildings, no bricks.", 336, "cliff", {"paint": (1280, 512), "height": 140, "level": 0.84}),
+    "mirefen_gorge_4": (
+        "A craggy steep rock mass seen from the front, very wide at the foot and narrow at the top, a jagged broken peak left of the middle, a lower shoulder on the right, blocks fallen at its foot. Dark wet grey-brown rock with deep cracks, a little dull moss, strong light on the top left side, the lower half in deep shadow. Only bare rock, no water, no trees, no cave, no face, no buildings.", 92, "cliff", {"height": 124}),
+    "mirefen_gorge_5": (
+        "A narrow rough cliff buttress of three broken upright rock columns of different heights leaning together, seen from the front, flat broken tops, big fallen blocks at its foot. Dark wet grey-brown rock with deep cracks, a little dull moss, strong light on the top left side, the lower half in deep shadow. Only bare rock, no water, no trees, no cave, no face, no buildings.", 76, "cliff", {"height": 122}),
+    "mirefen_gorge_block_1": (
+        "One big angular fallen block of rock with two small broken blocks leaning on it. Dark wet grey-brown rock with deep cracks, a little dull moss, strong light on the top left side, the lower half in deep shadow. Only bare rock, no water, no trees, no cave, no face, no buildings.", 50, "cliff", {"height": 34}),
+    "mirefen_gorge_block_2": (
+        "One big angular fallen block of rock with two small broken blocks leaning on it. Dark wet grey-brown rock with deep cracks, a little dull moss, strong light on the top left side, the lower half in deep shadow. Only bare rock, no water, no trees, no cave, no face, no buildings.", 30, "cliff", {"height": 20, "raw": "mirefen_gorge_block_1"}),
     "mirefen_gorge_bank": (
         "A low wide tangle of thick wet black-brown roots gripping a few flat stones, dull moss.", 70, "cliff", {"paint": (768, 384), "height": 20}),
     "mirefen_gorge_bridge": (
         "A wide old wooden footbridge seen from directly above, like a map. Long heavy weathered grey-brown planks lie horizontally, each plank reaching from the left edge to the right edge, stacked like the rungs of a ladder from top to bottom, dark thin gaps between them, a few cracked and mossy boards, iron nails. One thick vertical log railing with posts runs along the left edge and one along the right edge. The top and bottom edges are open. No water.", 208, "flat", {"paint": (768, 384), "height": 102}),
     "mirefen_gorge_bridge_7": (
         "A wide old wooden footbridge seen from directly above, like a map. Long heavy weathered grey-brown planks lie horizontally, each plank reaching from the left edge to the right edge, stacked like the rungs of a ladder from top to bottom, dark thin gaps between them, a few cracked and mossy boards, iron nails. One thick vertical log railing with posts runs along the left edge and one along the right edge. The top and bottom edges are open. No water.", 240, "flat", {"paint": (768, 384), "height": 102, "raw": "mirefen_gorge_bridge"}),
+    # the highland's edge (Hollowcrown): crags one behind the other, and the bluffs over the lake
+    "hollowcrown_ridge_1": (
+        "One huge steep craggy rock peak, a broad broken mass with one high jagged top left of the middle and a lower shoulder on the right. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 94, "wall", {"height": 142}),
+    "hollowcrown_ridge_2": (
+        "One tall narrow jagged rock spire, leaning a little to the right, with a broken notched top. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 68, "wall", {"height": 138}),
+    "hollowcrown_ridge_3": (
+        "A short stretch of sheer broken cliff seen flat from the front, wider than tall, upright rock columns of uneven heights side by side, the highest at the right, one deep black cleft. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 84, "wall", {"height": 126}),
+    "hollowcrown_ridge_4": (
+        "One wide massive craggy mountain rock with a ragged skyline: one high jagged peak far on the right, a much lower broken shoulder on the left, a steep gully between. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 102, "wall", {"height": 154}),
+    "hollowcrown_ridge_5": (
+        "One steep rugged crag of natural rock, a high ragged top on the left falling in rough uneven ledges to the right, deep upright clefts. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 92, "wall", {"height": 120}),
+    "hollowcrown_ridge_low": (
+        "A short stretch of low broken cliff seen flat from the front, upright rock columns of uneven heights, a heap of fallen blocks at the left. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow, no buildings, no bricks.", 80, "wall", {"height": 106}),
+    "hollowcrown_ridge_ruin": (
+        "One steep craggy rock mass with the torn broken end of an ancient fortress wall standing on its top, a few courses of big worn stone blocks, half fallen, no windows, no door. Old weathered pale grey-brown limestone in broken layers, deep dark upright cracks, ledges with a little dull dry grass, strong light on the top left side, deep shadow on the right side and low down, fallen blocks at the foot. Only bare rock, no water, no trees, no cave, no face, no snow.", 96, "wall", {"height": 142}),
+    "hollowcrown_bluff_1": (
+        "A long wide stretch of a high steep bluff seen straight from the front, filling the picture from the left edge to the right edge: wet streaked grey-brown limestone in broken layers. Its skyline is very uneven, one high broken headland left of the middle, a deep notch right of it. Big rough buttresses stick out at uneven distances with black wet clefts between them, dark wet stains and dull moss run down the rock, fallen blocks of very different sizes lie along the foot. Strong light on the tops, deep shadow low down. Only bare rock, no water, no trees, no cave, no buildings, no bricks.", 290, "wall", {"paint": (1152, 512), "height": 148, "level": 0.76}),
+    "hollowcrown_bluff_2": (
+        "A long wide stretch of a high steep bluff seen straight from the front, filling the picture from the left edge to the right edge: wet streaked grey-brown limestone in broken layers. Its skyline is very uneven, low on the left, climbing in rough steps to a high leaning crag at the right end. Big rough buttresses stick out at uneven distances with black wet clefts between them, dark wet stains and dull moss run down the rock, fallen blocks of very different sizes lie along the foot. Strong light on the tops, deep shadow low down. Only bare rock, no water, no trees, no cave, no buildings, no bricks.", 236, "wall", {"paint": (1152, 512), "height": 142, "level": 0.76}),
+    "hollowcrown_bluff_3": (
+        "A long wide stretch of a high steep bluff seen straight from the front, filling the picture from the left edge to the right edge: wet streaked grey-brown limestone in broken layers. Its skyline is very uneven, a wide high block in the middle, torn down on both sides. Big rough buttresses stick out at uneven distances with black wet clefts between them, dark wet stains and dull moss run down the rock, fallen blocks of very different sizes lie along the foot. Strong light on the tops, deep shadow low down. Only bare rock, no water, no trees, no cave, no buildings, no bricks.", 320, "wall", {"paint": (1152, 512), "height": 150, "level": 0.76}),
+    # the lake shore (Drowned Mere / Emberhold): drowned willows and the broken flood wall
+    "drowned_mere_willow_1": (
+        "A huge old half dead weeping willow tree, a thick leaning split trunk, long thin trailing dull grey-green branches hanging almost to the ground. Dark wet grey-brown bark stained by high water, its foot hidden in a dense tangle of roots, dead reeds and sedge so nobody could pass.", 132, "wall", {"height": 150}),
+    "drowned_mere_willow_2": (
+        "A tall drowned dead willow tree, a thick hollow-looking trunk broken at the top, a few long bare hanging branches with grey moss. Dark wet grey-brown bark stained by high water, its foot hidden in a dense tangle of roots, dead reeds and sedge so nobody could pass.", 92, "wall", {"height": 140}),
+    "drowned_mere_willow_3": (
+        "Two old weeping willow trees grown tightly together, one much taller, a dense ragged curtain of long trailing muted olive branches. Dark wet grey-brown bark stained by high water, its foot hidden in a dense tangle of roots, dead reeds and sedge so nobody could pass.", 138, "wall", {"height": 160}),
+    "drowned_mere_floodwall_1": (
+        "The torn broken end of a very high ancient flood wall of big dark wet stone blocks, the left side stands high, the right side has fallen in steps. Green-black water stains and hanging weed on its lower half, a heap of fallen blocks and reeds at its foot. No windows, no door, no arch.", 104, "wall", {"height": 128}),
+    "drowned_mere_floodwall_2": (
+        "One lone high broken pier of an ancient flood wall, big dark wet stone blocks, leaning a little, its top torn off jagged. Green-black water stains and hanging weed on its lower half, a heap of fallen blocks and reeds at its foot. No windows, no door, no arch.", 72, "wall", {"height": 122}),
     "weepingwold_hollow_stump": (
         "A wide old rotten tree stump, splintered jagged broken top, a dark ragged rotten hollow in its front, "
         "grey-brown bark peeling, dull moss, a few pale thin fungi.", 58, "block"),
@@ -1382,6 +1422,21 @@ def ripple_ring(rgb, alpha):
     return rgb, alpha
 
 
+def level(cut, least):
+    """A cliff's skyline stays broken, but no column of it is lower than `least` of the whole: the low ones are stretched."""
+    a = np.asarray(cut).copy()
+    full = a.shape[0]
+    solid = a[..., 3] > 127
+    tall = np.where(solid.any(axis=0), full - solid.argmax(axis=0), 0)
+    low = np.percentile(tall[tall > full * 0.3], 4)
+    for x in np.flatnonzero(tall > full * 0.3):
+        want = round(full * (least + (1 - least) * np.clip((tall[x] - low) / (full - low), 0, 1)))
+        col = a[full - tall[x]:, x][np.arange(want) * tall[x] // want]
+        a[:, x] = 0
+        a[full - want:, x] = col
+    return Image.fromarray(a)
+
+
 def build_prop(name):
     what, width, kind = SPEC[name][:3]
     more = SPEC[name][3] if len(SPEC[name]) > 3 else {}
@@ -1398,6 +1453,8 @@ def build_prop(name):
             cut = cut.crop(cut.getbbox())
         if "cut" in more:                                  # a shrub's trunk: its bottom share goes, the leaves sit on the ground
             cut = cut.crop((0, 0, cut.width, round(cut.height * (1 - more["cut"]))))
+        if "level" in more:
+            cut = level(cut, more["level"])
         rgb, solid = scale_to(cut, width - 2, more.get("height"))
     if kind == "water":                                  # still water: its own colours, no outline, the edge fades into the ground
         soft = Image.fromarray((solid * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.6))
@@ -1414,10 +1471,15 @@ def build_prop(name):
         alpha = solid * 255
         if kind == "cliff" and "bank" not in name:                                # its foot sinks into the gorge's dark
             deep = np.linspace(0, 1, len(alpha))[:, None]
-            rgb = (rgb * np.clip(1.05 - deep[..., None], 0.3, 0.9)).astype(np.uint8)
-            for x in range(0, alpha.shape[1], 3):              # the land breaks off ragged: no outline, no flat top
-                alpha[:3 + (x * 7 // 5 + x * x // 11) % 6, x:x + 3] = 0
+            rgb = (rgb * np.clip(1.25 - deep[..., None], 0.3, 1.0)).astype(np.uint8)
+            first = np.argmax(alpha > 127, axis=0)                # the land runs out to the edge: no dark line along the top
+            for x in np.flatnonzero(alpha.max(axis=0) > 127):
+                alpha[first[x]:first[x] + 2 + (x // 3 * 7) % 2, x] = 0
             alpha = (alpha * np.ceil(np.clip((1 - deep) * 8, 0, 1) * 5) / 5)
+        if kind == "wall" and "level" in more:                 # nor a straight line along its foot
+            last = alpha.shape[0] - np.argmax(alpha[::-1] > 127, axis=0)
+            for x in np.flatnonzero(alpha.max(axis=0) > 127):
+                alpha[last[x] - 2 - (x // 3 * 7 + (x // 9) ** 2) % 6:last[x], x] = 0
         if kind == "wading":
             alpha[-4:] = alpha[-4:] * np.array([[0.8], [0.6], [0.4], [0.2]])
             rgb, alpha = ripple_ring(rgb, alpha)

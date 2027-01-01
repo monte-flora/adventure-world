@@ -83,22 +83,23 @@ void fragment() {
 		drop = fr.y * tile;
 		for (int k = 1; k < 8 && mark_at(c - ivec2(0, k)) == 100; k++) drop += tile;
 	}
-	else if (mark == 0 && !here && fr.y < 0.28 && mark_at(c - ivec2(0, 1)) == 100) drop = 65.0;      // the near bank is undercut
+	else if (mark == 0 && !here && fr.y < 0.28 && mark_at(c - ivec2(0, 1)) == 100) drop = 76.0;      // the near bank is undercut
 	if (drop >= 0.0 || mark == 75) {                     // the river, running west
 		int mr = mark > 0 ? m : int(round(map_at(c - ivec2(0, 1)).r * 255.0));
 		float fast = mark == 75 ? 60.0 : 26.0;
 		vec2 f = vec2(px.x + floor(TIME * fast), px.y);
 		float foam = noise(vec2(f.x / 17.0, f.y / 2.6));
 		col = tex_at(mr, f, 0.0);
-		col.rgb *= mark == 75 ? 1.1 : 0.9;
+		col.rgb *= mark == 75 ? 1.1 : 0.58;                // deep and dark between its walls
 		bool pours = mark == 75 && mark_at(c - ivec2(1, 0)) == 100;                     // over the edge, into the gorge
 		if (pours) foam = noise(vec2(px.x / 2.6, (px.y - floor(TIME * 70.0)) / 15.0)) + (mark_at(c + ivec2(0, 1)) != 75 && fr.y > 0.55 ? 0.3 : 0.0);
 		float top = pours ? 0.45 : mark == 75 ? 0.6 : 0.68;
-		if (foam > top) col.rgb = mix(col.rgb, vec3(0.66, 0.74, 0.78), mark == 75 ? 0.75 : 0.55);
-		if (drop >= 0.0 && drop < 46.0) col.rgb = tex_at(mr, vec2(px.x * 2.0, px.y), 0.0).rgb * 0.2;       // the dark under the rock face
+		if (foam > top) col.rgb = mix(col.rgb, vec3(0.66, 0.74, 0.78), mark == 75 ? 0.75 : 0.34);
+		if (drop >= 0.0 && drop < 62.0) col.rgb = tex_at(mr, vec2(px.x * 2.0, px.y), 0.0).rgb * 0.2;       // the dark under the rock face
 		else if (drop >= 0.0) {                          // a little mist at its foot
 			float mist = noise(vec2((px.x + TIME * 5.0) / 31.0, px.y / 9.0));
-			col.rgb = mix(col.rgb, vec3(0.5, 0.56, 0.6), floor(clamp(mist - 0.45, 0.0, 0.5) * 8.0) / 8.0 * 0.6);
+			float thick = drop < 100.0 ? 1.1 : 0.5;
+			col.rgb = mix(col.rgb, vec3(0.5, 0.56, 0.6), floor(clamp(mist - 0.4, 0.0, 0.5) * 8.0) / 8.0 * thick);
 		}
 	}
 	ivec2 flat_c = ivec2(floor(pb / tile));
