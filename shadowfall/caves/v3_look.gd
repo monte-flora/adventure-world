@@ -53,7 +53,9 @@ var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
 var prize: V3Prize
 var hung: Array = []                             # the stones that hang free, each with its hairs (V3Holds)
-var shelves: Array = []                          # what holds each shelf fungus (V3Holds)
+var _patches: Array = []                         # the climbing roots: an item for each patch, so that one off the screen costs nothing
+var _kept := {}                                  # what moves now and then (pale roots, a shelf's hairs) -> [its own item, how it was when last drawn]
+var shelves := {}                                # a sagging shelf that hangs free -> the same for it
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
@@ -70,9 +72,9 @@ func setup(c) -> void:
 		s.hairs = V3Holds.hairs(c.grid, s)
 	var layers = c.get_node_or_null("CaveLayers")
 	painted = layers != null
-	shelves = V3Holds.shelves(c.grid, layers.stakes if painted else [])
-	for s in shelves:
-		s.hairs = V3Holds.hairs(c.grid, s) if s.has("holds") else []
+	for b in c.brackets:
+		if _arm_from(b) == Vector3.ZERO and not (painted and layers.stump_under(b.home, b.width)):
+			shelves[b] = V3Holds.shelf(c.grid, b.cells[0], b.cells.size())
 	for n in [behind, over, front]:
 		n.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED      # bark runs on along a root
 		n.material = c.light.painted_material
@@ -85,13 +87,20 @@ func setup(c) -> void:
 		s[0].use_parent_material = true
 		s[0].draw.connect(s[2])
 		s[1].add_child(s[0])
-	for s in hung + shelves.filter(func(q): return not q.hairs.is_empty()):      # each one's hairs are an item of their own: what is off the screen costs nothing
-		for d: Array in [[still_behind, V3Holds.draw_sling if s.has("shelf") else V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+	for s in hung:                                    # each stone's hairs are an item of their own: what is off the screen costs nothing
+		for d: Array in [[still_behind, V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+			if s.pale and not d[2]:                     # pale root knots round its strands by itself, and lets go of them in the light
+				continue
 			var n := Node2D.new()
 			n.show_behind_parent = d[2]
 			n.use_parent_material = true
 			n.draw.connect(d[1].bind(n, [s], self))
 			d[0].add_child(n)
+	for b in shelves:                                 # where a shelf's roots leave the rock (the rest of them moves: _bracket)
+		var n := Node2D.new()
+		n.use_parent_material = true
+		n.draw.connect(V3Holds.draw_grip.bind(n, [shelves[b]], self))
+		still_over.add_child(n)
 	for s in [[deep_behind, behind, 0.62], [deep_front, front, 0.22]]:      # after what else its layer shows
 		s[0].use_parent_material = true
 		s[0].draw.connect(_deep_water.bind(s[0], s[2]))
@@ -253,6 +262,7 @@ func _process(_dt: float) -> void:
 	var now := [runs("H"), runs("^"), runs("Y")]
 	if now != _still_of:
 		_still_of = now
+		_plant()
 		still_behind.queue_redraw()
 		still_over.queue_redraw()
 
@@ -364,14 +374,11 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 
 func _draw_still_behind() -> void:
 	_shards(still_behind, Color.WHITE)
-	for s in shelves:
-		if not s.get("arm", []).is_empty():
-			_arm(s)
-	_tangles(still_behind, true)
+	for b in cave.brackets:
+		_arm(b)
 
 
 func _draw_still_over() -> void:                    # over the taproot's picture: you climb the root itself
-	_tangles(still_over, false)
 	for k in cave.knots:
 		if not k.cut:
 			_knot(k)
@@ -431,10 +438,12 @@ func _draw_behind() -> void:
 	for i in cave.roots.size():
 		if cave.water.has(cave.roots[i].cells[0]) or not cave.roots[i].cells.any(func(c): return seen(_floor(c))):
 			continue
-		if V3Light.is_floor(cave.roots[i].cells):
-			V3Light.draw_root_floor(self, cave.roots[i])
+		if V3Light.is_floor(cave.roots[i].cells) or _pale_stone(cave.roots[i].cells):
+			_keep(i, cave.roots[i].open, V3Light.draw_root_floor.bind(self, cave.roots[i]))
 		else:
-			_pale(behind, cave.roots[i], _curls[i])
+			var shy := _shy(cave.roots[i])
+			var still: bool = shy <= 0.05 and cave.roots[i].open in [0.0, 1.0]
+			_keep(i, [shy, cave.roots[i].open, 0.0 if still else clock], _pale.bind(cave.roots[i], _curls[i]))
 	for b in cave.roosts:
 		if b.state != V3Light.Roost.FLY and seen(b.at(), 200.0):
 			V3Light.draw_roost(self, behind, b, 1.0)
@@ -442,6 +451,22 @@ func _draw_behind() -> void:
 		if seen(s.position, 260.0):
 			_stone(behind, s, Color.WHITE)
 	_water(behind, 0.62, false)
+
+
+## Something with an item of its own in `behind`, drawn again only when `state` is another. draw: func(item).
+func _keep(what, state, draw: Callable) -> Node2D:
+	if not _kept.has(what):
+		var n := Node2D.new()
+		n.use_parent_material = true
+		n.draw.connect(func(): _kept[what][2].call(n))
+		behind.add_child(n)
+		_kept[what] = [n, null, draw]
+	var k: Array = _kept[what]
+	if typeof(k[1]) != typeof(state) or k[1] != state:
+		k[1] = state
+		k[2] = draw
+		k[0].queue_redraw()
+	return k[0]
 
 
 func _floor(cell: Vector2i) -> Vector2:
@@ -513,6 +538,10 @@ func _bracket(b: V3Props.Bracket) -> void:
 	var shake := sin(clock * 1.7) * k * 1.2
 	var at := mid + Vector2(shake, 0)
 	var o := {"hang": true, "turn": turn, "squash": squash}
+	if shelves.has(b):                             # its two roots stay in the rock above and follow its ends
+		var s: Dictionary = shelves[b].duplicate()
+		s.hairs = s.hairs.map(func(h): return [at + (h[0] - b.home - Vector2(b.width / 2.0, 0)).rotated(turn), h[1], h[2]])
+		_keep(b, [at, turn], V3Holds.draw_hairs.bind([s], self)).show_behind_parent = true
 	if pics("bracket").is_empty():
 		behind.draw_set_transform(at, turn, Vector2(1, squash))
 		behind.draw_colored_polygon(PackedVector2Array([Vector2(-34, 0), Vector2(34, 0), Vector2(26, 9), Vector2(8, 18), Vector2(-14, 17), Vector2(-30, 8)]), ramp[4])
@@ -524,12 +553,37 @@ func _bracket(b: V3Props.Bracket) -> void:
 			stamp(behind, "bracket", at + Vector2((i - (n - 1) / 2.0) * b.width / n, -11), b.cells[0] + Vector2i(i, 0), o)      # you stand among the caps
 
 
-## A shelf fungus close to a wall grows on a root that comes out of it.
-func _arm(s: Dictionary) -> void:
-	var under := Vector2((s.at.x + s.n / 2.0) * T, s.at.y * T + 6.0)
-	var best: Vector2 = s.arm[0]
-	var side: float = s.arm[1]
-	var key: Vector2i = s.at
+## A shelf fungus with no floor under it (or one far below) grows on a root that comes out of the nearest wall.
+## Where that root leaves the wall: [x, y, side], or zero: no wall is near, or a stump from the floor can hold it (scene.json).
+func _arm_from(b: V3Props.Bracket) -> Vector3:
+	var under: Vector2 = b.home + Vector2(b.width / 2.0, 6.0)
+	var cell := Vector2i((under / T).floor())
+	for dy in range(1, 7):
+		if [-12.0, 0.0, 12.0].all(func(x): return cave.letter(Vector2i(int((under.x + x) / T), cell.y + dy)) == "#"):
+			return Vector3.ZERO
+	var best := Vector2.INF
+	var side := 0.0
+	for way in [-1, 1]:
+		for dx in range(1, 5):
+			for dy in [1, 2, 0]:
+				var c := cell + Vector2i(way * dx, dy)
+				if cave.solid(cave.letter(c)) and not hung.any(func(s): return c.y == s.at.y and c.x >= s.at.x and c.x < s.at.x + s.n):
+					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
+					if best == Vector2.INF or absf(at.x - under.x) < absf(best.x - under.x):
+						best = at
+						side = float(way)
+					break
+	return Vector3(best.x, best.y, side) if side != 0.0 else Vector3.ZERO
+
+
+func _arm(b: V3Props.Bracket) -> void:
+	var a := _arm_from(b)
+	if a == Vector3.ZERO:
+		return
+	var best := Vector2(a.x, a.y)
+	var side := a.z
+	var under: Vector2 = b.position + Vector2(b.width / 2.0, 6.0)
+	var key: Vector2i = b.cells[0]
 	for i in 3:                                       # one thick, two thin that cling to it
 		var from := best + Vector2(side * 12.0, i * 7.0 - 3.0)
 		var to := under + Vector2(-side * [16.0, 4.0, 22.0][i], [3.0, 7.0, 6.0][i])
@@ -573,13 +627,37 @@ func _strands(cells: Array) -> Array:
 			out.append({"x": x0 - 11.0 if from > 0.0 else x1 + 11.0, "top": y, "len": (x1 - x0 + 16.0) * (0.92 + 0.12 * rnd(key, 1)),
 				"w": 5.0 + 6.0 * pow(rnd(key, 2), 1.6), "wave": 4.0 + 5.0 * rnd(key, 3), "phase": rnd(key, 4) * TAU, "way": 0.0 if from > 0.0 else PI,
 				"side": from, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
+	elif not cave.solid(cave.letter(under)):            # no roof and one wall: a fist of them comes out of that wall
+		for way in [1.0, -1.0]:
+			var x: float = x0 - 11.0 if way > 0.0 else x1 + 11.0
+			var held := range(row, int(y1 / T)).filter(func(y): return cave.letter(Vector2i(int(x / T), y)) == "#")
+			if held.is_empty():
+				continue
+			out.clear()
+			for i in 16:
+				var key := Vector2i(i * 7 + int(x0), int(y0))
+				var up := lerpf(0.75, -0.35, (i + rnd(key)) / 16.0)     # some reach up, some down: round what climbs here
+				out.append({"x": x, "top": lerpf(held[0] * T + 5.0, (held[-1] + 1) * T - 7.0, (i + rnd(key)) / 16.0), "len": (x1 - x0 + 10.0) * (0.75 + 0.3 * rnd(key, 1)),
+					"w": 5.0 + 6.0 * pow(rnd(key, 2), 1.6), "wave": 4.0 + 5.0 * rnd(key, 3), "phase": rnd(key, 4) * TAU, "way": -up if way > 0.0 else PI + up,
+					"side": way, "shade": rnd(key, 6), "late": rnd(key, 7) * 0.25})
+			break
 	out.sort_custom(func(a, b): return a.shade < b.shade)
 	return out
 
 
-func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
+## Two squares of pale root side by side with nothing under them: he stands on it, so it is drawn level, not hanging.
+func _pale_stone(cells: Array) -> bool:
+	return cells.size() == 2 and cells[0].y == cells[1].y and cells.all(func(c): return cave.letter(c + Vector2i.DOWN) == ".")
+
+
+## How far pale roots shrink from the lantern at your belt: more light would open them.
+func _shy(r: Dictionary) -> float:
 	var from: float = absf(cave.hero.position.x - (r.cells[0].x + 1) * T) + absf(cave.hero.position.y - cave.cell_rect(r.cells[-1]).position.y) * 0.5
-	var shy := 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))      # they shrink from the lantern at your belt: more light would open them
+	return 0.22 * (1.0 - smoothstep(2.0 * T, 5.0 * T, from))
+
+
+func _pale(ci: CanvasItem, r: Dictionary, strands: Array) -> void:
+	var shy := _shy(r)
 	for s in strands:
 		var k := maxf(shy * (0.4 + s.shade), smoothstep(s.late, s.late + 0.75, r.open))          # each lets go in its own time
 		var tremble: float = sin(clock * 0.9 + s.phase) * 1.5 if (r.open > 0.0 and r.open < 1.0) or shy > 0.05 else 0.0
@@ -759,8 +837,11 @@ func _flame(ci: CanvasItem, at: Vector2) -> void:
 
 
 ## Root tangles (H): roots that run down through every square of the patch, cross, and knot together.
-func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
-	_lies[hung_ones] = []
+func _plant() -> void:
+	for n in _patches:
+		n.queue_free()
+	_patches.clear()
+	_lies = {true: [], false: []}
 	var done := {}
 	for r in runs("H"):
 		if done.has(r[0]):
@@ -775,48 +856,58 @@ func _tangles(ci: CanvasItem, hung_ones: bool) -> void:
 		var w: float = r[1] * T
 		var over_it: String = cave.letter(cell + Vector2i.UP)
 		var hung: bool = cave.solid(over_it) and (w > 2.0 * n * T or over_it != "r")   # it comes out of the rock above: drawn behind its edge
-		if hung_ones != hung:
-			continue
 		if w > 2.0 * n * T:
-			_lying(ci, cell, w, n * T)
-			_lies[hung_ones].append([cell, w, n * T])
-			continue
-		var y0 := cell.y * T - 8.0
-		var long := n * T + 6.0
-		var above: String = cave.letter(cell + Vector2i.UP)
-		var loose: bool = above != "H" and not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
-		var sides := [_hold_of(cell, -1), _hold_of(cell + Vector2i(r[1] - 1, 0), 1)]
-		var many := int(w / 13.0) + (1 if w > T else 2)
-		for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
-			var key := Vector2i(cell.x * 3 + i, cell.y)
-			var pts := PackedVector2Array()
-			var mid := x0 + w * (i + 0.5) / many
-			var ends := long * (0.84 + 0.2 * rnd(key, 1))
-			var steps := int(ends / 9.0)
-			for k in steps + 1:
-				var t := float(k) / steps
-				pts.append(Vector2(mid + sin(t * (4.0 + long / 70.0) + rnd(key) * TAU) * (6.0 + w * 0.16) + sin(t * 17.0 + i) * 2.0, y0 - 14.0 * rnd(key, 6) + t * ends))
-			var thick := 8.0 + 6.0 * rnd(key, 2)
-			var wood := _wood(0.35 + 0.65 * rnd(key, 7))
-			if loose:
-				pts = _rooted(ci, pts, sides, x0 + w / 2.0, thick, wood, key)
-			strip(ci, pts, thick, 2.5, wood, "bark", rnd(key, 3) * 90.0)
-			for j in 3:                                  # hairs
-				var at := pts[int(pts.size() * (0.25 + 0.25 * j))]
-				ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
-		var y := y0 + (46.0 if loose else 26.0)
-		var j := 0
-		while w > T and y < y0 + long * 0.84 - 24.0:                    # and here and there a loop a hand could hold, never below the shortest rope
-			var key := Vector2i(cell.x, int(y))
-			var a := Vector2(x0 - 3 + 10 * rnd(key), y)
-			var b := Vector2(x0 + w + 3 - 10 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 34.0)
-			var pts := PackedVector2Array()
-			for k in 9:
-				var t := k / 8.0
-				pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (6.0 + 8.0 * rnd(key, 3))))
-			strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
-			y += 34.0 + 22.0 * rnd(key, 5)
-			j += 1
+			_lies[hung].append([cell, w, n * T])
+		var ci := Node2D.new()
+		ci.use_parent_material = true
+		ci.show_behind_parent = not hung                 # under the knots and the stones' grips
+		ci.draw.connect(_tangle.bind(ci, cell, r[1], n))
+		(still_behind if hung else still_over).add_child(ci)
+		_patches.append(ci)
+
+
+func _tangle(ci: CanvasItem, cell: Vector2i, wide: int, n: int) -> void:
+	var x0 := cell.x * T
+	var w: float = wide * T
+	if w > 2.0 * n * T:
+		_lying(ci, cell, w, n * T)
+		return
+	var y0 := cell.y * T - 8.0
+	var long := n * T + 6.0
+	var above: String = cave.letter(cell + Vector2i.UP)
+	var loose: bool = above != "H" and not cave.solid(above) or above == "r"      # no rock above (pale roots let go): they grow out of what is beside them
+	var sides := [_hold_of(cell, -1), _hold_of(cell + Vector2i(wide - 1, 0), 1)]
+	var many := int(w / 13.0) + (1 if w > T else 2)
+	for i in many:                                # its ropes: each wanders, crosses the others and ends on its own
+		var key := Vector2i(cell.x * 3 + i, cell.y)
+		var pts := PackedVector2Array()
+		var mid := x0 + w * (i + 0.5) / many
+		var ends := long * (0.84 + 0.2 * rnd(key, 1))
+		var steps := int(ends / 9.0)
+		for k in steps + 1:
+			var t := float(k) / steps
+			pts.append(Vector2(mid + sin(t * (4.0 + long / 70.0) + rnd(key) * TAU) * (6.0 + w * 0.16) + sin(t * 17.0 + i) * 2.0, y0 - 14.0 * rnd(key, 6) + t * ends))
+		var thick := 8.0 + 6.0 * rnd(key, 2)
+		var wood := _wood(0.35 + 0.65 * rnd(key, 7))
+		if loose:
+			pts = _rooted(ci, pts, sides, x0 + w / 2.0, thick, wood, key)
+		strip(ci, pts, thick, 2.5, wood, "bark", rnd(key, 3) * 90.0)
+		for j in 3:                                  # hairs
+			var at := pts[int(pts.size() * (0.25 + 0.25 * j))]
+			ci.draw_line(at, at + Vector2((rnd(key, j) - 0.5) * 26.0, 9.0), ramp[3], 1.0)
+	var y := y0 + (46.0 if loose else 26.0)
+	var j := 0
+	while w > T and y < y0 + long * 0.84 - 24.0:                    # and here and there a loop a hand could hold, never below the shortest rope
+		var key := Vector2i(cell.x, int(y))
+		var a := Vector2(x0 - 3 + 10 * rnd(key), y)
+		var b := Vector2(x0 + w + 3 - 10 * rnd(key, 1), y + (rnd(key, 2) - 0.5) * 34.0)
+		var pts := PackedVector2Array()
+		for k in 9:
+			var t := k / 8.0
+			pts.append(a.lerp(b, t) + Vector2(0, sin(t * PI) * (6.0 + 8.0 * rnd(key, 3))))
+		strip(ci, pts, 7.0, 3.5, _wood(0.5 + 0.5 * rnd(key, 4)), "bark", j * 31.0)
+		y += 34.0 + 22.0 * rnd(key, 5)
+		j += 1
 
 
 ## The rock beside the top of a root patch: where its edge is, and whether its top is open (a ledge) or it goes on up
