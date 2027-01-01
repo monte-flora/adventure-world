@@ -51,6 +51,7 @@ var _moving := true                              # water is rising or falling
 var deep_behind := Node2D.new()                  # the water no surface runs through: drawn once and kept
 var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
+var prize: V3Prize
 var hung: Array = []                             # the stones that hang free, each with its hairs (V3Holds)
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
@@ -58,6 +59,8 @@ var _scum: Array = []                            # [from, to]: how high water on
 func setup(c) -> void:
 	cave = c
 	name = "V3Look"
+	prize = V3Prize.new(c, self)
+	add_child(prize)
 	for h in KITS.get(c.level.setting("kit"), KITS["earth"]):
 		ramp.append(Color(h))
 	_dir = (CaveArt.polish_root if CaveArt.polish_root != "" else Paths.level("polish")).path_join("_kit_" + c.level.setting("kit", "earth")).path_join("pieces")
@@ -150,6 +153,7 @@ func step() -> void:
 	_label.modulate.a = minf(1.0, _label_t / 40.0)
 	for r in _rings:
 		r[2] += 1
+	prize.step()
 	_rings = _rings.filter(func(r): return r[2] < 24)
 	_fill()
 	if DisplayServer.get_name() == "headless" and clock % 30 != 0:      # tests: nobody looks, so draw now and then
@@ -909,9 +913,7 @@ func _draw_over() -> void:
 	for r in runs("T"):
 		if seen_run(r) and not stamp(over, "pack", _floor(r[0]) + Vector2(0, 4), r[0], {"flip": false}):
 			_blob(over, _floor(r[0]) + Vector2(0, -10), Vector2(16, 12), ramp[3])
-	for r in runs("*"):
-		if seen_run(r, 140.0):
-			_lode(over, r[0], 1.0)
+	prize.draw_body(over)
 	for c in cave.caps:
 		if seen(_floor(c.cell), 160.0):
 			V3Light.draw_cap(self, over, c, 1.0)
@@ -981,27 +983,6 @@ func _chest(ci: CanvasItem, cell: Vector2i, tint: Color) -> void:
 		return
 	var size := tex.get_size() * CHEST_SIZE
 	ci.draw_texture_rect(tex, Rect2(at - Vector2(size.x / 2.0, size.y), size), false, tint)
-
-
-func _lode(ci: CanvasItem, cell: Vector2i, alpha: float) -> void:
-	var at := _floor(cell)
-	var glow := 0.75 + 0.25 * sin(clock * 0.04)
-	for g in 5:
-		ci.draw_circle(at + Vector2(0, -14), 110.0 - g * 14.0, Color(0.78, 0.86, 0.9, 0.014 * glow * alpha))
-	for g in 6:
-		ci.draw_circle(at + Vector2(0, -14), 46.0 - g * 7.0, Color(0.78, 0.86, 0.9, 0.035 * glow * alpha))
-	if cave.stone_id() != "":                       # a Light Stone, in a knot of bramble
-		if not stamp(ci, "stone", at + Vector2(0, 5), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
-			_blob(ci, at + Vector2(0, -3), Vector2(17, 7), Color(ramp[1], alpha))
-			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(-9, -8), at + Vector2(-5, -20), at + Vector2(4, -23), at + Vector2(10, -13), at + Vector2(5, -5), at + Vector2(-5, -5)]), Color(Color("dfe8ec"), alpha))
-			ci.draw_line(at + Vector2(-5, -20), at + Vector2(1, -9), Color(Color("a9bccb"), alpha), 1.5)
-		return
-	if not stamp(ci, "lode", at + Vector2(0, 6), cell, {"flip": false, "tint": Color(1, 1, 1, alpha)}):
-		for i in 5:
-			var a := -PI / 2.0 + (i - 2) * 0.42
-			var tip := at + Vector2(0, 2) + Vector2(cos(a), sin(a)) * (34.0 - absf(i - 2) * 6.0)
-			var side := Vector2(-sin(a), cos(a)) * 5.0
-			ci.draw_colored_polygon(PackedVector2Array([at + side, tip, at - side]), Color(BONE.lerp(DAY, i / 5.0), alpha))
 
 
 ## No painting yet: the rock as one dark mass with an uneven, lighter skin.
@@ -1222,6 +1203,7 @@ static func rim_box(s: AnimatedSprite2D, size: Vector2) -> Rect2:
 
 
 func _draw_rim() -> void:
+	prize.draw_light(rim)
 	if cave.light == null or cave.light.darkness() <= 0.0:
 		return
 	var pools: Array = cave.light.screen_pools()

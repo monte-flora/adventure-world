@@ -34,6 +34,7 @@ var from := Vector2.ZERO
 var post := Vector2i.ZERO
 var darts := 0                                   # (tests count these)
 var shoves := 0
+static var bumps := 0                            # of them all: the playtester reports them
 var _clock := 0
 var _rest := 0                                   # before it can shove again
 var _round := 0.0                                # where on the ring it is
@@ -139,6 +140,7 @@ func met(h: HeroSide) -> void:
 		return
 	_rest = SHOVED_AGAIN
 	shoves += 1
+	bumps += 1
 	h.shoved(way if mood == DART else Vector2(1.0 if h.position.x >= position.x else -1.0, 0.0), SHOVE)
 	cave.juice.shake.add(1, 4)
 	CaveSound.play("sexton_thud", 0.8)

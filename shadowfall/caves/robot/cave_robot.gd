@@ -357,7 +357,39 @@ func _on_guard() -> void:
 	pass
 
 
+## A sexton hangs on his way: he calls it out from where he stands, strikes as it comes, or goes by while it is dazed.
+func _meet(t: Vector2i) -> void:
+	var to_go := Vector2(_cx(t), (t.y + 0.5) * T)
+	for m in cave.monsters.get_children():
+		if not m is V3Flyer or m.is_queued_for_deletion() or not h.is_on_floor() or _l(here() + Vector2i.DOWN) == "-":
+			continue
+		if Geometry2D.get_closest_point_to_segment(m.home, h.position, to_go).distance_to(m.home) > 1.5 * T:
+			continue
+		for i in 300:
+			if _done() or not is_instance_valid(m) or m.is_queued_for_deletion():
+				break
+			var to: Vector2 = m.position - h.position
+			var near: bool = absf(to.x) < h.reach() + 8.0 and absf(to.y) < 1.2 * T
+			if (m.mood in [V3Flyer.DAZE, V3Flyer.RETURN] and not near) or (m.mood == V3Flyer.HOVER and m.cool == 0 and not m._sees(h, V3Flyer.SEES)):
+				break
+			h.ix = 0.0
+			if absf(to.x) > 4.0:
+				h.facing = 1 if to.x > 0.0 else -1
+			h.iy = -1.0 if to.y < -absf(to.x) else 0.0
+			if near or (m.mood == V3Flyer.DART and to.length() < 2.2 * T):
+				h.attack_pressed = true
+			await _frames()
+		if _done():
+			return
+		h.iy = 0.0
+
+
 func do_move(kind: String, t: Vector2i) -> void:
+	if v3:
+		var stood := here()
+		await _meet(t)
+		if _done() or here() != stood:
+			return                                     # shoved off the plan: plan again
 	if v3 and await v3.did(kind, t):
 		return
 	var from := here()

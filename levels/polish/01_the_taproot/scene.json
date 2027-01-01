@@ -185,7 +185,7 @@
   {"at": [6.5, 83], "radius": 3.2, "color": "9fb0b8", "alpha": 0.2, "flicker": 0},
   {"at": [24, 75], "radius": 2.4, "color": "c8d4e0", "alpha": 0.4, "flicker": 0},
   {"at": [24, 78.5], "radius": 2.6, "color": "c8d4e0", "alpha": 0.42, "flicker": 0},
-  {"at": [23.8, 82], "radius": 3.0, "color": "c8d4e0", "alpha": 0.5, "flicker": 0.05},
+  {"at": [23.8, 82], "radius": 3.0, "color": "c8d4e0", "alpha": 0.5, "flicker": 0},
   {"at": [97, 66.5], "radius": 2, "color": "9fb0b8", "alpha": 0.3, "flicker": 0},
   {"at": [39, 51.5], "radius": 2, "color": "9fb0b8", "alpha": 0.3, "flicker": 0},
   {"at": [81, 20], "radius": 1.8, "color": "e8a04a", "alpha": 0.25, "flicker": 0.2},

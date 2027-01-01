@@ -918,7 +918,7 @@ func _physics_process(dt: float) -> void:
 	var r := lerpf(LANTERN, LANTERN_UP, hero.raised)
 	if breath.air < 1.5 and under(hero):
 		r *= 0.55 + 0.15 * sin(clock * 0.9)              # the lantern gutters: get out
-	light.lantern.radius = r
+	light.lantern.radius = r * look.prize.lantern_gain()
 	_look_about()
 	hints.step()
 	if look:
@@ -992,10 +992,13 @@ func _take(cell: Vector2i, ch: String) -> void:
 			add_child(summons)
 		return
 	super(cell, ch)
-	if ch == "*" and guardian:
-		guardian.stone_taken()
+	if ch == "*":
+		look.prize.taken(cell)
+		if guardian:
+			guardian.stone_taken()
 	var at := cell_rect(cell).get_center()
-	Juice.burst(self, at, Color("e8a04a") if ch != "*" else Color("d8e4e8"), 18, 50.0, 0.6, 2.0, 80.0)
+	if ch != "*":                                     # the prize has its own way (V3Prize)
+		Juice.burst(self, at, Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
 	if ch == "T":
 		var n := packs.find(cell)
 		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))

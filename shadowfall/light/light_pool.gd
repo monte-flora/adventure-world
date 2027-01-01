@@ -8,6 +8,7 @@ const LANTERN := 170.0               # the hero's lantern (was 130; playtest 202
 const CRYSTAL := 36.0                # crystals: 30-40
 
 @export var radius := LANTERN
+var cold := false                    # a cave's prize: no warm wash, a pale one
 var gain := 1.0                      # drawn this many times wider (the lantern grows: Story.lantern_gain)
 
 
