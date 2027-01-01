@@ -203,7 +203,7 @@ func think() -> void:
 			else:
 				walk_to(g.x + 0.4)                          # out from under them, to his side
 		"thorns":
-			if now[1] < (12 if site == "west" else 1):
+			if now[1] < (22 if site == "west" else 1):       # the roots reach down into them: stay up till they sink
 				up.call()
 			elif g.t <= Vargoth.THORNS and h.state != HeroSide.CLIMB and absf(g.hero_x() - g.thorns) < 2.6 and g.hero_up() < 1.9 and site == "west":
 				h.ix = 1.0
