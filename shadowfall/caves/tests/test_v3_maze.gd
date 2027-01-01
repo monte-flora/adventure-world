@@ -259,6 +259,23 @@ func test_every_hung_stone_is_held() -> void:
 	check_eq(cave.look.hung.size(), 16, "the Taproot's stones")
 
 
+## Nor does a shelf fungus: a stump, a root out of a wall close by, or roots from both sides, each up to rock.
+func test_every_shelf_fungus_is_held() -> void:
+	for f in Paths.level_files("v3"):
+		var rows := LevelFile.load_file(Paths.level(f)).rows
+		for s in V3Holds.shelves(rows, []):
+			check(s.has("holds") != not s.arm.is_empty(), "%s: one way or the other at %s" % [f, s.at])
+			if s.has("holds"):
+				check(Vector2i(-1, -1) not in s.holds, "%s: the shelf at %s is held on both sides %s" % [f, s.at, s.holds])
+				for h in V3Holds.hairs(rows, s):
+					var c := Vector2i((h[1] / T).floor())
+					check(rows[c.y][c.x] in "#H" and c.y < s.at.y, "%s: a root of %s ends in rock or a root (%s)" % [f, s.at, c])
+	var cellars := V3Holds.shelves(LevelFile.load_file(Paths.level("v3/02_the_root_cellars.txt")).rows, [])
+	for at in [[24, 81], [33, 78], [35, 74], [47, 77], [79, 12], [83, 12], [80, 15]]:
+		check(cellars.any(func(s): return s.at == Vector2i(at[0], at[1]) and s.has("holds")), "roots hold the shelf at %s" % [at])
+	check(V3Holds.shelves(PackedStringArray(["######", "#....#", "#.--.#", "######"]), [Vector2(3, 3.3)])[0].has("stake"), "a stump is enough")
+
+
 ## The hairs are no rope: with UP held he falls through them.
 func test_the_hairs_cannot_be_climbed() -> void:
 	var cave := await _cave()

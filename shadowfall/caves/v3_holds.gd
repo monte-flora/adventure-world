@@ -35,6 +35,58 @@ static func find(rows: PackedStringArray) -> Array:
 	return out
 
 
+## What holds each shelf fungus (`-`). A stump from the floor (`stakes`: where scene.json has one), a root out of a wall
+## close by ("arm": [where, side]), or, with neither, roots down from both sides like a hung stone's ("holds").
+static func shelves(rows: PackedStringArray, stakes: Array) -> Array:
+	var stones := find(rows)
+	var out := []
+	for y in rows.size():
+		var x := 0
+		while x < rows[y].length():
+			var n := 0
+			while _at(rows, Vector2i(x + n, y)) == "-":
+				n += 1
+			if n > 0:
+				var s := {"at": Vector2i(x, y), "n": n, "shelf": true}
+				var mid := Vector2(x + n / 2.0, y)
+				if stakes.any(func(p): return absf(p.x - mid.x) < 2.3 and p.y > y and p.y < y + 8.0):
+					s.stake = true
+				else:
+					s.arm = _arm(rows, s, stones)
+					if s.arm.is_empty() or _floor_near(rows, mid):
+						s.holds = [_hold(rows, s.at, -1), _hold(rows, s.at + Vector2i(n - 1, 0), 1)]
+						if Vector2i(-1, -1) in s.holds and not s.arm.is_empty():
+							s.erase("holds")
+						else:
+							s.arm = []
+				out.append(s)
+			x += n + 1
+	return out
+
+
+static func _floor_near(rows: PackedStringArray, mid: Vector2) -> bool:
+	for dy in range(1, 7):
+		if [-0.375, 0.0, 0.375].all(func(dx): return _at(rows, Vector2i(int(mid.x + dx), int(mid.y) + dy)) == "#"):
+			return true
+	return false
+
+
+## The nearest wall within 4 squares of a shelf's middle: [where its root comes out, -1 or 1]. Empty: none.
+static func _arm(rows: PackedStringArray, s: Dictionary, stones: Array) -> Array:
+	var mid: float = (s.at.x + s.n / 2.0) * T
+	var best := []
+	for way in [-1, 1]:
+		for dx in range(1, 5):
+			for dy in [1, 2, 0]:
+				var c := Vector2i(int(mid / T) + way * dx, s.at.y + dy)
+				if _at(rows, c) in CaveTiles.V3_SOLID and not stones.any(func(q): return c.y == q.at.y and c.x >= q.at.x and c.x < q.at.x + q.n):
+					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
+					if best.is_empty() or absf(at.x - mid) < absf(best[0].x - mid):
+						best = [at, float(way)]
+					break
+	return best
+
+
 static func _at(rows: PackedStringArray, c: Vector2i) -> String:
 	return rows[c.y][c.x] if c.y >= 0 and c.y < rows.size() and c.x >= 0 and c.x < rows[c.y].length() else " "
 
@@ -115,6 +167,9 @@ static func draw_grip(ci: CanvasItem, all: Array, look: V3Look) -> void:
 		for h: Array in s.hairs:
 			var key := Vector2i(h[1])
 			var side := signf(h[0].x - (s.at.x + s.n / 2.0) * T)
+			if s.has("shelf"):
+				_grip_rock(ci, h, look)
+				continue
 			var top := Vector2(h[0].x + side * 4.0, s.at.y * T + 5.0)
 			for i in 4:
 				var far: float = s.n * T * [0.20, 0.36, 0.56, 0.74][i] * (0.85 + 0.25 * look.rnd(key, i + 20))
@@ -124,16 +179,37 @@ static func draw_grip(ci: CanvasItem, all: Array, look: V3Look) -> void:
 					var t := k / 10.0
 					pts.append(top + Vector2(-side * far * t * t, low * sin(minf(1.0, t * 1.15) * PI / 2.0) + sin(t * 8.0 + i * 2.0) * 1.3 * t))
 				look.strip(ci, pts, 5.0 - 0.5 * i, 1.4, HAIR.darkened(0.08 * i), "bark", i * 23.0)
-			if h[2]:
-				continue
-			var way: Vector2 = (h[1] - h[0]).normalized()
-			var face: Vector2 = h[1] - way * 15.0
-			for i in 4:
-				var turn := way.rotated((i - 1.5) * 0.62 + 0.3 * (look.rnd(key, i) - 0.5))
-				var long := 18.0 + 20.0 * look.rnd(key, i + 4)
-				var bend := 0.5 * (look.rnd(key, i + 14) - 0.5)
-				var pts := PackedVector2Array()
-				for k in 7:
-					var t := k / 6.0
-					pts.append(face + turn.rotated(bend * t) * long * t + turn.orthogonal() * sin(t * 7.0 + i) * 1.2)
-				look.strip(ci, pts, 4.6 - 0.5 * i, 1.2, HAIR.darkened(0.08 * i), "bark", i * 17.0)
+			_grip_rock(ci, h, look)
+
+
+static func _grip_rock(ci: CanvasItem, h: Array, look: V3Look) -> void:
+	if h[2]:
+		return
+	var key := Vector2i(h[1])
+	var way: Vector2 = (h[1] - h[0]).normalized()
+	var face: Vector2 = h[1] - way * 15.0
+	for i in 4:
+		var turn := way.rotated((i - 1.5) * 0.62 + 0.3 * (look.rnd(key, i) - 0.5))
+		var long := 18.0 + 20.0 * look.rnd(key, i + 4)
+		var bend := 0.5 * (look.rnd(key, i + 14) - 0.5)
+		var pts := PackedVector2Array()
+		for k in 7:
+			var t := k / 6.0
+			pts.append(face + turn.rotated(bend * t) * long * t + turn.orthogonal() * sin(t * 7.0 + i) * 1.2)
+		look.strip(ci, pts, 4.6 - 0.5 * i, 1.2, HAIR.darkened(0.08 * i), "bark", i * 17.0)
+
+
+## Under a shelf fungus: its two roots meet and knot there. The fungus grows on them, sinks and tips; they stay.
+static func draw_sling(ci: CanvasItem, all: Array, look: V3Look) -> void:
+	draw_hairs(ci, all, look)
+	for s: Dictionary in all:
+		if s.hairs.size() < 2:
+			continue
+		for i in 4:
+			var a: Vector2 = s.hairs[0][0] + Vector2([0.0, 5.0, -2.0, 9.0][i], -2.0)
+			var b: Vector2 = s.hairs[1][0] + Vector2([0.0, -4.0, 3.0, -10.0][i], -2.0)
+			var pts := PackedVector2Array()
+			for k in 13:
+				var t := k / 12.0
+				pts.append(a.lerp(b, t) + Vector2(0, [15.0, 20.0, 9.0, 24.0][i] * sin(t * PI) + sin(t * 11.0 + i * 2.0) * 1.3))
+			look.strip(ci, pts, [6.0, 4.0, 4.0, 2.4][i], [5.0, 3.4, 3.0, 2.0][i], HAIR.darkened(0.1 * i), "bark", i * 19.0)

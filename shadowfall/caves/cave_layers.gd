@@ -36,6 +36,7 @@ var _tex := {}
 var _dir := ""
 var _material: Material
 var _rock: Sprite2D
+var stakes: Array = []                     # where a stump stands that holds a shelf fungus (V3Holds)
 static var _spot: Texture2D
 static var _beam: ImageTexture
 
@@ -98,6 +99,8 @@ func _build(data: Dictionary) -> void:
 			_scroll.append([s, at, float(l["scroll"]), true])
 	for p in data.get("pieces", []):
 		_piece(p)
+		if str(p["image"]).get_file().begins_with("stake") or str(p["image"]).get_file().begins_with("blocks"):
+			stakes.append(Vector2(p["at"][0], p["at"][1]))
 	for r in data.get("lines", []):                  # a rope, a chain: "from", "to", color, width
 		var line := Line2D.new()
 		line.points = PackedVector2Array([_px(r["from"]), _px(r["to"])])

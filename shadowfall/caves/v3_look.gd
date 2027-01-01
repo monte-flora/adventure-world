@@ -53,6 +53,7 @@ var deep_front := Node2D.new()
 var _curls: Array = []                           # one entry per root patch: its strands
 var prize: V3Prize
 var hung: Array = []                             # the stones that hang free, each with its hairs (V3Holds)
+var shelves: Array = []                          # what holds each shelf fungus (V3Holds)
 var _scum: Array = []                            # [from, to]: how high water once stood, on both walls of every gap
 
 
@@ -69,6 +70,9 @@ func setup(c) -> void:
 		s.hairs = V3Holds.hairs(c.grid, s)
 	var layers = c.get_node_or_null("CaveLayers")
 	painted = layers != null
+	shelves = V3Holds.shelves(c.grid, layers.stakes if painted else [])
+	for s in shelves:
+		s.hairs = V3Holds.hairs(c.grid, s) if s.has("holds") else []
 	for n in [behind, over, front]:
 		n.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED      # bark runs on along a root
 		n.material = c.light.painted_material
@@ -81,8 +85,8 @@ func setup(c) -> void:
 		s[0].use_parent_material = true
 		s[0].draw.connect(s[2])
 		s[1].add_child(s[0])
-	for s in hung:                                    # each stone's hairs are an item of their own: what is off the screen costs nothing
-		for d: Array in [[still_behind, V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
+	for s in hung + shelves.filter(func(q): return not q.hairs.is_empty()):      # each one's hairs are an item of their own: what is off the screen costs nothing
+		for d: Array in [[still_behind, V3Holds.draw_sling if s.has("shelf") else V3Holds.draw_hairs, true], [still_over, V3Holds.draw_grip, false]]:
 			var n := Node2D.new()
 			n.show_behind_parent = d[2]
 			n.use_parent_material = true
@@ -360,8 +364,9 @@ func runs(ch: String) -> Array:                   # each run of a letter along a
 
 func _draw_still_behind() -> void:
 	_shards(still_behind, Color.WHITE)
-	for b in cave.brackets:
-		_arm(b)
+	for s in shelves:
+		if not s.get("arm", []).is_empty():
+			_arm(s)
 	_tangles(still_behind, true)
 
 
@@ -474,13 +479,16 @@ func _shards(ci: CanvasItem, tint: Color) -> void:
 ## The tally beam: one grey plank, worn hollow in the middle, lying on a round stone. What you see is how it lies.
 func _beam(b: V3Props.Beam) -> void:
 	var foot := b.position + Vector2(0, V3Props.Beam.MIDDLE)
-	var stone := PackedVector2Array()
-	for k in 15:                                     # a low boulder, flat under the plank, its foot in the floor
-		var a := PI * k / 14.0
-		stone.append(foot + Vector2(-cos(a) * 25.0, 2.0 - minf(31.0, 35.0 * sin(a)) + 1.5 * sin(k * 2.3)))
-	behind.draw_colored_polygon(stone, ramp[3])
-	behind.draw_polyline(stone.slice(2, 13), ramp[5], 2.0)
-	behind.draw_line(foot + Vector2(-9, -20), foot + Vector2(-3, -5), ramp[2], 1.5)
+	if not pics("boulder").is_empty():               # a round stone, bigger than the ones he rolls and sunk in the floor
+		behind.draw_texture_rect(pics("boulder")[-1], Rect2(foot + Vector2(-27, -37), Vector2(54, 50)), false)
+	else:
+		var stone := PackedVector2Array()
+		for k in 15:                                     # a low boulder, flat under the plank, its foot in the floor
+			var a := PI * k / 14.0
+			stone.append(foot + Vector2(-cos(a) * 25.0, 2.0 - minf(31.0, 35.0 * sin(a)) + 1.5 * sin(k * 2.3)))
+		behind.draw_colored_polygon(stone, ramp[3])
+		behind.draw_polyline(stone.slice(2, 13), ramp[5], 2.0)
+		behind.draw_line(foot + Vector2(-9, -20), foot + Vector2(-3, -5), ramp[2], 1.5)
 	var long := b.width / 2.0
 	var oak := Color("6b5641")
 	behind.draw_set_transform(b.position, b.rotation)      # split oak: worn hollow in the middle, its ends broken
@@ -516,28 +524,12 @@ func _bracket(b: V3Props.Bracket) -> void:
 			stamp(behind, "bracket", at + Vector2((i - (n - 1) / 2.0) * b.width / n, -11), b.cells[0] + Vector2i(i, 0), o)      # you stand among the caps
 
 
-## A shelf fungus with no floor under it (or one far below) grows on a root that comes out of the nearest wall.
-func _arm(b: V3Props.Bracket) -> void:
-	var under: Vector2 = b.position + Vector2(b.width / 2.0, 6.0)
-	var cell := Vector2i((under / T).floor())
-	for dy in range(1, 7):
-		if [-12.0, 0.0, 12.0].all(func(x): return cave.letter(Vector2i(int((under.x + x) / T), cell.y + dy)) == "#"):
-			return                                     # a stump from the floor can hold it (scene.json)
-	var best := Vector2.INF
-	var side := 0.0
-	for way in [-1, 1]:
-		for dx in range(1, 5):
-			for dy in [1, 2, 0]:
-				var c := cell + Vector2i(way * dx, dy)
-				if cave.solid(cave.letter(c)) and not hung.any(func(s): return c.y == s.at.y and c.x >= s.at.x and c.x < s.at.x + s.n):
-					var at := Vector2((c.x + (1 if way < 0 else 0)) * T, c.y * T + 14.0)
-					if best == Vector2.INF or absf(at.x - under.x) < absf(best.x - under.x):
-						best = at
-						side = float(way)
-					break
-	if side == 0.0:
-		return
-	var key: Vector2i = b.cells[0]
+## A shelf fungus close to a wall grows on a root that comes out of it.
+func _arm(s: Dictionary) -> void:
+	var under := Vector2((s.at.x + s.n / 2.0) * T, s.at.y * T + 6.0)
+	var best: Vector2 = s.arm[0]
+	var side: float = s.arm[1]
+	var key: Vector2i = s.at
 	for i in 3:                                       # one thick, two thin that cling to it
 		var from := best + Vector2(side * 12.0, i * 7.0 - 3.0)
 		var to := under + Vector2(-side * [16.0, 4.0, 22.0][i], [3.0, 7.0, 6.0][i])
