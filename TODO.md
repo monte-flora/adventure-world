@@ -80,9 +80,9 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
   - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave. 2026-12-31: the Taproot maze is built (108 x 107, three new shafts; robot 175 s, test players 4-7 hits, 0 deaths), played by the user in about 5 minutes: right for the first cave.
   - [~] Each cave harder than the one before; the Taproot maze is the easiest (asked 2026-12-31).
-  - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31).
-  - [~] A few flying bugs that disturb your jumps (asked 2026-12-31).
-  - [~] The Light Stone at the bottom of a cave sparkles or shines, so you see it matters (asked 2026-12-31).
+  - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31). Taproot done 2027-01-01; Root Cellars being built, Vigil being designed.
+  - [x] 2027-01-01 A few flying bugs that disturb your jumps (asked 2026-12-31): the sexton beetle, three in the Taproot; it shoves, takes no heart, never starts at a man in the air.
+  - [x] 2027-01-01 The Light Stone at the bottom of a cave sparkles or shines, so you see it matters (asked 2026-12-31): cold moving light and a note in every cave; 0/7 is hidden where there is no Light Stone.
   - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
   - [x] 2026-12-31 The stag Vargoth (asked 2026-12-31): a blow flashes red and knocks him back, a health bar, wood and bone sounds instead of a metal clang.
   - [x] 2026-12-31 The stag's fight is found out, not told (asked 2026-12-31): no tips. Both mushrooms blaze as you come in, so his first charge shows what light does to him; then they die and their spores stream to your lantern; lighting one makes him charge, and its light is used up each time it has opened him; a blow in the dark throws you back; the climbing roots hang two squares lower. The user beat him 2026-12-31 and calls him good to go.
@@ -91,7 +91,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
   - [x] 2026-12-31 Maera's new opening (asked 2026-12-31): Wren sings at the well, the lamp by the fire dies, Maera speaks as the one who raised him; what the dark, the King and the Stones are is there to ask.
   - [x] 2026-12-31 The town fire burns: its flame moves (asked 2026-12-31).
-  - [~] Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). Starts after the town fire.
+  - [x] 2027-01-01 Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). All eleven are built. Later: vary the Wintermarch gorge's waterfall steps; walls inside one land are still low.
   - [x] 2026-12-31 Emberhold: the town fire bigger, and solid (asked 2026-12-31).
   - [x] 2026-12-31 Root Cellars: the pot shelf looks tilted (repaint it straight on); the painted stairs look walkable: make them real or cut them (asked 2026-12-31).
   - [x] 2026-12-31 Round stones can be pulled as well as pushed: hold G (Circle) beside one and step back (asked 2026-12-31).

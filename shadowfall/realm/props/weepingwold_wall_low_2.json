@@ -1,0 +1,17 @@
+{
+ "name": "weepingwold_wall_low_2",
+ "size": [
+  68,
+  99
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  34,
+  90
+ ],
+ "base": 90
+}

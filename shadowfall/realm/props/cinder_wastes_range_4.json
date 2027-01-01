@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_range_4",
+ "size": [
+  156,
+  157
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  78,
+  148
+ ],
+ "base": 148
+}

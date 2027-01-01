@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_gorge_bank",
+ "size": [
+  70,
+  22
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  35,
+  22
+ ],
+ "base": 22
+}

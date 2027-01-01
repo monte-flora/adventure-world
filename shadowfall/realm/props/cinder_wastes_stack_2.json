@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_stack_2",
+ "size": [
+  72,
+  147
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  36,
+  138
+ ],
+ "base": 138
+}

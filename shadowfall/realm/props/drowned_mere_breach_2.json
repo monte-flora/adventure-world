@@ -1,0 +1,17 @@
+{
+ "name": "drowned_mere_breach_2",
+ "size": [
+  104,
+  117
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  52,
+  108
+ ],
+ "base": 108
+}

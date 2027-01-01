@@ -1,0 +1,17 @@
+{
+ "name": "mirefen_drowned_3",
+ "size": [
+  122,
+  167
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  61,
+  158
+ ],
+ "base": 158
+}

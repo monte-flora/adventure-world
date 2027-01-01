@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_basalt_3",
+ "size": [
+  316,
+  157
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  158,
+  148
+ ],
+ "base": 148
+}

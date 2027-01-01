@@ -222,6 +222,49 @@ class WellWater extends Node2D:
 			draw_rect(Rect2(x, -1 + i, 4, 1), Color("9fb8bc"))
 
 
+## A thin fall out of a crack in the rock (RealmBorders `springs`), 0 at its foot.
+class Spring extends Node2D:
+	const TALL := 92
+
+	func _ready() -> void:
+		var near := VisibleOnScreenEnabler2D.new()
+		near.rect = Rect2(-12, -TALL, 24, TALL + 8)
+		add_child(near)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		var t := int(Time.get_ticks_msec() * 0.07)
+		draw_rect(Rect2(-5, -TALL, 11, 5), Color("15191b"))              # the crack
+		for x in range(-4, 5):
+			var top := -TALL + 3 + absi(x)
+			draw_rect(Rect2(x, top, 1, -top), Color("4d616a") if absi(x) < 4 else Color("2c3a40"))
+			for k in 4:                                                   # its bright drops, each column with its own beat
+				var y := top + posmod(t + x * x * 13 + x * 29 + k * 24, TALL - 6)
+				draw_rect(Rect2(x, y, 1, mini(9 + (x * 5 + k * 3) % 5, -y)), Color("a9bcc2") if (x + k) % 2 == 0 else Color("7d949c"))
+		for i in 7:                                                       # where it strikes the pool
+			var x := (i * 5 + t / 5) % 19 - 9
+			draw_rect(Rect2(x, -2 + (i * 3 + t / 7) % 6, 3, 1), Color("b9c8cc"))
+
+
+## Thin steam off the lake where the basalt meets it (RealmBorders `steam`).
+class Steam extends Node2D:
+	func _ready() -> void:
+		var near := VisibleOnScreenEnabler2D.new()
+		near.rect = Rect2(-24, -90, 48, 96)
+		add_child(near)
+
+	func _process(_dt: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		for k in 7:
+			var a := fposmod(Time.get_ticks_msec() * 0.00016 + k / 7.0, 1.0)
+			var at := Vector2(sin(a * 5.0 + k * 2.1) * (4.0 + 9.0 * a), -72.0 * a).round()
+			draw_circle(at, roundf(3.0 + 9.0 * a), Color(0.72, 0.76, 0.78, 0.2 * sin(a * PI)))
+
+
 ## Painted lands draw their letters with props too (drawing only: the letters keep the collision):
 ## every gate square gets its gate prop (shown while shut), and F and X squares a tree or a crag
 ## every other square (a checkerboard, nudged a little), from the land's `forest:` / `crags:` lists.
@@ -249,7 +292,7 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 	var gates := {}
 	var stones := {}
 	var chests := {}
-	for d in decor_spots(world):
+	for d in decor_spots(world) + RealmBorders.spots(world):
 		var s := Sprite2D.new()
 		s.name = "decor_" + d.name
 		s.texture = texture(d.art)
@@ -257,6 +300,15 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 		s.offset = -d.anchor
 		s.position = d.at
 		s.set_meta("prop", d.name)
+		if d.has("border"):
+			s.set_meta("border", d.border)
+			s.set_meta("still", d.still)
+			s.flip_h = d.get("turned", false)
+			for x: float in d.get("springs", []):
+				var spring := Spring.new()
+				spring.position = Vector2(x, 20)              # down into its pool
+				spring.use_parent_material = true
+				s.add_child(spring)
 		sorted.add_child(s)
 		out.append(s)
 		if d.gate:
@@ -271,6 +323,12 @@ static func scatter(world: WorldMap, sorted: Node2D) -> Dictionary:
 				light(s, d.name, Vector2(l[0], l[1]) - d.anchor, float(l[2]))
 	world.set_meta("waystones", stones)
 	world.set_meta("chests", chests)
+	for b: Dictionary in RealmBorders.TABLE:
+		for c: Vector2i in b.get("steam", []):
+			if world.at(c) == "W":
+				var steam := Steam.new()
+				steam.position = (Vector2(c) + Vector2(0.8, 0.9)) * LevelFile.TILE
+				sorted.add_child(steam)
 	refresh_gates(world, gates)
 	return {"sprites": out, "gates": gates}
 
@@ -289,7 +347,7 @@ static func decor_spots(world: WorldMap) -> Array[Dictionary]:
 		var ch: String = world.cells[p]
 		var name := ""
 		var nudge := Vector2.ZERO
-		if heaped.has(p):
+		if heaped.has(p) or RealmBorders.shuts(world, p):
 			continue
 		if GATE_HEAPS.has(ch) and not world.gates.has(p):
 			var heap := _heap(world, p, ch)

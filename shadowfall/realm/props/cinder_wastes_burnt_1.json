@@ -1,0 +1,17 @@
+{
+ "name": "cinder_wastes_burnt_1",
+ "size": [
+  108,
+  159
+ ],
+ "placeholder": false,
+ "keep": false,
+ "front": 0,
+ "lights": [],
+ "foot": [],
+ "anchor": [
+  54,
+  150
+ ],
+ "base": 150
+}
