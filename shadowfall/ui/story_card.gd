@@ -10,7 +10,7 @@ extends CanvasLayer
 ##   {"pic": "name"}                                   the picture from here on (black if it isn't there);
 ##                                                     "pan": true: a hold moves it from its top to its foot
 ##                                                     "reach": 0.3: its flame lights only so much of it
-##   "shade": [x, y, size] on a line of words          the whisperer glides there, in the picture's pixels ([]: it goes)
+##   "shade": [x, y, size] on a line of words          the whisperer fades away and gathers there, in the picture's pixels ([]: it goes)
 ##   {"wait": 5}                                       seconds of nothing
 ##   {"choice": ["..."], "do": [["set_flag:x"], ..]}   UP/DOWN picks; effects as in people.json
 ##     with "then": [[lines], ..] the lines that follow each pick
@@ -116,12 +116,13 @@ func next() -> void:
 	logo.visible = l.has("logo")
 	if l.has("sfx"):
 		Audio.play_sfx(l["sfx"])
+	var late := 0.0
 	if l.has("shade"):
-		film.shade(l["shade"])
+		late = film.shade(l["shade"])
 	film.get_node("Hint").visible = words.text != "" and not l.has("hold") and not l.has("key") and not l.has("least")   # "SPACE next, ESC skip"
 	if l.has("choice"):
 		_show_choices()
-	_fade_in()
+	_fade_in(late if l.has("voice") else 0.0)              # it speaks once it is there
 
 
 ## "[INTERACT]" -> "[{interact}]", which Controls shows as the key or button that does it now.
@@ -131,14 +132,14 @@ static func _keys(text: String) -> String:
 	return text
 
 
-func _fade_in() -> void:
+func _fade_in(late := 0.0) -> void:
 	who.position.y = WORDS.end.y - words.get_line_count() * words.get_line_height() - UiStyle.BODY * 2 - 8
 	if _fade:
 		_fade.kill()
 	_fade = create_tween().set_parallel()
 	for w: CanvasItem in [who, words, logo]:
 		w.modulate.a = 0.0
-		_fade.tween_property(w, "modulate:a", 1.0, FADE)
+		_fade.tween_property(w, "modulate:a", 1.0, FADE).set_delay(late)
 
 
 func _show_choices() -> void:
@@ -167,7 +168,7 @@ func press(action: String) -> void:
 	elif action in NEXT and action == l.get("key", action) and not l.has("hold") and not l.has("wait") \
 			and clock >= float(l.get("least", 0.0)):
 		if _fade.is_running():
-			_fade.custom_step(FADE)
+			_fade.custom_step(60.0)
 		else:
 			next()
 

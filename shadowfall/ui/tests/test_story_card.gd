@@ -187,3 +187,27 @@ func test_memories_page_replays_a_missed_scene() -> void:
 	check(Scenes.is_paused() and not p.memories, "ESC: back to the journey")
 	_key("pause")
 	check(not Scenes.is_paused() and not get_tree().paused, "ESC: back to the game")
+
+
+func test_the_whisperer_never_crosses_the_room() -> void:
+	if Intro.picture(Intro.SHADE) == null:
+		return                                # its picture isn't in the repo
+	var c := _open([{"pic": "mem_eight"}, {"say": "a", "shade": [150, 280, 0.8]}, {"voice": "b", "shade": [400, 280, 0.8]}, {"say": "c", "shade": []}])
+	var s: Sprite2D = c.film.world.get_node("Shade")
+	c.film._shade_way.custom_step(60.0)
+	check_eq(c.film._shade_here, 1.0, "it has gathered by the first king")
+	_key("jump")
+	_key("jump")
+	check_eq(c.words.text, "b", "the next king")
+	c.film._shade_way.custom_step(Intro.SHADE_GOES * 0.5)
+	check(c.film._shade_here > 0.2 and c.film._shade_here < 0.8 and s.position.x == 150.0, "it thins out where it was")
+	check_eq(c.words.modulate.a, 0.0, "nobody speaks while it is away")
+	c.film._shade_way.custom_step(Intro.SHADE_GOES * 0.5 + Intro.SHADE_GONE * 0.5)
+	check_eq(c.film._shade_here, 0.0, "then there is nothing")
+	c.film._shade_way.custom_step(60.0)
+	check(c.film._shade_here == 1.0 and s.position.x == 400.0, "and it gathers by the second")
+	_key("jump")
+	_key("jump")
+	c.film._shade_way.custom_step(60.0)
+	check_eq(c.film._shade_here, 0.0, "and it is gone")
+	c.skip()

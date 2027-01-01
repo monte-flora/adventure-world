@@ -20,9 +20,11 @@ const VIEW := Vector2(960, 540)
 const BACK := Vector2(1344, 768)        # a picture; the spots below are in its pixels
 const MID := BACK / 2
 const K := 0.75                         # picture pixels -> screen pixels at zoom 1 (the picture just fills the view)
-const SHADE := "mem_shade"              # a story still's whisperer: a black shape on nothing...
-const SHADE_MOUTH := Vector2(376, 205)  # ...its mouth, in its own pixels...
-const SHADE_GLIDE := 2.4                # ...and how long it takes from one ear to the next, s
+const SHADE := "mem_shade"              # a story still's whisperer: smoke on nothing...
+const SHADE_MOUTH := Vector2(428, 284)  # ...its mouth, in its own pixels...
+const SHADE_GOES := 2.2                 # ...how long it takes to thin out to nothing, s...
+const SHADE_GONE := 0.7                 # ...how long there is nothing at all...
+const SHADE_COMES := 3.2                # ...and how long it takes to gather at the next ear
 const TUNE := "cave"                    # the quiet, sad tune (slow strings, a lone cello)
 ## The shots, by the card's shot word: how long each plays by itself, and how much of the music's dark stem it lets in.
 const SHOTS := {
@@ -107,6 +109,44 @@ void fragment() {
 	COLOR = vec4(0.012, 0.006, 0.025, smoothstep(0.0, 0.07, inside) * mix(0.8, 0.95, smoothstep(0.0, 0.5, inside)));
 }"
 
+## The whisperer is smoke with something of a man in it: nearly still where it bends over, and the further from there the more it
+## streams, tears and comes back. A pale breath of it hangs in the air behind.
+const WISP := "
+shader_type canvas_item;
+uniform vec2 head = vec2(0.5, 0.29);
+uniform float here = 0.0;                        // 0 it isn't, 1 it is; between, it comes and goes in shreds
+varying vec4 tint;
+void vertex() { tint = COLOR; }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = smoothstep(0.0, 1.0, p - i);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float smoke(vec2 p) { return noise(p) * 0.6 + noise(p * 2.1 + 7.0) * 0.28 + noise(p * 4.3 + 3.0) * 0.12; }
+void fragment() {
+	vec2 flow = vec2(TIME * 0.55, TIME * -0.3);      // it streams back from him, and sinks
+	float far = smoothstep(0.14, 0.6, length((UV - head) * vec2(0.9, 1.1)));
+	vec2 warp = vec2(smoke(UV * 5.0 + flow), smoke(UV * 5.0 + flow + 31.0)) - 0.5;
+	vec2 at = UV + warp * mix(0.025, 0.13, far);
+	vec4 c = texture(TEXTURE, at);
+	float torn = smoke(UV * vec2(7.0, 9.0) + flow * 1.6);
+	c.a *= mix(0.97, 0.3 + 0.7 * smoothstep(0.25, 0.6, torn), far);
+	float veil = 0.0;                                // the same shape again, blown back and nearly gone
+	for (int i = 1; i < 8; i++) {
+		float f = float(i);
+		veil += texture(TEXTURE, UV + warp * 0.2 + vec2(0.028, 0.02) * f).a * (1.0 - f / 8.0);
+	}
+	veil = veil / 3.5 * smoothstep(0.2, 0.75, torn) * 0.6;
+	float shred = smoothstep(0.0, 0.5, here * 1.5 - smoke(UV * 6.0 + flow * 0.5));
+	c.a *= shred;
+	veil *= sin(here * 3.14159) * 0.8 + here * 0.6;
+	vec3 pale = vec3(0.42, 0.48, 0.57);
+	float a = c.a + veil * (1.0 - c.a);
+	vec3 rgb = (c.rgb * c.a + pale * veil * (1.0 - c.a)) / max(a, 0.001);
+	COLOR = vec4(rgb, a) * tint;
+}"
+
 static var _glow: GradientTexture2D
 static var _add: CanvasItemMaterial
 static var _grit: Shader
@@ -123,6 +163,8 @@ var _scene: Control                     # all of the shot on screen; freeing it 
 var _fader: ColorRect
 var _words: Label
 var _hint: Label
+var _shade_here := 0.0                  # how much of the whisperer there is, 0..1
+var _shade_way: Tween
 
 
 func _ready() -> void:
@@ -273,36 +315,50 @@ func still(pic: String, panned := false, reach := 9.0) -> void:
 		t.tween_method(_push, 1.0, 1.03, 25.0)
 
 
-## Over a still: a tall dark shape with its mouth at `to` [x, y, size] (the picture's pixels). It comes up out of the
-## dark there, or glides over from where it was; [] and it is gone.
-func shade(to: Array) -> void:
+## Over a still: a man's shape in black smoke (the WISP shader) with its mouth at `to` [x, y, size] (the picture's
+## pixels). It never crosses the room: it thins out to nothing where it was and gathers again there. [] and it is gone.
+## Returns the seconds until it is there.
+func shade(to: Array) -> float:
 	var s: Sprite2D = world.get_node_or_null("Shade")
-	if to.is_empty():
-		if s:
-			_tw().tween_property(s, "modulate:a", 0.0, SHADE_GLIDE / 2.0)
-		return
-	var at := Vector2(to[0], to[1])
-	var size := Vector2.ONE * float(to[2])
 	if s == null:
-		if picture(SHADE) == null:
-			return
+		if to.is_empty() or picture(SHADE) == null:
+			return 0.0
 		s = Sprite2D.new()
 		s.name = "Shade"
 		s.texture = picture(SHADE)
 		s.centered = false
 		s.offset = -SHADE_MOUTH
 		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-		s.position = at - Vector2(40, 0)
-		s.scale = size
-		s.modulate.a = 0.0
+		var m := ShaderMaterial.new()
+		m.shader = Shader.new()
+		m.shader.code = WISP
+		s.material = m
 		world.add_child(s)
 		var still_now: Sprite2D = world.get_child(0)
 		if picture(still_now.name + "_front"):           # whoever sits before it
 			_pic(still_now.name + "_front").material = still_now.material
-	var t := _tw()
-	t.tween_property(s, "position", at, SHADE_GLIDE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(s, "scale", size, SHADE_GLIDE)
-	t.tween_property(s, "modulate:a", 1.0, SHADE_GLIDE)
+	if _shade_way:
+		_shade_way.kill()
+	_shade_way = create_tween()
+	var wait := 0.0
+	if _shade_here > 0.0:
+		wait = SHADE_GOES * _shade_here + SHADE_GONE
+		_shade_way.tween_method(_shade_is.bind(s), _shade_here, 0.0, SHADE_GOES * _shade_here)
+		_shade_way.tween_interval(SHADE_GONE)
+	if to.is_empty():
+		return 0.0
+	var at := Vector2(to[0], to[1])
+	_shade_way.tween_callback(func() -> void:
+		s.position = at
+		s.scale = Vector2.ONE * float(to[2]))
+	_shade_way.tween_method(_shade_is.bind(s), 0.0, 1.0, SHADE_COMES)
+	return wait + SHADE_COMES * 0.7
+
+
+func _shade_is(here: float, s: Sprite2D) -> void:
+	_shade_here = here
+	if is_instance_valid(s):
+		(s.material as ShaderMaterial).set_shader_parameter("here", here)
 
 
 ## The castle from below, at night: black towers on a violet haze, and a light in every window.
