@@ -229,7 +229,7 @@ func _catches(c: Vector2i, t: Vector2i) -> bool:
 ## run, with 3 free rows over the whole way.
 func _leaps(c: Vector2i, d: int) -> Array:
 	var out := []
-	if lands(c + Vector2i(d, 0)):
+	if lands(c + Vector2i(d, 0)) or cave.letter(c + Vector2i.DOWN) == "_":      # nor off a rotten plank: no time for a run on it
 		return out
 	for dy in range(2 if cave.letter(c + Vector2i.DOWN) == "-" else -4, 3):      # off a shelf that sags: only 3 over and 2 up, at once
 		var far := 4 if dy == 2 else (5 if dy > -2 else 6)
@@ -644,6 +644,9 @@ func open_way() -> bool:
 			for x in [-1, 1]:
 				if cave.letter(c) == "B" and ways.has(c + Vector2i(x, 0)):
 					first = mini(first, ways[c + Vector2i(x, 0)])
+	var push := plan_push(ways)
+	if not push.is_empty():                          # nor past a stone that opens the way
+		first = mini(first, ways[push.from])
 	var dark: Array = cave.niches.keys().filter(func(n): return not cave.niches[n] and ways.has(n))
 	dark.sort_custom(func(a, b): return ways[a] < ways[b])
 	for n in dark:
@@ -687,7 +690,6 @@ func open_way() -> bool:
 				h.attack_pressed = true
 				await bot._frames(20)
 			return true
-	var push := plan_push(ways)
 	if not push.is_empty():
 		bot.log.append("push %s to %s" % [str(cave.cell_of(push.b.position)), str(push.to)])
 		if push.has("tip"):
@@ -935,7 +937,7 @@ func plan_push(ways: Dictionary) -> Dictionary:
 					most = n
 					best = {"b": b, "from": from, "dir": d, "to": p}
 					if beam and p.y == beam.cell.y and _raised(p):      # that end has to lie on the floor first
-						best["tip"] = p + Vector2i(d, 0)
+						best["tip"] = Vector2i(p.x + d, beam_row(p + Vector2i(d, 0)))
 				if rest != p:
 					break
 	if best.is_empty():                             # no one push does it: one that lets the same stone fall again, and again
