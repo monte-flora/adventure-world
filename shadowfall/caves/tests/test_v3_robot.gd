@@ -362,5 +362,5 @@ func test_every_water_lets_you_out() -> void:
 				out = true
 				break
 		if spot[1] == 0.0:
-			out = cave.deep(h) and not cave.under(h)
+			out = h.state == HeroSide.CLIMB or (cave.deep(h) and not cave.under(h))      # he floats, or has the roots that hang there
 		check(out and Game.hearts >= spot[2], "from %s: out %s, %d hearts, at %s" % [spot[0], out, Game.hearts, h.position / 32.0])
