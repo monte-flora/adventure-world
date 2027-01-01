@@ -156,7 +156,7 @@ func test_play_sfx_and_volumes() -> void:
 	check(is_equal_approx(Audio.get_volume("Music"), 0.5), "volumes go in steps of 10%")
 	Audio.duck(true)
 	var db := AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Music"))
-	check(is_equal_approx(db, linear_to_db(0.5 * Audio.DUCK)), "duck: music to 30%")
+	check(is_equal_approx(db, linear_to_db(0.5 * Audio.MUSIC_TRIM * Audio.DUCK)), "duck: music to 30%")
 	Audio.duck(false)
 	Audio.set_volume("Music", was, false)
 

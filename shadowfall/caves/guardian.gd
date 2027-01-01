@@ -181,7 +181,7 @@ func struck(blade: Rect2) -> bool:
 	var at := blade.get_center().clamp(body().position, body().end)
 	if open < 1.0 or hp <= lines[phase - 1]:
 		Juice.burst(cave, at, Color("a89c84"), 4, 40.0, 0.3, 2.0, 120.0)
-		sound("hit", 1.7)
+		CaveSound.play("clang")
 		return true
 	hp = maxi(lines[phase - 1], hp - Forge.sword_damage())
 	struck_t = 0

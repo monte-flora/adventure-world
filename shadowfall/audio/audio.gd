@@ -14,11 +14,13 @@ extends Node
 ## with a stem file missing falls back to the code synth. The SFX are made in code at first use,
 ## except the big ones (Sfx.RECORDED): sampled instruments in audio/sfx/<name>.ogg (render_sfx.py).
 
+signal played(sound: String)     # every sound effect, as it starts
+
 const Synth := preload("res://audio/synth.gd")
 const Tunes := preload("res://audio/tunes.gd")
 const Sfx := preload("res://audio/sfx.gd")
 
-const SCENE_MUSIC := {"title": "overworld", "overworld": "overworld", "cave": "cave", "boss": "boss"}
+const SCENE_MUSIC := {"title": "overworld", "overworld": "overworld", "boss": "boss"}   # a cave picks its own (CaveSound)
 const BUSES := ["Music", "SFX"]
 const VOLUME_DEFAULTS := {"Master": 1.0, "Music": 0.35, "SFX": 0.8}
 const SETTINGS_PATH := "user://audio.cfg"
@@ -29,7 +31,9 @@ const CUTOFF_BRIGHT := 8000.0
 const CUTOFF_DARK := 1800.0
 const CROSSFADE := 0.9
 const DUCK := 0.3
-const SFX_VOICES := 8
+const SFX_VOICES := 16
+const MUSIC_TRIM := 0.75         # the music sits under the sounds (user, 2026-12-31), whatever volume is saved
+const CUTOFF_WATER := 420.0      # his head is under water
 const SILENT_DB := -80.0
 const MUSIC_DIR := "res://audio/music/"
 const SFX_DIR := "res://audio/sfx/"
@@ -40,6 +44,7 @@ var dark := 0.0                  # the dark stem's gain now, 0..1
 var volumes := VOLUME_DEFAULTS.duplicate()
 var muted := false
 var ducked := false
+var muffled := false             # under water: the music comes from far above (CaveSound)
 
 var _streams := {}               # tune -> AudioStreamSynchronized
 var _sounds := {}                # sfx name -> AudioStreamWAV
@@ -79,16 +84,17 @@ func dark_target() -> float:
 func update(snap := false) -> void:
 	var want := dark_target()
 	dark = want if snap else move_toward(dark, want, RAMP)
-	_lowpass.cutoff_hz = lerpf(CUTOFF_BRIGHT, CUTOFF_DARK, dark)
+	_lowpass.cutoff_hz = CUTOFF_WATER if muffled else lerpf(CUTOFF_BRIGHT, CUTOFF_DARK, dark)
 	if _streams.has(track):
 		var s: AudioStreamSynchronized = _streams[track]
 		s.set_sync_stream_volume(0, _db(lerpf(1.0, BASE_AT_FULL_DARK, dark)))
-		s.set_sync_stream_volume(1, _db(dark))
+		if s.stream_count > 1:
+			s.set_sync_stream_volume(1, _db(dark))
 
 
 ## Plays a tune (see Tunes.TUNES), crossfading from the one before. The same tune keeps going.
 func play_music(tune: String) -> void:
-	if tune == track or not Tunes.TUNES.has(tune):
+	if tune == track or not has_tune(tune):
 		return
 	var stream := music_stream(tune)
 	track = tune
@@ -98,6 +104,11 @@ func play_music(tune: String) -> void:
 	_music.volume_linear = 0.0
 	_music.play()
 	_fade(_music, 1.0, CROSSFADE)
+
+
+## A tune of tunes.gd, or a cave's (one stem, audio/music/<tune>.ogg, made by render/cave_music.py).
+static func has_tune(tune: String) -> bool:
+	return Tunes.TUNES.has(tune) or ResourceLoader.exists("%s%s.ogg" % [MUSIC_DIR, tune])
 
 
 func stop_music(fade := 0.4) -> void:
@@ -114,9 +125,9 @@ func music_stream(tune: String) -> AudioStreamSynchronized:
 			var t := Tunes.make(tune)
 			stems = [Synth.to_stream(t["base"], true), Synth.to_stream(t["dark"], true)]
 		var s := AudioStreamSynchronized.new()
-		s.stream_count = 2
-		s.set_sync_stream(0, stems[0])
-		s.set_sync_stream(1, stems[1])
+		s.stream_count = stems.size()
+		for i in stems.size():
+			s.set_sync_stream(i, stems[i])
 		_streams[tune] = s
 	return _streams[tune]
 
@@ -124,8 +135,8 @@ func music_stream(tune: String) -> AudioStreamSynchronized:
 ## The tune's sampled-instrument stems [base, dark] from audio/music/, looping; [] if one is missing.
 static func recorded_stems(tune: String, dir := MUSIC_DIR) -> Array:
 	var out := []
-	for stem in ["base", "dark"]:
-		var path := "%s%s_%s.ogg" % [dir, tune, stem]
+	var alone := "%s%s.ogg" % [dir, tune]
+	for path: String in ([alone] if ResourceLoader.exists(alone) else ["base", "dark"].map(func(stem): return "%s%s_%s.ogg" % [dir, tune, stem])):
 		if not ResourceLoader.exists(path):
 			return []
 		# A deep copy, not the cached file: Godot leaks the synchronized playback at quit and would
@@ -136,7 +147,7 @@ static func recorded_stems(tune: String, dir := MUSIC_DIR) -> Array:
 	return out
 
 
-func play_sfx(sound: String, pitch := 1.0) -> void:
+func play_sfx(sound: String, pitch := 1.0, volume := 1.0) -> void:
 	var s := sfx_stream(sound)
 	if s == null:
 		return
@@ -144,14 +155,25 @@ func play_sfx(sound: String, pitch := 1.0) -> void:
 	_next_voice = (_next_voice + 1) % _voices.size()
 	p.stream = s
 	p.pitch_scale = pitch
+	p.volume_linear = volume
 	p.play()
+	played.emit(sound)
+
+
+## A cave's bed of air (Sfx.BEDS): a loop for a player of its own.
+func bed(sound: String) -> AudioStream:
+	if not _sounds.has(sound):
+		var s: AudioStreamOggVorbis = load(SFX_DIR + sound + ".ogg").duplicate(true)
+		s.loop = true
+		_sounds[sound] = s
+	return _sounds[sound]
 
 
 ## A sound: the recorded .ogg (Sfx.RECORDED, audio/sfx/) or the code synth (Sfx.NAMES); null if neither.
 func sfx_stream(sound: String) -> AudioStream:
 	if not _sounds.has(sound):
 		if has_recorded_sfx(sound):
-			_sounds[sound] = load(SFX_DIR + sound + ".ogg")
+			_sounds[sound] = load(SFX_DIR + sound + ".ogg").duplicate(true)      # see recorded_stems
 		elif sound in Sfx.NAMES:
 			_sounds[sound] = Synth.to_stream(Sfx.make(sound))
 		else:
@@ -166,7 +188,7 @@ static func has_sfx(sound: String) -> bool:
 
 
 static func has_recorded_sfx(sound: String) -> bool:
-	return sound in Sfx.RECORDED and ResourceLoader.exists(SFX_DIR + sound + ".ogg")
+	return (sound in Sfx.RECORDED or sound in Sfx.CAVE) and ResourceLoader.exists(SFX_DIR + sound + ".ogg")
 
 
 func duck(on: bool) -> void:
@@ -239,8 +261,8 @@ func _make_buses() -> void:
 func _apply_volumes() -> void:
 	for bus in volumes:
 		var v: float = volumes[bus]
-		if bus == "Music" and ducked:
-			v *= DUCK
+		if bus == "Music":
+			v *= MUSIC_TRIM * (DUCK if ducked else 1.0)
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(bus), _db(v))
 	AudioServer.set_bus_mute(0, muted)
 

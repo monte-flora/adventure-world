@@ -199,7 +199,7 @@ func act() -> void:
 
 func _music() -> void:
 	if done:
-		music("cave" if _stone_gone() else "")
+		music(CaveSound.tune_of(cave) if _stone_gone() else "")
 	elif phase == 3 and state in ["bellow_tell", "bellow", "kneel"]:
 		music("")
 	else:

@@ -12,6 +12,13 @@ const NAMES := ["swing", "hit", "hurt", "jump", "land", "dash", "pound", "stone"
 const RECORDED := ["boss_slash", "boss_beam", "boss_phase", "boss_hit", "boss_defeat", "sunfang",
 	"door_open", "door_locked", "victory"]
 
+## The caves' (made by render/render_cave_sfx.py; played by caves/cave_sound.gd and cave_juice.gd), and the loops under them.
+const CAVE := ["step_earth_1", "step_earth_2", "step_earth_3", "step_earth_4", "step_stone_1", "step_stone_2", "step_stone_3",
+	"step_stone_4", "step_water_1", "step_water_2", "step_water_3", "step_water_4", "swing_a", "swing_b", "cut_1", "cut_2", "cut_3",
+	"kill", "clang", "wound", "leap", "touch_down", "heavy_landing", "grip", "rush", "rock_break", "slam", "drag", "splash_in",
+	"splash_out", "stroke_1", "stroke_2", "bubbles", "water_rush", "flame", "drip_1", "drip_2", "drip_3", "bats", "gust", "creak"]
+const BEDS := ["bed_wind", "bed_cold", "bed_ember", "bed_under"]
+
 
 ## A sound's samples, never louder than 0.9.
 static func make(sound: String) -> PackedFloat32Array:

@@ -5,6 +5,7 @@ land: emberhold
 stone: dawn
 dark: yes
 guardian: vargoth
+music: the_crumbling_vigil
 from: v3/stone_1_the_crumbling_vigil.txt
 line: 5
 needs: none

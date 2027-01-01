@@ -78,8 +78,11 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 Made for a PS5 pad: PlayStation button pictures everywhere, CIRCLE goes back in menus, L1/R1 turn its tabs, changed buttons are kept (asked 2026-12-31).
   - [x] 2026-12-31 No words for a pocket of air: the player sees it (asked 2026-12-31).
   - [x] 2026-12-31 OPTIONS opens on the pack: gold, hearts, stones, items in pictures. Tonic and Blade Oil are carried and used anywhere, from the pack or with R2 (asked 2026-12-31). No arrows are sold or given: there is no bow.
-  - [~] "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
-  - [~] Maera's new opening (asked 2026-12-31): Wren sings at the well, the lamp by the fire dies, Maera speaks as the one who raised him; what the dark, the King and the Stones are is there to ask.
+  - [~] Caves bigger and harder: more climbing and dropping, maze-like, harder jump chains (asked 2026-12-31). The Taproot first as the sample; once liked, every other cave.
+  - [x] 2026-12-31 Cave sound (asked 2026-12-31): steps, sword, hits, hurt, jump, swimming, drips, bats, wind; music quieter; own sad tune for each new Emberhold cave.
+  - [ ] Each new cave of the other lands gets its own tune when it is built (its land's tune plays until then).
+  - [x] 2026-12-31 "[○] to talk" floats over anyone you are near and can talk to, every time (asked 2026-12-31).
+  - [x] 2026-12-31 Maera's new opening (asked 2026-12-31): Wren sings at the well, the lamp by the fire dies, Maera speaks as the one who raised him; what the dark, the King and the Stones are is there to ask.
   - [x] 2026-12-31 The town fire burns: its flame moves (asked 2026-12-31).
   - [~] Land borders that make sense as geography: dense forest Emberhold/Weepingwold, river gorges, one escarpment, a mountain range; never lower than the hero (asked 2026-12-31; plan: `~/local-art-test/handoff/land_borders_brief.md`). Starts after the town fire.
   - [x] 2026-12-31 Emberhold: the town fire bigger, and solid (asked 2026-12-31).
