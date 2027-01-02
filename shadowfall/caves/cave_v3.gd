@@ -1191,6 +1191,9 @@ func _look_about() -> void:
 	ahead = lerpf(ahead, hero.facing * LOOK_AHEAD, 0.08)
 	if show_t > 0:
 		_show_lake()
+		if show_t == 0:                              # and back to him
+			cam.position = frame_to + Vector2(ahead, 0)
+			_ahead_was = ahead
 		return
 	var c := cell_of(hero.position)
 	if c != _framed:
