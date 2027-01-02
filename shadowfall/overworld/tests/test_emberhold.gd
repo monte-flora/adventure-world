@@ -74,6 +74,12 @@ func _has(node: Node, type) -> bool:
 	return node.find_children("*", "Node2D", true, false).any(func(n): return is_instance_of(n, type))
 
 
+## Living roots over the Vigil's own mouth (other shut Mines have them too)?
+func _vigil_rooted(ow) -> bool:
+	var at: Vector2 = Vector2(ow.world.cave_of.find_key(VIGIL)) * 32.0 + Vector2(16, 16)
+	return ow.find_children("*", "Node2D", true, false).any(func(n): return n is RealmProps.MineRoots and n.global_position.distance_to(at) < 64.0)
+
+
 func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	Scenes.goto("title")
 	await frames(1)
@@ -85,7 +91,7 @@ func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	check(not _has(ow, RealmProps.WellWater), "the well is dry")
 	check_eq(_step(), "Mine", "first the Mine")
 	check(not await _down(VIGIL), "the Vigil is shut")
-	check(_has(Scenes.screen, RealmProps.MineRoots), "roots over its mouth")
+	check(_vigil_rooted(Scenes.screen), "roots over its mouth")
 	check("Taproot" in Scenes.screen.banner_line.text, "and says where to go: " + Scenes.screen.banner_line.text)
 	check(await _down(TAPROOT), "the Taproot opens")
 	await _beat()
@@ -97,14 +103,14 @@ func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	check_eq(_step(), "Root Cellars", "the Cellars next")
 	check(_says("maera").begins_with("The Root Cellars"), "and says it again if you ask")
 	check(not await _down(VIGIL), "one cave done: the Vigil is still shut")
-	check(_has(Scenes.screen, RealmProps.MineRoots), "the roots are still there")
+	check(_vigil_rooted(Scenes.screen), "the roots are still there")
 	check(await _down(CELLARS), "the Root Cellars open")
 	await _beat()
 	check(_says("tollan").begins_with("A cellar again"), "Tollan has his cellar")
 	check(not _says("tollan").begins_with("A cellar again"), "and says so once")
 	check(not Game.stones.has("dawn"), "no Stone yet")
 	check_eq(_step(), "Vigil", "then the Vigil")
-	check(not _has(await _map(), RealmProps.MineRoots), "the roots have let go")
+	check(not _vigil_rooted(await _map()), "the roots have let go")
 	check(await _down(VIGIL), "both done: the Vigil opens")
 	var given := []
 	var count := func(stone: String) -> void: given.append(stone)
