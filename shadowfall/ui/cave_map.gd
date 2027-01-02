@@ -86,6 +86,7 @@ func _init(c: CaveV3) -> void:
 	var edge := TextureRect.new()                    # what goes on past the sheet sinks into the dark
 	edge.texture = GradientTexture2D.new()
 	edge.texture.fill_to = Vector2(0, 1)
+	edge.texture.height = 1760                      # (no steps to be seen on a large screen)
 	edge.texture.gradient = Gradient.new()
 	edge.texture.gradient.colors = PackedColorArray([DARK, Color(DARK, 0), Color(DARK, 0), DARK])
 	edge.texture.gradient.offsets = PackedFloat32Array([0.0, 0.1, 0.84, 1.0])
