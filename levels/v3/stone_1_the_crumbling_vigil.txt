@@ -8,6 +8,7 @@ dark: yes
 replaces: stone/1_the_crumbling_vigil.txt
 needs: none
 system: underoak
+map: 258, 12
 mouth: side
 shut: Roots hold this door from the inside. The way down is
 door 1: v3/u1_the_lampless_walk.txt 3

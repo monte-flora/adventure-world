@@ -9,6 +9,7 @@ const DEEP := 6                                  # rows of air under an edge wor
 const STUCK := 70                                # frames of leaning on a stone that won't go
 const READ := 150                                # frames the words on the first sleeper stay
 const SHOWN := 90                                # frames any words stay at least, so what is said once can be read
+const ROOMS := 3                                 # he has been in: now a map is worth a look
 const WAIT := 20                                 # frames beside it before it is said: no flicker as you run past
 
 var cave                                         # CaveV3
@@ -47,6 +48,7 @@ func words(what: String) -> String:
 		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
 		"chest": return "%s to open" % Controls.key("interact")
 		"sleeper": return "Asleep. Light wakes it"
+		"map": return "%s for your map" % Controls.key("map")
 		"dash": return "%s, then %s to dash across" % [Controls.key("jump"), Controls.key("dash")]
 	return what                                      # a guardian says it in full
 
@@ -126,6 +128,8 @@ func wanted() -> String:
 		return "climb"
 	if not learned("look") and _over_a_drop():
 		return "look"
+	if not learned("map") and CaveMap.can_open(cave) and Game.flags.get("seen:" + cave.file, {}).size() >= ROOMS:
+		return "map"
 	return ""
 
 

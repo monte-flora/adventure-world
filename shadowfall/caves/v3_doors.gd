@@ -8,6 +8,7 @@ extends RefCounted
 ##   door 1: v3/02_the_root_cellars.txt 2      the squares `1` are an opening: where to, and the door he comes out of
 ##   door 1 lodes: 2                           shut until he carries this many of the system's lodes (sockets beside it)
 ##   door 1 cut: here | far                    shut by a knot of root until he strikes it: from this side, or from the other
+##   map: 112, 8                               where its top left square lies on the map of the whole (ui/cave_map.gd)
 ## What his hands did stays done: Game.flags["area:" + file] = {"dam 0": true, "thin 2": true, ...}. Knots, chests, ore and lodes have
 ## flags of their own. What moves by itself (stones, planks, shelves, foes) is back each time he comes in.
 
@@ -36,7 +37,7 @@ func _init(c) -> void:
 
 ## Nothing holds this door shut.
 func can_open(d: Dictionary) -> bool:
-	return lodes(system) >= d.lodes and (d.cut == "" or Game.flags.get(cut_flag(d), false))
+	return lodes(system) >= d.lodes and (d.cut == "" or Game.flags.get(cut_flag(cave.file, d), false))
 
 
 func _shut(d: Dictionary, shut: bool) -> void:
@@ -46,8 +47,8 @@ func _shut(d: Dictionary, shut: bool) -> void:
 
 
 ## Both sides of a door know one flag.
-func cut_flag(d: Dictionary) -> String:
-	var ends := ["%s %s" % [cave.file, d.n], "%s %s" % [d.file, d.to]]
+static func cut_flag(file: String, d: Dictionary) -> String:
+	var ends := ["%s %s" % [file, d.n], "%s %s" % [d.file, d.to]]
 	ends.sort()
 	return "door_cut:" + ends[0]
 
@@ -67,7 +68,7 @@ func look_again() -> void:
 func struck(cell: Vector2i) -> void:
 	for d in list.values():
 		if not d.open and d.cut == "here" and cell in d.cells:
-			Game.flags[cut_flag(d)] = true
+			Game.flags[cut_flag(cave.file, d)] = true
 			for c: Vector2i in d.cells:
 				cave.juice.chips(cave.cell_rect(c).get_center(), Color("4a3a2a"))
 			CaveSound.play("creak")

@@ -5,6 +5,7 @@ land: emberhold
 replaces: caves/02_the_vine_garden.txt
 needs: none
 system: underoak
+map: 162, 30
 mouth: side
 shut: Roots hold this door from the inside. The way down is
 door 1: v3/u1_the_lampless_walk.txt 2

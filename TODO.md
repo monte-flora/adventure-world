@@ -55,10 +55,10 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
   - [x] 2026-12-31 The Root Cellars and The Crumbling Vigil are longer (asked 2026-12-31: 5-7 minutes). Robot 145 s and 136 s, average test player 184-190 s and 190-220 s; no person has timed them.
   - [~] **One grand cave per land** (asked 2027-01-01): seven massive cave systems, each with a Stone and a boss; the planned caves become their areas, joined by doors, each area with its own background. Replaces the 25 separate caves.
-    - [x] 2027-01-02 The plan for all seven (diagrams approved by "go ahead and start with Emberhold"). [ ] The cave map of our own comes after Emberhold is joined.
+    - [x] 2027-01-02 The plan for all seven (diagrams approved by "go ahead and start with Emberhold"). [x] 2027-01-02 The cave map (CREATE or the touchpad): only rooms he has been in, doors he knows, lit lamps, where he is.
     - [~] Real depth (asked 2027-01-01): something far away, something close to the camera, the hero in between. The three-room sample is loved (2027-01-02). [x] 2027-01-02 Emberhold's five areas. [ ] The other lands, each with its own turn.
-    - [~] Thicker walls between sections, so you can't see what is coming (asked 2027-01-01).
-    - [~] Emberhold joined into one cave first, then the Weepingwold.
+    - [~] Thicker walls between sections, so you can't see what is coming (asked 2027-01-01): [x] 2027-01-02 a room is dark rock until he steps in, in Emberhold and the Loomways.
+    - [~] [x] 2027-01-02 Emberhold is one cave, the Underoak. Next: the Weepingwold (the Spindle joins the Loomways and the Dripping Stair).
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - The Root Cellars are the model from cave 4 on: its length and its kind of layout (asked 2027-01-01). Harder each time, not longer.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)

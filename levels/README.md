@@ -127,6 +127,7 @@ Shadowfall's `v3/` files (`format: 3`) can be joined into one big cave, one file
     door 1: v3/u1_the_walk.txt 2     the squares `1` in the drawing lead to door 2 of that file
     door 1 lodes: 2                  shut with stone until he carries this many of the system's lodes (say it on both sides)
     door 1 cut: here                 roots: one stroke from this side opens it for good (the other side says `far`)
+    map: 112, 8                      where its top left square lies on the map of the whole system (CREATE in the cave)
     room: The Long Stair, 4-30, 3-12 the veil: columns, then rows. Dark rock until he steps in. `, seen` at the end: never veiled
 
 - A door is one block of squares, 1-9, two or three high, with the floor under it and rock behind it. Each one leads back.
