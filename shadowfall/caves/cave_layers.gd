@@ -12,6 +12,8 @@ const T := float(LevelFile.TILE)
 const VIEW := CaveArt.VIEW
 const FADE_ALPHA := 0.3                    # a front piece the Hero walks behind goes this see-through
 const SOFT_STEPS := 6                      # of a melting edge
+const NEAR := 1.35                         # how much faster the shapes close to the camera go by
+const SINK := 62.0                         # only the tops of the low ones show: they must not hide a landing
 const SHY := 90.0                          # a critter moves off when the Hero is this close (px)
 ## Drifting specks: kind -> [lifetime s, speed min, speed max, gravity, spread deg, size max, additive]
 const MOTES := {
@@ -31,6 +33,7 @@ var _sway: Array = []                      # [node, amplitude, speed, phase, kic
 const NONE := Vector2i(-1, -1)
 var _glow: Array = []                      # [node, alpha, flicker, phase, the lode it comes from]
 var _fade: Array = []                      # front sprites that fade when the Hero is behind them
+var _near: Array = []                      # [front sprite, its spot, bottom edge]: close to the camera, it hugs the edge of the screen
 var _shy: Array = []                       # [node, home, run px, offset]
 var _feet: Array = []                     # [foot, height] of every piece that stands, in px
 var _tex := {}
@@ -203,12 +206,15 @@ func _piece(p: Dictionary) -> void:
 	s.position = _px(p["at"])
 	s.scale = Vector2.ONE * float(p.get("scale", 1.0))
 	s.flip_h = p.get("flip", false)
-	if not hang:
+	if not hang and not p.has("edge") and float(p.get("scroll", 1.0)) == 1.0:      # a shape far off or close to the camera holds nothing up
 		_feet.append([s.position, size.y * s.scale.y])
 	s.modulate.a = float(p.get("alpha", 1.0))
 	_group(p).add_child(s)
 	if _rock and _group(p) == back and not p.get("over", false):
 		back.move_child(s, _rock.get_index())         # behind the rock: a root hangs out of it, a barrel stands in the moss
+	if p.has("edge"):                              # "top" or "bottom" of the screen: near "at" only
+		_near.append([s, s.position, p["edge"] == "bottom"])
+		return
 	var scroll := float(p.get("scroll", 1.0))
 	if scroll != 1.0:
 		_scroll.append([s, s.position, scroll, false])
@@ -329,6 +335,18 @@ func _process(dt: float) -> void:
 	for g in _glow:
 		var f: float = 1.0 - g[2] * (0.5 + 0.35 * sin(clock * 9.0 + g[3]) + 0.15 * sin(clock * 23.0 + g[3] * 3.0))
 		g[0].modulate.a = g[1] * f if g[4] == NONE or cave.letter(g[4]) == "*" else move_toward(g[0].modulate.a, 0.0, dt)
+	for n in _near:                                 # sideways it slides faster than the cave; up and down it keeps to its edge, and goes as he leaves its height
+		var s: Sprite2D = n[0]
+		var off: float = n[1].y - mid.y
+		var a := clampf(1.7 - absf(off) / (7.0 * T), 0.0, 1.0)
+		s.visible = a > 0.0 and absf(n[1].x - mid.x) * NEAR < VIEW.x
+		if not s.visible:
+			continue
+		off *= 0.3
+		s.position = Vector2(mid.x + (n[1].x - mid.x) * NEAR, mid.y + (VIEW.y / 2.0 + SINK + maxf(0.0, off) if n[2] else -VIEW.y / 2.0 + minf(0.0, off)))
+		if _rect(s).grow(-16.0).intersects(hero):
+			a *= FADE_ALPHA
+		s.self_modulate.a = move_toward(s.self_modulate.a, a, dt * 3.0)
 	for n: Sprite2D in _fade:
 		var want := FADE_ALPHA if _rect(n).grow(-4.0).intersects(hero) else 1.0
 		n.self_modulate.a = move_toward(n.self_modulate.a, want, dt * 4.0)

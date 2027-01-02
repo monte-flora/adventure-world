@@ -109,3 +109,30 @@ func test_a_soft_view_melts_at_its_edge_and_slides_inside_it() -> void:
 	layers._process(0.0)
 	var from := cave.cam.get_screen_center_position() - CaveLayers.VIEW / 2.0
 	check_eq(p.texture_offset, -(from * 0.75).round(), "the picture slides as the others do")
+
+
+## Depth: a shape close to the camera keeps to the edge of the screen and never hides a landing; shapes far off or close hold no shelf up.
+func test_near_shapes_keep_to_the_edge_and_hold_nothing_up() -> void:
+	var size := _size()
+	var scene := _scene(size)
+	var mid := [size.x / 2, size.y / 2]
+	scene.pieces = [{"image": "piece.png", "at": mid, "z": "front", "edge": "bottom"}, {"image": "piece.png", "at": mid, "z": "front", "edge": "top", "hang": true},
+		{"image": "piece.png", "at": mid, "scroll": 0.55}]
+	var cave := await _open(_root(scene))
+	var l: CaveLayers = cave.get_node_or_null("CaveLayers")
+	check(l != null and l._near.size() == 2, "two near shapes")
+	var at := Vector2(mid[0], mid[1]) * 32.0
+	check(not l.stump_under(at - Vector2(32, 40), 64.0), "no shape of the depth holds a shelf up")
+	cave.hero.set_physics_process(false)
+	for to: Vector2 in [at, at + Vector2(120, 60)]:
+		cave.hero.position = to
+		cave.cam.reset_smoothing()
+		await physics_frames(3)
+		await frames(3)
+		var view := Rect2(cave.cam.get_screen_center_position() - Vector2(480, 270), Vector2(960, 540))
+		for n: Array in l._near:
+			var s: Sprite2D = n[0]
+			if not s.visible:
+				continue
+			var box := Rect2(s.position + s.offset * s.scale, s.texture.get_size() * s.scale).intersection(view)
+			check(box.size.y <= 48.0 and (box.size.y <= 0.0 or is_equal_approx(box.end.y, view.end.y) or is_equal_approx(box.position.y, view.position.y)), "%s shape at the edge: %s in %s" % ["low" if n[2] else "high", box, view])

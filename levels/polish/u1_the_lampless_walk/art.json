@@ -1,0 +1,29 @@
+{
+ "_": "What to draw for The Lampless Walk: pictures of the Taproot and the Vigil, put together by ~/local-art-test/underoak_art/rooms.py.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted earth colours: umber, clay, slate, bone, rust, dull moss. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "sky": "0a0605",
+ "ramps": {
+  "earth": ["120a08", "2a1c12", "4a3423", "6b4e33", "8f7350", "b79a6c"],
+  "stone": ["0f0c0b", "211b18", "3a322c", "574c42", "7b6d5d", "a39480"],
+  "moss": ["12100a", "252615", "3b3e20", "57592f", "767243", "969062"],
+  "wet": ["0a0908", "171412", "27231d", "3d382e", "5a5342", "857b62"],
+  "bone": ["1a1210", "3d2f24", "6b5a46", "978368", "c0ad8c", "ddd0b0"],
+  "timber": ["100b08", "261a12", "433022", "644a34", "876a4c", "a98d6b"],
+  "thorn": ["0a080a", "1a1416", "2e2426", "48393a", "6b5650", "94806e"]
+ },
+ "paint": {
+  "rootlets_1": {"words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.", "w": 46, "seed": 5, "size": [448, 768], "ramp": ["earth", 0.5]},
+  "rootlets_2": {"words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.", "w": 40, "seed": 14, "size": [384, 832], "ramp": ["earth", 0.5]},
+  "candles": {"words": "Several stubs of old melted yellow-grey wax candles in a puddle of hard wax on a flat stone, unlit.", "w": 26, "seed": 5, "ramp": ["earth", 0.25]},
+  "lamp_1": {"words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.", "w": 40, "seed": 61, "ramp": ["stone", 0.8], "size": [512, 704]},
+  "lamp_2": {"words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.", "w": 38, "seed": 62, "ramp": ["stone", 0.8], "size": [512, 704]},
+  "lamp_3": {"words": "A shallow stone carving of an old hand lantern, chiselled into a small rough flat piece of grey limestone: a ring handle at the top, a pointed roof, a plain rounded body with one flame-shaped hollow cut in it. Worn soft by age, chisel marks, chipped edges. Only stone, all one grey, nothing lit. Taller than wide.", "w": 42, "seed": 63, "ramp": ["stone", 0.8], "size": [512, 704]},
+  "tex_earth": {"kind": "texture", "words": "Packed dark earth with small stones, thin white rootlets and clay streaks.", "seed": 5},
+  "tex_cobble": {"kind": "texture", "words": "Old grey river cobbles of different sizes bedded in dark clay, worn, damp.", "seed": 5}
+ },
+ "terrain": {"texture": "tex_earth", "ramp": "earth", "grain": 224, "rim": 44, "deep": 0.16, "wobble": 1.0, "strands": 0.14, "strand_len": 18, "strand_ramp": "earth", "regions": [{"rect": [34, 9, 62, 19], "texture": "tex_cobble", "ramp": "stone", "grain": 288, "wobble": 0.8, "rim": 36}]},
+ "back": [
+  {"name": "far", "scroll": 0.25, "image": "backdrop"}
+ ]
+}
