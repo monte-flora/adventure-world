@@ -6,15 +6,15 @@ const VIGIL := "v3/stone_1_the_crumbling_vigil.txt"
 const T := 32.0
 ## Each cell of the Well: the box of its stands, then [cap, one square of its lid] for each lid.
 const CELLS := [
-	[Rect2i(68, 101, 14, 11), [Vector2i(72, 101), Vector2i(69, 100)]],
-	[Rect2i(68, 89, 14, 11), [Vector2i(77, 89), Vector2i(79, 88)]],
-	[Rect2i(68, 77, 14, 11), [Vector2i(77, 77), Vector2i(79, 76)], [Vector2i(71, 77), Vector2i(68, 76)]],
-	[Rect2i(68, 65, 14, 11), [Vector2i(72, 65), Vector2i(74, 64)]],
-	[Rect2i(68, 53, 14, 11), [Vector2i(72, 53), Vector2i(69, 52)]]]
-const LIT_FROM := [Vector2i(74, 103), Vector2i(75, 91), Vector2i(74, 79), Vector2i(69, 66), Vector2i(74, 55)]
-const PALE := [Vector2i(104, 47), Vector2i(102, 38), Vector2i(104, 33), Vector2i(107, 27), Vector2i(100, 23), Vector2i(101, 19)]
-const HARD := [[Vector2i(64, 64), Vector2i(59, 63)], [Vector2i(56, 103), Vector2i(62, 105)], [Vector2i(69, 92), Vector2i(74, 91)],
-	[Vector2i(100, 39), Vector2i(105, 38)], [Vector2i(100, 30), Vector2i(105, 29)]]
+	[Rect2i(78, 101, 14, 11), [Vector2i(82, 101), Vector2i(79, 100)]],
+	[Rect2i(78, 89, 14, 11), [Vector2i(87, 89), Vector2i(89, 88)]],
+	[Rect2i(78, 77, 14, 11), [Vector2i(87, 77), Vector2i(89, 76)], [Vector2i(81, 77), Vector2i(78, 76)]],
+	[Rect2i(78, 65, 14, 11), [Vector2i(82, 65), Vector2i(84, 64)]],
+	[Rect2i(78, 53, 14, 11), [Vector2i(82, 53), Vector2i(79, 52)]]]
+const LIT_FROM := [Vector2i(84, 103), Vector2i(85, 91), Vector2i(84, 79), Vector2i(79, 66), Vector2i(84, 55)]
+const PALE := [Vector2i(122, 47), Vector2i(120, 38), Vector2i(122, 33), Vector2i(125, 27), Vector2i(118, 23), Vector2i(119, 19)]
+const HARD := [[Vector2i(65, 64), Vector2i(60, 63)], [Vector2i(57, 103), Vector2i(63, 105)], [Vector2i(79, 92), Vector2i(84, 91)],
+	[Vector2i(118, 39), Vector2i(123, 38)], [Vector2i(118, 30), Vector2i(123, 29)]]
 
 
 func _cave() -> CaveV3:
@@ -47,8 +47,8 @@ func test_it_fits_one_picture_and_keeps_the_join() -> void:
 	for n in cave.niches:
 		if n.x > last.x:
 			last = n
-	check_eq(last, Vector2i(99, 10), "the last lamp is the one by the Stone")
-	check_eq(cave.letter(Vector2i(105, 10)), "*", "the Stone stands where it stood")
+	check_eq(last, Vector2i(117, 10), "the last lamp is the one by the Stone")
+	check_eq(cave.letter(Vector2i(123, 10)), "*", "the Stone stands where it stood")
 
 
 func test_each_cap_is_lit_from_its_stand_and_burns_long_enough() -> void:
@@ -86,7 +86,7 @@ func test_no_lid_opens_to_the_lantern_alone() -> void:
 				for dx in [-12.0, 0.0, 12.0]:
 					var at: Vector2 = cave._cell_spot(Vector2i(x, y)) + Vector2(dx, 0)
 					for r in cave.roots:
-						if r.cells.any(func(c): return c.y == box.position.y - 1 and c.x >= 68 and c.x <= 81):
+						if r.cells.any(func(c): return c.y == box.position.y - 1 and c.x >= 78 and c.x <= 91):
 							check(not r.cells.any(func(c): return cave.lit_by(c, [[at, CaveV3.REACH_UP]])), "cell %d: the lantern at (%d,%d) alone opens %s" % [i + 1, x, y, r.cells[0]])
 
 
@@ -103,14 +103,14 @@ func test_a_raised_lantern_takes_the_pale_stone_from_under_him() -> void:
 		await physics_frames(50)
 		check(h.position.y > y + 1.5 * T, "lit, %s lets him fall" % p)
 		check_eq(Game.hearts, 5, "and it costs no heart")
-		await _put(cave, Vector2i(99, 51))
+		await _put(cave, Vector2i(117, 51))
 		await physics_frames(400)
 		check_eq(cave.letter(p + Vector2i.DOWN), "r", "%s grows back in the dark" % p)
 
 
 func test_what_the_two_lamps_hold_open() -> void:
 	var cave := await _cave()
-	for n in [[Vector2i(98, 39), [Vector2i(102, 39)]], [Vector2i(99, 10), [Vector2i(95, 10), Vector2i(102, 12)]]]:
+	for n in [[Vector2i(116, 39), [Vector2i(120, 39)]], [Vector2i(117, 10), [Vector2i(113, 10), Vector2i(120, 12)]]]:
 		var open := []
 		for r in cave.roots:
 			if r.cells.any(func(c): return cave.lit_by(c + Vector2i.UP if V3Light.is_floor(r.cells) else c, [[cave.cell_rect(n[0]).get_center(), CaveV3.REACH_NICHE]])):
@@ -173,14 +173,14 @@ func test_every_sagging_shelf_is_held_in_every_cave() -> void:
 
 # ---------------------------------------------------------------- no trap
 
-const STONE := Vector2i(105, 10)
-const DOOR := Vector2i(109, 10)
+const STONE := Vector2i(123, 10)
+const DOOR := Vector2i(127, 10)
 
 
 ## Every place he can stand or hang x every patch of pale root open or shut: a way to the Stone, to the way out, and back to the door he came in by.
 ## A patch opens where a raised lantern reaches it, or its cap from where that is lit; it shuts again anywhere.
 func test_no_place_in_the_vigil_is_a_trap() -> void:
-	for lit in [[], [Vector2i(98, 39)], [Vector2i(99, 10)], [Vector2i(98, 39), Vector2i(99, 10)]]:
+	for lit in [[], [Vector2i(116, 39)], [Vector2i(117, 10)], [Vector2i(116, 39), Vector2i(117, 10)]]:
 		for pushed in [false, true]:
 			await _no_trap(lit, pushed)
 
@@ -191,8 +191,8 @@ func _no_trap(lit: Array, pushed: bool) -> void:
 		cave.light_niche(n)
 	await physics_frames(60)
 	if pushed:
-		var b: Node2D = cave.boulder_at(Vector2i(67, 58))
-		b.position = Vector2(65.5, 64.5) * T
+		var b: Node2D = cave.boulder_at(Vector2i(68, 58))
+		b.position = Vector2(66.5, 64.5) * T
 	var v := CaveRobot.new(cave).v3
 	var shut: Array = cave.roots.filter(func(r): return cave.letter(r.cells[0]) == "r")
 	var back := {}                                   # Vector3i(x, y, which patch is open; 0: none) -> from where
@@ -269,54 +269,54 @@ func _walks(cave: CaveV3, from: Vector2i, to: Vector2i) -> bool:
 
 func test_the_torn_roots_open_from_the_last_chamber_only() -> void:
 	var cave := await _cave()
-	await _put(cave, Vector2i(92, 26))
+	await _put(cave, Vector2i(110, 26))
 	var v := CaveRobot.new(cave).v3
-	var gulf := Vector2i(95, 23)
-	check_eq(cave.letter(Vector2i(95, 10)), "r", "the fist is shut")
-	check(not v._reachable().has(Vector2i(97, 9)) and not v._reachable().has(Vector2i(98, 10)), "no way up from the gulf")
-	var r: Array = cave.roots.filter(func(q): return Vector2i(95, 10) in q.cells)
-	check(v._spots(r[0].cells).all(func(c): return c.x > 96), "and no stand of the gulf's from which a lantern opens it (%s)" % [v._spots(r[0].cells)])
-	cave.light_niche(Vector2i(99, 10))
+	var gulf := Vector2i(113, 23)
+	check_eq(cave.letter(Vector2i(113, 10)), "r", "the fist is shut")
+	check(not v._reachable().has(Vector2i(115, 9)) and not v._reachable().has(Vector2i(116, 10)), "no way up from the gulf")
+	var r: Array = cave.roots.filter(func(q): return Vector2i(113, 10) in q.cells)
+	check(v._spots(r[0].cells).all(func(c): return c.x > 114), "and no stand of the gulf's from which a lantern opens it (%s)" % [v._spots(r[0].cells)])
+	cave.light_niche(Vector2i(117, 10))
 	await physics_frames(90)
-	check_eq(cave.letter(Vector2i(95, 10)), ".", "the last lamp opens it")
-	check(await _walks(cave, Vector2i(99, 10), gulf), "down by it")
+	check_eq(cave.letter(Vector2i(113, 10)), ".", "the last lamp opens it")
+	check(await _walks(cave, Vector2i(117, 10), gulf), "down by it")
 	await physics_frames(1200)
-	check_eq(cave.letter(Vector2i(95, 10)), ".", "for good")
-	check(await _walks(cave, gulf, Vector2i(99, 10)), "and up")
+	check_eq(cave.letter(Vector2i(113, 10)), ".", "for good")
+	check(await _walks(cave, gulf, Vector2i(117, 10)), "and up")
 
 
 func test_the_round_stone_opens_from_the_well_only() -> void:
 	var cave := await _cave()
-	await _put(cave, Vector2i(55, 51))
+	await _put(cave, Vector2i(56, 51))
 	var bot := CaveRobot.new(cave)
-	var hole := Vector2i(67, 58)
-	check(not bot.v3._reachable().has(Vector2i(68, 58)), "from the Sounding the hole is stopped")
+	var hole := Vector2i(68, 58)
+	check(not bot.v3._reachable().has(Vector2i(78, 58)), "from the Sounding the hole is stopped")
 	check(bot.v3.plan_push(bot.v3._reachable()).is_empty(), "and nothing there pushes the stone")
 	var b: Node2D = cave.boulder_at(hole)
-	var h := await _put(cave, Vector2i(68, 58))
+	var h := await _put(cave, Vector2i(78, 58))
 	for i in 240:
 		h.ix = -1.0
 		await physics_frames(1)
-		if cave.boulder_at(hole) == null and cave.cell_of(b.position).x < 67:
+		if cave.boulder_at(hole) == null and cave.cell_of(b.position).x < 68:
 			break
 	h.ix = 0.0
 	await physics_frames(90)
 	check(cave.cell_of(b.position).y > 60, "pushed from the Well it falls into the Sounding (%s)" % cave.cell_of(b.position))
-	check(await _walks(cave, Vector2i(68, 58), Vector2i(65, 64)) or cave.cell_of(cave.hero.position).x < 67, "then he can go west")
-	check(await _walks(cave, Vector2i(65, 59), Vector2i(68, 58)), "and back east, off the strand")
+	check(await _walks(cave, Vector2i(78, 58), Vector2i(66, 64)) or cave.cell_of(cave.hero.position).x < 68, "then he can go west")
+	check(await _walks(cave, Vector2i(66, 59), Vector2i(78, 58)), "and back east, off the strand")
 
 
 ## Room 4's sagging shelf has a gap on each side: no rock beside it to hold one who walks on while it sinks.
 func test_the_sagging_shelf_of_room_4_lets_him_go() -> void:
 	var cave := await _cave()
 	for y in cave.level.height:                     # so it is with every sagging shelf of the three shafts, but where it grows from the wall
-		for x in range(68, 82):
+		for x in range(78, 92):
 			if y > 40 and cave.letter(Vector2i(x, y)) == "-":
 				for d in [-1, 1]:
 					var n := Vector2i(x + d, y)
 					check(cave.letter(n) != "#" or cave.solid(cave.letter(n + Vector2i.UP)), "rock to step up on beside the shelf at (%d,%d)" % [x, y])
 	for d in [-1, 1]:
-		var h := await _put(cave, Vector2i(74 if d > 0 else 75, 44))
+		var h := await _put(cave, Vector2i(84 if d > 0 else 85, 44))
 		await physics_frames(25)
 		h.ix = d
 		await physics_frames(6)
@@ -325,7 +325,7 @@ func test_the_sagging_shelf_of_room_4_lets_him_go() -> void:
 		await physics_frames(40)
 		h.ix = 0.0
 		h.jump_held = false
-		check(h.is_on_floor() and CaveRobot.new(cave).here().y == 44 and absf(h.position.x / T - 75.0) > 1.9, "over the gap to the %s (%s)" % ["east" if d > 0 else "west", h.position / T])
+		check(h.is_on_floor() and CaveRobot.new(cave).here().y == 44 and absf(h.position.x / T - 85.0) > 1.9, "over the gap to the %s (%s)" % ["east" if d > 0 else "west", h.position / T])
 		await physics_frames(250)
 
 
@@ -334,7 +334,7 @@ func test_the_sagging_shelf_of_room_4_lets_him_go() -> void:
 ## Up the Sounding is by its strands (the whole run and the niches go down it); down the Stair with the lantern low.
 func test_the_sounding_up_and_the_stair_down() -> void:
 	var cave := await _cave()
-	for w in [[Vector2i(64, 113), Vector2i(55, 51)], [Vector2i(106, 19), Vector2i(98, 51)], [Vector2i(98, 51), Vector2i(106, 19)]]:
+	for w in [[Vector2i(65, 113), Vector2i(56, 51)], [Vector2i(124, 19), Vector2i(116, 51)], [Vector2i(116, 51), Vector2i(124, 19)]]:
 		await _put(cave, w[0])
 		var bot := CaveRobot.new(cave)
 		bot._tc = self
@@ -366,7 +366,7 @@ func test_the_well_down() -> void:
 			if lid[1].y == 52:
 				var bot := CaveRobot.new(cave)
 				bot._tc = self
-				await bot.v3._go([Vector2i(77, 63)])
+				await bot.v3._go([Vector2i(87, 63)])
 			check(h.position.y > y + 5.0 * T, "through %s (%s)" % [lid[1], h.position / T])
 			check_eq(Game.hearts, 5, "and no heart lost")
 			await physics_frames(800)                  # until it has shut again
@@ -386,11 +386,11 @@ func test_the_robot_knows_a_lid_from_a_stone_and_takes_the_nearest_cap() -> void
 			for r in cave.roots:
 				if lid[1] in r.cells:
 					check(not v._a_floor(r), "%s is a lid" % lid[1])
-	await _put(cave, Vector2i(75, 99))                # (the cap of bed 3 and the Well's first come before it in the file)
+	await _put(cave, Vector2i(85, 99))                # (the cap of bed 3 and the Well's first come before it in the file)
 	var bot := CaveRobot.new(cave)
 	bot._tc = self
 	await bot.v3.open_way()
-	check("light the cap (77, 89)" in bot.log[0] or "light the cap (77, 89)" in "\n".join(bot.log), "the cap of the cell he is in (%s)" % "\n".join(bot.log.slice(0, 3)))
+	check("light the cap (87, 89)" in bot.log[0] or "light the cap (87, 89)" in "\n".join(bot.log), "the cap of the cell he is in (%s)" % "\n".join(bot.log.slice(0, 3)))
 
 
 ## The whole way with caps that burn half as long: not so tight that one slip ends it. And each word is said once.

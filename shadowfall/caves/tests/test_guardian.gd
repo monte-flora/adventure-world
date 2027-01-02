@@ -50,13 +50,13 @@ func test_the_stone_leads_to_the_hall_the_first_time_only() -> void:
 	check(Scenes.screen.guardian is Vargoth, "and he is there")
 	check_eq(Scenes.screen.guardian.state, "mound", "asleep")
 	v = await _in(VIGIL)
-	check(v.checkpoint.x < 20 * 32, "not met: the Vigil from its start")
+	check(v.checkpoint.x < 38 * 32, "not met: the Vigil from its start")
 	Game.flags["guardian_met:vargoth"] = true
 	v = await _in(VIGIL)
 	check(v.checkpoint.x > 90 * 32, "met: from its last niche")
 	Game.flags["cave_done:" + OLD] = true
 	v = await _in(VIGIL)
-	check(v.checkpoint.x < 20 * 32, "finished: from its start")
+	check(v.checkpoint.x < 38 * 32, "finished: from its start")
 	v._take(v.level.find("*")[0], "*")
 	await physics_frames(80)
 	check_eq(Scenes.screen.file, VIGIL, "finished on an earlier day: no hall")

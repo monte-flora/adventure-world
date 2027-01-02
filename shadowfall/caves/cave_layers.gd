@@ -13,7 +13,7 @@ const VIEW := CaveArt.VIEW
 const FADE_ALPHA := 0.3                    # a front piece the Hero walks behind goes this see-through
 const SOFT_STEPS := 6                      # of a melting edge
 const NEAR := 1.35                         # how much faster the shapes close to the camera go by
-const SINK := 62.0                         # only the tops of the low ones show: they must not hide a landing
+const SHOW := 84.0                         # px of a low one over the foot of the screen: only its top, it must not hide his floor
 const SHY := 90.0                          # a critter moves off when the Hero is this close (px)
 ## Drifting specks: kind -> [lifetime s, speed min, speed max, gravity, spread deg, size max, additive]
 const MOTES := {
@@ -357,7 +357,7 @@ func _process(dt: float) -> void:
 		if not s.visible:
 			continue
 		off *= 0.3
-		s.position = Vector2(mid.x + (n[1].x - mid.x) * NEAR, mid.y + (VIEW.y / 2.0 + SINK + maxf(0.0, off) if n[2] else -VIEW.y / 2.0 + minf(0.0, off)))
+		s.position = Vector2(mid.x + (n[1].x - mid.x) * NEAR, mid.y + (VIEW.y / 2.0 + maxf(20.0, s.texture.get_height() * s.scale.y - SHOW) + maxf(0.0, off) if n[2] else -VIEW.y / 2.0 + minf(0.0, off)))
 		if _rect(s).grow(-16.0).intersects(hero):
 			a *= FADE_ALPHA
 		s.self_modulate.a = move_toward(s.self_modulate.a, a, dt * 3.0)

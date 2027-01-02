@@ -64,7 +64,7 @@ func test_the_camera_shows_the_lake_once_and_he_waits() -> void:
 	check_eq(Game.hearts, 5, "nor been hurt")
 	h.ix = 0.0
 	await physics_frames(70)
-	check(absf(c.cam.get_screen_center_position().y - h.position.y) < 3.0 * T, "and it is back with him")
+	check(absf(c.cam.get_screen_center_position().y - h.position.y - c.frame_to.y) < 1.0 * T, "and it is back with him")
 	check_eq(c.show_t, 0, "once")
 
 
