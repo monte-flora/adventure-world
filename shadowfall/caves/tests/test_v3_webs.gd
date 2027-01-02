@@ -97,7 +97,11 @@ func test_he_rides_it_down() -> void:
 		_put(h, at, 2)
 		await physics_frames(6)
 		_cave().webs.cut(Vector2i(5, 2))
-		await physics_frames(80)
+		var braced := false
+		for i in 80:
+			await physics_frames(1)
+			braced = braced or (h.riding and h.sprite.animation == "land")
+		check(braced == (at != 3.3) and not h.riding, "from %.1f: knees bent on the way, not after" % at)
 		var load: V3Webs.Load = _line().load
 		if at == 3.3:                                  # mostly on the rock beside it: it goes without him
 			check(h.is_on_floor() and h.position.y < 3 * T, "he stays up (%s)" % (h.position / T))

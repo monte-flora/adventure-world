@@ -141,6 +141,7 @@ var mantle_skip := 0                             # ...which started here (caught
 var mantle_from := Vector2.ZERO
 var mantle_to := Vector2.ZERO
 var mantle_lip := Vector2.ZERO                   # the edge your hands are on
+var riding := false                              # he stands on a cut load on its way down (V3Webs)
 var fall_top := INF                              # the highest point since you left the ground
 var crouch := 0                                  # frames left of a heavy landing
 var tool_t := 0                                  # frames tool has been held
@@ -288,7 +289,11 @@ func _animate() -> void:
 	elif feel.mantle > 0 and cave and cave.has_method("deep") and cave.deep(self):
 		anim = _swim_pose()
 		frame = mini(2, dive_t * 3 / DIVE_FRAMES) if anim == "dive" else -1
-	elif not is_on_floor():
+	elif riding and absf(velocity.x) < 10.0:         # knees bent, boots on the load that goes down with him
+		anim = "land"
+		frame = 0
+		sprite.position.y += 7.0
+	elif not is_on_floor() and not riding:
 		anim = "jump" if velocity.y < 0.0 else "fall"
 	elif low_ceiling():
 		anim = "crawl"

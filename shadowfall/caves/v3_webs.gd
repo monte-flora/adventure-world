@@ -128,6 +128,7 @@ class Load extends V3Props.Log:
 		if rider:
 			rider = h.state == HeroSide.NORMAL and h.velocity.y > -60.0 and absf(h.position.y + h.size.y / 2.0 - was) < 12.0 \
 				and h.position.x + h.size.x / 2.0 > position.x and h.position.x - h.size.x / 2.0 < position.x + width
+		h.riding = rider and position.y < stop
 		if rider:
 			h.position.y = position.y - h.size.y / 2.0 - 0.2      # set on it, not moved by as much: its body follows a frame late
 			_keep_clear(h)
