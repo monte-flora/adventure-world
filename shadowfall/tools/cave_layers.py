@@ -63,6 +63,8 @@ def cave_rows(cave):
     for path in glob.glob(os.path.join(LEVELS, "*", cave + ".txt")):
         rows = [l.rstrip("\n") for l in open(path, encoding="utf-8")]
         rows = [re.sub("(?<==)#(?==)", ".", r) for r in rows if r and ":" not in r]      # a tally beam's stone is no rock: the game draws it
+        if os.sep + "v3" + os.sep in path:
+            rows = [r.replace("F", ".") for r in rows]      # a web curtain is air: the game hangs it
         width = max(len(r) for r in rows)
         return [r.ljust(width, ".") for r in rows]
     sys.exit("no cave file named %s.txt under %s" % (cave, LEVELS))
