@@ -1,0 +1,28 @@
+{
+ "_": "What to paint for The Loomways: cave_layers.py paint / build 03_the_loomways. Written by ~/local-art-test/loomways/dress.py: change it there. far = the approved loom (loomways/far.py), no other far or mid view.",
+ "piece_style": "Side view, flat, no perspective. Hand-painted pixel art, chunky pixels, soft dark edges. Wet, worn, heavy, natural, found in a real cave. Muted dark colours: black loam, wet black bark, grey web, dull moss, bone. No bright colour, no glow, no symmetry, not an icon. Lit dimly from the upper left. One object, filling the frame. The background is one flat solid pure magenta colour (#FF00FF) everywhere, no floor, no ground shadow. No text, no people.",
+ "style": "",
+ "sky": "0a0f0d",
+ "ramps": {
+  "root": ["0b100c", "18241a", "2b3a27", "46553a", "6d7a52", "9aa37a"],
+  "bone": ["1a1210", "3d2f24", "6b5a46", "978368", "c0ad8c", "ddd0b0"],
+  "web": ["141614", "2c302c", "4a4f49", "6b6f66", "8d8b80", "b4b0a2"],
+  "timber": ["0d0c09", "1f1c15", "373226", "544c3a", "746a52", "978c70"],
+  "loam": ["0b0f0c", "161d18", "262e26", "3b4438", "565e4d", "787e68"],
+  "moss": ["0d110b", "1a2314", "2c3a20", "44532f", "5f6c41", "7f8a5a"]
+ },
+ "paint": {
+  "tex_loam": {"words": "Black wet packed loam seen very close, full of many thin tangled dark roots and shreds of wet bark running in every direction, small crumbs of soil, a few tiny dull stones. Everything small and even, no thick root, no trunk, no symmetry, no branching tree shape.", "seed": 102, "size": [768, 768], "kind": "texture"},
+  "rootlets_1": {"words": "A clump of thin brown rootlets with clods of soil, hanging down from the top edge, ragged uneven ends, taller than wide.", "w": 46, "seed": 5, "size": [448, 768], "ramp": ["loam", 0.75]},
+  "rootlets_2": {"words": "A few long thin hairy roots hanging down from the top edge, one much longer than the others, curling at the ends, taller than wide.", "w": 26, "seed": 14, "size": [384, 832], "ramp": ["loam", 0.75], "crop": [0.2, 0.11, 0.8, 1]},
+  "web_tuft_1": {"words": "Very old thick cobwebs filling a gap: many layers of matted dusty grey spider silk threads hanging down from the whole top edge of the picture, stretched, sagging, torn into long thin ragged strands and holes at the lower end, fine threads crossing at all angles, small bits of bark and dry leaves stuck in it, taller than wide, as wide at the top as the picture. Cobweb, not cloth, no folds, no stick, no rope, no spider, no wheel-shaped web. Seen exactly from the side, flat front view, no perspective.", "seed": 103, "size": [448, 832], "w": 52, "crop": [0, 0, 1, 0.8], "ramp": ["web", 0.6], "light": 0.8},
+  "web_tuft_2": {"words": "Very old thick cobwebs filling a gap: many layers of matted dusty grey spider silk threads hanging down from the whole top edge of the picture, stretched, sagging, torn into long thin ragged strands and holes at the lower end, fine threads crossing at all angles, small bits of bark and dry leaves stuck in it, taller than wide, as wide at the top as the picture. Cobweb, not cloth, no folds, no stick, no rope, no spider, no wheel-shaped web. Seen exactly from the side, flat front view, no perspective.", "seed": 104, "size": [448, 832], "w": 84, "h": 46, "crop": [0, 0, 1, 0.85], "ramp": ["web", 0.6], "light": 0.8},
+  "drip_moss_1": {"words": "A low thick pad of wet dark green-black moss growing along the whole top edge of the picture, soft lumpy lower edge, short limp uneven threads and a few drops hanging from it, very wide and low. Only moss. Seen exactly from the side, flat front view, no perspective.", "seed": 102, "size": [768, 384], "w": 60, "crop": [0, 0.1, 1, 1], "ramp": ["moss", 0.6], "light": 0.9},
+  "drip_moss_2": {"words": "A low thick pad of wet dark green-black moss growing along the whole top edge of the picture, soft lumpy lower edge, short limp uneven threads and a few drops hanging from it, very wide and low. Only moss. Seen exactly from the side, flat front view, no perspective.", "seed": 103, "size": [768, 384], "w": 52, "crop": [0, 0.1, 1, 1], "ramp": ["moss", 0.6], "light": 0.9}
+ },
+ "terrain": {"texture": "tex_loam", "ramp": "loam", "grain": 256, "rim": 44, "deep": 0.1, "wobble": 1.0, "strands": 0.2, "strand_len": 18, "strand_ramp": "loam", "cap": {"ramp": "moss", "depth": 4, "blades": 0.1}},
+ "walls": [],
+ "back": [
+  {"name": "far", "scroll": 0.25, "image": "backdrop"}
+ ]
+}
