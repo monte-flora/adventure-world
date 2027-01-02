@@ -48,6 +48,7 @@ var rubble: Array = []                           # {cells, hits}
 var knots: Array = []                            # {cells, cut}: dead root, cut from below (Y)
 var caps: Array = []                             # glow caps (g) and sleeping bats (b): v3_light.gd
 var roosts: Array = []
+var webs: V3Webs                                 # web lines and their loads (Y L), veils (F): v3_webs.gd
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
@@ -67,6 +68,16 @@ static func wants(a: Dictionary) -> bool:
 ## The lands whose Mines play their new caves. The flag `caves_v3` in a save overrules it: true = every new cave there
 ## is, false = only old ones.
 const NEW_LANDS := ["emberhold"]
+## New caves that play already in a land whose other Mines still have their old ones.
+const NEW_CAVES := ["v3/03_the_loomways.txt"]
+
+
+## The powers a cave counts on (`needs:`), for a robot or a test that walks in without the game before it.
+static func lend_powers(from_file: String) -> void:
+	for power in LevelFile.load_file(Paths.level(from_file)).needs():
+		var stone = Game.ABILITY_OF.find_key(power)
+		if stone != null and stone not in Game.stones:
+			Game.stones.append(stone)
 
 
 ## The new cave in place of the old one it replaces, where new caves are on.
@@ -75,7 +86,7 @@ static func swap(a: Dictionary) -> Dictionary:
 		return a
 	for f in Paths.level_files("v3"):
 		var lf := LevelFile.load_file(Paths.level(f))
-		if lf.setting("replaces") == a["file"] and Game.flags.get("caves_v3", lf.setting("land") in NEW_LANDS):
+		if lf.setting("replaces") == a["file"] and Game.flags.get("caves_v3", lf.setting("land") in NEW_LANDS or f in NEW_CAVES):
 			var b := a.duplicate()
 			b["file"] = f
 			return b
@@ -93,10 +104,16 @@ static func shut_by(old_file: String) -> PackedStringArray:
 	for need in lf.setting("opens after").split(",", false):
 		if not Game.flags.get("cave_done:" + need.strip_edges(), false):
 			out.append(need.strip_edges())
+	for power in lf.needs():                        # and a cave he could not get through without a power waits for the Stone that gives it
+		if not Game.has_ability(power):
+			for s in Paths.level_files("stone"):
+				if LevelFile.load_file(Paths.level(s)).setting("stone") == Game.ABILITY_OF.find_key(power) and s not in out:
+					out.append(s)
 	return out
 
 
 func build(lf: LevelFile, from_file := "") -> void:
+	V3Webs.sort_out(lf)
 	super(lf, from_file)
 	hero.grow()
 	checkpoint = _cell_spot(lf.start())
@@ -157,7 +174,7 @@ func _find_things() -> void:
 						shelf.setup(self, run)
 						brackets.append(shelf)
 					else:
-						shelf = V3Props.Log.new()
+						shelf = V3Webs.Load.new() if V3Webs.hangs(level, c, r, run.size()) else V3Props.Log.new()
 						shelf.setup(self, cell, run.size())
 						logs.append(shelf)
 						for x in run:
@@ -213,6 +230,7 @@ func _find_things() -> void:
 	for i in knots.size():
 		if Game.flags.has(_knot_flag(i)):
 			_untie(knots[i])
+	webs = V3Webs.new(self)
 	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
 	for ch in "*CHrs" + CaveTiles.MONSTER:
 		in_pools.append_array(level.find(ch))
@@ -697,6 +715,7 @@ func _burst(d: Dictionary) -> void:
 		set_letter(c, ".")
 		juice.chips(cell_rect(c).get_center(), Color("4a3423"))
 	juice.shake.add(5, 14)
+	webs.dam_broke()
 	var pool := {}
 	var todo: Array[Vector2i] = []
 	for c in d.cells:
@@ -953,6 +972,7 @@ func _physics_process(dt: float) -> void:
 	if not juice.stopped():
 		for s in brackets + beams + logs + planks + boulders + stones.duplicate() + caps + roosts:
 			s.tick()
+		webs.tick()
 		if guardian:
 			guardian.tick()
 		if summons:
@@ -1091,6 +1111,8 @@ func _strike(cell: Vector2i) -> bool:
 			_hit_rubble(cell)
 		"Y":
 			_hit_knot(cell)
+		"y":
+			webs.cut(cell)
 		"!":
 			for s in stones:
 				if s.cell == cell:

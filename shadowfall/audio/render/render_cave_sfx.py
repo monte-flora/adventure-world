@@ -193,12 +193,20 @@ def prize() -> dict:
     return {"prize_take": (0.34, cave(put(2.9, (0, note(247.5)), (0.35, 0.8 * note(371.25)), (0.75, 0.8 * note(495))), 0.3, 1.2))}
 
 
+def webs() -> dict:
+    """A web line: it snaps like a dry bowstring, and what hung on it comes down: wood on rock, no ring."""
+    snap = put(0.4, (0, band(0.03, 900, 4200) * decay(0.03, 0.004)), (0.004, 0.7 * tone(0.3, 420, 150, 0.03)), (0.05, 0.3 * grains(0.2, 8, 700, 2600, 0.14)))
+    crash = put(1.1, (0, 1.2 * tone(0.5, 95, 34, 0.09)), (0, 0.9 * band(0.3, 140, 1300) * decay(0.3, 0.035)), (0.03, 0.6 * grains(0.7, 26, 250, 1700, 0.5)))
+    return {"thread_snap": (0.5, cave(snap, 0.15, 0.4)), "load_crash": (0.85, cave(crash, 0.25, 0.8))}
+
+
 def voices() -> dict:
     """Heard from afar, and they loop: the sexton's wings (2 s) and the prize's one held note (8 s, 330 Hz; the game pitches it)."""
     t = secs(8.0)
     swell = lambda k, p: 0.72 + 0.28 * np.sin(2 * np.pi * (k * t / 8 + p))
     note = np.sin(2 * np.pi * 330 * t) * swell(2, 0) + 0.5 * np.sin(2 * np.pi * 330.5 * t) * swell(1, 0.3) + 0.14 * np.sin(2 * np.pi * 660 * t) * swell(3, 0.6) + 0.05 * band(8.0, 250, 900)
-    return {"sexton_drone": (0.3, hum(2.0, 92, 92, 380) * (0.8 + 0.2 * np.sin(2 * np.pi * 7 * secs(2.0))) + 0.12 * band(2.0, 90, 500)), "prize_note": (0.22, note)}
+    return {"sexton_drone": (0.3, hum(2.0, 92, 92, 380) * (0.8 + 0.2 * np.sin(2 * np.pi * 7 * secs(2.0))) + 0.12 * band(2.0, 90, 500)), "prize_note": (0.22, note),
+            "thread_hum": (0.25, hum(2.0, 110, 110, 420) * (0.75 + 0.25 * np.sin(2 * np.pi * 1.5 * secs(2.0))))}
 
 
 def loops() -> dict:
@@ -234,7 +242,7 @@ def save(name: str, peak: float, x: np.ndarray, loop: bool, tmp: Path) -> int:
 def main() -> None:
     with tempfile.TemporaryDirectory() as d:
         total = 0
-        for group, loop in [(sounds(), False), (loops(), True), (beasts(), False), (sexton(), False), (prize(), False), (voices(), True)]:
+        for group, loop in [(sounds(), False), (loops(), True), (beasts(), False), (sexton(), False), (prize(), False), (voices(), True), (webs(), False)]:
             for name, (peak, x) in group.items():
                 if sys.argv[1:] and not name.startswith(tuple(sys.argv[1:])):
                     continue

@@ -349,11 +349,11 @@ func test_the_new_cave_waits_for_its_flag() -> void:
 	var a := {"file": "caves/01_the_easy_moss_cave.txt", "mine": Vector2i(3, 4)}
 	Game.flags["caves_v3"] = false
 	check_eq(CaveV3.swap(a), a, "off: the old cave")
-	Game.flags.erase("caves_v3")                    # as the game ships: on in Emberhold, off in every other land
+	Game.flags.erase("caves_v3")                    # as the game ships: on in Emberhold and for the NEW_CAVES, off everywhere else
 	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
 	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
 	for f in Array(Paths.level_files("caves")).slice(2) + Array(Paths.level_files("stone")).slice(1):
-		check_eq(CaveV3.swap({"file": f}).file, f, "another land's cave stays the old one")
+		check_eq(CaveV3.swap({"file": f}).file, "v3/03_the_loomways.txt" if f == "caves/03_blue_lvl_1.txt" else f, "another land's cave stays the old one")
 
 
 func test_each_pack_has_its_own_words_and_a_chest_in_a_pool_is_wet() -> void:

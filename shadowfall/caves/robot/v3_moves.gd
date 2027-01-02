@@ -22,6 +22,8 @@ var leaps := true                                # the long jumps, from the very
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
+var webs: V3WebsMoves                            # the leap over a gap, the skim over rotten laths, the stroke at a web line
+var _caught := []                                # the last catch: [where he hung, where he meant to]
 var _if := {}                                    # squares as they would be after a push (plan_push): "air", "O"
 
 
@@ -29,6 +31,7 @@ func _init(b: CaveRobot) -> void:
 	bot = b
 	cave = b.cave
 	h = b.h
+	webs = V3WebsMoves.new(self)
 
 
 # ---------------------------------------------------------------- the map
@@ -115,7 +118,7 @@ func hanging() -> Vector2i:
 
 
 func moves(c: Vector2i) -> Array:
-	var out := _moves(c)
+	var out := webs.past_loads(c, _moves(c))
 	if cave.beams.is_empty():
 		return out
 	var on := beam_row(c) == c.y
@@ -215,6 +218,7 @@ func _moves(c: Vector2i) -> Array:
 				var t := c + Vector2i(dx, -dy)
 				if _root(t) and not _root(c) and _clear(c, t, dy):
 					out.append(["catch", t])
+		webs.moves(c, out)
 	return out
 
 
@@ -444,11 +448,12 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 			return false
 	var hi := mini(a.y, b.y)
 	var step := signi(b.x - a.x)
+	var teeth := a.y == b.y and absi(b.x - a.x) == 3 and cave.letter(a + Vector2i(step, 0)) == "^" and cave.letter(b - Vector2i(step, 0)) == "^"      # two fangs on the floor, from edge to edge
 	var x := a.x
 	while x != b.x:
 		x += step
 		for y in range(hi - (1 if absi(b.x - a.x) >= 2 and up < 3 else 0), (b.y if x == b.x else hi) + 1):
-			if not air(Vector2i(x, y)):
+			if not air(Vector2i(x, y)) and not (y == hi and teeth and x != b.x):
 				return false
 	return true
 
@@ -457,6 +462,8 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 
 ## True when it was one of these moves (the others are the old robot's).
 func did(kind: String, t: Vector2i) -> bool:
+	if await webs.did(kind, t):
+		return true
 	if kind not in ["leap", "mantle", "catch", "roots", "let_go", "in", "out", "float", "dive", "tip"]:
 		return false
 	var tx := bot._cx(t)
@@ -538,6 +545,15 @@ func did(kind: String, t: Vector2i) -> bool:
 				var dx := tx - h.position.x
 				h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 				h.iy = -1.0 if i > 6 else 0.0
+			if not bot._done() and _caught == [bot.here(), t] and h.state == HeroSide.CLIMB:      # again: his hands took hold higher than he meant, and the way on is down there
+				_caught = []
+				while not bot._done() and h.state == HeroSide.CLIMB and bot.here().y < t.y and _root(bot.here() + Vector2i.DOWN):
+					var was := bot.here()
+					await did("roots", was + Vector2i.DOWN)
+					if bot.here() == was:
+						break
+				return true
+			_caught = [bot.here(), t]
 		"roots":
 			for i in 90:
 				var to := Vector2(tx, t.y * T + T / 2.0) - h.position
@@ -548,6 +564,8 @@ func did(kind: String, t: Vector2i) -> bool:
 				if top:
 					h.iy = -1.0 if h.state == HeroSide.CLIMB or i == 0 else 0.0
 				h.ix = clampf(to.x / 8.0, -1.0, 1.0) if absf(to.x) > 4.0 and not top else 0.0
+				if i > 40 and not top and absf(to.x) > 1.0:      # his shoulder is under a corner of rock
+					h.ix = signf(to.x)
 				await bot._frames()
 				if bot._done():
 					break
@@ -646,6 +664,7 @@ func open_way() -> bool:
 			for x in [-1, 1]:
 				if cave.letter(c) == "B" and ways.has(c + Vector2i(x, 0)):
 					first = mini(first, ways[c + Vector2i(x, 0)])
+	first = mini(first, webs.how_far(ways))          # nor past a line that lets a bridge down
 	var push := plan_push(ways)
 	if not push.is_empty():                          # nor past a stone that opens the way
 		first = mini(first, ways[push.from])
@@ -657,6 +676,8 @@ func open_way() -> bool:
 			if await _go([n]):
 				await bot._frames(60)                  # its light opens what it reaches
 			return true
+	if await webs.cut_a_line(ways):
+		return true
 	for d in cave.dams:
 		var beside := []
 		for c in d.cells:

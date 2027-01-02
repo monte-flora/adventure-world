@@ -47,6 +47,7 @@ func words(what: String) -> String:
 		"stuck": return "Hold %s and step back to pull it" % Controls.key("interact")
 		"chest": return "%s to open" % Controls.key("interact")
 		"sleeper": return "Asleep. Light wakes it"
+		"dash": return "%s, then %s to dash across" % [Controls.key("jump"), Controls.key("dash")]
 	return what                                      # a guardian says it in full
 
 
@@ -71,6 +72,8 @@ func step() -> void:
 		Game.flags["learned:push"] = true
 	if cave.down_t > 20:
 		Game.flags["learned:look"] = true
+	if h.state == HeroSide.DASH:
+		Game.flags["learned:dash"] = true
 	var want := wanted()
 	if now == "lantern" and h.raised >= 1.0 and _opening():
 		Game.flags["learned:lantern"] = true
@@ -117,6 +120,8 @@ func wanted() -> String:
 		return "knot"
 	if not learned("push") and cave.hero.is_on_floor() and cave.boulders.any(func(b): return _beside(b)):
 		return "push"
+	if not learned("dash") and Game.has_ability("dash") and cave.hero.position.distance_to(cave._cell_spot(V3Webs._cell(cave.level.setting("power")))) < 64.0:
+		return "dash"
 	if not learned("climb") and cave.hero.state == HeroSide.NORMAL and _near(_climbs(), "climb"):
 		return "climb"
 	if not learned("look") and _over_a_drop():
