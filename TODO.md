@@ -54,10 +54,15 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 A PlayStation (or any) controller plays it all, from the title and the intro on, and the screen names its buttons.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
   - [x] 2026-12-31 The Root Cellars and The Crumbling Vigil are longer (asked 2026-12-31: 5-7 minutes). Robot 145 s and 136 s, average test player 184-190 s and 190-220 s; no person has timed them.
+  - [~] **One grand cave per land** (asked 2027-01-01): seven massive cave systems, each with a Stone and a boss; the planned caves become their areas, joined by doors, each area with its own background. Replaces the 25 separate caves.
+    - [~] The plan for all seven, and a cave map of our own.
+    - [~] Real depth (asked 2027-01-01): something far away, something close to the camera, the hero in between. A sample in the Loomways first.
+    - [ ] Thicker walls between sections, so you can't see what is coming (asked 2027-01-01).
+    - [ ] Emberhold joined into one cave first, then the Weepingwold.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - The Root Cellars are the model from cave 4 on: its length and its kind of layout (asked 2027-01-01). Harder each time, not longer.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
-      - [x] 2027-01-01 The Loomways (cave 4): 92 x 86, the thread you cut and ride, the great loom in the mist (background asked and loved 2027-01-01). Robot 163 s, average test player 270-356 s, 6.4 hits, 0 deaths; no person has played it yet.
+      - [x] 2027-01-01 The Loomways (cave 4): 92 x 86, the thread you cut and ride, the great loom in the mist (background asked and loved 2027-01-01). Robot 163 s, average test player 270-356 s, 6.4 hits, 0 deaths; the user played it 2027-01-01: likes the length, "great maze structure".
       - [~] The Dripping Stair (cave 5): designed and painted (the hanging stalactite, loved 2027-01-01); being built in the game.
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
     - [ ] Drowned Mere: The Tide Cellars, The Glass Pools, The Drowned Bell Road
