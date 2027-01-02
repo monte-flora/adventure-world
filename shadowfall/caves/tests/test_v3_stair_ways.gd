@@ -6,7 +6,7 @@ const Losses := preload("res://caves/tests/test_v3_robot.gd").Losses
 const Loom := preload("res://caves/tests/test_v3_loomways_ways.gd")
 const START := Vector2i(6, 13)
 const DOOR := Vector2i(3, 13)
-const LODE := Vector2i(85, 61)
+const LODE := Vector2i(87, 61)
 const POCKET := Vector2i(87, 19)                 # where he strikes the dam from
 const THIN := Vector2i(14, 8)
 const BREATH := 24.0                             # squares: 6 of his 10 seconds
@@ -62,7 +62,7 @@ func test_no_place_in_the_stair_is_a_trap() -> void:
 						next[line.load.home + Vector2i(x, -1)] = [s | 2, [Vector2i(line.load.home.x + x, LINE - 1)]]
 				if not s & 4:
 					next[THIN + Vector2i.UP] = [s | 4, [Vector2i(13, 7), Vector2i(16, 7), Vector2i(15, 13)]]
-				var ends := next.keys() + ([DOOR] if taken else [LODE + Vector2i.LEFT, LODE + Vector2i.RIGHT])
+				var ends := next.keys() + ([DOOR] if taken else [LODE + Vector2i.LEFT])
 				var got := Loom._trapped(v, from, ends)
 				check_eq(got.traps, [], "dam, line, floor %s, laths %s, lode %s: no trap" % [[s & 1, s & 2, s & 4], "gone" if gone else "whole", "taken" if taken else "there"])
 				pairs += got.seen.size()

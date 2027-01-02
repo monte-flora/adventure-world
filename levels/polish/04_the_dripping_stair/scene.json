@@ -63,14 +63,15 @@
   {"image": "pieces/rootlets_1.webp", "at": [88.5, 51.65], "hang": true, "sway": 0.045, "scale": 0.45, "flip": true},
   {"image": "pieces/rootlets_1.webp", "at": [21.1, 53.65], "hang": true, "sway": 0.045, "scale": 0.39, "flip": true},
   {"image": "pieces/rootlets_2.webp", "at": [29.75, 53.65], "hang": true, "sway": 0.045, "scale": 0.29},
-  {"image": "pieces/rootlets_1.webp", "at": [16.19, 60.65], "hang": true, "sway": 0.02, "scale": 0.26},
-  {"image": "pieces/rootlets_2.webp", "at": [53.92, 60.65], "hang": true, "sway": 0.02, "scale": 0.17},
+  {"image": "pieces/rootlets_2.webp", "at": [35.85, 59.65], "hang": true, "sway": 0.02, "scale": 0.17},
+  {"image": "pieces/rootlets_1.webp", "at": [77.07, 59.65], "hang": true, "sway": 0.02, "scale": 0.26, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [16.05, 60.65], "hang": true, "sway": 0.02, "scale": 0.17, "flip": true},
   {"image": "pieces/rootlets_1.webp", "at": [72.45, 61.65], "hang": true, "sway": 0.02, "scale": 0.26, "flip": true},
-  {"image": "pieces/rootlets_1.webp", "at": [77.49, 61.65], "hang": true, "sway": 0.02, "scale": 0.26},
-  {"image": "pieces/rootlets_1.webp", "at": [35.56, 66.65], "hang": true, "sway": 0.02, "scale": 0.26, "flip": true},
-  {"image": "pieces/rootlets_1.webp", "at": [54.97, 66.65], "hang": true, "sway": 0.02, "scale": 0.26, "flip": true},
-  {"image": "pieces/rootlets_2.webp", "at": [67.92, 66.65], "hang": true, "sway": 0.02, "scale": 0.17},
-  {"image": "pieces/rootlets_2.webp", "at": [75.08, 66.65], "hang": true, "sway": 0.02, "scale": 0.17}
+  {"image": "pieces/rootlets_2.webp", "at": [88.55, 62.65], "hang": true, "sway": 0.045, "scale": 0.28},
+  {"image": "pieces/rootlets_2.webp", "at": [34.94, 66.65], "hang": true, "sway": 0.02, "scale": 0.17, "flip": true},
+  {"image": "pieces/rootlets_1.webp", "at": [54.56, 66.65], "hang": true, "sway": 0.02, "scale": 0.26},
+  {"image": "pieces/rootlets_1.webp", "at": [68.97, 66.65], "hang": true, "sway": 0.02, "scale": 0.26, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [74.61, 66.65], "hang": true, "sway": 0.02, "scale": 0.17, "flip": true}
  ],
  "lights": [
   {"at": [47, 74.5], "radius": 3.2, "color": "8fa09a", "alpha": 0.14, "flicker": 0},

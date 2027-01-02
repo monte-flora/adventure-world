@@ -1020,13 +1020,14 @@ func _draw_over() -> void:
 	for r in cave.props.get_children():
 		if r is V3Props.Root and seen(r.position + Vector2(0, r.length / 2.0), r.length + 60.0):
 			_hanging(r)
+	var long := 16 if cave.level.setting("shows") != "" else 5      # far into the rock where the whole cave is about it
 	for s in _scum:                                 # a pale, crusted line in the rock on both sides
 		if not view.grow(20.0).intersects(Rect2(s[0], s[1] - s[0]).grow(1.0)):
 			continue
 		for side in [[s[0], -1.0], [s[1], 1.0]]:
-			for i in 5:
+			for i in long:
 				var y: float = side[0].y + rnd(Vector2i(int(side[0].x), i)) * 2.0 - 1.0
-				over.draw_line(Vector2(side[0].x + side[1] * (i * 3.0 - 4.0), y), Vector2(side[0].x + side[1] * (i * 3.0 + 0.5), y), Color(BONE, 0.7 - 0.1 * i), 3.0)
+				over.draw_line(Vector2(side[0].x + side[1] * (i * 3.0 - 4.0), y), Vector2(side[0].x + side[1] * (i * 3.0 + 0.5), y), Color(BONE, 0.7 - 0.5 * i / long), 3.0)
 	for c in cave.stubs:
 		var at := _floor(c)
 		if seen(at) and not stamp(over, "stub", at + Vector2(0, 5), c, {}):

@@ -6,6 +6,7 @@ const VIGIL := "stone/1_the_crumbling_vigil.txt"
 const TAPROOT := "caves/01_the_easy_moss_cave.txt"
 const CELLARS := "caves/02_the_vine_garden.txt"
 const LOOMWAYS := "caves/03_blue_lvl_1.txt"
+const STAIR := "caves/05_green_lvl_1.txt"
 
 
 ## Steps onto a Mine, the Vigil's if not said. True when its cave opened.
@@ -57,24 +58,26 @@ func test_the_other_mines_are_open() -> void:
 		check(CaveV3.shut_by(f).is_empty(), f)
 
 
-## Of the Weepingwold's Mines only this one has its new cave so far, and nobody gets through that without the Dawnstone's dash.
-func test_the_loomways_wait_for_the_dawnstone() -> void:
-	check(not await _step_in(LOOMWAYS), "no Dawnstone: shut")
-	var ow = Scenes.screen
-	check_eq(ow.banner.text, "THE LOOMWAYS", "it says whose door this is")
-	check("Crumbling Vigil" in ow.banner_line.text, "and where the Stone is: " + ow.banner_line.text)
-	var at: Vector2i = ow.world.cave_of.find_key(LOOMWAYS)
-	check(RealmProps._shut_mine(ow.world, Vector2(at) * 32.0 + Vector2(16, 16)), "and its mouth is drawn shut")
-	Game.stones.append("dawn")
-	check(await _step_in(LOOMWAYS), "with it: open")
-	check_eq(Scenes.screen.file, "v3/03_the_loomways.txt", "the new cave")
+## Of the Weepingwold's Mines only these have their new caves so far, and nobody gets through them without the Dawnstone's dash.
+func test_the_new_caves_of_the_weepingwold_wait_for_the_dawnstone() -> void:
+	for m: Array in [[LOOMWAYS, "THE LOOMWAYS", "v3/03_the_loomways.txt"], [STAIR, "THE DRIPPING STAIR", "v3/04_the_dripping_stair.txt"]]:
+		Game.stones.erase("dawn")
+		check(not await _step_in(m[0]), "%s, no Dawnstone: shut" % m[1])
+		var ow = Scenes.screen
+		check_eq(ow.banner.text, m[1], "it says whose door this is")
+		check("Crumbling Vigil" in ow.banner_line.text, "and where the Stone is: " + ow.banner_line.text)
+		var at: Vector2i = ow.world.cave_of.find_key(m[0])
+		check(RealmProps._shut_mine(ow.world, Vector2(at) * 32.0 + Vector2(16, 16)), "and its mouth is drawn shut")
+		Game.stones.append("dawn")
+		check(await _step_in(m[0]), "with it: open")
+		check_eq(Scenes.screen.file, m[2], "the new cave")
 
 
 func test_the_other_mines_of_the_weepingwold_keep_their_old_caves() -> void:
 	var world := WorldMap.load_realm()
 	var n := 0
 	for c: Vector2i in world.cave_of:
-		if world.land(c) == "weepingwold" and world.cave_of[c] != LOOMWAYS:
+		if world.land(c) == "weepingwold" and world.cave_of[c] not in [LOOMWAYS, STAIR]:
 			n += 1
 			check_eq(CaveV3.swap({"file": world.cave_of[c]})["file"], world.cave_of[c], "the old one plays")
 			check(CaveV3.shut_by(world.cave_of[c]).is_empty(), "and it is open: " + world.cave_of[c])

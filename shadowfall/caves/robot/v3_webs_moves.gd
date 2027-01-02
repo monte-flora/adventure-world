@@ -32,7 +32,7 @@ func moves(c: Vector2i, out: Array) -> void:
 		for d in [-1, 1]:
 			for dx in range(near + 1, LEAP.get(dy, 9) + 1):
 				var t := c + Vector2i(d * dx, -dy)
-				if not m.lands(t) or (dy == 0 and bot._walkable(c, t)):
+				if not m.lands(t) or (dy == 0 and bot._walkable(c, t)) or (dx >= WIDE and m.lands(c + Vector2i(d, 0))):
 					continue
 				var top := mini(c.y, t.y)
 				if _open(c.x, t.x, top - 3, top) and _open(c.x, c.x, top - 3, c.y) and _open(t.x, t.x, top - 3, t.y):
@@ -56,7 +56,7 @@ func past_loads(c: Vector2i, out: Array) -> Array:
 func _through(c: Vector2i, t: Vector2i) -> bool:
 	for l in cave.webs.lines:
 		var row := floori((l.load.position.y - 4.0) / T)      # the one he stands in on it
-		if row < c.y or row >= t.y:
+		if row < c.y - 2 or row >= t.y:                       # (nor past one that hangs beside him: he lands on it)
 			continue
 		for x in range(mini(c.x, t.x), maxi(c.x, t.x) + 1):
 			if x != c.x and x * T >= l.load.position.x - 1.0 and (x + 1) * T <= l.load.position.x + l.load.width + 1.0:

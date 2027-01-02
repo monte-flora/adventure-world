@@ -36,6 +36,9 @@ static func find(rows: PackedStringArray) -> Array:
 			if pale and piece.size() > PALE:
 				continue
 			out.append({"at": piece[0], "n": piece.size(), "pale": pale, "holds": [_hold(rows, piece[0], -1), _hold(rows, piece[0] + Vector2i(piece.size() - 1, 0), 1)]})
+			for k in 2:
+				if out[-1].holds[k].x < 0:                     # under a high roof
+					out[-1].holds[k] = _hold(rows, piece[0] + Vector2i(k * (piece.size() - 1), 0), k * 2 - 1, 2 * FAR)
 	return out
 
 
@@ -97,7 +100,8 @@ static func hairs(rows: PackedStringArray, s: Dictionary) -> Array:
 		var to := (Vector2(hold) + Vector2(0.5, 0.5)) * T
 		var way := (to - from).normalized()
 		var p := from + way * 24.0
-		while p.distance_to(from) < to.distance_to(from) and not (_at(rows, Vector2i((p / T).floor())) == "#" and p.y < s.at.y * T - 2.0):
+		while p.distance_to(from) < to.distance_to(from) and not (_at(rows, Vector2i((p / T).floor())) == "#" and p.y < s.at.y * T - 2.0 \
+				and _at(rows, Vector2i(((p + way * 4.0) / T).floor())) == "#"):      # (the corner of a stone beside the way holds nothing)
 			p += way * 2.0
 		var deep := 12.0
 		while deep > 2.0 and _at(rows, Vector2i(((p + way * deep) / T).floor())) != "#":      # by a corner: not out of the rock again

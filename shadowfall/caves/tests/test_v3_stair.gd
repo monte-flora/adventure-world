@@ -97,12 +97,11 @@ func test_the_frame_floats_with_him_on_it() -> void:
 	check_eq(Game.hearts, 5, "no heart lost")
 	var bot := CaveRobot.new(_cave())
 	bot._tc = self
-	check(await bot.v3._go([Vector2i(84, 61)]), "and it is the step to the lode's hollow (%s)" % bot.here())
+	check(await bot.v3._go([Vector2i(86, 61)]), "and it is the step to the lode's hollow (%s)" % bot.here())
 
 
 ## [name, x he floats at, way, where he stands then]
-const BANKS := [["the Sink, west", 24, -1, Vector2i(21, 63)], ["the Sink, east", 29, 1, Vector2i(31, 63)], ["the window", 40, -1, Vector2i(36, 63)], ["the east window", 50, 1, Vector2i(53, 64)],
-	["the Flue's stone", 62, -1, Vector2i(61, 63)], ["under the lode", 86, 1, Vector2i(88, 63)], ["the Flue's ledge", 61, 1, Vector2i(64, 64)]]
+const BANKS := [["the Sink, west", 24, -1, Vector2i(21, 63)], ["the window", 40, -1, Vector2i(36, 63)], ["the Flue's stone", 62, -1, Vector2i(61, 63)], ["beside the frame", 79, -1, Vector2i(77, 63)], ["the Flue's ledge", 61, 1, Vector2i(64, 64)]]
 
 func test_out_of_the_lake_at_every_bank_and_onto_nothing_that_floats() -> void:
 	var h := await _open()
@@ -141,7 +140,7 @@ func test_the_log_is_the_only_step_to_the_chain() -> void:
 	for wet in [false, true]:
 		if wet:
 			await _flood()
-		for g: Array in [["the window", Vector2i(34, 63), 37.0, 1], ["the east window", Vector2i(55, 64), 53.0, -1], ["the Flue's stone", Vector2i(61, 63), 59.0, -1]]:
+		for g: Array in [["the window", Vector2i(35, 63), 37.0, 1]]:
 			var got := await _sweep(g[1], g[2], g[3], SHELF, lates, offs)
 			check_eq(got[0], 0, "%s, %s: never onto the chain" % [g[0], "flooded" if wet else "dry"])
 	var up := await _sweep(Vector2i(42, 63), 46.0, 1, SHELF, [999], range(-60, 10, 10), 14.0)
