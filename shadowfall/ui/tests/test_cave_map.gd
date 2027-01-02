@@ -172,3 +172,41 @@ func test_caves_without_a_system_or_rooms() -> void:
 	await physics_frames(3)
 	await _press(JOY_BUTTON_BACK)
 	check(not Scenes.is_paused(), "nor in a drawing without a file")
+
+
+func test_the_button_that_closes_it_does_nothing_in_the_cave() -> void:
+	var cave := await _enter(TAPROOT)
+	for open: Callable in [func(): await _press(JOY_BUTTON_BACK), func(): Scenes.pause()]:
+		await open.call()
+		check(Scenes.is_paused(), "up")
+		var used := false
+		var e := InputEventJoypadButton.new()
+		e.button_index = JOY_BUTTON_B
+		e.pressed = true
+		Input.parse_input_event(e)
+		Input.flush_buffered_events()
+		for i in 4:                                    # what the Hero reads each frame that the cave runs
+			cave.hero._read_input()
+			used = used or (not get_tree().paused and cave.hero.interact_pressed)
+			await get_tree().physics_frame
+		check(not Scenes.is_paused(), "circle closes it")
+		check(not used, "and is not pressed in the cave as well")
+		e.pressed = false
+		Input.parse_input_event(e)
+		await physics_frames(2)
+
+
+func test_the_map_is_told_of_once_after_a_few_rooms() -> void:
+	for k in ["climb", "look", "lantern", "sleeper", "strike", "dam", "push", "chest"]:
+		Game.flags["learned:" + k] = true
+	var cave := await _enter(TAPROOT)
+	await physics_frames(40)
+	check(cave.hints.now == "", "not in the first room: " + cave.hints.now)
+	for i in 3:
+		cave.veil._note(i)
+	await physics_frames(40)
+	check(cave.hints.now == "map" and Controls.key("map") in cave.hints.label.text, "then its button: " + cave.hints.label.text)
+	await _press(JOY_BUTTON_BACK)
+	await _press(JOY_BUTTON_BACK)
+	await physics_frames(5)
+	check(V3Hints.learned("map") and cave.hints.now == "", "never again")

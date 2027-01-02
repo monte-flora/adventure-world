@@ -385,6 +385,12 @@ func _read_input() -> void:
 	tool_held = Input.is_action_pressed("tool")
 	interact_pressed = Input.is_action_just_pressed("interact")
 	interact_held = Input.is_action_pressed("interact")
+	if Scenes.just_resumed():
+		jump_pressed = false
+		attack_pressed = false
+		dash_pressed = false
+		tool_pressed = false
+		interact_pressed = false
 
 
 func _physics_process(dt: float) -> void:

@@ -1145,6 +1145,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	super(event)
 	if event.is_action_pressed("map") and CaveMap.can_open(self):
 		get_viewport().set_input_as_handled()
+		Game.flags["learned:map"] = true
 		Scenes.pause(CaveMap.new(self))
 
 

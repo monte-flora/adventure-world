@@ -23,6 +23,7 @@ var screen: Node                       # the screen now showing
 ## Tests set a host node: screens then go inside it instead of replacing the whole scene.
 var host: Node
 var _pause: Node
+var _resumed := -9                               # the physics frame a screen was closed in
 
 
 func _ready() -> void:
@@ -64,9 +65,15 @@ func pause(with: Node = null) -> void:
 
 func resume() -> void:
 	if _pause:
+		_resumed = Engine.get_physics_frames()
 		_pause.queue_free()
 		_pause = null
 	get_tree().paused = false
+
+
+## The button that closed a screen is not pressed in the game as well.
+func just_resumed() -> bool:
+	return Engine.get_physics_frames() <= _resumed + 1
 
 
 ## F11 / ALT+ENTER: full screen and back, anywhere (before a key put on ENTER can act).
