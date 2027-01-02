@@ -321,6 +321,30 @@ func test_old_saves_open_well() -> void:
 			check_eq(CaveV3.shut_by(side[1]).is_empty(), was_in, "%s: %s" % [m[0], side[0]])
 
 
+## A save from before the walls grew (2027-01-02): its last lamp stands on another square now. He wakes at it, on his feet, and what he had done is done.
+func test_a_save_from_before_the_walls_grew() -> void:
+	for m: Array in [[TAPROOT, Vector2i(66, 79), Vector2i(81, 79)], [CELLARS, Vector2i(77, 46), Vector2i(113, 46)], [VIGIL, Vector2i(93, 37), Vector2i(111, 37)], [TAPROOT, Vector2i(19, 82), Vector2i(19, 82)]]:
+		var area := {"lamp %d,%d" % [m[1].x, m[1].y]: true, "door 1": true, "name": true}
+		var flags := {"area:" + m[0]: area, "system:underoak": {"area": m[0], "lamp": [m[1].x, m[1].y]}, "seen:" + m[0]: {"0": true, "3": true},
+			"chest_opened:%s:1" % m[0]: true, "ore_taken:" + m[0]: true}
+		Game.from_dict(JSON.parse_string(JSON.stringify({"version": 1, "stones": [], "gloom": 0.2, "hearts": 5, "max_hearts": 5, "gold": 7, "flags": flags, "play_seconds": 900.0})))
+		var a := V3Doors.from_the_map({"file": TAPROOT})
+		check_eq([a.file, a.lamp], [m[0], m[2]], "the map lets him in at that lamp")
+		a["foes"] = false
+		var cave := await _enter(a)
+		await physics_frames(20)
+		check_eq([cave.cell_of(cave.hero.position), cave.hero.is_on_floor()], [m[2], true], "%s: he wakes at it, on his feet" % m[0])
+		check(cave.niches[m[2]] and V3Doors.lamp_known(m[0], cave.level, m[2]), "and it burns")
+		check_eq(cave.niches.values().count(true), 1, "no other does")
+		check(cave.chests[cave.level.find("C")[0]], "its first chest is still open")
+		check(cave.level.find("s").is_empty() or cave.letter(cave.level.find("s")[0]) == ".", "its sun ore still taken")
+		check_eq(Game.flags["seen:" + m[0]].has("3"), true, "the map still knows his rooms")
+	for lf in V3Doors.areas(SYSTEM):                 # each moved lamp is named, and no old square is another lamp's new one
+		var were := V3Doors.lamps_were(lf)
+		for now: Vector2i in were:
+			check(lf.at(now.x, now.y) == "N" and lf.at(were[now].x, were[now].y) != "N", "%s: a lamp stands at %s, none at %s" % [lf.path, now, were[now]])
+
+
 # ---------------------------------------------------------------- the robot
 
 ## New journey, foes out: mouth, lode, the Walk, the Cellars and their lode, the Walk, the Vigil, the boss's door, and out.
@@ -381,6 +405,6 @@ func test_with_everything_done_before_he_still_gets_through() -> void:
 func test_from_the_beacon_west_with_no_lamp_lit() -> void:
 	_all_open()
 	var cave := await _enter({"file": VIGIL, "side": true, "guardian": false})
-	cave.hero.position = cave._cell_spot(Vector2i(94, 27))
+	cave.hero.position = cave._cell_spot(Vector2i(112, 27))
 	await physics_frames(20)
 	check_eq(await _out("1"), "", "out by the first door")

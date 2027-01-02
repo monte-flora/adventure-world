@@ -128,6 +128,7 @@ Shadowfall's `v3/` files (`format: 3`) can be joined into one big cave, one file
     door 1 lodes: 2                  shut with stone until he carries this many of the system's lodes (say it on both sides)
     door 1 cut: here                 roots: one stroke from this side opens it for good (the other side says `far`)
     map: 112, 8                      where its top left square lies on the map of the whole system (CREATE in the cave)
+    lamps were: 55,13 > 64,13; ...   lamps moved since a player may have lit them: old square > new one (so his save still knows them)
     room: The Long Stair, 4-30, 3-12 columns, then rows. On his map once he steps in, and its foes wait till then. `, seen`: they never wait
 
 - A door is one block of squares, 1-9, two or three high, with the floor under it and rock behind it. Each one leads back.

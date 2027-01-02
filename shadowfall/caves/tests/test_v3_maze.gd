@@ -6,15 +6,15 @@ const T := 32.0
 const Losses := preload("res://caves/tests/test_v3_robot.gd").Losses
 ## From, to: every jump of the three shafts (maze round 2, 2027-01-01), mostly onto stones 2 wide that hang free. The widest are 4 squares over and 1 up: 88 % of his reach.
 const JUMPS := [
-	[Vector2i(83, 61), Vector2i(87, 60)], [Vector2i(88, 60), Vector2i(91, 58)], [Vector2i(89, 55), Vector2i(85, 53)], [Vector2i(84, 53), Vector2i(82, 51)],
-	[Vector2i(82, 51), Vector2i(87, 50)], [Vector2i(88, 50), Vector2i(91, 48)], [Vector2i(89, 45), Vector2i(85, 43)], [Vector2i(84, 43), Vector2i(82, 41)],
-	[Vector2i(82, 41), Vector2i(87, 40)], [Vector2i(88, 40), Vector2i(91, 38)], [Vector2i(90, 35), Vector2i(91, 33)], [Vector2i(91, 33), Vector2i(87, 31)],
-	[Vector2i(86, 31), Vector2i(83, 29)],
+	[Vector2i(94, 61), Vector2i(98, 60)], [Vector2i(99, 60), Vector2i(102, 58)], [Vector2i(100, 55), Vector2i(96, 53)], [Vector2i(95, 53), Vector2i(93, 51)],
+	[Vector2i(93, 51), Vector2i(98, 50)], [Vector2i(99, 50), Vector2i(102, 48)], [Vector2i(100, 45), Vector2i(96, 43)], [Vector2i(95, 43), Vector2i(93, 41)],
+	[Vector2i(93, 41), Vector2i(98, 40)], [Vector2i(99, 40), Vector2i(102, 38)], [Vector2i(101, 35), Vector2i(102, 33)], [Vector2i(102, 33), Vector2i(98, 31)],
+	[Vector2i(97, 31), Vector2i(94, 29)],
 	[Vector2i(28, 64), Vector2i(23, 63)], [Vector2i(19, 59), Vector2i(23, 58)], [Vector2i(26, 51), Vector2i(22, 49)], [Vector2i(20, 46), Vector2i(25, 45)],
 	[Vector2i(26, 45), Vector2i(27, 43)], [Vector2i(27, 43), Vector2i(23, 41)], [Vector2i(24, 37), Vector2i(19, 36)],
 ]
 ## From, to, by pulling up onto a lip or by catching roots overhead.
-const PULL_UPS := [[Vector2i(91, 58), Vector2i(90, 55)], [Vector2i(91, 48), Vector2i(90, 45)], [Vector2i(91, 38), Vector2i(90, 35)], [Vector2i(21, 49), Vector2i(20, 46)]]
+const PULL_UPS := [[Vector2i(102, 58), Vector2i(101, 55)], [Vector2i(102, 48), Vector2i(101, 45)], [Vector2i(102, 38), Vector2i(101, 35)], [Vector2i(21, 49), Vector2i(20, 46)]]
 const CATCHES := [[Vector2i(19, 62), Vector2i(19, 60)], [Vector2i(24, 58), Vector2i(26, 55)], [Vector2i(23, 41), Vector2i(24, 40)], [Vector2i(19, 36), Vector2i(21, 33)]]
 
 
@@ -90,7 +90,7 @@ func _hit(h: HeroSide, side: int) -> void:
 
 ## Rock from above; from below one blow on its foot makes it a root to climb, and it stays cut.
 func test_a_knot_is_cut_from_below_for_good() -> void:
-	for k: Array in [[Vector2i(31, 24), Vector2i(30, 18), Vector2i(30, 23), -1], [Vector2i(80, 20), Vector2i(78, 15), Vector2i(79, 19), -1]]:
+	for k: Array in [[Vector2i(40, 24), Vector2i(39, 18), Vector2i(39, 23), -1], [Vector2i(91, 20), Vector2i(89, 15), Vector2i(90, 19), -1]]:
 		var cave := await _cave()
 		var h: HeroSide = cave.hero
 		h.position = cave._cell_spot(k[1])
@@ -127,27 +127,27 @@ func test_uncut_the_way_down_is_the_rift() -> void:
 	for r in cave.roots:
 		if not cave.drowned(r):
 			cave._root_letters(r, ".")
-	var ways := await _ways(cave, Vector2i(80, 15))
-	check(ways.has(Vector2i(85, 65)) and ways.has(Vector2i(81, 29)), "by the Rift he gets to the Underway")
-	check(ways.get(Vector2i(79, 21), 0) > ways.get(Vector2i(85, 65), 999), "and to the root under the knot only through it")
+	var ways := await _ways(cave, Vector2i(91, 15))
+	check(ways.has(Vector2i(96, 65)) and ways.has(Vector2i(92, 29)), "by the Rift he gets to the Underway")
+	check(ways.get(Vector2i(90, 21), 0) > ways.get(Vector2i(96, 65), 999), "and to the root under the knot only through it")
 	for k in cave.knots:
 		cave._untie(k)
-	ways = await _ways(cave, Vector2i(80, 15))
-	check(ways.get(Vector2i(79, 21), 999) < 12, "cut: straight down")
-	ways = await _ways(cave, Vector2i(81, 29))
-	check(ways.get(Vector2i(80, 15), 999) < 30, "and straight up")
+	ways = await _ways(cave, Vector2i(91, 15))
+	check(ways.get(Vector2i(90, 21), 999) < 12, "cut: straight down")
+	ways = await _ways(cave, Vector2i(92, 29))
+	check(ways.get(Vector2i(91, 15), 999) < 30, "and straight up")
 
 
 ## Without the long jumps the climb out of the Rift ends at its shoulder.
 func test_short_jumps_stop_in_the_rift() -> void:
 	var cave := await _cave()
-	cave.hero.position = cave._cell_spot(Vector2i(85, 65))
+	cave.hero.position = cave._cell_spot(Vector2i(96, 65))
 	await physics_frames(20)
 	var v := CaveRobot.new(cave).v3
 	v.leaps = false
 	check(not v._reachable().keys().any(func(c): return c.y < 60), "nothing over the shoulder")
 	v.leaps = true
-	check(v._reachable().has(Vector2i(82, 29)), "with them: out at the top")
+	check(v._reachable().has(Vector2i(93, 29)), "with them: out at the top")
 
 
 ## The Climb Out's sagging shelf is needed: without it the stone beside it is in reach, the low hall is not.
@@ -172,7 +172,7 @@ func _highest(ways: Dictionary, left: int, right: int, top: int) -> int:
 ## Step 7 of maze round 2: each of these is the only way up its step. Taken out, he stops one step lower.
 func test_each_stone_and_bough_of_the_climbs_is_needed() -> void:
 	for m: Array in [
-			["no stone A in the Rift", Rect2i(87, 61, 2, 1), Vector2i(85, 65), [82, 91, 30], 61, Vector2i(82, 29)],
+			["no stone A in the Rift", Rect2i(98, 61, 2, 1), Vector2i(96, 65), [93, 102, 30], 61, Vector2i(93, 29)],
 			["no bough E1 in the Climb Out", Rect2i(26, 52, 3, 4), Vector2i(25, 71), [17, 28, 30], 58, Vector2i(22, 29)],
 			["no bough E2 in the Climb Out", Rect2i(24, 38, 5, 3), Vector2i(25, 71), [17, 28, 30], 41, Vector2i(22, 29)]]:
 		var cave := await _cave()
@@ -219,17 +219,17 @@ func test_he_passes_with_another_clock_and_with_sextons_that_never_die() -> void
 ## The Rootfall is a way down only: whichever side of a stone he steps off, he gets to the strand.
 func test_the_rootfall_goes_down_only() -> void:
 	var cave := await _cave()
-	for top in [Vector2i(42, 39), Vector2i(37, 44), Vector2i(34, 54), Vector2i(37, 57), Vector2i(44, 59), Vector2i(44, 50)]:
+	for top in [Vector2i(51, 39), Vector2i(46, 44), Vector2i(43, 54), Vector2i(46, 57), Vector2i(53, 59), Vector2i(53, 50)]:
 		var ways := await _ways(cave, top)
-		check(ways.has(Vector2i(38, 65)), "from %s down to the strand" % top)
-	var ways := await _ways(cave, Vector2i(41, 65))
-	check(not ways.keys().any(func(c): return c.x > 32 and c.x < 46 and c.y > 36 and c.y < 51), "and nothing over its teeth from its foot")
-	printerr("    from the Rootfall's foot: up to row %d" % _highest(ways, 33, 45, 30))
+		check(ways.has(Vector2i(47, 65)), "from %s down to the strand" % top)
+	var ways := await _ways(cave, Vector2i(50, 65))
+	check(not ways.keys().any(func(c): return c.x > 41 and c.x < 55 and c.y > 36 and c.y < 51), "and nothing over its teeth from its foot")
+	printerr("    from the Rootfall's foot: up to row %d" % _highest(ways, 42, 54, 30))
 
 
 ## Both ways (step 8): the Rift and the Climb Out each walked down and up again, on real physics, no heart lost.
 func test_the_two_climbs_are_walked_down_and_up_again() -> void:
-	for m: Array in [["Rift", Vector2i(82, 29), Vector2i(85, 65)], ["Climb Out", Vector2i(22, 29), Vector2i(25, 71)]]:
+	for m: Array in [["Rift", Vector2i(93, 29), Vector2i(96, 65)], ["Climb Out", Vector2i(22, 29), Vector2i(25, 71)]]:
 		Game.max_hearts = 5
 		Game.hearts = 5
 		var cave := await _cave()

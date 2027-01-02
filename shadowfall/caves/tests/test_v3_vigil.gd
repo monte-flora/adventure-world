@@ -45,24 +45,24 @@ func _column(cols: String, x: int, y0: int, y1: int) -> Array:
 
 
 func test_the_first_roots_hold() -> void:
-	await _stops("first door made rock", _column("##", 9, 5, 8), 0, 8)
+	await _stops("first door made rock", _column("##", 27, 5, 8), 0, 26)
 
 
 func test_without_the_bridge_the_near_side_holds() -> void:
-	await _stops("no bridge, no brackets", [[46, 21, "......."], [47, 19, "....."]], 33, 45)
+	await _stops("no bridge, no brackets", [[64, 21, "......."], [65, 19, "....."]], 51, 63)
 
 
 func test_without_the_roots_from_the_roof_the_true_lamp_is_out_of_reach() -> void:
-	await _stops("no roots", _column("..", 54, 4, 14), 53, 58)
+	await _stops("no roots", _column("..", 72, 4, 14), 71, 76)
 
 
 func test_the_true_lamps_door_is_the_way_on() -> void:
-	await _stops("door made rock", _column("##", 59, 6, 10), 53, 58)
+	await _stops("door made rock", _column("##", 77, 6, 10), 71, 76)
 
 
 ## No cap: a lantern that opens the last curtain wakes the bats.
 func test_the_last_curtain_needs_its_cap() -> void:
-	await _stops("no cap on the pier", [[77, 10, "."]], 58, 78)
+	await _stops("no cap on the pier", [[95, 10, "."]], 76, 96)
 
 
 func _at(c: CaveV3, x: float, y: int, facing := 1) -> HeroSide:
@@ -83,15 +83,15 @@ func _hold_up(h: HeroSide, n: int) -> void:
 
 func test_the_exam() -> void:
 	var c := await _open()
-	var h := _at(c, 74.6, 10)
+	var h := _at(c, 92.6, 10)
 	await _hold_up(h, 40)
 	await physics_frames(50)
-	check_eq(c.letter(Vector2i(79, 10)), ".", "from the edge of the pier the cap opens the curtain")
+	check_eq(c.letter(Vector2i(97, 10)), ".", "from the edge of the pier the cap opens the curtain")
 	check(c.roosts.all(func(b): return b.state == V3Light.Roost.ASLEEP), "and the bats sleep on")
 	c = await _open()
-	h = _at(c, 75.6, 10)
+	h = _at(c, 93.6, 10)
 	for i in 10:
-		c.smash(Vector2i(64 + i, 11), 9.0)              # the planks are behind him
+		c.smash(Vector2i(82 + i, 11), 9.0)              # the planks are behind him
 	await _hold_up(h, 80)
 	await physics_frames(100)
 	check(h.position.y > 20 * T and Game.hearts == 5, "under them they throw him off the pier (%s)" % (h.position / T))
@@ -99,12 +99,12 @@ func test_the_exam() -> void:
 
 func test_bats_over_the_piers_and_the_false_lamp() -> void:
 	var c := await _open()
-	var h := _at(c, 25.6, 11)
+	var h := _at(c, 43.6, 11)
 	await _hold_up(h, 90)
 	await physics_frames(90)
-	check(c.cell_of(h.position).y >= 13 or h.position.x < 22 * T, "off the middle pier (%s)" % (h.position / T))
+	check(c.cell_of(h.position).y >= 13 or h.position.x < 40 * T, "off the middle pier (%s)" % (h.position / T))
 	c = await _open()
-	h = _at(c, 57.5, 16)
+	h = _at(c, 75.5, 16)
 	await _hold_up(h, 90)
 	await physics_frames(60)
 	check(h.position.y > 18 * T and Game.hearts == 5, "off the shelf of the false lamp, unhurt (%s)" % (h.position / T))
@@ -113,25 +113,25 @@ func test_bats_over_the_piers_and_the_false_lamp() -> void:
 func test_the_true_lamp_speaks() -> void:
 	var c := await _open()
 	c.level.settings["says 6"] = "words"
-	c.light_niche(Vector2i(58, 10))
+	c.light_niche(Vector2i(76, 10))
 	check_eq(c.look._label.text, "words", "its line")
 	await physics_frames(60)
-	check_eq(c.letter(Vector2i(59, 10)) + c.letter(Vector2i(60, 6)), "..", "and its light opens the door")
+	check_eq(c.letter(Vector2i(77, 10)) + c.letter(Vector2i(78, 6)), "..", "and its light opens the door")
 
 
 ## A pit right behind roots: he comes back on open ground, never inside them.
 func test_no_safe_spot_where_roots_grow() -> void:
 	var c := await _open()
-	var h := _at(c, 19.5, 11)
+	var h := _at(c, 37.5, 11)
 	await _hold_up(h, 90)
-	check_eq(c.letter(Vector2i(17, 11)), ".", "they are open")
-	h.position.x = 17.6 * T
+	check_eq(c.letter(Vector2i(35, 11)), ".", "they are open")
+	h.position.x = 35.6 * T
 	await physics_frames(8)
 	check(h.is_on_floor() and not c.is_safe_ground(h), "not between the roots")
 
 
 func test_the_far_niche_takes_the_bridge() -> void:
 	var c := await _open()
-	c.light_niche(Vector2i(54, 20))
+	c.light_niche(Vector2i(72, 20))
 	await physics_frames(90)
-	check_eq(c.letter(Vector2i(46, 21)) + c.letter(Vector2i(52, 21)), "..", "its light takes the bridge")
+	check_eq(c.letter(Vector2i(64, 21)) + c.letter(Vector2i(70, 21)), "..", "its light takes the bridge")

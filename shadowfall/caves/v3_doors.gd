@@ -153,6 +153,23 @@ func keep(what: String) -> void:
 	Game.save()
 
 
+## Lamps that stood on other squares before the walls grew (2027-01-02), for older saves: where one stands now -> where it stood.
+##   lamps were: 55,13 > 64,13; 81,15 > 97,15
+static func lamps_were(lf: LevelFile) -> Dictionary:
+	var out := {}
+	for one in lf.setting("lamps were").split(";", false):
+		var n := one.replace(">", ",").split_floats(",")
+		out[Vector2i(int(n[2]), int(n[3]))] = Vector2i(int(n[0]), int(n[1]))
+	return out
+
+
+## Has he lit this lamp, in this save or before the walls grew?
+static func lamp_known(file: String, lf: LevelFile, cell: Vector2i) -> bool:
+	var was: Vector2i = lamps_were(lf).get(cell, cell)
+	var known: Dictionary = Game.flags.get("area:" + file, {})
+	return known.has("lamp %d,%d" % [cell.x, cell.y]) or known.has("lamp %d,%d" % [was.x, was.y])
+
+
 func lamp_lit(cell: Vector2i) -> void:
 	if system != "":
 		keep("lamp %d,%d" % [cell.x, cell.y])
@@ -208,7 +225,9 @@ static func from_the_map(a: Dictionary) -> Dictionary:
 	var last: Dictionary = Game.flags.get("system:" + lf.setting("system"), {})
 	if last.has("lamp") and FileAccess.file_exists(Paths.level(str(last.area))):
 		b["file"] = last.area
-		b["lamp"] = Vector2i(int(last.lamp[0]), int(last.lamp[1]))
+		var lamp := Vector2i(int(last.lamp[0]), int(last.lamp[1]))
+		var now = lamps_were(LevelFile.load_file(Paths.level(str(last.area)))).find_key(lamp)
+		b["lamp"] = now if now != null else lamp
 	return b
 
 

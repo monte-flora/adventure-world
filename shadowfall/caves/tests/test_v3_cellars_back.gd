@@ -3,7 +3,7 @@ extends "v3_cellars_run.gd"
 ## Wherever that leaves him he gets out again, with the cave as he left it and after "Back to the last niche".
 
 const DOOR := Vector2i(36, 8)
-const DIVES := {"down the stair's hole": Vector2i(31, 8), "down the old shaft": Vector2i(51, 9), "onto the shaft's old floor": Vector2i(51, 26), "down the capstone's hole": Vector2i(41, 32), "down the Hoist": Vector2i(82, 24), "down the Weighway": Vector2i(62, 35)}
+const DIVES := {"down the stair's hole": Vector2i(31, 8), "down the old shaft": Vector2i(63, 9), "onto the shaft's old floor": Vector2i(63, 26), "down the capstone's hole": Vector2i(44, 32), "down the Hoist": Vector2i(118, 24), "down the Weighway": Vector2i(80, 35)}
 
 
 class ToTheTop extends CaveRobot:

@@ -4,7 +4,7 @@ name: The Low Hearth
 land: emberhold
 needs: none
 system: underoak
-map: 140, 101
+map: 160, 101
 music: the_low_hearth
 door 1: v3/01_the_taproot.txt 2
 door 1 lodes: 1

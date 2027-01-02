@@ -4,7 +4,7 @@ extends TestCase
 ## gets past it. Gone with their rooms: the dead bed's mound, and the Watch Stair's roots, lid, knob and block.
 
 const VIGIL := "v3/stone_1_the_crumbling_vigil.txt"
-const NICHES := [[33, 11], [54, 20], [58, 10], [93, 37], [63, 37], [18, 51], [56, 44], [55, 77], [68, 111], [77, 44], [93, 44], [98, 39], [99, 10]]      # in the order he comes to them
+const NICHES := [[51, 11], [72, 20], [76, 10], [111, 37], [81, 37], [18, 51], [57, 44], [56, 77], [78, 111], [87, 44], [103, 44], [116, 39], [117, 10]]      # in the order he comes to them
 
 
 ## The robot from one niche, those before it lit; `changes`: [x0, x1, y0, y1, letter].
@@ -54,7 +54,7 @@ func test_from_every_niche_he_comes_to_the_next() -> void:
 		if not got[0]:
 			var next := Vector2i(NICHES[i + 1][0], NICHES[i + 1][1])
 			if i == 0:                                   # (the second is the false lamp's: he may pass it by)
-				next = Vector2i(58, 10)
+				next = Vector2i(76, 10)
 			var watch := func() -> void:
 				if is_instance_valid(bot.h) and (bot.here() == next):
 					got[0] = true
@@ -72,51 +72,51 @@ func test_from_every_niche_he_comes_to_the_next() -> void:
 ## Every curtain, lid and drop of the kept cave works from its far side too: from the lamp over the Sounding back to the
 ## door he came in by, nothing lit, the Stone gone, the way out past it and the way down closed. The shafts: test_v3_vigil_maze.gd.
 func test_the_way_back_from_the_garden() -> void:
-	var bot := await _from(Vector2i(56, 44), [[109, 109, 9, 10, "#"], [105, 105, 10, 10, "."], [57, 58, 45, 45, "#"],
-		[0, 0, 7, 7, "."], [0, 0, 8, 8, "E"]], true, false)       # (the first door, as a way out to the map)
+	var bot := await _from(Vector2i(57, 44), [[127, 127, 9, 10, "#"], [123, 123, 10, 10, "."], [58, 59, 45, 45, "#"],
+		[18, 18, 7, 7, "."], [18, 18, 8, 8, "E"]], true, false)       # (the first door, as a way out to the map)
 	bot.v3.back = true
 	check(await bot.run(self), "out by the first door\n%s" % "\n".join(bot.log.slice(-40)))
 	check_eq(Game.hearts, 5, "no heart lost")
 
 
 func test_the_row_needs_its_lantern_its_bridge_and_its_cap() -> void:
-	var a := Vector2i(93, 37)
-	await _stops("no hole in the gulf's floor", Vector2i(58, 10), [[95, 96, 28, 31, "#"]], Rect2i(0, 30, 110, 25))
-	await _stops("the first curtain made rock", a, [[86, 87, 32, 37, "#"]], Rect2i(0, 30, 86, 25))
-	await _stops("the thicket by the Mess made rock", a, [[66, 69, 32, 37, "#"]], Rect2i(0, 30, 66, 25))
-	var b := Vector2i(63, 37)
-	await _stops("no roots up to the high bunks", b, [[58, 59, 34, 37, "."]], Rect2i(0, 30, 58, 25))
-	await _stops("the root bridge gone", b, [[50, 54, 34, 34, "."]], Rect2i(0, 30, 46, 25))
+	var a := Vector2i(111, 37)
+	await _stops("no hole in the gulf's floor", Vector2i(76, 10), [[113, 114, 28, 31, "#"]], Rect2i(0, 30, 128, 25))
+	await _stops("the first curtain made rock", a, [[104, 105, 32, 37, "#"]], Rect2i(0, 30, 104, 25))
+	await _stops("the thicket by the Mess made rock", a, [[84, 87, 32, 37, "#"]], Rect2i(0, 30, 84, 25))
+	var b := Vector2i(81, 37)
+	await _stops("no roots up to the high bunks", b, [[76, 77, 34, 37, "."]], Rect2i(0, 30, 76, 25))
+	await _stops("the root bridge gone", b, [[68, 72, 34, 34, "."]], Rect2i(0, 30, 46, 25))
 	await _stops("no cap in the low vault", b, [[33, 33, 37, 37, "."]], Rect2i(0, 30, 30, 25))
 	await _stops("the last thicket made rock", b, [[22, 26, 32, 37, "#"]], Rect2i(0, 30, 22, 25))
 
 
 func test_the_garden_needs_its_caps() -> void:
 	var c := Vector2i(18, 51)
-	await _stops("bed 1: no cap", c, [[31, 31, 44, 44, "."]], Rect2i(34, 42, 60, 12))
-	await _stops("bed 1: the crack made rock", c, [[30, 30, 44, 44, "#"]], Rect2i(34, 42, 60, 12))
-	await _stops("bed 2: no cap", c, [[50, 50, 44, 44, "."]], Rect2i(53, 42, 50, 12))
-	await _stops("bed 3: no cap", Vector2i(77, 44), [[87, 87, 44, 44, "."]], Rect2i(90, 42, 20, 12))
+	await _stops("bed 1: no cap", c, [[31, 31, 44, 44, "."]], Rect2i(34, 42, 70, 12))
+	await _stops("bed 1: the crack made rock", c, [[30, 30, 44, 44, "#"]], Rect2i(34, 42, 70, 12))
+	await _stops("bed 2: no cap", c, [[51, 51, 44, 44, "."]], Rect2i(54, 42, 67, 12))
+	await _stops("bed 3: no cap", Vector2i(87, 44), [[97, 97, 44, 44, "."]], Rect2i(100, 42, 28, 12))
 
 
 func test_the_sounding_needs_its_long_jumps() -> void:
-	await _stops("no long jumps", Vector2i(56, 44), [], Rect2i(54, 75, 28, 40), true, false)
-	await _stops("the foot's door made rock", Vector2i(55, 77), [[67, 67, 109, 111, "#"]], Rect2i(68, 60, 14, 53))
+	await _stops("no long jumps", Vector2i(57, 44), [], Rect2i(55, 75, 37, 40), true, false)
+	await _stops("the foot's door made rock", Vector2i(56, 77), [[68, 77, 109, 111, "#"]], Rect2i(78, 60, 14, 53))
 
 
 func test_each_cell_of_the_well_needs_its_cap() -> void:
-	var foot := Vector2i(68, 111)
-	await _stops("cell 1: no cap", foot, [[72, 72, 101, 101, "."]], Rect2i(68, 50, 14, 49))
-	await _stops("cell 2: no cap", foot, [[77, 77, 89, 89, "."]], Rect2i(68, 50, 14, 37))
-	await _stops("cell 3: no caps", foot, [[77, 77, 77, 77, "."], [71, 71, 77, 77, "."]], Rect2i(68, 50, 14, 25))
-	await _stops("cell 4: no cap", foot, [[72, 72, 65, 65, "."]], Rect2i(68, 50, 14, 13))
-	await _stops("cell 4: no roots to cross by", foot, [[74, 75, 65, 70, "."]], Rect2i(68, 50, 14, 13))
-	await _stops("cell 5: no cap", foot, [[72, 72, 53, 53, "."]], Rect2i(68, 40, 30, 12))
+	var foot := Vector2i(78, 111)
+	await _stops("cell 1: no cap", foot, [[82, 82, 101, 101, "."]], Rect2i(78, 50, 14, 49))
+	await _stops("cell 2: no cap", foot, [[87, 87, 89, 89, "."]], Rect2i(78, 50, 14, 37))
+	await _stops("cell 3: no caps", foot, [[87, 87, 77, 77, "."], [81, 81, 77, 77, "."]], Rect2i(78, 50, 14, 25))
+	await _stops("cell 4: no cap", foot, [[82, 82, 65, 65, "."]], Rect2i(78, 50, 14, 13))
+	await _stops("cell 4: no roots to cross by", foot, [[84, 85, 65, 70, "."]], Rect2i(78, 50, 14, 13))
+	await _stops("cell 5: no cap", foot, [[82, 82, 53, 53, "."]], Rect2i(78, 40, 38, 12))
 
 
 func test_the_stair_needs_its_pale_stones_and_lid() -> void:
-	var f := Vector2i(93, 44)
-	await _stops("no pale stone in lap 1", f, [[104, 105, 48, 48, "."]], Rect2i(98, 10, 12, 30))
-	await _stops("nor in lap 3", f, [[107, 108, 28, 28, "."]], Rect2i(98, 10, 12, 12))
-	await _stops("lid d made rock", f, [[107, 108, 16, 16, "#"]], Rect2i(97, 8, 12, 7))
-	await _stops("no cap in the last watch", f, [[105, 105, 15, 15, "."]], Rect2i(97, 8, 5, 3))
+	var f := Vector2i(103, 44)
+	await _stops("no pale stone in lap 1", f, [[122, 123, 48, 48, "."]], Rect2i(116, 10, 12, 30))
+	await _stops("nor in lap 3", f, [[125, 126, 28, 28, "."]], Rect2i(116, 10, 12, 12))
+	await _stops("lid d made rock", f, [[125, 126, 16, 16, "#"]], Rect2i(115, 8, 12, 7))
+	await _stops("no cap in the last watch", f, [[123, 123, 15, 15, "."]], Rect2i(115, 8, 5, 3))
