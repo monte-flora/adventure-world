@@ -45,9 +45,14 @@ jobs:
 
   # The Godot rebuild of Shadowfall (shadowfall/): its headless tests, then a 2-second boot that
   # fails on any script error. Run them on your own computer with:  pixi run godot-test
-  godot-test:
+  # In three parts at the same time: one computer alone came close to its 45 minutes.
+  godot-part:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/3", "2/3", "3/3"]
     steps:
       - name: Get the code
         uses: actions/checkout@v7
@@ -55,5 +60,14 @@ jobs:
       - name: Install Godot (the version in shadowfall/GODOT_VERSION)
         uses: ./.github/actions/setup-godot
 
-      - name: Run the Godot tests and boot the game
-        run: sh shadowfall/tools/run_tests.sh
+      - name: Run this part of the Godot tests and boot the game
+        run: PART=${{ matrix.part }} sh shadowfall/tools/run_tests.sh
+
+  # The one check auto-merge waits for: green only when all three parts are
+  godot-test:
+    runs-on: ubuntu-latest
+    needs: godot-part
+    if: always()
+    steps:
+      - name: All three parts passed
+        run: test "${{ needs.godot-part.result }}" = success

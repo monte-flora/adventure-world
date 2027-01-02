@@ -118,6 +118,21 @@ uses those: it has to beat the cave without them. The editor keeps all these lin
 | `>` `<` | Shadowfall: a one-way door. Shut until you touch it from the side the arrow points to (the right for `>`), then open for good: a shortcut back at the end of a loop. The pygame game plays it as air |
 | `n` | Shadowfall: shadow thorns. They hurt, until the flare (the Sun stone's power) burns them. The pygame game plays it as air |
 
+## Cave systems: doors and the veil
+
+Shadowfall's `v3/` files (`format: 3`) can be joined into one big cave, one file per area. Emberhold's is the Underoak.
+
+    system: underoak                 the system this area belongs to
+    mouth: yes                       its one way in on the map. `side`: a Mine that is rooted shut until he comes out of it
+    door 1: v3/u1_the_walk.txt 2     the squares `1` in the drawing lead to door 2 of that file
+    door 1 lodes: 2                  shut with stone until he carries this many of the system's lodes (say it on both sides)
+    door 1 cut: here                 roots: one stroke from this side opens it for good (the other side says `far`)
+    room: The Long Stair, 4-30, 3-12 the veil: columns, then rows. Dark rock until he steps in. `, seen` at the end: never veiled
+
+- A door is one block of squares, 1-9, two or three high, with the floor under it and rock behind it. Each one leads back.
+- What his hands did stays done in a system (lamps, dams, thin floors, rubble, loads). Foes come back on the next visit.
+- Every open square belongs to a room, and he must see where a jump lands: `test_v3_veil.gd` and `test_underoak.gd` check both.
+
 ## Moving platform tracks
 
 The P's or U's you draw are exactly where a platform goes, so you decide where it turns around.

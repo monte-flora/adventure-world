@@ -61,6 +61,7 @@ func test_a_run_over_an_easy_cave_writes_its_json() -> void:
 	get_tree().root.add_child(runner)          # not inside the test: screens replace the test's children
 	runner.shots = false
 	runner.setup("pro", 1)
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	var r: Dictionary = await runner.play_cave("caves/05_green_lvl_1.txt", "test", Vector2i(-1, -1))
 	check(r["completed"], "the robot beats green lvl 1: " + str(r["why"]))
 	check(r["rewards"].any(func(w): return w["kind"] == "diamond"), "the diamond is a reward")

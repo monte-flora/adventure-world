@@ -5,6 +5,18 @@ land: weepingwold
 replaces: caves/03_blue_lvl_1.txt
 needs: dash
 power: 4,16
+room: The Walks, 0-17, 12-59
+room: The Shuttle Room, 14-43, 2-26
+room: The Racks, 16-36, 17-64
+room: The Dye Works, 7-47, 63-82
+room: The Warp, 32-50, 22-65
+room: The Gallery, 37-79, 3-12
+room: The Balcony, 44-56, 9-31
+room: The Gulf, 49-71, 9-52, seen
+room: The East Hall, 66-80, 41-47
+room: The Heddles, 74-90, 3-59
+room: The Window, 66-80, 47-59
+room: The Vault, 46-73, 54-68
 music: loomways
 pack: "We wove for the hall above. Then the thread came up grey."
 pack 2: "One thread holds the great loom. We never dared cut it."

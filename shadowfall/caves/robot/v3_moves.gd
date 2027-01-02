@@ -19,6 +19,7 @@ var _ways := 0
 var been := {}                                   # pale roots he has opened once: the way on is through the others
 var back := false                                # a test walks a cave from its end to its start: he opens lids from over them too
 var leaps := true                                # the long jumps, from the very edge: a test takes them away
+var through := ""                                # the door he means to go through: the others are wall to him
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
@@ -40,7 +41,7 @@ func air(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
 	if _if.has(c):
 		return _if[c] == "air"
-	return not cave.solid(ch) and ch not in "^!" and not _under_beam(c) and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
+	return not cave.solid(ch) and ch not in "^!" and (ch not in "123456789" or ch == through) and not _under_beam(c) and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
 
 
 func support(c: Vector2i) -> bool:
@@ -89,6 +90,10 @@ func _log_top(c: Vector2i) -> bool:
 		if floori((l.position.y - 4.0) / T) == c.y - 1 and c.x * T >= l.position.x - 1.0 and (c.x + 1) * T <= l.position.x + l.width + 1.0:
 			return true
 	return false
+
+
+func _log_lies(c: Vector2i) -> bool:
+	return cave.logs.any(func(l): return not l is V3Webs.Load and not l.afloat() and floori(l.position.y / T) == c.y and c.x * T >= l.position.x - 1.0 and (c.x + 1) * T <= l.position.x + l.width + 1.0)
 
 
 func _root(c: Vector2i) -> bool:
@@ -212,11 +217,14 @@ func _moves(c: Vector2i) -> Array:
 			var t := c + Vector2i(d, -3)
 			if cave.lip_at(t + Vector2i.DOWN) and lands(t) and air(c + Vector2i(0, -1)) and air(c + Vector2i(0, -2)) and air(c + Vector2i(0, -3)):
 				out.append(["mantle", t])
+			t.y -= 1                                     # 4 up, off a log on dry ground: its top is most of a square over the floor
+			if _log_lies(c) and cave.lip_at(t + Vector2i.DOWN) and lands(t) and range(1, 5).all(func(k): return air(c + Vector2i(0, -k))):
+				out.append(["mantle", t])
 	if stands:                                      # jump, and catch the roots with your hands
 		for dy in range(0, 4):
 			for dx in range(-2, 3):
 				var t := c + Vector2i(dx, -dy)
-				if _root(t) and not _root(c) and _clear(c, t, dy):
+				if _root(t) and not _root(c) and _clear(c, t, dy) and not (dy == 0 and cave.solid(cave.letter(t + Vector2i.UP))):      # (his head has to pass)
 					out.append(["catch", t])
 		webs.moves(c, out)
 	return out
@@ -723,7 +731,7 @@ func open_way() -> bool:
 	if await _by_a_cap(near, ways, first):
 		return true
 	for r in closed:
-		if _shut(r) and not _a_floor(r):      # light would take a floor of roots away
+		if _shut(r) and not _a_floor(r) and not (been.has(r.cells[0]) and _loose(near)):      # light would take a floor of roots away
 			var spots := _quiet(_spots(r.cells))
 			if near.call(spots):
 				bot.log.append("light the roots %s" % str(r.cells[0]))
@@ -734,10 +742,11 @@ func open_way() -> bool:
 	for k in cave.knots:
 		var foot := cave.knot_foot(k)
 		var beside := []
-		for x in [-1, 1]:
-			for y in [0, 1]:
-				if lands(foot + Vector2i(x, y)):
-					beside.append(foot + Vector2i(x, y))
+		for low: Vector2i in k.cells.filter(func(c): return c.y == foot.y):      # (a knot may be two wide)
+			for x in [-1, 1]:
+				for y in [0, 1]:
+					if lands(low + Vector2i(x, y)):
+						beside.append(low + Vector2i(x, y))
 		if not k.cut and near.call(beside):
 			bot.log.append("cut the knot %s" % str(foot))
 			if await _go(beside):
@@ -752,13 +761,7 @@ func open_way() -> bool:
 	for s in cave.stones.duplicate():
 		if not is_instance_valid(s) or s.falling:
 			continue
-		var under := []
-		for y in range(s.cell.y + 1, cave.level.height):
-			var c := Vector2i(s.cell.x, y)
-			if not air(c):
-				break
-			if lands(c):
-				under.append(c)
+		var under := _under(s)
 		if near.call(under):
 			bot.log.append("bait the stone %s" % str(s.cell))
 			if await _go(under):
@@ -790,6 +793,22 @@ func _swim() -> void:
 	h.iy = 0.0
 	if not bot._done():
 		await bot._frames(4)
+
+
+## A loose stone he can still set off: that comes before roots he has been through.
+func _loose(near: Callable) -> bool:
+	return cave.stones.any(func(s): return is_instance_valid(s) and not s.falling and near.call(_under(s)))
+
+
+func _under(s: V3Props.Stone) -> Array:
+	var under := []
+	for y in range(s.cell.y + 1, cave.level.height):
+		var c := Vector2i(s.cell.x, y)
+		if not air(c):
+			break
+		if lands(c):
+			under.append(c)
+	return under
 
 
 func _ticking() -> bool:

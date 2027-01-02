@@ -132,6 +132,8 @@ func _tab_journey() -> void:
 	_row("Resume", "", Scenes.resume)
 	if _cave():
 		_row("Back to the last niche", "", back_to_niche)
+		if _cave().doors.system != "":
+			_row("Climb out", "", _cave().climb_out)
 	_row("Save and return to the title", "", save_and_quit)
 	var seen := Story.entries()
 	if not seen.is_empty():

@@ -353,7 +353,7 @@ func test_the_new_cave_waits_for_its_flag() -> void:
 	check_eq(CaveV3.swap(a).file, "v3/01_the_taproot.txt", "on: the new one")
 	check_eq(CaveV3.swap(a).mine, a.mine, "with the same arguments")
 	for f in Array(Paths.level_files("caves")).slice(2) + Array(Paths.level_files("stone")).slice(1):
-		check_eq(CaveV3.swap({"file": f}).file, "v3/03_the_loomways.txt" if f == "caves/03_blue_lvl_1.txt" else f, "another land's cave stays the old one")
+		check_eq(CaveV3.swap({"file": f}).file, {"caves/03_blue_lvl_1.txt": "v3/03_the_loomways.txt", "caves/05_green_lvl_1.txt": "v3/04_the_dripping_stair.txt"}.get(f, f), "another land's cave stays the old one")
 
 
 func test_each_pack_has_its_own_words_and_a_chest_in_a_pool_is_wet() -> void:

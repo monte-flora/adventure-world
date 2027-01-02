@@ -69,7 +69,7 @@ func test_no_place_in_the_loomways_is_a_trap() -> void:
 		check(all.has(c), "a way to the niche or chest at %s" % c)
 
 
-func _trapped(v: V3Moves, from: Array, ends: Array) -> Dictionary:
+static func _trapped(v: V3Moves, from: Array, ends: Array) -> Dictionary:
 	v._lands.clear()
 	var seen := {}
 	var q := []

@@ -298,6 +298,8 @@ func test_every_letter_is_drawn() -> void:
 	var by_node := {"*": "prize.draw_body", "C": "cave.chests", "-": "cave.brackets", "=": "cave.beams", "_": "cave.planks", "!": "cave.stones", "L": "cave.logs", "O": "cave.boulders", "R": "V3Props.Root",
 		"r": "cave.roots", "g": "cave.caps", "G": "cave.guardian", "b": "cave.roosts", "d": "cave.dams", "B": "cave.rubble", "N": "cave.niches", "w": "_level", "q": "cave.stubs", "#": "_plain_rock",
 		"y": "webs.draw_lines", "F": "webs.draw_veils", "z": "cave.monsters", "Z": "cave.monsters", "k": "cave.monsters", "c": "cave.monsters", "x": "cave.monsters"}
+	for n in "123456789":
+		by_node[n] = "cave.doors.draw"
 	for ch in CaveTiles.V3:
 		if ch in ".SE,f":                              # f: a flyer, drawn by its own sprite (test_v3_flyer.gd)
 			continue

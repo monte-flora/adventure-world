@@ -68,7 +68,7 @@ func _sees(h: HeroSide, reach: float) -> bool:
 
 
 func _physics_process(_dt: float) -> void:
-	if cave == null or cave.hero == null:
+	if cave == null or cave.hero == null or cave.veiled(position):
 		return
 	var h: HeroSide = cave.hero
 	t += 1

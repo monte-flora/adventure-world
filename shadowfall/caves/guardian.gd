@@ -291,7 +291,6 @@ class Summons extends CanvasLayer:
 		cave.light.lantern.radius = lerpf(CaveV3.LANTERN, 60.0, clampf(float(t) / HOLD, 0.0, 1.0))
 		black.color.a = clampf(float(t - HOLD) / FADE, 0.0, 1.0)
 		if t == HOLD + FADE:
-			var a := Scenes.args.duplicate()
-			a.erase("text")
+			var a := cave._on_from_here()
 			a["file"] = to
 			Scenes.goto("cave", a)

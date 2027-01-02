@@ -49,12 +49,28 @@ TUNES = {
         parts=[(CELLO, "E3:3 G3:1 | B3:4 | A3:2 C4:2 | B3:4 | C4:2 E4:2 | D4:1 C4:1 A3:2 | F3:3 A3:1 | G3:2 E3:2 | r:32"),
                (VIOLIN, "r:32 | E5:3 G5:1 | D5:4 | C5:2 A4:1 C5:1 | B4:4 | r:16"),
                (FLUTE, "r:48 | A4:2 C5:2 | F5:3 E5:1 | B4:4 | r:4")]),
+    # A hall whose lanterns are dead: slow steps under a low cello, a violin far down it, and much silence.
+    "the_lampless_walk": dict(bpm=52, bar=4, beat=MARCH, every=2, pluck=None, pad=SLOW_STRINGS, bell="D4",
+        chords="Dm Dm Gm Dm Bb F Gm Am Dm Dm C Gm Bb Am Dm Dm",
+        parts=[(CELLO, "D3:3 F3:1 | A3:4 | G3:2 A#3:2 | A3:4 | r:16 | F3:2 D3:2 | A3:3 G3:1 | E3:2 G3:2 | D3:4 | r:16"),
+               (VIOLIN, "r:16 | D5:3 F5:1 | C5:4 | A#4:2 D5:2 | E5:4 | r:16 | D5:2 A#4:2 | C5:3 A4:1 | D5:4 | r:4")]),
+    # The last hearth under everything, cold: a cradle song on a music box, a flute that remembers it. The one tune down here that is nearly warm.
+    "the_low_hearth": dict(bpm=54, bar=3, beat=SLOW, every=2, pluck=MUSIC_BOX, pad=SLOW_STRINGS,
+        chords="F F Dm Dm Bb Bb C C F F Am Am Bb C F F Dm Dm Gm Gm Bb C F F",
+        parts=[(FLUTE, "A4:2 C5:1 | F5:3 | E5:2 D5:1 | A4:3 | A#4:2 D5:1 | F5:2 D5:1 | C5:3 | r:3 |"
+                       "r:24 | F5:2 E5:1 | D5:3 | A#4:2 D5:1 | G4:3 | A#4:1 D5:1 F5:1 | E5:2 C5:1 | F5:3 | r:3"),
+               (VIOLIN, "r:24 | C5:2 F5:1 | A5:3 | G5:2 E5:1 | C5:3 | D5:2 A#4:1 | G4:2 C5:1 | A4:3 | r:3 | r:24")]),
     # Looms in the dark: harp threads that go round and round, a violin that lets each one down; the flute looks for the way home.
     "loomways": dict(bpm=63, bar=3, beat=HEART, every=2, pluck=HARP, pad=SLOW_STRINGS,
         chords="Cm Cm Ab Ab Fm Fm G G Cm Cm Eb Eb Bb Bb Fm G Ab Ab Eb Eb Fm G Cm Cm",
         parts=[(VIOLIN, "G5:2 F5:1 | D#5:3 | D#5:2 D5:1 | C5:3 | G#4:2 C5:1 | F5:2 D#5:1 | D5:3 | r:3 |"
                         "r:24 | C5:2 D#5:1 | G#5:3 | G5:2 D#5:1 | A#4:3 | G#4:1 C5:1 F5:1 | D5:2 B4:1 | C5:3 | r:3"),
                (FLUTE, "r:24 | D#5:2 G5:1 | C6:3 | A#5:2 G5:1 | D#5:3 | F5:2 D5:1 | A#4:3 | C5:2 G#5:1 | G5:3 | r:24")]),
+    # A dry well that remembers water: the tune comes down a stair, a step at a time, and never quite reaches the floor.
+    "stair": dict(bpm=50, bar=4, beat=SLOW, every=2, pluck=HARP, pad=SLOW_STRINGS,
+        chords="Fm Fm C# Ab Bbm Fm C C Ab Eb Bbm Fm C# C Fm Fm",
+        parts=[(VIOLIN, "C6:3 A#5:1 | G#5:4 | G#5:2 F5:2 | D#5:4 | r:16 | C5:2 D#5:2 | G5:3 D#5:1 | F5:2 C#5:2 | C5:4 | r:16"),
+               (FLUTE, "r:16 | C#5:2 A#4:2 | C5:3 G#4:1 | G4:2 A#4:2 | E5:4 | r:16 | G#5:2 F5:2 | E5:2 G5:2 | F5:4 | r:4")]),
     # ----- one per land, until each of its new caves has its own -----
     "weepingwold": dict(bpm=66, bar=3, beat=WALTZ, every=2, pluck=HARP, pad=SLOW_STRINGS,   # everything falls
         chords="Gm Gm Eb Eb Cm Cm D D Gm Gm Bb Bb F F Cm D Eb Eb Bb Bb Cm D Gm Gm",

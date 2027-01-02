@@ -16,6 +16,7 @@ func _fake_painting() -> String:
 
 func test_no_painting_keeps_the_parallax() -> void:
 	CaveArt.polish_root = ProjectSettings.globalize_path("user://polish_none")
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	var cave = Scenes.screen
@@ -26,6 +27,7 @@ func test_no_painting_keeps_the_parallax() -> void:
 
 func test_a_painting_fills_the_cave_behind_the_blocks() -> void:
 	CaveArt.polish_root = _fake_painting()
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	var cave = Scenes.screen
@@ -45,6 +47,7 @@ func test_a_painting_fills_the_cave_behind_the_blocks() -> void:
 
 func test_robot_still_beats_a_painted_cave() -> void:
 	CaveArt.polish_root = _fake_painting()
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	Game.hearts = 99
@@ -73,6 +76,7 @@ func _first(cave, ch: String) -> Vector2i:
 
 func test_a_painted_cave_hides_rock_but_keeps_its_collision() -> void:
 	CaveArt.polish_root = _fake_painting()
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	var cave = Scenes.screen
@@ -109,6 +113,7 @@ func test_only_a_full_set_of_layers_hides_the_ledges() -> void:
 
 func test_no_painting_draws_the_rock() -> void:
 	CaveArt.polish_root = ProjectSettings.globalize_path("user://polish_none")
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	var cave = Scenes.screen
@@ -118,6 +123,7 @@ func test_no_painting_draws_the_rock() -> void:
 
 func test_F3_shows_the_hidden_collision() -> void:
 	CaveArt.polish_root = _fake_painting()
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(2)
 	var cave = Scenes.screen
@@ -164,6 +170,7 @@ func test_a_painting_follows_the_gloom_and_the_dark() -> void:
 	Game.gloom_limit = 1.0                          # every stage (kids stop at stage 1: Game.GLOOM_LIMIT)
 	CaveArt.polish_root = _fake_painting()
 	Game.gloom = 1.0
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(3)
 	var cave = Scenes.screen

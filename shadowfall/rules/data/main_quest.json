@@ -19,8 +19,8 @@
       "steps": [
         {"text": "Warden Maera waits at the watch-fire. Go down into the Mine beneath Emberhold and walk out again", "goal": "done:caves/01_the_easy_moss_cave.txt", "to": "mine:home"},
         {"text": "Return to Warden Maera at the watch-fire", "to": "person:maera"},
-        {"text": "Go down into the Root Cellars, north-west of the watch-fire", "goal": "done:caves/02_the_vine_garden.txt", "to": "mine:home"},
-        {"text": "Go down into the Crumbling Vigil, west of Emberhold, and find what its last chamber holds", "goal": "stone:dawn", "to": "mine:home"},
+        {"text": "Go down the Mine again, and on from the Taproot into the Root Cellars", "goal": "done:caves/02_the_vine_garden.txt", "to": "mine:home"},
+        {"text": "Find the way under the oak into the Crumbling Vigil, and what its last chamber holds", "goal": "stone:dawn", "to": "mine:home"},
         {"text": "Tell Warden Maera at the watch-fire", "to": "person:maera"}
       ],
       "reward": {"gold": 20}

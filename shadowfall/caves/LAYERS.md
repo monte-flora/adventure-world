@@ -27,6 +27,9 @@ The layers are used only when `painted.webp`, `scene.json` and every picture in 
   `scale`, `flip`, `alpha`, `over: true` (on top of the rock; by default a piece is behind the rock's edge), `z: "front"` (in front of the Hero; fades while the Hero is behind it), `scroll`
   (not 1: slides against the cave), `sway` (radians) with `speed` and `brush: true` (the Hero's passing kicks
   it), `shy: px` (a little creature that moves off when you come close and comes back).
+  `edge`: `top` | `bottom`: a dark shape close to the camera (use `z: "front"`). It keeps to that edge of the screen, slides by faster than
+  the cave and goes when the Hero is at another height; only the top of a low one shows, so it never hides a landing. Such a piece and one with
+  `scroll` hold nothing up: a shelf above them still hangs by its roots. `depth: true` marks those ~/local-art-test/depth/depth.py placed.
 - `lines`: `{"from", "to", "color", "width"}` a rope or chain.
 - `lights`: `{"at", "radius", "color", "alpha", "flicker"}` a pool of light (added on top, no collision).
 - `shafts`: `{"at", "size": [w, h], "color", "alpha"}` a shaft of light falling from `at`.

@@ -18,6 +18,7 @@ const ROOT_CREEP := 30                           # ...they creep back this long,
 const DAM_HITS := 2
 const RUBBLE_HITS := 2
 const RUMBLE := 30                               # the dam trickles and shakes, then goes
+const SHOW := 140                                # frames the camera is away at the filling lake (`shows:`), the way there and a moment there
 const WATER_ROW := 20                            # frames for a row of water to drain or fill
 const SPIKE_BOX := Rect2(4, 16, 24, 16)
 const LOUD := 5.0                                # tiles a falling stone is heard
@@ -30,6 +31,7 @@ var logs: Array = []
 var _lodes: Array = []                           # where the lode was when he came in
 var roots: Array = []                            # {cells, open 0..1, dark}
 var niches := {}                                 # Vector2i -> lit?
+var show_t := 0                                  # frames left of the look at the filling lake
 var dams: Array = []                             # {cells, hits, t}
 var water := {}                                  # wet squares (the letters stay as they are)
 var marks: Array[Vector2i] = []                  # where the flood rises to
@@ -52,6 +54,8 @@ var webs: V3Webs                                 # web lines and their loads (Y 
 var guardian: Guardian                           # a guardian's hall (guardian.gd), else null
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
+var doors: V3Doors                               # the ways into the other areas of its system, and its memory: v3_doors.gd
+var veil: V3Veil                                 # the dark over rooms he has not been in (v3_veil.gd), or null
 var look: V3Look
 var hints: V3Hints
 var down_t := 0
@@ -69,7 +73,7 @@ static func wants(a: Dictionary) -> bool:
 ## is, false = only old ones.
 const NEW_LANDS := ["emberhold"]
 ## New caves that play already in a land whose other Mines still have their old ones.
-const NEW_CAVES := ["v3/03_the_loomways.txt"]
+const NEW_CAVES := ["v3/03_the_loomways.txt", "v3/04_the_dripping_stair.txt"]
 
 
 ## The powers a cave counts on (`needs:`), for a robot or a test that walks in without the game before it.
@@ -93,17 +97,17 @@ static func swap(a: Dictionary) -> Dictionary:
 	return a
 
 
-## Which caves must be done before this Mine opens: the files (as the map knows them) that are not. The new file says
-## so (`opens after:`); whoever has finished it already keeps it open. (Its Stone in hand is no key: in old saves Maera gave it after one cave.) Nothing is shut where the old caves play.
+## Which caves must be done before this Mine opens: the files (as the map knows them) that are not. A side mouth of a system
+## (v3_doors.gd) names the system's mouth, until he has come out of it. Whoever has finished the cave already keeps its Mine open.
+## (Its Stone in hand is no key: in old saves Maera gave it after one cave.) Nothing is shut where the old caves play.
 static func shut_by(old_file: String) -> PackedStringArray:
 	var out := PackedStringArray()
 	var f: String = swap({"file": old_file})["file"]
 	if f == old_file or Game.flags.get("cave_done:" + old_file, false):
 		return out
 	var lf := LevelFile.load_file(Paths.level(f))
-	for need in lf.setting("opens after").split(",", false):
-		if not Game.flags.get("cave_done:" + need.strip_edges(), false):
-			out.append(need.strip_edges())
+	if V3Doors.rooted(f, lf):
+		out.append(LevelFile.load_file(Paths.level(V3Doors.mouth(lf.setting("system")))).setting("replaces"))
 	for power in lf.needs():                        # and a cave he could not get through without a power waits for the Stone that gives it
 		if not Game.has_ability(power):
 			for s in Paths.level_files("stone"):
@@ -139,6 +143,7 @@ func build(lf: LevelFile, from_file := "") -> void:
 	_find_things()
 	look = V3Look.new()
 	look.setup(self)
+	doors.say_name()
 	hints = V3Hints.new(self)
 	add_child(hints)
 	breath = V3Breath.new(self)
@@ -147,11 +152,107 @@ func build(lf: LevelFile, from_file := "") -> void:
 		add_child(guardian)
 		move_child(guardian, hero.get_index())
 		guardian.reset()
+	elif _came_in():
+		pass
 	elif Guardian.waits(self) != "" and Game.flags.get(Guardian.flag("_met", lf.setting("guardian")), false):
 		var last: Vector2i = niches.keys().reduce(func(a, b): return a if a.x > b.x else b)
 		light_niche(last)                             # you know the way: you start at the last niche
 		hero.position = checkpoint
 		hero.safe_spot = checkpoint
+	veil = V3Veil.make(self)
+	if veil:
+		var over := CanvasLayer.new()                  # over the dark's rim, under the words
+		over.layer = GloomLight.LAYER + 2
+		over.follow_viewport_enabled = true
+		over.add_child(veil)
+		add_child(over)
+		veil.step(true)
+
+
+## Hidden: in a room he has not been in.
+func veiled(p: Vector2) -> bool:
+	return veil != null and veil.hides(cell_of(p))
+
+
+## Where he comes to stand in an area of a system: out of a door, at a side mouth, or at the last lamp he lit. False: at the start.
+func _came_in() -> bool:
+	if doors.system == "":
+		return false
+	buried = Scenes.args.get("buried", {}).get(file, {})
+	for m in monsters.get_children():
+		if m is V3Flyer and buried.has(m.post):
+			m.queue_free()
+	if level.setting("mouth") == "side" and Scenes.args.get("side", false):
+		checkpoint = _cell_spot(doors.by_the_exit())
+	elif niches.has(Scenes.args.get("lamp")):
+		light_niche(Scenes.args["lamp"])
+	elif doors.list.has(Scenes.args.get("door")):
+		var n: String = Scenes.args["door"]
+		checkpoint = _cell_spot(doors.front(n))
+		hero.facing = doors.list[n].side
+		hero.velocity.x = doors.list[n].side * absf(Scenes.args.get("speed", 0.0))
+		doors.held = n
+		doors.keep("door " + n)
+	else:
+		return false
+	hero.position = checkpoint
+	hero.safe_spot = checkpoint
+	hero.fall_top = checkpoint.y
+	return true
+
+
+## Into a door: the fade, and out of the other one.
+func pass_door(n: String) -> void:
+	if leaving or is_instance_valid(V3Doors.Passage.now):      # (the black has not lifted yet)
+		return
+	leaving = true
+	left_cave.emit(file)
+	doors.keep("door " + n)
+	var a := _on_from_here()
+	a["file"] = doors.list[n].file
+	a["door"] = doors.list[n].to
+	a["speed"] = hero.velocity.x
+	Game.save()
+	V3Doors.Passage.open(a)
+
+
+## The arguments of the next area: the map's Mine and land go with him, and the flyers he has killed stay dead.
+func _on_from_here() -> Dictionary:
+	var a := Scenes.args.duplicate()
+	for k in ["text", "door", "lamp", "side", "speed"]:
+		a.erase(k)
+	var dead: Dictionary = a.get("buried", {}).duplicate()
+	dead[file] = buried
+	a["buried"] = dead
+	return a
+
+
+## "Climb out" in the pause menu: from anywhere in a system to its mouth on the map.
+func climb_out() -> void:
+	_to_the_map(V3Doors.mouth(doors.system))
+
+
+## `E`. In a system it opens a side mouth for good, and he stands by that Mine.
+func leave() -> void:
+	if doors == null or doors.system == "":
+		super()
+		return
+	var from := level.setting("from", file)          # (a guardian's hall: the cave it belongs to)
+	if LevelFile.load_file(Paths.level(from)).setting("mouth") == "side":
+		Game.flags["side_open:" + from] = true
+	_to_the_map(from)
+
+
+func _to_the_map(by: String) -> void:
+	if leaving:
+		return
+	Scenes.args = Scenes.args.duplicate()
+	Scenes.args.erase("mine")                        # he may come out of another one
+	var was := file
+	file = by
+	super.leave()
+	file = was
+	Game.save()
 
 
 func _find_things() -> void:
@@ -179,6 +280,8 @@ func _find_things() -> void:
 						logs.append(shelf)
 						for x in run:
 							set_letter(x, ".")
+							if "w" in [level.at(c - 1, r), level.at(c + run.size(), r)]:      # it lies in a pool: the water is under it too
+								water[x] = true
 					props.add_child(shelf)
 				"=":
 					var b := V3Props.Beam.new()
@@ -231,6 +334,8 @@ func _find_things() -> void:
 		if Game.flags.has(_knot_flag(i)):
 			_untie(knots[i])
 	webs = V3Webs.new(self)
+	doors = V3Doors.new(self)
+	_restore()
 	var in_pools: Array[Vector2i] = []               # what lies, hangs, grows or stands in a pool is under water too
 	for ch in "*CHrs" + CaveTiles.MONSTER:
 		in_pools.append_array(level.find(ch))
@@ -241,6 +346,36 @@ func _find_things() -> void:
 			if not water.has(cell) and [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP].any(func(d): return water.has(cell + d)):
 				water[cell] = true
 				wetter = true
+
+
+## What his hands did here before is done (v3_doors.gd): at once, without a sound.
+func _restore() -> void:
+	if doors.system == "":
+		return
+	for i in dams.size():
+		if doors.kept("dam %d" % i):
+			dams[i].hits = DAM_HITS
+			dams[i].t = RUMBLE + 1
+			_burst(dams[i], true)
+	for i in thin.size():
+		if doors.kept("thin %d" % i):
+			break_thin(thin[i][0], true)
+	for i in rubble.size():
+		if doors.kept("rubble %d" % i):
+			_clear_rubble(rubble[i], true)
+	for i in webs.lines.size():
+		if doors.kept("line %d" % i):
+			webs.cut_before(i)
+	for i in packs.size():
+		if doors.kept("pack %d" % i):
+			set_letter(packs[i], ".")
+	for n: Vector2i in niches:
+		if doors.kept("lamp %d,%d" % [n.x, n.y]):
+			niches[n] = true
+			light.add_crystal(self, cell_rect(n).get_center() - Vector2(0, 8), NICHE_LIGHT)
+	if V3Doors.finished(file, level):
+		for c in _lodes:
+			set_letter(c, ".")
 
 
 ## Each piece of sun ore is taken once: the first of a cave, the second, ...
@@ -416,7 +551,7 @@ func _add_ropes() -> void:
 
 ## Rock you can pull up onto: solid, with room to stand over it.
 func lip_at(cell: Vector2i) -> bool:
-	return letter(cell) in "#q" and not solid(letter(cell + Vector2i.UP)) and not solid(letter(cell + Vector2i(0, -2)))
+	return letter(cell) in "#qd" and not solid(letter(cell + Vector2i.UP)) and not solid(letter(cell + Vector2i(0, -2)))
 
 
 ## UP takes hold when your hands are in the roots.
@@ -632,6 +767,7 @@ func light_niche(cell: Vector2i) -> void:
 		Juice.burst(self, cell_rect(cell).get_center(), Color("e8a04a"), 10, 40.0, 0.7, 2.0, -40.0)
 	if checkpoint != _cell_spot(cell):
 		checkpoint = _cell_spot(cell)
+		doors.lamp_lit(cell)
 		Game.hearts = Game.max_hearts
 		Game.changed.emit()
 		Game.save()
@@ -708,13 +844,16 @@ func _tick_water() -> void:
 			water[c] = true
 
 
-func _burst(d: Dictionary) -> void:
+func _burst(d: Dictionary, at_once := false) -> void:
 	var low := 0
 	for c in d.cells:
 		low = maxi(low, c.y)
 		set_letter(c, ".")
-		juice.chips(cell_rect(c).get_center(), Color("4a3423"))
-	juice.shake.add(5, 14)
+		if not at_once:
+			juice.chips(cell_rect(c).get_center(), Color("4a3423"))
+	if not at_once:
+		juice.shake.add(5, 14)
+	doors.keep("dam %d" % dams.find(d))
 	webs.dam_broke()
 	var pool := {}
 	var todo: Array[Vector2i] = []
@@ -728,18 +867,47 @@ func _burst(d: Dictionary) -> void:
 			for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				todo.append(p + n)
 	draining = _rows(pool, false)
-	var bed := {}
-	if not marks.is_empty():
-		todo = marks.duplicate()
-		var top: int = marks.map(func(m): return m.y).min()
-		while not todo.is_empty():
-			var p: Vector2i = todo.pop_back()
-			if p.y >= top and not bed.has(p) and not solid(letter(p)):
-				bed[p] = true
-				for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-					todo.append(p + n)
+	var bed := lake()
 	filling = _rows(bed, true)
 	water_t = 0
+	if at_once:
+		for row in draining:
+			for c in row:
+				water.erase(c)
+		for row in filling:
+			for c in row:
+				water[c] = true
+		draining = []
+		filling = []
+	elif not bed.is_empty() and level.setting("shows") != "" and look:
+		show_t = SHOW
+
+
+## The lake is far from its dam: the camera goes to `shows:` (a square) while it fills, once. He waits, and nothing hurts him.
+func _show_lake() -> void:
+	show_t -= 1
+	hero.hurt_lock = maxi(hero.hurt_lock, 2)
+	hero.waits = show_t > 0
+	hero.velocity.x = 0.0
+	cam.position = _cell_spot(V3Webs._cell(level.setting("shows"))) - hero.position
+
+
+func hurt_hero(from: Vector2, amount := 1) -> void:
+	if show_t == 0:
+		super(from, amount)
+
+
+## Every square the water will fill once a dam breaks: what is joined to the marks (,), no higher than they are.
+func lake() -> Dictionary:
+	var bed := {}
+	var todo := marks.duplicate()
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		if p.y >= marks[0].y and not bed.has(p) and not solid(letter(p)):
+			bed[p] = true
+			for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				todo.append(p + n)
+	return bed
 
 
 func _rows(cells: Dictionary, bottom_first: bool) -> Array:
@@ -826,14 +994,17 @@ func smash(cell: Vector2i, fell: float) -> bool:
 	return true
 
 
-func break_thin(cell: Vector2i) -> void:
+func break_thin(cell: Vector2i, at_once := false) -> void:
 	for patch in thin:
 		if cell in patch and letter(cell) == "t":
 			for c in patch:
 				set_letter(c, ".")
-				juice.chips(cell_rect(c).get_center(), Color("6b4e33"))
-				juice.dust(cell_rect(c).get_center(), 14)
-			juice.shake.add(4, 10)
+				if not at_once:
+					juice.chips(cell_rect(c).get_center(), Color("6b4e33"))
+					juice.dust(cell_rect(c).get_center(), 14)
+			if not at_once:
+				juice.shake.add(4, 10)
+			doors.keep("thin %d" % thin.find(patch))
 
 
 func _hit_rubble(cell: Vector2i) -> void:
@@ -847,10 +1018,13 @@ func _hit_rubble(cell: Vector2i) -> void:
 				_clear_rubble(b)
 
 
-func _clear_rubble(b: Dictionary) -> void:
+func _clear_rubble(b: Dictionary, at_once := false) -> void:
+	doors.keep("rubble %d" % rubble.find(b))
 	for c in b.cells:
 		if letter(c) == "B":
 			set_letter(c, ".")
+			if at_once:
+				continue
 			juice.chips(cell_rect(c).get_center(), Color("8f7350"))
 			juice.dust(cell_rect(c).get_center(), 8)
 
@@ -899,9 +1073,10 @@ func rewind() -> void:
 	for c in stubs:
 		set_letter(c, ".")
 	stubs.clear()
-	for patch in thin:
-		for c in patch:
-			set_letter(c, "t")
+	for i in thin.size():
+		if not doors.kept("thin %d" % i):
+			for c in thin[i]:
+				set_letter(c, "t")
 	for b in brackets + beams:
 		b.mend()
 	for b in roosts:
@@ -987,6 +1162,8 @@ func _physics_process(dt: float) -> void:
 	light.lantern.radius = r * look.prize.lantern_gain()
 	_look_about()
 	hints.step()
+	if veil:
+		veil.step()
 	if look:
 		look.step()
 
@@ -998,6 +1175,9 @@ func _look_about() -> void:
 		return
 	down_t = down_t + 1 if hero.iy > 0.5 and hero.is_on_floor() and absf(hero.velocity.x) < 5.0 else 0
 	ahead = lerpf(ahead, hero.facing * LOOK_AHEAD, 0.08)
+	if show_t > 0:
+		_show_lake()
+		return
 	cam.position = Vector2(ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else 0.0, 0.1))
 
 
@@ -1007,6 +1187,10 @@ func _touch() -> void:
 	var ll := lost_light_spot()
 	if ll.x < INF and inner.intersects(Rect2(ll - Vector2.ONE * TILE / 2.0, Vector2.ONE * TILE)):
 		Vitals.recover_lost_light()
+	var way := doors.walked_in(inner)
+	if way != "":
+		pass_door(way)
+		return
 	for cell in cells_in(r.grow(2.0)):
 		var ch := letter(cell)
 		var cr := cell_rect(cell)
@@ -1060,6 +1244,8 @@ func _take(cell: Vector2i, ch: String) -> void:
 	super(cell, ch)
 	if ch == "*":
 		look.prize.taken(cell)
+		doors._have.clear()
+		doors.look_again()
 		if guardian:
 			guardian.stone_taken()
 		_see_what_it_saw()
@@ -1068,6 +1254,7 @@ func _take(cell: Vector2i, ch: String) -> void:
 		Juice.burst(self, at, Color("e8a04a"), 18, 50.0, 0.6, 2.0, 80.0)
 	if ch == "T":
 		var n := packs.find(cell)
+		doors.keep("pack %d" % n)
 		var words := level.setting("pack" if n <= 0 else "pack %d" % (n + 1), level.setting("pack"))
 		if words != "":
 			look.say(words)
@@ -1117,6 +1304,8 @@ func _strike(cell: Vector2i) -> bool:
 			for s in stones:
 				if s.cell == cell:
 					s.loose()
+		"#":
+			doors.struck(cell)
 		"^":
 			return true
 	return false

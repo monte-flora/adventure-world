@@ -23,6 +23,7 @@ func test_robot_beats_stone_3_crumbling_floors_and_a_lever() -> void:
 
 
 func test_robot_beats_classic_05() -> void:
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	await _beat("caves/05_green_lvl_1.txt")
 
 

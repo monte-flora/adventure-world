@@ -1,0 +1,38 @@
+{
+ "_": "The Low Hearth, layer by layer (shadowfall/caves/LAYERS.md). Written by ~/local-art-test/underoak_art/rooms.py, then depth/depth.py: change it there.",
+ "size": [32, 18],
+ "layers": [
+  {"image": "layers/far.webp", "scroll": 0.25},
+  {"image": "layers/terrain.webp"}
+ ],
+ "pieces": [
+  {"image": "pieces/rootlets_1.webp", "at": [8.2, 2.75], "hang": true, "sway": 0.04, "scale": 0.77, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [11.02, 2.75], "hang": true, "sway": 0.04, "scale": 0.78, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [12.93, 2.75], "hang": true, "sway": 0.04, "scale": 0.62, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [15.82, 2.75], "hang": true, "sway": 0.04, "scale": 0.74},
+  {"image": "pieces/rootlets_1.webp", "at": [18.12, 2.75], "hang": true, "sway": 0.04, "scale": 0.6, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [20.95, 2.75], "hang": true, "sway": 0.04, "scale": 0.83},
+  {"image": "pieces/rootlets_1.webp", "at": [3.2, 3.75], "hang": true, "sway": 0.04, "scale": 0.64, "flip": true},
+  {"image": "pieces/rootlets_2.webp", "at": [5.97, 3.75], "hang": true, "sway": 0.04, "scale": 0.77},
+  {"image": "pieces/rootlets_2.webp", "at": [24.2, 3.75], "hang": true, "sway": 0.04, "scale": 0.68},
+  {"image": "pieces/rootlets_1.webp", "at": [26.54, 3.75], "hang": true, "sway": 0.04, "scale": 0.9, "flip": true},
+  {"image": "pieces/rootlets_1.webp", "at": [28.58, 3.75], "hang": true, "sway": 0.04, "scale": 0.62},
+  {"image": "pieces/rootlets_2.webp", "at": [5.2, 9.75], "hang": true, "sway": 0.04, "scale": 0.69},
+  {"image": "pieces/rootlets_2.webp", "at": [27.2, 10.75], "hang": true, "sway": 0.04, "scale": 0.76},
+  {"image": "pieces/near_caps_2.webp", "at": [4.6, 3], "edge": "bottom", "hang": false, "scale": 0.62, "flip": true, "z": "front", "fade": false, "depth": true},
+  {"image": "pieces/near_roots_1.webp", "at": [20.7, 3], "edge": "top", "hang": true, "scale": 0.62, "flip": true, "z": "front", "fade": false, "depth": true},
+  {"image": "pieces/near_caps_2.webp", "at": [6.4, 15], "edge": "bottom", "hang": false, "scale": 0.59, "flip": false, "z": "front", "fade": false, "depth": true},
+  {"image": "pieces/near_roots_1.webp", "at": [18.8, 15], "edge": "top", "hang": true, "scale": 0.61, "flip": false, "z": "front", "fade": false, "depth": true},
+  {"image": "pieces/mid_roots_2.webp", "at": [12.5, 6], "hang": true, "scroll": 0.55, "scale": 1.11, "flip": true, "depth": true},
+  {"image": "pieces/mid_caps_3.webp", "at": [24.5, 17], "hang": false, "scroll": 0.55, "scale": 0.96, "flip": true, "depth": true}
+ ],
+ "lights": [
+  {"at": [31, 6.5], "radius": 3.2, "color": "c8b48c", "alpha": 0.2, "flicker": 0},
+  {"at": [1, 13.5], "radius": 3.2, "color": "c8b48c", "alpha": 0.2, "flicker": 0},
+  {"at": [31, 13.5], "radius": 3.2, "color": "c8b48c", "alpha": 0.2, "flicker": 0},
+  {"at": [11.5, 14], "radius": 2.6, "color": "e8a04a", "alpha": 0.16, "flicker": 0.1}
+ ],
+ "motes": [
+  {"rect": [2, 5, 28, 9], "kind": "dust", "count": 16, "color": "b4b0a2", "alpha": 0.35}
+ ]
+}

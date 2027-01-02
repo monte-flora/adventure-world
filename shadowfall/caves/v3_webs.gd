@@ -171,8 +171,20 @@ func cut(cell: Vector2i) -> void:
 	for l in lines:
 		if cell in l.cells and l.cut == 0:
 			l.cut = 1
+			cave.doors.keep("line %d" % lines.find(l))
 			CaveSound.play("thread_snap")
 			cave.juice.spark(cave.cell_rect(cell).get_center())
+
+
+## Cut on an earlier visit: the line is gone and its load lies where it fell.
+func cut_before(i: int) -> void:
+	lines[i].cut = SNAP + 1
+	for c in lines[i].cells:
+		cave.set_letter(c, ".")
+	var l: Load = lines[i].load
+	l.hung = false
+	l.bed = l._rest() * T
+	l.position.y = l.bed
 
 
 # ---------------------------------------------------------------- every frame

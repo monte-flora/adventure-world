@@ -25,7 +25,8 @@ const AIR := "."
 ##   f the sexton's post, a flyer over a drop: it shoves, never wounds (v3_flyer.gd)
 ##   = the tally beam, `===#===`: a plank across the stone in its middle; the heavier side goes down
 ##   N lantern niche  u seep  T pack  C chest (G opens it)  * the lode  z k c x foes  q a stalactite's stub (only while playing)
-const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbGZYf=yF"
+##   1-9 a door into another area of the same system (v3_doors.gd), `#` while it is shut
+const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbGZYf=yF123456789"
 const V3_SOLID := "#rd*qtBsY"
 
 

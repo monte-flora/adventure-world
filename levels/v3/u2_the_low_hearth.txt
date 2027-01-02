@@ -1,0 +1,35 @@
+format: 3
+kit: earth
+name: The Low Hearth
+land: emberhold
+needs: none
+system: underoak
+music: the_low_hearth
+door 1: v3/01_the_taproot.txt 2
+door 1 lodes: 1
+door 2: v3/02_the_root_cellars.txt 2
+door 2 cut: far
+door 3: v3/stone_1_the_crumbling_vigil.txt 2
+door 3 cut: far
+pack: "It went out in the hour they all did. I sat with it until it was cold."
+room: The Low Hearth, 0-31, 3-15
+about: A hearth under everything, from before the village. Nobody has lit it since.
+
+################################
+################################
+################################
+#######................#########
+##............................##
+##............................22
+##............................22
+##.C..........................22
+#######...--...--...--...H######
+#######..................H######
+####.....................H######
+##.......................H....##
+11.......................H....33
+11.......................H....33
+11.S.......N....T........H....33
+################################
+################################
+################################

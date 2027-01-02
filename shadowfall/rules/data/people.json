@@ -77,7 +77,7 @@
        "flag:cave_done:caves/02_the_vine_garden.txt"
       ],
       "say": [
-       "You walked out. Now the Vigil, west of here. What I keep is in its last chamber."
+       "You walked out. Now the Vigil. It is all one cave, under the oak. What I keep is in its last chamber."
       ],
       "do": [
        "advance_quest:main_home"
@@ -89,7 +89,7 @@
        "quest_step:main_home:1"
       ],
       "say": [
-       "You walked out. Now the Root Cellars, north-west. Then the Vigil. What I keep is down there."
+       "You walked out. Now the Root Cellars, and then the Vigil. It is all one cave, under the oak. What I keep is down there."
       ],
       "do": [
        "advance_quest:main_home"
@@ -124,7 +124,7 @@
        "quest_step:main_home:2"
       ],
       "say": [
-       "The Root Cellars, north-west of here. Then the Vigil."
+       "The Root Cellars. Down the Mine again, and on. Then the Vigil."
       ],
       "next": "menu"
      },
@@ -133,7 +133,7 @@
        "quest_step:main_home:3"
       ],
       "say": [
-       "The Vigil, west of here. What I keep is in its last chamber."
+       "The Vigil. Down the Mine again, and on. What I keep is in its last chamber."
       ],
       "next": "menu"
      },
