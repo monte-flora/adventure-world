@@ -24,6 +24,10 @@ const SPIKE_BOX := Rect2(4, 16, 24, 16)
 const LOUD := 5.0                                # tiles a falling stone is heard
 const LOOK_AHEAD := 1.5 * 32.0
 const LOOK_DOWN := 2.0 * 32.0
+const FLOOR_LOW := 5.2 * 32.0                    # on a floor with only rock under it the camera stands this much higher: the floor is near the foot of the screen
+const DROP := 6.0                                # squares of air under or beside him with which he is in the middle again
+const WALL := 4                                  # squares of a wall to show beside a room
+const ASIDE := 5.0                               # squares the camera goes off a wall at most
 
 var brackets: Array = []
 var stones: Array = []
@@ -55,7 +59,10 @@ var guardian: Guardian                           # a guardian's hall (guardian.g
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
 var doors: V3Doors                               # the ways into the other areas of its system, and its memory: v3_doors.gd
-var veil: V3Veil                                 # the dark over rooms he has not been in (v3_veil.gd), or null
+var veil: V3Veil                                 # the rooms he has been in (v3_veil.gd), or null
+var frame_to := Vector2.ZERO                      # where the camera wants to be from him, off the bare rock (_frame)
+var _framed := Vector2i(-99, -99)
+var _ahead_was := 0.0
 var look: V3Look
 var hints: V3Hints
 var down_t := 0
@@ -161,12 +168,10 @@ func build(lf: LevelFile, from_file := "") -> void:
 		hero.safe_spot = checkpoint
 	veil = V3Veil.make(self)
 	if veil:
-		var over := CanvasLayer.new()                  # over the dark's rim, under the words
-		over.layer = GloomLight.LAYER + 2
-		over.follow_viewport_enabled = true
-		over.add_child(veil)
-		add_child(over)
-		veil.step(true)
+		veil.step()
+	_look_about()
+	cam.position = frame_to
+	cam.reset_smoothing()
 
 
 ## Hidden: in a room he has not been in.
@@ -1187,7 +1192,38 @@ func _look_about() -> void:
 	if show_t > 0:
 		_show_lake()
 		return
-	cam.position = Vector2(ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else 0.0, 0.1))
+	var c := cell_of(hero.position)
+	if c != _framed:
+		_framed = c
+		frame_to = _frame(c)
+	cam.position = Vector2(lerpf(cam.position.x - _ahead_was, frame_to.x, 0.04) + ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else frame_to.y, 0.06))
+	_ahead_was = ahead
+
+
+## Bare rock is no view: the camera stands off it. Up, where there is only rock under his floor; aside, at a wall.
+func _frame(c: Vector2i) -> Vector2:
+	var air := 0.0                                   # how far down it is open near him, the nearer the more it counts
+	for dx in range(-8, 9):
+		var n := 0
+		while n < 9 and not _bare(c + Vector2i(dx, n + 1)):
+			n += 1
+		air = maxf(air, n * (1.0 - absi(dx) / 9.0))
+	var side := [0, 0]                               # squares to the rock left and right, where the room is widest
+	for dy in range(-6, 2):
+		if _bare(c + Vector2i(0, dy)):
+			continue
+		for k in 2:
+			var n := 0
+			while n < 15 and not _bare(c + Vector2i((n + 1) * (k * 2 - 1), dy)):
+				n += 1
+			side[k] = maxi(side[k], n)
+	var left: int = mini(side[0] + WALL, 15)
+	var right: int = mini(side[1] + WALL, 15)
+	return Vector2(clampf((right - left) / (2.0 if left < 15 and right < 15 else 1.0), -ASIDE, ASIDE) * TILE, -FLOOR_LOW * (1.0 - smoothstep(1.0, DROP, air)))
+
+
+func _bare(c: Vector2i) -> bool:
+	return c.x < 0 or c.y < 0 or c.x >= level.width or c.y >= level.height or solid(letter(c))
 
 
 func _touch() -> void:
