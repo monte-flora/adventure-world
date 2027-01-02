@@ -122,6 +122,7 @@ var attack_second := false                       # this swing is the rising one:
 var attack_rest := COMBO_REST                    # frames since the last swing ended
 var attack_hits: Array = []                      # what this swing has hit already
 var hurt_lock := 0
+var waits := false                               # something is shown to him far away (CaveV3.show_t): no jump either
 var shove_t := 0                                 # frames left of a shove (v3_flyer.gd): no control, no wound
 var shove := 0.0
 var iframes := 0
@@ -408,7 +409,7 @@ func step(dt: float) -> void:
 	wall_lock = maxi(0, wall_lock - 1)
 	dash_cool = maxi(0, dash_cool - 1)
 	rope_grab_cool = maxi(0, rope_grab_cool - 1)
-	if jump_pressed:
+	if jump_pressed and not waits:
 		buffer = BUFFER_FRAMES
 	var steer := ix if hurt_lock == 0 else 0.0
 	shoving = maxi(0, shoving - 1)

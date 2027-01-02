@@ -150,13 +150,10 @@ func setup(c) -> void:
 		_level[w] = 1.0
 	if not c.marks.is_empty():
 		var row: int = c.marks.map(func(m): return m.y).min()
-		var x0: int = c.marks.map(func(m): return m.x).min()
-		var x1: int = c.marks.map(func(m): return m.x).max()
-		while not c.solid(c.letter(Vector2i(x0 - 1, row))):
-			x0 -= 1
-		var from := x0
-		for x in range(x0, x1 + 2):
-			if c.solid(c.letter(Vector2i(x, row))):
+		var lake: Dictionary = c.lake()
+		var from := 0
+		for x in c.level.width:
+			if not lake.has(Vector2i(x, row)):
 				if x > from:
 					_scum.append([Vector2(from * T, row * T + 2.0), Vector2(x * T, row * T + 2.0)])
 				from = x + 1
@@ -805,7 +802,8 @@ func _dam(d: Dictionary) -> void:
 		low = maxf(low, (c.y + 1) * T)
 	var x: float = d.cells[0].x * T + T / 2.0
 	var shake := sin(clock * 2.1) * 1.5 if d.t > 0 else 0.0
-	if not stamp(behind, "dam", Vector2(x + shake, low + 8.0), d.cells[0], {"flip": false}):
+	var tall: float = minf(1.0, (low - top + 12.0) / pics("dam")[0].get_height()) if not pics("dam").is_empty() else 1.0      # a low dam: the picture is no taller than it
+	if not stamp(behind, "dam", Vector2(x + shake, low + 8.0), d.cells[0], {"flip": false, "squash": tall}):
 		behind.draw_colored_polygon(PackedVector2Array([Vector2(x - 20, top - 8), Vector2(x + 14, top - 8), Vector2(x + 18, low - 40), Vector2(x + 24, low + 6), Vector2(x - 20, low + 6)]), ramp[2])
 		for i in 9:
 			var y := lerpf(top, low - 6.0, i / 9.0)

@@ -271,7 +271,7 @@ func route(goals: Array) -> Array:
 	var start := here()
 	var prev := {start: null}
 	var far := {start: 0}
-	var due := [[start]]                             # squares by how far they are: a move counts 1, a dash jump more
+	var due := [[start]]                             # squares by how far they are: a move counts 1, a dash jump more, a dive its length
 	var n := 0
 	while n < due.size():
 		for c: Vector2i in due[n]:
@@ -284,7 +284,7 @@ func route(goals: Array) -> Array:
 					c = prev[c][1]
 				return path
 			for m in moves(c):
-				var at: int = n + (DASH_JUMP if m[0] == "dash_leap" else 1)
+				var at: int = n + (DASH_JUMP if m[0] == "dash_leap" else (maxi(absi(m[1].x - c.x), 1) if m[0] == "dive" else 1))
 				if at < far.get(m[1], 1 << 30):
 					far[m[1]] = at
 					prev[m[1]] = [m[0], c]

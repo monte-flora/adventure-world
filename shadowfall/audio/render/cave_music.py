@@ -55,6 +55,11 @@ TUNES = {
         parts=[(VIOLIN, "G5:2 F5:1 | D#5:3 | D#5:2 D5:1 | C5:3 | G#4:2 C5:1 | F5:2 D#5:1 | D5:3 | r:3 |"
                         "r:24 | C5:2 D#5:1 | G#5:3 | G5:2 D#5:1 | A#4:3 | G#4:1 C5:1 F5:1 | D5:2 B4:1 | C5:3 | r:3"),
                (FLUTE, "r:24 | D#5:2 G5:1 | C6:3 | A#5:2 G5:1 | D#5:3 | F5:2 D5:1 | A#4:3 | C5:2 G#5:1 | G5:3 | r:24")]),
+    # A dry well that remembers water: the tune comes down a stair, a step at a time, and never quite reaches the floor.
+    "stair": dict(bpm=50, bar=4, beat=SLOW, every=2, pluck=HARP, pad=SLOW_STRINGS,
+        chords="Fm Fm C# Ab Bbm Fm C C Ab Eb Bbm Fm C# C Fm Fm",
+        parts=[(VIOLIN, "C6:3 A#5:1 | G#5:4 | G#5:2 F5:2 | D#5:4 | r:16 | C5:2 D#5:2 | G5:3 D#5:1 | F5:2 C#5:2 | C5:4 | r:16"),
+               (FLUTE, "r:16 | C#5:2 A#4:2 | C5:3 G#4:1 | G4:2 A#4:2 | E5:4 | r:16 | G#5:2 F5:2 | E5:2 G5:2 | F5:4 | r:4")]),
     # ----- one per land, until each of its new caves has its own -----
     "weepingwold": dict(bpm=66, bar=3, beat=WALTZ, every=2, pluck=HARP, pad=SLOW_STRINGS,   # everything falls
         chords="Gm Gm Eb Eb Cm Cm D D Gm Gm Bb Bb F F Cm D Eb Eb Bb Bb Cm D Gm Gm",

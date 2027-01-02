@@ -18,6 +18,7 @@ const ROOT_CREEP := 30                           # ...they creep back this long,
 const DAM_HITS := 2
 const RUBBLE_HITS := 2
 const RUMBLE := 30                               # the dam trickles and shakes, then goes
+const SHOW := 140                                # frames the camera is away at the filling lake (`shows:`), the way there and a moment there
 const WATER_ROW := 20                            # frames for a row of water to drain or fill
 const SPIKE_BOX := Rect2(4, 16, 24, 16)
 const LOUD := 5.0                                # tiles a falling stone is heard
@@ -30,6 +31,7 @@ var logs: Array = []
 var _lodes: Array = []                           # where the lode was when he came in
 var roots: Array = []                            # {cells, open 0..1, dark}
 var niches := {}                                 # Vector2i -> lit?
+var show_t := 0                                  # frames left of the look at the filling lake
 var dams: Array = []                             # {cells, hits, t}
 var water := {}                                  # wet squares (the letters stay as they are)
 var marks: Array[Vector2i] = []                  # where the flood rises to
@@ -69,7 +71,7 @@ static func wants(a: Dictionary) -> bool:
 ## is, false = only old ones.
 const NEW_LANDS := ["emberhold"]
 ## New caves that play already in a land whose other Mines still have their old ones.
-const NEW_CAVES := ["v3/03_the_loomways.txt"]
+const NEW_CAVES := ["v3/03_the_loomways.txt", "v3/04_the_dripping_stair.txt"]
 
 
 ## The powers a cave counts on (`needs:`), for a robot or a test that walks in without the game before it.
@@ -179,6 +181,8 @@ func _find_things() -> void:
 						logs.append(shelf)
 						for x in run:
 							set_letter(x, ".")
+							if "w" in [level.at(c - 1, r), level.at(c + run.size(), r)]:      # it lies in a pool: the water is under it too
+								water[x] = true
 					props.add_child(shelf)
 				"=":
 					var b := V3Props.Beam.new()
@@ -416,7 +420,7 @@ func _add_ropes() -> void:
 
 ## Rock you can pull up onto: solid, with room to stand over it.
 func lip_at(cell: Vector2i) -> bool:
-	return letter(cell) in "#q" and not solid(letter(cell + Vector2i.UP)) and not solid(letter(cell + Vector2i(0, -2)))
+	return letter(cell) in "#qd" and not solid(letter(cell + Vector2i.UP)) and not solid(letter(cell + Vector2i(0, -2)))
 
 
 ## UP takes hold when your hands are in the roots.
@@ -728,18 +732,38 @@ func _burst(d: Dictionary) -> void:
 			for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				todo.append(p + n)
 	draining = _rows(pool, false)
-	var bed := {}
-	if not marks.is_empty():
-		todo = marks.duplicate()
-		var top: int = marks.map(func(m): return m.y).min()
-		while not todo.is_empty():
-			var p: Vector2i = todo.pop_back()
-			if p.y >= top and not bed.has(p) and not solid(letter(p)):
-				bed[p] = true
-				for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-					todo.append(p + n)
+	var bed := lake()
 	filling = _rows(bed, true)
 	water_t = 0
+	if not bed.is_empty() and level.setting("shows") != "" and look:
+		show_t = SHOW
+
+
+## The lake is far from its dam: the camera goes to `shows:` (a square) while it fills, once. He waits, and nothing hurts him.
+func _show_lake() -> void:
+	show_t -= 1
+	hero.hurt_lock = maxi(hero.hurt_lock, 2)
+	hero.waits = show_t > 0
+	hero.velocity.x = 0.0
+	cam.position = _cell_spot(V3Webs._cell(level.setting("shows"))) - hero.position
+
+
+func hurt_hero(from: Vector2, amount := 1) -> void:
+	if show_t == 0:
+		super(from, amount)
+
+
+## Every square the water will fill once a dam breaks: what is joined to the marks (,), no higher than they are.
+func lake() -> Dictionary:
+	var bed := {}
+	var todo := marks.duplicate()
+	while not todo.is_empty():
+		var p: Vector2i = todo.pop_back()
+		if p.y >= marks[0].y and not bed.has(p) and not solid(letter(p)):
+			bed[p] = true
+			for n in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				todo.append(p + n)
+	return bed
 
 
 func _rows(cells: Dictionary, bottom_first: bool) -> Array:
@@ -998,6 +1022,9 @@ func _look_about() -> void:
 		return
 	down_t = down_t + 1 if hero.iy > 0.5 and hero.is_on_floor() and absf(hero.velocity.x) < 5.0 else 0
 	ahead = lerpf(ahead, hero.facing * LOOK_AHEAD, 0.08)
+	if show_t > 0:
+		_show_lake()
+		return
 	cam.position = Vector2(ahead, lerpf(cam.position.y, LOOK_DOWN if down_t > 20 else 0.0, 0.1))
 
 
