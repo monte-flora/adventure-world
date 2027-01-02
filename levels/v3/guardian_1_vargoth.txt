@@ -9,6 +9,7 @@ music: the_crumbling_vigil
 from: v3/stone_1_the_crumbling_vigil.txt
 line: 5
 needs: none
+system: underoak
 about: The hall past the bramble arch. What has stood there a hundred years.
 
 ##############################

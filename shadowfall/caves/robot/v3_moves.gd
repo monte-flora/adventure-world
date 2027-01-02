@@ -19,6 +19,7 @@ var _ways := 0
 var been := {}                                   # pale roots he has opened once: the way on is through the others
 var back := false                                # a test walks a cave from its end to its start: he opens lids from over them too
 var leaps := true                                # the long jumps, from the very edge: a test takes them away
+var through := ""                                # the door he means to go through: the others are wall to him
 var dives := true                                # a test takes it away
 var _swims := {}                                 # where a dive from here comes up (the water it was read from: _swims_of)
 var _swims_of := []
@@ -40,7 +41,7 @@ func air(c: Vector2i) -> bool:
 	var ch := cave.letter(c)
 	if _if.has(c):
 		return _if[c] == "air"
-	return not cave.solid(ch) and ch not in "^!" and not _under_beam(c) and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
+	return not cave.solid(ch) and ch not in "^!" and (ch not in "123456789" or ch == through) and not _under_beam(c) and (not cave.water.has(c) or ch == "H") and cave.boulder_at(c) == null
 
 
 func support(c: Vector2i) -> bool:
@@ -216,7 +217,7 @@ func _moves(c: Vector2i) -> Array:
 		for dy in range(0, 4):
 			for dx in range(-2, 3):
 				var t := c + Vector2i(dx, -dy)
-				if _root(t) and not _root(c) and _clear(c, t, dy):
+				if _root(t) and not _root(c) and _clear(c, t, dy) and not (dy == 0 and cave.solid(cave.letter(t + Vector2i.UP))):      # (his head has to pass)
 					out.append(["catch", t])
 		webs.moves(c, out)
 	return out
@@ -734,10 +735,11 @@ func open_way() -> bool:
 	for k in cave.knots:
 		var foot := cave.knot_foot(k)
 		var beside := []
-		for x in [-1, 1]:
-			for y in [0, 1]:
-				if lands(foot + Vector2i(x, y)):
-					beside.append(foot + Vector2i(x, y))
+		for low: Vector2i in k.cells.filter(func(c): return c.y == foot.y):      # (a knot may be two wide)
+			for x in [-1, 1]:
+				for y in [0, 1]:
+					if lands(low + Vector2i(x, y)):
+						beside.append(low + Vector2i(x, y))
 		if not k.cut and near.call(beside):
 			bot.log.append("cut the knot %s" % str(foot))
 			if await _go(beside):

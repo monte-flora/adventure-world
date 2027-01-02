@@ -40,6 +40,7 @@ func test_every_v3_file_can_be_finished() -> void:
 	for f in files:
 		Game.reset()
 		CaveV3.lend_powers(f)
+		_open_doors(f)
 		Game.max_hearts = 5
 		Game.hearts = 5
 		if "guardian_" in f:
@@ -55,8 +56,19 @@ func test_every_v3_file_can_be_finished() -> void:
 			await _finish_with_foes(f)
 
 
-## A second visit, its foes in, hearts to spare: can he fight his way through?
+## An area with neither lode nor way out of its own (v3_doors.gd): as he finds it with the lodes of the others.
+func _open_doors(f: String) -> void:
+	var lf := LevelFile.load_file(Paths.level(f))
+	if lf.find("*").is_empty() and lf.setting("stone") == "":
+		for other in V3Doors.areas(lf.setting("system")):
+			Game.flags["cave_done:" + other.path] = other.setting("stone") == ""
+
+
+## As if for the first time, its foes in, hearts to spare: can he fight his way through?
 func _finish_with_foes(f: String) -> void:
+	Game.reset()
+	CaveV3.lend_powers(f)
+	_open_doors(f)
 	Game.max_hearts = 99
 	Game.hearts = 99
 	Scenes.goto("cave", {"file": f, "guardian": false})
@@ -244,6 +256,12 @@ func _no_trap(taken: bool, cut: bool) -> void:
 		ok = {}
 		for c in v.wet_beside(cave.level.find("*")[0]):
 			ok[c] = true
+	for k in cave.knots:                            # one stroke from beside it, and he is in the cave with the knot cut: looked at by itself
+		for c: Vector2i in k.cells if not cut else []:
+			for x in [-1, 1]:
+				if c.y == cave.knot_foot(k).y:
+					ok[c + Vector2i(x, 0)] = true
+					ok[c + Vector2i(x, 1)] = true
 	var next := ok.keys()
 	while not next.is_empty():
 		for p in back.get(next.pop_front(), []):

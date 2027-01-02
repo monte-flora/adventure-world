@@ -72,7 +72,8 @@ func test_from_every_niche_he_comes_to_the_next() -> void:
 ## Every curtain, lid and drop of the kept cave works from its far side too: from the lamp over the Sounding back to the
 ## door he came in by, nothing lit, the Stone gone, the way out past it and the way down closed. The shafts: test_v3_vigil_maze.gd.
 func test_the_way_back_from_the_garden() -> void:
-	var bot := await _from(Vector2i(56, 44), [[109, 109, 9, 10, "#"], [105, 105, 10, 10, "."], [57, 58, 45, 45, "#"]], true, false)
+	var bot := await _from(Vector2i(56, 44), [[109, 109, 9, 10, "#"], [105, 105, 10, 10, "."], [57, 58, 45, 45, "#"],
+		[0, 0, 7, 7, "."], [0, 0, 8, 8, "E"]], true, false)       # (the first door, as a way out to the map)
 	bot.v3.back = true
 	check(await bot.run(self), "out by the first door\n%s" % "\n".join(bot.log.slice(-40)))
 	check_eq(Game.hearts, 5, "no heart lost")

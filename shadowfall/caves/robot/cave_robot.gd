@@ -17,6 +17,8 @@ var log := PackedStringArray()                   # what it did, for a failing te
 var _tc                                           # the TestCase (for physics_frames)
 var beaten := false                              # the last run got the lode and out (tests keep it here)
 var _dig_ok := false                             # may plan through cracked rock (it strikes it)
+var exit := "E"                                  # the letter it goes out by: E, or the digit of a door (v3_doors.gd)
+var take := true                                 # false: it leaves the lode where it is, and only goes out
 var _left := false                               # it walked out through E
 var v3: V3Moves                                  # what it knows about `format: 3` caves, or null
 var patience := PATIENCE                         # a test that waits for him to give up may ask for less
@@ -34,6 +36,10 @@ func _init(c: CaveScene) -> void:
 	h.set_meta("test", true)
 	if c is CaveV3:
 		v3 = V3Moves.new(self)
+		if not _has("E"):                              # an area with no way to the map: by its last open door
+			for d in c.doors.list.values():
+				if d.open:
+					exit = d.n
 	c.left_cave.connect(func(_f): _left = true; _star_left = _has("*"))
 
 
@@ -603,18 +609,26 @@ func _use(letters: String) -> void:
 			return
 
 
+func _wants() -> bool:
+	return take and _has("*")
+
+
 ## Run the cave. True once it has the diamond (if there is one) and left through E.
+
+
 func run(tc, max_moves := 400) -> bool:
 	_tc = tc
+	if v3 and exit != "E":
+		v3.through = exit
 	await _frames(20)
 	if _done():
-		return _left and not _star_left
+		return _left and not (take and _star_left)
 	var stuck := 0
 	for n in max_moves:
 		if _done():
 			break
 		_dig_ok = false
-		var goals := _goals_next_to("*") if _has("*") else _goals_on("E")
+		var goals := _goals_next_to("*") if _wants() else _goals_on(exit)
 		var path := route(goals)
 		if path.is_empty() and _has("G"):
 			path = route(_goals_next_to("L"))
@@ -622,18 +636,18 @@ func run(tc, max_moves := 400) -> bool:
 				pass
 		if path.is_empty():
 			_dig_ok = true
-			goals = _goals_next_to("*") if _has("*") else _goals_on("E")
+			goals = _goals_next_to("*") if _wants() else _goals_on(exit)
 			path = route(goals)
 		if path.is_empty() and here() in goals:
 			path = []
 		if here() in goals:
-			await _use("*" if _has("*") else "E")
+			await _use("*" if _wants() else exit)
 			if _done():
 				break
-			if not _has("*"):
+			if not _wants():
 				log.append("took the diamond")
 			stuck += 1
-			if _has("*") and stuck > 4:
+			if _wants() and stuck > 4:
 				return false
 			continue
 		if path.is_empty() and v3 and here() not in goals and await v3.open_way():
@@ -673,4 +687,4 @@ func run(tc, max_moves := 400) -> bool:
 		if stuck > 12:
 			log.append("stuck at %s pos %s state %d vel %s gate %s%s" % [str(here()), str(h.position), h.state, str(h.velocity), _l(here() + Vector2i(1, -1)), _l(here() + Vector2i(1, 0))])
 			return false
-	return _left and not _star_left
+	return _left and not (take and _star_left)

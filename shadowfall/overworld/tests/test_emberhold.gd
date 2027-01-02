@@ -1,6 +1,6 @@
 extends TestCase
-## Emberhold with its three new caves, from the map: New journey, Maera, the Taproot, the well, the Root Cellars,
-## Tollan's cellar, the Vigil shut and then open, the Dawnstone. The robot plays each cave for real (foes left out:
+## Emberhold and its one cave, the Underoak, from the map: New journey, Maera, the Taproot, the well, on inside to the Root Cellars,
+## Tollan's cellar, the Vigil, the Dawnstone, out by the Beacon. (The doors between them: caves/tests/test_underoak.gd.) The robot plays each cave for real (foes left out:
 ## tools/playtest measures those). And old saves: what they had done stays done.
 
 const TAPROOT := "caves/01_the_easy_moss_cave.txt"
@@ -30,6 +30,13 @@ func _down(old: String) -> bool:
 	if Scenes.current == "cave":
 		check_eq(Scenes.screen.file, NEW[old], "the new cave")
 	return Scenes.current == "cave"
+
+
+## Into the next area from inside, by the door the last one leads to. What the doors wait for is carried.
+func _on_to(old: String) -> void:
+	Scenes.goto("cave", {"file": NEW[old], "door": "1", "land": "home"})
+	await physics_frames(3)
+	check(Scenes.screen.doors.list["1"].open, old + ": its door is open")
 
 
 func _beat() -> void:
@@ -104,19 +111,23 @@ func test_emberhold_from_new_journey_to_the_dawnstone() -> void:
 	check(_says("maera").begins_with("The Root Cellars"), "and says it again if you ask")
 	check(not await _down(VIGIL), "one cave done: the Vigil is still shut")
 	check(_vigil_rooted(Scenes.screen), "the roots are still there")
-	check(await _down(CELLARS), "the Root Cellars open")
+	check(not await _down(CELLARS), "and so are the Root Cellars, from up here")
+	check("Taproot" in Scenes.screen.banner_line.text, "the way is through the Taproot: " + Scenes.screen.banner_line.text)
+	await _on_to(CELLARS)
 	await _beat()
+	check(CaveV3.shut_by(CELLARS).is_empty(), "he came out by Tollan's cellar: that way is open now")
 	check(_says("tollan").begins_with("A cellar again"), "Tollan has his cellar")
 	check(not _says("tollan").begins_with("A cellar again"), "and says so once")
 	check(not Game.stones.has("dawn"), "no Stone yet")
 	check_eq(_step(), "Vigil", "then the Vigil")
-	check(not _vigil_rooted(await _map()), "the roots have let go")
-	check(await _down(VIGIL), "both done: the Vigil opens")
+	check(_vigil_rooted(await _map()), "the Beacon's way opens from inside only")
+	await _on_to(VIGIL)
 	var given := []
 	var count := func(stone: String) -> void: given.append(stone)
 	Game.stone_taken.connect(count)
 	await _beat_vigil()
 	check_eq(Game.stones, ["dawn"] as Array[String], "the Dawnstone, from the cave")
+	check(not _vigil_rooted(await _map()), "the roots by the Beacon have let go")
 	check("memory_dawn" in Game.flags.get("story_queue", []) or Story.seen("memory_dawn"), "and its memory")
 	check_eq(_step(), "Tell", "tell Maera")
 	check(Game.has_ability(Game.ABILITY_OF["dawn"]), "and what it gives")
@@ -146,7 +157,7 @@ func test_never_back_to_maera_until_the_stone() -> void:
 		Game.flags["cave_done:" + f] = true
 	Quests.event("cave:home")
 	check_eq(_step(), "Return", "back to Maera")
-	check(await _down(VIGIL), "the Vigil does not wait for her word")
+	await _on_to(VIGIL)
 	Scenes.screen.win_treasure()
 	Scenes.screen.win_treasure()
 	Scenes.screen.leave()
@@ -188,8 +199,8 @@ func test_an_old_save_with_the_first_cave_done() -> void:
 	_load([], {"cave_done:" + TAPROOT: true, "quests": {"main_home": 1},
 		"lost_light": {"gold": 33, "where": {"scene": "cave", "file": TAPROOT, "x": 1200.0, "y": 300.0}}})
 	check(_has(await _map(), RealmProps.WellWater), "the well is full already")
-	check(not await _down(VIGIL), "the Vigil waits for the Root Cellars")
-	check(not "Taproot" in Scenes.screen.banner_line.text and "Root Cellars" in Scenes.screen.banner_line.text, "only for those")
+	check(not await _down(VIGIL), "the Vigil's way is rooted")
+	check_eq(V3Doors.lodes("underoak"), 1, "the first cave's lode counts")
 	check(await _down(TAPROOT), "the first Mine is the Taproot now")
 	var cave: CaveV3 = Scenes.screen
 	for m in cave.monsters.get_children():
@@ -202,11 +213,10 @@ func test_an_old_save_with_the_first_cave_done() -> void:
 func test_an_old_save_that_finished_the_old_vigil() -> void:
 	_load(["dawn"], {"cave_done:" + VIGIL: true, "quests": {"main_home": -1, "main_woods": 0}})
 	check(await _down(VIGIL), "its door stays open")
-	await _beat()
+	check(Scenes.screen.letter(Scenes.screen._lodes[0]) == "." and Scenes.screen.cell_of(Scenes.screen.hero.position).x > 100, "he stands by the empty place of the Stone")
 	check_eq(Game.stones, ["dawn"] as Array[String], "one Dawnstone, not two")
-	for f in [TAPROOT, CELLARS]:
-		check(await _down(f), f + " is open too")
-		Scenes.goto("overworld")
+	Scenes.goto("overworld")
+	check(await _down(TAPROOT), "the mouth is open too")
 
 
 ## Maera gave the Dawnstone after one Mine, before 2026-12-31: whoever has it keeps it, and the Vigil gives no second.
@@ -216,9 +226,9 @@ func test_an_old_save_with_maeras_stone() -> void:
 	check(Game.has_ability(Game.ABILITY_OF["dawn"]), "the Stone and its gift")
 	check_eq([Quests.status("main_home"), Quests.step("main_woods")], ["done", 1], "the quests stand where they stood")
 	check(_says("maera").begins_with("Keep your lantern lit"), "she sends nobody back")
-	check(not await _down(VIGIL), "the Vigil still waits for the Cellars")
+	check(not await _down(VIGIL), "the Vigil's way is rooted")
 	Game.flags["cave_done:" + CELLARS] = true
-	check(await _down(VIGIL), "and opens")
+	await _on_to(VIGIL)
 	Scenes.screen.win_treasure()
 	Scenes.screen.leave()
 	check_eq(Game.stones, ["dawn"] as Array[String], "one Dawnstone")

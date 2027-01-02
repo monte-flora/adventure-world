@@ -56,7 +56,10 @@ func _beat(old: String) -> void:
 	var ow = await _map()
 	var mine: Vector2i = ow.world.cave_of.find_key(old)
 	_reach(ow, mine, old)
-	ow._arrive(mine)
+	if V3Doors.rooted(CaveV3.swap({"file": old}).file, LevelFile.load_file(Paths.level(CaveV3.swap({"file": old}).file))):      # a side mouth: from inside, by the door
+		Scenes.goto("cave", {"file": old, "door": "1", "land": "home"})
+	else:
+		ow._arrive(mine)
 	await frames(2)
 	check_eq(Scenes.current, "cave", "down the Mine: " + old)
 	if Scenes.current == "cave":
