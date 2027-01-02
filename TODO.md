@@ -55,6 +55,7 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2026-12-31 The Taproot is longer (robot 110 s, about 6 minutes for a person; not yet timed by one): air bells, the drowned hold, the digger's hollow.
   - [x] 2026-12-31 The Root Cellars and The Crumbling Vigil are longer (asked 2026-12-31: 5-7 minutes). Robot 145 s and 136 s, average test player 184-190 s and 190-220 s; no person has timed them.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
+    - The Root Cellars are the model from cave 4 on: its length and its kind of layout (asked 2027-01-01). Harder each time, not longer.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
     - [ ] Drowned Mere: The Tide Cellars, The Glass Pools, The Drowned Bell Road
@@ -86,9 +87,9 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [x] 2027-01-01 The whisperer (asked 2027-01-01): black wispy smoke with something of a man in it, no face; it thins out to nothing by one king and slowly gathers by the next, and speaks only once it is there.
   - [~] Cave backgrounds: ethereal, blurred, simple, hinting at a far bigger place (asked 2027-01-01). The three stills are approved (2027-01-01).
     - [x] 2027-01-01 The Crumbling Vigil: one far picture for the whole cave, the stone watcher above and a misty gulf below. Built and tested; the user has not walked through it yet.
-    - [x] 2027-01-01 The Taproot and the Root Cellars the same way (asked 2027-01-01): one misty far picture each. The Taproot: one colossal hanging root in cold teal mist. The Root Cellars: tiers of ruined arches, one small lamp far off.
+    - [x] 2027-01-01 The Taproot and the Root Cellars the same way (asked 2027-01-01): one misty far picture each. The Taproot: one colossal hanging root in cold teal mist. The Root Cellars: tiers of ruined arches, one small lamp far off. The user has played both: drift and brightness are fine.
   - [~] Each cave harder than the one before; the Taproot maze is the easiest (asked 2026-12-31).
-  - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31). Taproot, Root Cellars and Vigil built 2027-01-01; the user has not played them yet.
+  - [~] Shafts less back and forth: wider, with platforms in the middle (held by a root, pillar or chain), in the Taproot and every later cave (asked 2026-12-31). Taproot, Root Cellars and Vigil built 2027-01-01; the user has played the Root Cellars and loves its length and design.
   - [x] 2027-01-01 A few flying bugs that disturb your jumps (asked 2026-12-31): the sexton beetle, three in the Taproot; it shoves, takes no heart, never starts at a man in the air.
   - [x] 2027-01-01 The Light Stone at the bottom of a cave sparkles or shines, so you see it matters (asked 2026-12-31): cold moving light and a note in every cave; 0/7 is hidden where there is no Light Stone.
   - [x] 2026-12-31 Worktrees cleaned up and the finished branches joined into #127 (asked 2026-12-31). Still apart: land borders, Weepingwold and Hollowcrown caves (unfinished).
