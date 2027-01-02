@@ -130,10 +130,10 @@ static func put_out(lamp: Sprite2D) -> void:
 	lamp.texture = ImageTexture.create_from_image(img)
 
 
-## Is this the mouth of a Mine that waits for others (CaveV3.shut_by)? Only lands with new caves have those.
+## Is this the mouth of a Mine that waits for others (CaveV3.shut_by)?
 static func _shut_mine(world: WorldMap, at: Vector2) -> bool:
 	var c := Vector2i((at / LevelFile.TILE).floor())
-	return world.land(c) in CaveV3.NEW_LANDS and world.cave_of.has(c) and not CaveV3.shut_by(world.cave_of[c]).is_empty()
+	return world.cave_of.has(c) and not CaveV3.shut_by(world.cave_of[c]).is_empty()
 
 
 ## Steps its parent's frames, round and round.

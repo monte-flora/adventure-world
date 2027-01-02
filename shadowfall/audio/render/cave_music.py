@@ -49,6 +49,12 @@ TUNES = {
         parts=[(CELLO, "E3:3 G3:1 | B3:4 | A3:2 C4:2 | B3:4 | C4:2 E4:2 | D4:1 C4:1 A3:2 | F3:3 A3:1 | G3:2 E3:2 | r:32"),
                (VIOLIN, "r:32 | E5:3 G5:1 | D5:4 | C5:2 A4:1 C5:1 | B4:4 | r:16"),
                (FLUTE, "r:48 | A4:2 C5:2 | F5:3 E5:1 | B4:4 | r:4")]),
+    # Looms in the dark: harp threads that go round and round, a violin that lets each one down; the flute looks for the way home.
+    "loomways": dict(bpm=63, bar=3, beat=HEART, every=2, pluck=HARP, pad=SLOW_STRINGS,
+        chords="Cm Cm Ab Ab Fm Fm G G Cm Cm Eb Eb Bb Bb Fm G Ab Ab Eb Eb Fm G Cm Cm",
+        parts=[(VIOLIN, "G5:2 F5:1 | D#5:3 | D#5:2 D5:1 | C5:3 | G#4:2 C5:1 | F5:2 D#5:1 | D5:3 | r:3 |"
+                        "r:24 | C5:2 D#5:1 | G#5:3 | G5:2 D#5:1 | A#4:3 | G#4:1 C5:1 F5:1 | D5:2 B4:1 | C5:3 | r:3"),
+               (FLUTE, "r:24 | D#5:2 G5:1 | C6:3 | A#5:2 G5:1 | D#5:3 | F5:2 D5:1 | A#4:3 | C5:2 G#5:1 | G5:3 | r:24")]),
     # ----- one per land, until each of its new caves has its own -----
     "weepingwold": dict(bpm=66, bar=3, beat=WALTZ, every=2, pluck=HARP, pad=SLOW_STRINGS,   # everything falls
         chords="Gm Gm Eb Eb Cm Cm D D Gm Gm Bb Bb F F Cm D Eb Eb Bb Bb Cm D Gm Gm",

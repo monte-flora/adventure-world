@@ -5,14 +5,15 @@ extends TestCase
 const VIGIL := "stone/1_the_crumbling_vigil.txt"
 const TAPROOT := "caves/01_the_easy_moss_cave.txt"
 const CELLARS := "caves/02_the_vine_garden.txt"
+const LOOMWAYS := "caves/03_blue_lvl_1.txt"
 
 
-## Steps onto the Vigil's Mine. True when its cave opened.
-func _step_in() -> bool:
+## Steps onto a Mine, the Vigil's if not said. True when its cave opened.
+func _step_in(mine := VIGIL) -> bool:
 	Scenes.goto("overworld", {})
 	await physics_frames(2)
 	var ow = Scenes.screen
-	ow._arrive(ow.world.cave_of.find_key(VIGIL))
+	ow._arrive(ow.world.cave_of.find_key(mine))
 	await physics_frames(2)
 	return Scenes.current == "cave"
 
@@ -54,3 +55,27 @@ func test_the_other_mines_are_open() -> void:
 	Game.flags["caves_v3"] = true
 	for f in [TAPROOT, CELLARS, "caves/03_the_great_mushroom_hall.txt"]:
 		check(CaveV3.shut_by(f).is_empty(), f)
+
+
+## Of the Weepingwold's Mines only this one has its new cave so far, and nobody gets through that without the Dawnstone's dash.
+func test_the_loomways_wait_for_the_dawnstone() -> void:
+	check(not await _step_in(LOOMWAYS), "no Dawnstone: shut")
+	var ow = Scenes.screen
+	check_eq(ow.banner.text, "THE LOOMWAYS", "it says whose door this is")
+	check("Crumbling Vigil" in ow.banner_line.text, "and where the Stone is: " + ow.banner_line.text)
+	var at: Vector2i = ow.world.cave_of.find_key(LOOMWAYS)
+	check(RealmProps._shut_mine(ow.world, Vector2(at) * 32.0 + Vector2(16, 16)), "and its mouth is drawn shut")
+	Game.stones.append("dawn")
+	check(await _step_in(LOOMWAYS), "with it: open")
+	check_eq(Scenes.screen.file, "v3/03_the_loomways.txt", "the new cave")
+
+
+func test_the_other_mines_of_the_weepingwold_keep_their_old_caves() -> void:
+	var world := WorldMap.load_realm()
+	var n := 0
+	for c: Vector2i in world.cave_of:
+		if world.land(c) == "weepingwold" and world.cave_of[c] != LOOMWAYS:
+			n += 1
+			check_eq(CaveV3.swap({"file": world.cave_of[c]})["file"], world.cave_of[c], "the old one plays")
+			check(CaveV3.shut_by(world.cave_of[c]).is_empty(), "and it is open: " + world.cave_of[c])
+	check(n > 0, "there are others (%d)" % n)

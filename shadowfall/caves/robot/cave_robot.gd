@@ -368,12 +368,14 @@ func _on_guard() -> void:
 
 
 ## A sexton hangs on his way: he calls it out from where he stands, strikes as it comes, or goes by while it is dazed.
-func _meet(t: Vector2i) -> void:
+## A dash jump's way is the top of its arc.
+func _meet(t: Vector2i, kind := "") -> void:
 	var to_go := Vector2(_cx(t), (t.y + 0.5) * T)
+	var up := Vector2(0, -2.5 * T) if kind == "dash_leap" else Vector2.ZERO
 	for m in cave.monsters.get_children():
 		if not m is V3Flyer or m.is_queued_for_deletion() or not h.is_on_floor() or _l(here() + Vector2i.DOWN) in ["-", "_"]:
 			continue
-		if Geometry2D.get_closest_point_to_segment(m.home, h.position, to_go).distance_to(m.home) > 1.5 * T:
+		if Geometry2D.get_closest_point_to_segment(m.home, h.position + up, to_go + up).distance_to(m.home) > 1.5 * T:
 			continue
 		for i in 300:
 			if _done() or not is_instance_valid(m) or m.is_queued_for_deletion():
@@ -399,7 +401,7 @@ func _meet(t: Vector2i) -> void:
 func do_move(kind: String, t: Vector2i) -> void:
 	if v3:
 		var stood := here()
-		await _meet(t)
+		await _meet(t, kind)
 		if _done() or here() != stood:
 			return                                     # shoved off the plan: plan again
 	if v3 and await v3.did(kind, t):

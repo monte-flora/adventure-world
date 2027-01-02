@@ -68,6 +68,8 @@ static func wants(a: Dictionary) -> bool:
 ## The lands whose Mines play their new caves. The flag `caves_v3` in a save overrules it: true = every new cave there
 ## is, false = only old ones.
 const NEW_LANDS := ["emberhold"]
+## New caves that play already in a land whose other Mines still have their old ones.
+const NEW_CAVES := ["v3/03_the_loomways.txt"]
 
 
 ## The powers a cave counts on (`needs:`), for a robot or a test that walks in without the game before it.
@@ -84,7 +86,7 @@ static func swap(a: Dictionary) -> Dictionary:
 		return a
 	for f in Paths.level_files("v3"):
 		var lf := LevelFile.load_file(Paths.level(f))
-		if lf.setting("replaces") == a["file"] and Game.flags.get("caves_v3", lf.setting("land") in NEW_LANDS):
+		if lf.setting("replaces") == a["file"] and Game.flags.get("caves_v3", lf.setting("land") in NEW_LANDS or f in NEW_CAVES):
 			var b := a.duplicate()
 			b["file"] = f
 			return b
