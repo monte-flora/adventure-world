@@ -152,6 +152,7 @@ func test_opens_and_closes_and_the_cave_waits() -> void:
 	_all_seen()
 	await _press(JOY_BUTTON_BACK)
 	check(not _map().whole, "first the area he is in")
+	check_eq(_map()._sheet.get_children().filter(func(c): return c is TextureRect)[0].size, CaveMap.SHEET.size, "the dark edge is as large as the sheet")
 	check(Controls.key("map") in _map()._hint.text and "TAB" not in _map()._hint.text, "the button's picture: " + _map()._hint.text)
 	await _press(JOY_BUTTON_BACK)
 	check(_map() != null and _map().whole, "again: all of it")

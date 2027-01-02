@@ -90,6 +90,7 @@ func _init(c: CaveV3) -> void:
 	edge.texture.gradient = Gradient.new()
 	edge.texture.gradient.colors = PackedColorArray([DARK, Color(DARK, 0), Color(DARK, 0), DARK])
 	edge.texture.gradient.offsets = PackedFloat32Array([0.0, 0.1, 0.84, 1.0])
+	edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	edge.size = SHEET.size
 	_sheet.add_child(edge)
 	_sheet.add_child(_over)
