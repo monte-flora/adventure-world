@@ -370,7 +370,7 @@ func _restore() -> void:
 		if doors.kept("pack %d" % i):
 			set_letter(packs[i], ".")
 	for n: Vector2i in niches:
-		if doors.kept("lamp %d,%d" % [n.x, n.y]):
+		if doors.system != "" and V3Doors.lamp_known(file, level, n):
 			niches[n] = true
 			light.add_crystal(self, cell_rect(n).get_center() - Vector2(0, 8), NICHE_LIGHT)
 	if V3Doors.finished(file, level):

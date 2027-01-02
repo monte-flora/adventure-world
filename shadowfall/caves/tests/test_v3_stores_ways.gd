@@ -4,18 +4,18 @@ extends "res://caves/tests/v3_cellars_run.gd"
 
 const Losses := preload("res://caves/tests/test_v3_robot.gd").Losses
 const DOOR := Vector2i(36, 8)
-const LODE := Vector2i(53, 81)
+const LODE := Vector2i(71, 81)
 ## One square in every room and on every landing: whatever state the stones are in, he may be there.
-const ROOMS := [Vector2i(45, 43), Vector2i(56, 39), Vector2i(29, 38), Vector2i(25, 38), Vector2i(23, 64), Vector2i(18, 64), Vector2i(20, 81), Vector2i(37, 81),
-	Vector2i(37, 64), Vector2i(50, 63), Vector2i(61, 61), Vector2i(70, 64), Vector2i(64, 61), Vector2i(71, 60), Vector2i(64, 47), Vector2i(63, 35), Vector2i(58, 35),
-	Vector2i(66, 79), Vector2i(52, 74), Vector2i(46, 74), Vector2i(53, 81), Vector2i(49, 81), Vector2i(77, 68), Vector2i(80, 79), Vector2i(86, 79), Vector2i(77, 46), Vector2i(78, 24),
-	Vector2i(73, 24), Vector2i(71, 11), Vector2i(62, 11), Vector2i(64, 24), Vector2i(58, 24), Vector2i(51, 32)]
+const ROOMS := [Vector2i(48, 43), Vector2i(74, 39), Vector2i(32, 38), Vector2i(28, 38), Vector2i(26, 64), Vector2i(21, 64), Vector2i(23, 81), Vector2i(40, 81),
+	Vector2i(40, 64), Vector2i(53, 63), Vector2i(79, 61), Vector2i(88, 64), Vector2i(82, 61), Vector2i(89, 60), Vector2i(82, 47), Vector2i(81, 35), Vector2i(76, 35),
+	Vector2i(84, 79), Vector2i(70, 74), Vector2i(64, 74), Vector2i(71, 81), Vector2i(67, 81), Vector2i(113, 68), Vector2i(116, 79), Vector2i(122, 79), Vector2i(113, 46), Vector2i(114, 24),
+	Vector2i(101, 24), Vector2i(99, 11), Vector2i(82, 11), Vector2i(84, 24), Vector2i(76, 24), Vector2i(63, 32)]
 ## Each stone: [where it lies, the square he moves it on from (-1: it has done its work)].
 const DONE := Vector2i(-1, -1)
-const HAMMER := [[Vector2i(63, 35), Vector2i(62, 35)], [Vector2i(65, 46), Vector2i(64, 46)], [Vector2i(66, 55), Vector2i(65, 55)], [Vector2i(67, 61), Vector2i(66, 61)],
-	[Vector2i(68, 79), Vector2i(69, 79)], [Vector2i(60, 79), DONE]]
-const STEP := [[Vector2i(59, 35), Vector2i(60, 35)], [Vector2i(57, 39), DONE], [Vector2i(52, 43), DONE]]
-const WEIGHT := [[Vector2i(39, 43), Vector2i(40, 43)], [Vector2i(35, 43), DONE], [Vector2i(50, 43), Vector2i(49, 43)]]
+const HAMMER := [[Vector2i(81, 35), Vector2i(80, 35)], [Vector2i(83, 46), Vector2i(82, 46)], [Vector2i(84, 55), Vector2i(83, 55)], [Vector2i(85, 61), Vector2i(84, 61)],
+	[Vector2i(86, 79), Vector2i(87, 79)], [Vector2i(78, 79), DONE]]
+const STEP := [[Vector2i(77, 35), Vector2i(78, 35)], [Vector2i(75, 39), DONE], [Vector2i(55, 43), DONE]]
+const WEIGHT := [[Vector2i(42, 43), Vector2i(43, 43)], [Vector2i(38, 43), DONE], [Vector2i(53, 43), Vector2i(52, 43)]]
 
 
 func _stone(home: Vector2i) -> V3Props.Boulder:
@@ -52,22 +52,22 @@ func test_no_place_is_a_trap_in_any_state_of_the_stones() -> void:
 					_lay(STEP[0][0], STEP[st][0])
 					_lay(WEIGHT[0][0], WEIGHT[w][0])
 					if hm > 0:
-						cave.brackets.filter(func(b): return Vector2i(65, 42) in b.cells)[0].mend()
+						cave.brackets.filter(func(b): return Vector2i(83, 42) in b.cells)[0].mend()
 					if hm > 1:
-						cave.break_thin(Vector2i(66, 51))
+						cave.break_thin(Vector2i(84, 51))
 					if hm > 3:
-						cave.break_thin(Vector2i(68, 65))
-						cave.break_thin(Vector2i(68, 69))
-					for c in [Vector2i(41, 33), Vector2i(61, 25)] if open else [Vector2i(41, 33)]:
+						cave.break_thin(Vector2i(86, 65))
+						cave.break_thin(Vector2i(86, 69))
+					for c in [Vector2i(44, 33), Vector2i(79, 25)] if open else [Vector2i(44, 33)]:
 						cave.break_thin(c)
-					_lay(Vector2i(44, 26), Vector2i(42, 43) if w != 2 else Vector2i(43, 43))
+					_lay(Vector2i(47, 26), Vector2i(45, 43) if w != 2 else Vector2i(46, 43))
 					for b in cave.rubble:
 						if b.cells[0].y < 40 or open:
 							for c in b.cells:
 								cave.set_letter(c, ".")
 					var ends: Array = [DOOR] + [HAMMER[hm][1], STEP[st][1], WEIGHT[w][1]].filter(func(c): return c != DONE)
 					if not open:
-						ends += [Vector2i(61, 24), Vector2i(50, 81)]
+						ends += [Vector2i(79, 24), Vector2i(68, 81)]
 					var got := _trapped(ends)
 					check_eq(got.traps, [], "stones at %s, %s, %s, floor and rubble %s: no trap" % [HAMMER[hm][0], STEP[st][0], WEIGHT[w][0], "open" if open else "whole"])
 					pairs += got.seen.size()
@@ -105,13 +105,13 @@ func _trapped(ends: Array) -> Dictionary:
 			if not out.has(c):
 				out[c] = true
 				q.append(c)
-	return {"seen": seen, "traps": seen.keys().filter(func(c): return (c.y > 35 or c.x > 55) and not out.has(c) and _cave().letter(c + Vector2i.DOWN) != "^")}
+	return {"seen": seen, "traps": seen.keys().filter(func(c): return (c.y > 35 or c.x > 67) and not out.has(c) and _cave().letter(c + Vector2i.DOWN) != "^")}
 
 
 ## "Back to the last niche" puts every stone home: from each niche of the new rooms he still gets the lode and out, and out with the lode in hand.
 func test_from_every_niche_with_all_stones_home() -> void:
-	for n in [Vector2i(48, 43), Vector2i(41, 64), Vector2i(77, 68), Vector2i(77, 46), Vector2i(72, 24)]:
-		for lode in [false, true] if n == Vector2i(77, 68) else [false]:
+	for n in [Vector2i(51, 43), Vector2i(44, 64), Vector2i(113, 68), Vector2i(113, 46), Vector2i(100, 24)]:
+		for lode in [false, true] if n == Vector2i(113, 68) else [false]:
 			var h := await _open()
 			h.position = _cave()._cell_spot(n)
 			await physics_frames(20)
@@ -126,7 +126,7 @@ func test_from_every_niche_with_all_stones_home() -> void:
 
 ## Back from the Slump, with its stone at home: he only walks on, over the loose beam, in either room.
 func test_he_walks_over_the_loose_beam_from_the_ledge_side() -> void:
-	for m in [[Vector2i(31, 42), 38], [Vector2i(56, 78), 63]]:
+	for m in [[Vector2i(34, 42), 41], [Vector2i(74, 78), 81]]:
 		var h := await _open()
 		h.position = _cave()._cell_spot(m[0])
 		await physics_frames(20)
@@ -136,8 +136,8 @@ func test_he_walks_over_the_loose_beam_from_the_ledge_side() -> void:
 
 
 func test_each_shaft_is_walked_both_ways() -> void:
-	for m: Array in [["Slump", Vector2i(29, 38), Vector2i(23, 64)], ["Lowest Bin", Vector2i(23, 64), Vector2i(37, 64)], ["Weighway", Vector2i(62, 35), Vector2i(70, 64)],
-			["Hoist", Vector2i(78, 24), Vector2i(80, 79)], ["Loft", Vector2i(73, 24), Vector2i(64, 24)]]:
+	for m: Array in [["Slump", Vector2i(32, 38), Vector2i(26, 64)], ["Lowest Bin", Vector2i(26, 64), Vector2i(40, 64)], ["Weighway", Vector2i(80, 35), Vector2i(88, 64)],
+			["Hoist", Vector2i(114, 24), Vector2i(116, 79)], ["Loft", Vector2i(101, 24), Vector2i(84, 24)]]:
 		var h := await _open()
 		h.position = _cave()._cell_spot(m[1])
 		await physics_frames(20)
@@ -154,9 +154,9 @@ func test_each_shaft_is_walked_both_ways() -> void:
 
 ## Without the long jumps the pit with its planks gone and the Hoist can't be passed.
 func test_the_long_jumps_are_needed() -> void:
-	for m: Array in [["the pit", Vector2i(41, 64), Vector2i(50, 63)], ["the Hoist", Vector2i(80, 79), Vector2i(78, 24)]]:
+	for m: Array in [["the pit", Vector2i(44, 64), Vector2i(53, 63)], ["the Hoist", Vector2i(116, 79), Vector2i(114, 24)]]:
 		await _open()
-		for x in range(44, 48):
+		for x in range(47, 51):
 			_cave().set_letter(Vector2i(x, 65), ".")
 		for leaps in [false, true]:
 			_cave().hero.position = _cave()._cell_spot(m[1])
@@ -168,28 +168,28 @@ func test_the_long_jumps_are_needed() -> void:
 
 ## Without its two sagging shelves there is no way over the Loft.
 func test_the_loft_needs_its_sagging_shelves() -> void:
-	for x in [0, 79, 83]:
+	for x in [0, 107, 111]:
 		await _open()
 		if x > 0:
 			for c in [Vector2i(x, 12), Vector2i(x + 1, 12)]:
 				_cave().set_letter(c, ".")
-		_cave().hero.position = _cave()._cell_spot(Vector2i(73, 24))
+		_cave().hero.position = _cave()._cell_spot(Vector2i(101, 24))
 		await physics_frames(10)
-		check_eq(CaveRobot.new(_cave()).v3._reachable().has(Vector2i(64, 24)), x == 0, "the shelf at %d away (0: none)" % x)
+		check_eq(CaveRobot.new(_cave()).v3._reachable().has(Vector2i(84, 24)), x == 0, "the shelf at %d away (0: none)" % x)
 
 
 # ---------------------------------------------------------------- measured: the long jumps, the pull-ups
 
-const LEAPS := [[Vector2i(43, 64), Vector2i(48, 63)], [Vector2i(72, 37), Vector2i(67, 36)], [Vector2i(63, 43), Vector2i(67, 41)], [Vector2i(70, 56), Vector2i(65, 55)],
-	[Vector2i(79, 68), Vector2i(84, 67)], [Vector2i(79, 57), Vector2i(84, 56)], [Vector2i(79, 46), Vector2i(84, 45)], [Vector2i(79, 35), Vector2i(84, 34)],
-	[Vector2i(85, 73), Vector2i(81, 71)], [Vector2i(85, 62), Vector2i(81, 60)], [Vector2i(85, 51), Vector2i(81, 49)], [Vector2i(86, 40), Vector2i(82, 38)], [Vector2i(85, 29), Vector2i(81, 27)],
-	[Vector2i(36, 73), Vector2i(40, 71)], [Vector2i(39, 71), Vector2i(35, 69)], [Vector2i(33, 66), Vector2i(37, 64)], [Vector2i(25, 80), Vector2i(29, 78)],
-	[Vector2i(44, 78), Vector2i(48, 76)], [Vector2i(48, 76), Vector2i(50, 74)], [Vector2i(70, 21), Vector2i(74, 19)], [Vector2i(74, 11), Vector2i(69, 11)]]
-const PULL_UPS := [[Vector2i(80, 71), Vector2i(79, 68)], [Vector2i(80, 60), Vector2i(79, 57)], [Vector2i(80, 49), Vector2i(79, 46)], [Vector2i(80, 38), Vector2i(79, 35)], [Vector2i(80, 27), Vector2i(79, 24)],
-	[Vector2i(87, 76), Vector2i(86, 73)], [Vector2i(87, 65), Vector2i(86, 62)], [Vector2i(87, 54), Vector2i(86, 51)], [Vector2i(88, 43), Vector2i(87, 40)], [Vector2i(87, 32), Vector2i(86, 29)],
-	[Vector2i(64, 46), Vector2i(63, 43)], [Vector2i(67, 50), Vector2i(68, 47)], [Vector2i(69, 59), Vector2i(70, 56)], [Vector2i(63, 53), Vector2i(64, 50)], [Vector2i(68, 64), Vector2i(67, 61)],
-	[Vector2i(34, 69), Vector2i(33, 66)], [Vector2i(40, 78), Vector2i(39, 75)], [Vector2i(45, 81), Vector2i(44, 78)], [Vector2i(71, 24), Vector2i(70, 21)], [Vector2i(74, 19), Vector2i(75, 16)]]
-const CATCHES := [[Vector2i(56, 24), Vector2i(54, 22)], [Vector2i(61, 34), Vector2i(61, 33)]]
+const LEAPS := [[Vector2i(46, 64), Vector2i(51, 63)], [Vector2i(90, 37), Vector2i(85, 36)], [Vector2i(81, 43), Vector2i(85, 41)], [Vector2i(88, 56), Vector2i(83, 55)],
+	[Vector2i(115, 68), Vector2i(120, 67)], [Vector2i(115, 57), Vector2i(120, 56)], [Vector2i(115, 46), Vector2i(120, 45)], [Vector2i(115, 35), Vector2i(120, 34)],
+	[Vector2i(121, 73), Vector2i(117, 71)], [Vector2i(121, 62), Vector2i(117, 60)], [Vector2i(121, 51), Vector2i(117, 49)], [Vector2i(122, 40), Vector2i(118, 38)], [Vector2i(121, 29), Vector2i(117, 27)],
+	[Vector2i(39, 73), Vector2i(43, 71)], [Vector2i(42, 71), Vector2i(38, 69)], [Vector2i(36, 66), Vector2i(40, 64)], [Vector2i(28, 80), Vector2i(32, 78)],
+	[Vector2i(62, 78), Vector2i(66, 76)], [Vector2i(66, 76), Vector2i(68, 74)], [Vector2i(98, 21), Vector2i(102, 19)], [Vector2i(102, 11), Vector2i(97, 11)]]
+const PULL_UPS := [[Vector2i(116, 71), Vector2i(115, 68)], [Vector2i(116, 60), Vector2i(115, 57)], [Vector2i(116, 49), Vector2i(115, 46)], [Vector2i(116, 38), Vector2i(115, 35)], [Vector2i(116, 27), Vector2i(115, 24)],
+	[Vector2i(123, 76), Vector2i(122, 73)], [Vector2i(123, 65), Vector2i(122, 62)], [Vector2i(123, 54), Vector2i(122, 51)], [Vector2i(124, 43), Vector2i(123, 40)], [Vector2i(123, 32), Vector2i(122, 29)],
+	[Vector2i(82, 46), Vector2i(81, 43)], [Vector2i(85, 50), Vector2i(86, 47)], [Vector2i(87, 59), Vector2i(88, 56)], [Vector2i(81, 53), Vector2i(82, 50)], [Vector2i(86, 64), Vector2i(85, 61)],
+	[Vector2i(37, 69), Vector2i(36, 66)], [Vector2i(43, 78), Vector2i(42, 75)], [Vector2i(63, 81), Vector2i(62, 78)], [Vector2i(99, 24), Vector2i(98, 21)], [Vector2i(102, 19), Vector2i(103, 16)]]
+const CATCHES := [[Vector2i(68, 24), Vector2i(66, 22)], [Vector2i(79, 34), Vector2i(79, 33)]]
 
 
 func _set_down(at: Vector2i, off := 0.0) -> HeroSide:
@@ -211,10 +211,10 @@ func _set_down(at: Vector2i, off := 0.0) -> HeroSide:
 func test_every_long_jump_can_be_made() -> void:
 	await _open()
 	var bot := CaveRobot.new(_cave())
-	for x in range(70, 74):                          # the rotten span is gone: the leap over its gap
+	for x in range(98, 102):                          # the rotten span is gone: the leap over its gap
 		_cave().set_letter(Vector2i(x, 12), ".")
 	for p in _cave().planks.duplicate():
-		if p.cell.x > 60:
+		if p.cell.x > 78:
 			p.snap()
 	for j in LEAPS:
 		var d := signi(j[1].x - j[0].x)
@@ -241,7 +241,7 @@ func test_every_long_jump_can_be_made() -> void:
 
 func test_every_pull_up_and_catch_can_be_made() -> void:
 	await _open()
-	_cave().break_thin(Vector2i(61, 25))
+	_cave().break_thin(Vector2i(79, 25))
 	var bot := CaveRobot.new(_cave())
 	bot._tc = self
 	for m: Array in PULL_UPS.map(func(p): return ["mantle"] + p) + CATCHES.map(func(p): return ["catch"] + p):

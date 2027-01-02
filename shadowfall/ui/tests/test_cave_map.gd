@@ -62,12 +62,12 @@ func test_only_rooms_he_has_entered() -> void:
 	check(a.cells.keys().all(func(c): return cave.level.at(c.x, c.y) != "#"), "in its true shape")
 	check_eq([a.doors.size(), m.lamps(a).size()], [0, 0], "no door, no lamp")
 	Scenes.resume()
-	for at in [Vector2i(36, 18), Vector2i(50, 13)]:      # the Great Root, never veiled; then the Well Hollow
+	for at in [Vector2i(45, 18), Vector2i(59, 13)]:      # the Great Root, never veiled; then the Well Hollow
 		cave.hero.position = cave._cell_spot(at)
 		await physics_frames(3)
 	m = CaveMap.new(cave)
 	a = _area(m, TAPROOT)
-	check(a.cells.has(Vector2i(50, 13)) and a.cells.has(Vector2i(36, 15)), "two more rooms, once he has stood in them")
+	check(a.cells.has(Vector2i(59, 13)) and a.cells.has(Vector2i(45, 15)), "two more rooms, once he has stood in them")
 	check(not a.cells.has(Vector2i(37, 101)), "and not the vault")
 	m.free()
 
@@ -129,7 +129,7 @@ func test_the_marker_is_where_he_stands() -> void:
 	for at in [Vector2i(10, 12), Vector2i(80, 12)]:
 		cave.hero.position = cave._cell_spot(at)
 		var m := CaveMap.new(cave)
-		check_eq(Vector2i(m.where().floor()), at + Vector2i(112, 8), "the square he is on, on the whole map")
+		check_eq(Vector2i(m.where().floor()), at + Vector2i(132, 8), "the square he is on, on the whole map")
 		for whole in [false, true]:
 			m.show_whole(whole)
 			check(Rect2(Vector2.ZERO, CaveMap.SHEET.size).has_point(m.on_sheet(m.where())), "on the sheet")

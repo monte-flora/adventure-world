@@ -97,25 +97,25 @@ func test_who_each_light_reaches_in_the_vigil() -> void:
 	Scenes.goto("cave", {"file": VIGIL, "foes": false})
 	await physics_frames(3)
 	var c: CaveV3 = Scenes.screen
-	for q in [["1, from before the first curtain", 88, 37, 83, 39, false], ["1, from the rim of its pit", 85, 37, 83, 39, true],
-			["2, from the rim of the pit", 85, 37, 78, 37, false], ["3, from the furthest spot that opens the thicket", 72, 37, 71, 37, true],
+	for q in [["1, from before the first curtain", 106, 37, 101, 39, false], ["1, from the rim of its pit", 103, 37, 101, 39, true],
+			["2, from the rim of the pit", 103, 37, 96, 37, false], ["3, from the furthest spot that opens the thicket", 90, 37, 89, 37, true],
 			["4, from the mark", 36, 37, 41, 37, false], ["4, two squares short of it", 38, 37, 41, 37, true],
 			["5, from before the thicket", 28, 37, 19, 37, false], ["5, from its far end", 22, 37, 19, 37, true],
-			["8, from the ledge", 106, 19, 108, 19, true]]:
+			["8, from the ledge", 124, 19, 126, 19, true]]:
 		check_eq(_reaches(c, c._cell_spot(Vector2i(q[1], q[2])), CaveV3.REACH_UP, Vector2i(q[3], q[4])), q[5], "lantern, sleeper " + q[0])
-	for q in [["4", 33, 37, 41, 37, false], ["6", 87, 44, 86, 51, false], ["9", 105, 15, 104, 15, true]]:
+	for q in [["4", 33, 37, 41, 37, false], ["6", 97, 44, 96, 51, false], ["9", 123, 15, 122, 15, true]]:
 		check_eq(_reaches(c, c.cell_rect(Vector2i(q[1], q[2])).get_center(), V3Light.Cap.REACH, Vector2i(q[3], q[4])), q[5], "cap, sleeper " + q[0])
 	for n in c.niches:
 		for z in c.level.find("Z"):
 			check(not _reaches(c, c.cell_rect(n).get_center(), CaveV3.REACH_NICHE, z), "niche %s wakes nobody (%s)" % [n, z])
 		for g in c.caps:
 			check(not _reaches(c, c.cell_rect(n).get_center(), CaveV3.REACH_NICHE, g.cell, false), "niche %s keeps no cap lit (%s)" % [n, g.cell])
-	for q in [["the mark in the low vault", 36, 37, 32, 34, false], ["its curtain", 33, 37, 32, 34, true], ["where he comes up", 108, 15, 104, 12, false], ["the last curtain", 105, 15, 104, 12, true]]:
+	for q in [["the mark in the low vault", 36, 37, 32, 34, false], ["its curtain", 33, 37, 32, 34, true], ["where he comes up", 126, 15, 122, 12, false], ["the last curtain", 123, 15, 122, 12, true]]:
 		var eye := c._cell_spot(Vector2i(q[1], q[2]))
 		var bat := c.cell_rect(Vector2i(q[3], q[4])).get_center()
 		check_eq(eye.distance_to(bat) <= V3Light.Roost.NEAR * T and c.clear_line(eye, bat), q[5], "bats, from " + q[0])
-	for q in [["bed 1", 29, 44, 32, 45], ["bed 2", 48, 44, 51, 45], ["bed 3", 85, 44, 88, 45], ["the dead bed, from the gallery", 64, 44, 66, 45], ["the dead bed, from the floor", 66, 51, 66, 45],
-			["the first lid, from the floor", 102, 44, 102, 38], ["the second, from the top shelf", 100, 33, 100, 28], ["the last curtain", 107, 15, 103, 15]]:
+	for q in [["bed 1", 29, 44, 32, 45], ["bed 2", 49, 44, 52, 45], ["bed 3", 95, 44, 98, 45], ["the dead bed, from the gallery", 65, 44, 76, 45], ["the dead bed, from the floor", 67, 51, 76, 45],
+			["the first lid, from the floor", 120, 44, 120, 38], ["the second, from the top shelf", 118, 33, 118, 28], ["the last curtain", 125, 15, 121, 15]]:
 		for r in c.roots:
 			if Vector2i(q[3], q[4]) in r.cells:
 				check(not r.cells.any(func(x): return _reaches(c, c._cell_spot(Vector2i(q[1], q[2])), CaveV3.REACH_UP, x, false)), "the lantern alone does not open " + q[0])

@@ -389,7 +389,7 @@ func _swing(h: HeroSide, from: Vector2, dir: int, on: Array) -> Array:
 		_put(h, from.x, from.y)
 		h.state = HeroSide.NORMAL
 		await physics_frames(20)
-		h.ix = signf(34.0 - from.x if from.x < 50.0 else 72.0 - from.x)
+		h.ix = signf(43.0 - from.x if from.x < 59.0 else 81.0 - from.x)
 		await physics_frames(5)
 		h.jump_pressed = true
 		h.jump_held = true
@@ -426,9 +426,9 @@ func test_the_swing_to_the_first_pack() -> void:
 	await physics_frames(20)
 	var h: HeroSide = Scenes.screen.hero
 	h.set_meta("test", true)
-	var landed := await _swing(h, Vector2(37, 6), -1, range(28, 32).map(func(x): return Vector2i(x, 7)))      # 31: his heels over the lip
+	var landed := await _swing(h, Vector2(46, 6), -1, range(37, 41).map(func(x): return Vector2i(x, 7)))      # 40: his heels over the lip
 	print("  the pack's swing: ", landed)
-	check(landed[-1] is Vector2i and landed[-1].y == 7 and landed[-1].x < 32, "into the alcove: %s" % [landed])
+	check(landed[-1] is Vector2i and landed[-1].y == 7 and landed[-1].x < 41, "into the alcove: %s" % [landed])
 
 
 ## The rope asks to be climbed, so it leads somewhere: a hollow in the side of the shaft, a chest, and what guards it.
@@ -438,10 +438,10 @@ func test_the_well_rope_leads_up_to_a_chest() -> void:
 	var c := _cave()
 	var h: HeroSide = c.hero
 	h.set_meta("test", true)
-	_put(h, 53, 13)
+	_put(h, 62, 13)
 	h.facing = -1
 	await _break_dam(h)
-	_put(h, 70, 14)
+	_put(h, 79, 14)
 	h.state = HeroSide.NORMAL
 	await physics_frames(20)
 	h.ix = 1.0
@@ -464,14 +464,14 @@ func test_the_well_rope_leads_up_to_a_chest() -> void:
 	await physics_frames(50)
 	h.jump_held = false
 	var at := c.cell_of(h.position)
-	check(h.is_on_floor() and at.x >= 74 and at.y <= 3, "in the hollow over the well (%s)" % at)
+	check(h.is_on_floor() and at.x >= 83 and at.y <= 3, "in the hollow over the well (%s)" % at)
 	await physics_frames(60)
 	Game.gold = 0
 	h.ix = 0.0
 	h.interact_pressed = true
 	await physics_frames(2)
 	check_eq(Game.gold, 20, "the chest at its back")
-	check_eq(c.level.at(77, 1), "x", "a spider hangs before it")
+	check_eq(c.level.at(86, 1), "x", "a spider hangs before it")
 	h.ix = -1.0
 	for i in 150:
 		await physics_frames(1)
@@ -481,7 +481,7 @@ func test_the_well_rope_leads_up_to_a_chest() -> void:
 	h.iy = 1.0
 	await physics_frames(330)
 	check(c.cell_of(h.position).y > 12, "and down the rope again (%s)" % c.cell_of(h.position))
-	Game.flags.erase(c._chest_flag(Vector2i(80, 3)))
+	Game.flags.erase(c._chest_flag(Vector2i(89, 3)))
 
 
 func test_the_swing_on_the_well_rope() -> void:
@@ -490,14 +490,14 @@ func test_the_swing_on_the_well_rope() -> void:
 	var h: HeroSide = Scenes.screen.hero
 	h.set_meta("test", true)
 	h.jump_held = false
-	_put(h, 53, 13)
+	_put(h, 62, 13)
 	h.facing = -1
 	await _break_dam(h)
 	var logs: Array = _cave().logs
 	print("  the logs: ", logs.map(func(l): return _cave().cell_of(l.position)))
-	var landed := await _swing(h, Vector2(70, 14), 1, range(76, 82).map(func(x): return Vector2i(x, 15)))
+	var landed := await _swing(h, Vector2(79, 14), 1, range(85, 93).map(func(x): return Vector2i(x, 15)))
 	print("  the well rope's swing: ", landed)
-	check(landed[-1] is Vector2i and landed[-1].y == 15 and landed[-1].x > 75, "onto the east shelf: %s" % [landed])
+	check(landed[-1] is Vector2i and landed[-1].y == 15 and landed[-1].x > 84, "onto the east shelf: %s" % [landed])
 
 
 func _break_dam(h: HeroSide) -> void:

@@ -4,47 +4,47 @@ extends "res://caves/tests/v3_cellars_run.gd"
 ## of their own so that they run side by side: here what is needed, the stones and the shortcuts; in test_v3_stores_ways.gd
 ## no trap, each shaft both ways, the long jumps. The beam itself: test_v3_beam.gd.
 
-const WEIGH := Vector2i(45, 43)
-const FOOT := Vector2i(70, 64)
-const VAULT := Vector2i(66, 79)
+const WEIGH := Vector2i(48, 43)
+const FOOT := Vector2i(88, 64)
+const VAULT := Vector2i(84, 79)
 ## Where the hammer stone goes over each edge, and where it lies after: the landing, station 1, B, the west ledge.
-const FALLS := [[Vector2i(65, 35), Vector2i(65, 46)], [Vector2i(66, 46), Vector2i(66, 55)], [Vector2i(67, 55), Vector2i(67, 61)], [Vector2i(68, 61), Vector2i(68, 79)]]
+const FALLS := [[Vector2i(83, 35), Vector2i(83, 46)], [Vector2i(84, 46), Vector2i(84, 55)], [Vector2i(85, 55), Vector2i(85, 61)], [Vector2i(86, 61), Vector2i(86, 79)]]
 
 
 # ---------------------------------------------------------------- take one thing away
 
 func test_no_capstone() -> void:
-	_stops("no capstone", await _run([[44, 26, "."]], Vector2i(34, 32)), 2, 45, 22, 32)
+	_stops("no capstone", await _run([[47, 26, "."]], Vector2i(34, 32)), 2, 48, 22, 32)
 
 
 func test_the_chambers_floor_as_rock() -> void:
-	_stops("the chamber's floor made rock", await _run([[41, 42, 33, 33, "#"]], Vector2i(34, 32)), 2, 45, 22, 32)
+	_stops("the chamber's floor made rock", await _run([[44, 45, 33, 33, "#"]], Vector2i(34, 32)), 2, 48, 22, 32)
 
 
 func test_no_stone_in_the_weigh_room() -> void:
-	_stops("no stone for the beam", await _run([[39, 43, "."]], WEIGH), 30, 57, 37, 43)
+	_stops("no stone for the beam", await _run([[42, 43, "."]], WEIGH), 33, 75, 37, 43)
 
 
 func test_no_beam() -> void:
-	_stops("no beam", await _run([[30, 36, 43, 43, "."]], WEIGH), 30, 57, 37, 43)
+	_stops("no beam", await _run([[33, 39, 43, 43, "."]], WEIGH), 33, 75, 37, 43)
 
 
 ## Without any one of these the lode is out of reach. (Not the slab: made rock, the stone is rolled round it by the gap in that floor.) (The way out is shut, so that he looks everywhere.)
 func test_without_the_stones_road_there_is_no_lode() -> void:
-	for m in [["no hammer stone", [[63, 35, "."]]], ["the roof made rock", [[68, 69, 65, 65, "#"]]], ["the vault's floor made rock", [[68, 69, 69, 69, "#"]]]]:
+	for m in [["no hammer stone", [[81, 35, "."]]], ["the roof made rock", [[86, 87, 65, 65, "#"]]], ["the vault's floor made rock", [[86, 87, 69, 69, "#"]]]]:
 		var bot := await _run(m[1] + [[36, 8, "#"]], FOOT)
-		check(not bot.beaten and _cave().letter(Vector2i(53, 81)) == "*", "%s: no lode (at %s)\n%s" % [m[0], bot.here(), "\n".join(bot.log.slice(-12))])
+		check(not bot.beaten and _cave().letter(Vector2i(71, 81)) == "*", "%s: no lode (at %s)\n%s" % [m[0], bot.here(), "\n".join(bot.log.slice(-12))])
 
 
 func test_the_lower_vault_needs_its_beam_and_its_rubble() -> void:
-	for m in [["no second beam", [[55, 61, 79, 79, "."]]], ["the rubble made rock", [[51, 51, 79, 81, "#"]]]]:
+	for m in [["no second beam", [[73, 79, 79, 79, "."]]], ["the rubble made rock", [[69, 69, 79, 81, "#"]]]]:
 		await _run_from_the_vault(m[0], m[1])
 
 
 ## The stone has come down already: it lies where the roof let it through. (The way out is shut, so that he looks everywhere.)
 func _run_from_the_vault(what: String, changes: Array) -> void:
-	var bot := await _run(changes + [[36, 8, "#"], [63, 35, "."], [67, 79, "O"]], Vector2i(69, 79))
-	check(not bot.beaten and bot.cave.letter(Vector2i(53, 81)) == "*", "%s: no lode (at %s)\n%s" % [what, bot.here(), "\n".join(bot.log.slice(-12))])
+	var bot := await _run(changes + [[36, 8, "#"], [81, 35, "."], [85, 79, "O"]], Vector2i(87, 79))
+	check(not bot.beaten and bot.cave.letter(Vector2i(71, 81)) == "*", "%s: no lode (at %s)\n%s" % [what, bot.here(), "\n".join(bot.log.slice(-12))])
 
 
 # ---------------------------------------------------------------- the stones
@@ -67,9 +67,9 @@ func _keeper(at: Vector2i) -> V3Foe:
 ## Through the shelf, the slab, both roofs, onto the keeper: nobody helps it but the push over each edge.
 func test_the_hammer_stone_goes_down_its_four_stations() -> void:
 	var h := await _open(true)
-	h.position = _cave()._cell_spot(Vector2i(56, 61))
-	var b := _home(Vector2i(63, 35))
-	var z := _keeper(Vector2i(68, 79))
+	h.position = _cave()._cell_spot(Vector2i(59, 61))
+	var b := _home(Vector2i(81, 35))
+	var z := _keeper(Vector2i(86, 79))
 	check(z != null, "a keeper waits under the roof")
 	for f in FALLS:
 		_put(b, f[0])
@@ -81,16 +81,16 @@ func test_the_hammer_stone_goes_down_its_four_stations() -> void:
 			if not b.falling():
 				break
 		check_eq(_cave().cell_of(b.position), f[1], "from %s it comes to lie at" % f[0])
-	check_eq(_cave().letter(Vector2i(66, 51)), ".", "through the slab")
-	check_eq(_cave().letter(Vector2i(68, 65)) + _cave().letter(Vector2i(69, 69)), "..", "through both roofs")
+	check_eq(_cave().letter(Vector2i(84, 51)), ".", "through the slab")
+	check_eq(_cave().letter(Vector2i(86, 65)) + _cave().letter(Vector2i(87, 69)), "..", "through both roofs")
 	check(not is_instance_valid(z) or z.is_queued_for_deletion(), "and the keeper is under it")
 
 
 ## The same with his own hands, from each station.
 func test_he_pushes_it_over_each_edge_himself() -> void:
-	for f in [[Vector2i(63, 35), FALLS[0][1]], [FALLS[0][1], FALLS[1][1]], [FALLS[1][1], FALLS[2][1]], [FALLS[2][1], FALLS[3][1]]]:
+	for f in [[Vector2i(81, 35), FALLS[0][1]], [FALLS[0][1], FALLS[1][1]], [FALLS[1][1], FALLS[2][1]], [FALLS[2][1], FALLS[3][1]]]:
 		var h := await _open()
-		var b := _home(Vector2i(63, 35))
+		var b := _home(Vector2i(81, 35))
 		_put(b, f[0])
 		h.position = _cave()._cell_spot(f[0] + Vector2i.LEFT)
 		await physics_frames(8)
@@ -106,22 +106,22 @@ func test_he_pushes_it_over_each_edge_himself() -> void:
 
 
 func test_a_boulder_stops_arrows() -> void:
-	for m in [[37, 5, "behind the stone"], [41, 4, "and before it"]]:
+	for m in [[40, 5, "behind the stone"], [44, 4, "and before it"]]:
 		var h := await _open()
 		h.position = _cave()._cell_spot(Vector2i(m[0], 43))
 		await physics_frames(6)
-		_cave().shoot(_cave()._cell_spot(Vector2i(46, 43)), Vector2(-200, 0), null)
+		_cave().shoot(_cave()._cell_spot(Vector2i(49, 43)), Vector2(-200, 0), null)
 		await physics_frames(90)
 		check_eq(Game.hearts, m[1], m[2])
 
 
 ## Woken over his head in the Undercroft they carry him into the pit, or back down the way he came: one heart at the most, and he is on his feet again.
 func test_the_bats_of_the_undercroft_cost_one_heart_at_most() -> void:
-	for x in [37, 40, 43]:
+	for x in [40, 43, 46]:
 		var h := await _open()
 		h.position = _cave()._cell_spot(Vector2i(x, 64))
 		await physics_frames(10)
-		_cave().roosts.filter(func(b): return b.cell == Vector2i(37, 60))[0].wake()
+		_cave().roosts.filter(func(b): return b.cell == Vector2i(40, 60))[0].wake()
 		await physics_frames(150)
 		printerr("    bats, from x %d: to %s, %d hearts" % [x, h.position / T, Game.hearts])
 		check(Game.hearts >= 4 and h.is_on_floor(), "from x %d: %d hearts, at %s" % [x, Game.hearts, h.position / T])
@@ -141,62 +141,62 @@ func _walks(from: Vector2i, to: Vector2i) -> bool:
 
 
 func test_shortcut_1_the_step_stone() -> void:
-	await _never("up the corridor's wall without the stone", _off(54, 39, 1.0), 1.0, func(_c: CaveV3, h: HeroSide) -> bool: return h.position.y < 36.0 * T)
+	await _never("up the corridor's wall without the stone", _off(57, 39, 1.0), 1.0, func(_c: CaveV3, h: HeroSide) -> bool: return h.position.y < 36.0 * T)
 	var h := await _open()
-	check(not await _walks(Vector2i(56, 39), Vector2i(57, 35)), "shut from the corridor")
-	h.position = _cave()._cell_spot(Vector2i(60, 35))
+	check(not await _walks(Vector2i(74, 39), Vector2i(75, 35)), "shut from the corridor")
+	h.position = _cave()._cell_spot(Vector2i(78, 35))
 	h.ix = -1.0
-	var b := _home(Vector2i(59, 35))
+	var b := _home(Vector2i(77, 35))
 	for i in 240:
 		await physics_frames(1)
 		if b.falling():
 			break
 	h.ix = 0.0
 	await physics_frames(90)
-	check_eq(_cave().cell_of(b.position), Vector2i(57, 39), "it lies at the wall's foot")
-	check(await _walks(Vector2i(56, 39), Vector2i(58, 35)), "up it")
-	check(await _walks(Vector2i(58, 35), WEIGH), "and down, as far as the Weigh Room")
-	check(await _walks(WEIGH, Vector2i(58, 35)), "and up again")
+	check_eq(_cave().cell_of(b.position), Vector2i(75, 39), "it lies at the wall's foot")
+	check(await _walks(Vector2i(74, 39), Vector2i(76, 35)), "up it")
+	check(await _walks(Vector2i(76, 35), WEIGH), "and down, as far as the Weigh Room")
+	check(await _walks(WEIGH, Vector2i(76, 35)), "and up again")
 
 
 ## He leans on it from the west, drops on it from the pocket: it stays. Only pulled out on purpose does it leave the wall, and then he pushes it back.
 func test_the_step_stone_does_not_shut_shortcut_1() -> void:
 	var h := await _open()
-	var b := _home(Vector2i(59, 35))
-	_put(b, Vector2i(57, 39))
-	h.position = _cave()._cell_spot(Vector2i(55, 39))
+	var b := _home(Vector2i(77, 35))
+	_put(b, Vector2i(75, 39))
+	h.position = _cave()._cell_spot(Vector2i(58, 39))
 	h.ix = 1.0
 	await physics_frames(200)
-	check_eq(_cave().cell_of(b.position), Vector2i(57, 39), "pushed at the wall it stays")
-	h.position = _cave()._cell_spot(Vector2i(59, 35))
+	check_eq(_cave().cell_of(b.position), Vector2i(75, 39), "pushed at the wall it stays")
+	h.position = _cave()._cell_spot(Vector2i(77, 35))
 	h.ix = -1.0
 	await physics_frames(25)
 	h.ix = 0.0
 	await physics_frames(60)
-	check_eq(_cave().cell_of(b.position), Vector2i(57, 39), "dropped on it stays")
-	_put(b, Vector2i(56, 39))
-	h.position = _cave()._cell_spot(Vector2i(55, 39))
+	check_eq(_cave().cell_of(b.position), Vector2i(75, 39), "dropped on it stays")
+	_put(b, Vector2i(74, 39))
+	h.position = _cave()._cell_spot(Vector2i(58, 39))
 	await physics_frames(10)
 	h.ix = 1.0
 	await physics_frames(200)
 	h.ix = 0.0
-	check_eq(_cave().cell_of(b.position), Vector2i(57, 39), "pulled out, and pushed home again")
+	check_eq(_cave().cell_of(b.position), Vector2i(75, 39), "pulled out, and pushed home again")
 
 
 func test_shortcut_2_the_loose_stone() -> void:
 	var h := await _open()
-	check(not await _walks(Vector2i(61, 34), Vector2i(62, 24)), "shut from below")
-	h.position = _cave()._cell_spot(Vector2i(64, 24))
+	check(not await _walks(Vector2i(79, 34), Vector2i(82, 24)), "shut from below")
+	h.position = _cave()._cell_spot(Vector2i(84, 24))
 	await physics_frames(10)
-	check_eq(_cave().letter(Vector2i(61, 25)), "t", "the floor is whole")
+	check_eq(_cave().letter(Vector2i(79, 25)), "t", "the floor is whole")
 	var bot := CaveRobot.new(_cave())
 	bot._tc = self
-	await bot.v3._go([Vector2i(61, 24)])
-	await bot.v3._bait(_cave().stones.filter(func(s): return s.cell == Vector2i(61, 21))[0])
+	await bot.v3._go([Vector2i(79, 24)])
+	await bot.v3._bait(_cave().stones.filter(func(s): return s.cell == Vector2i(79, 21))[0])
 	await physics_frames(120)
-	check_eq(_cave().letter(Vector2i(61, 25)), ".", "the stone went through it")
-	check(await _walks(Vector2i(63, 24), Vector2i(61, 34)) or await _walks(Vector2i(63, 24), Vector2i(62, 35)), "down the root")
-	check(await _walks(Vector2i(62, 35), Vector2i(63, 24)), "and up it")
+	check_eq(_cave().letter(Vector2i(79, 25)), ".", "the stone went through it")
+	check(await _walks(Vector2i(83, 24), Vector2i(79, 34)) or await _walks(Vector2i(83, 24), Vector2i(80, 35)), "down the root")
+	check(await _walks(Vector2i(80, 35), Vector2i(83, 24)), "and up it")
 
 
 # ---------------------------------------------------------------- "Back to the last niche"
@@ -207,7 +207,7 @@ func test_the_capstone_pushed_the_wrong_way() -> void:
 	var h := await _open()
 	h.position = _cave()._cell_spot(Vector2i(34, 32))
 	await physics_frames(20)
-	h.position = _cave()._cell_spot(Vector2i(43, 26))
+	h.position = _cave()._cell_spot(Vector2i(46, 26))
 	h.ix = 1.0
 	await physics_frames(320)
 	check_eq(_cave().hints.now, "stuck", "he is told what to do")

@@ -22,7 +22,7 @@ func _open(foes := false) -> HeroSide:
 ## (Else the robot goes back up for them, and out at the door it passes.)
 func _back_to(niche: Vector2i) -> void:
 	for n in _cave().niches:
-		if n.y < 35 and n.x < 50:
+		if n.y < 35 and n.x < 65:
 			_cave().light_niche(n)
 	for b in _cave().rubble:
 		if b.cells[0].y < 40:

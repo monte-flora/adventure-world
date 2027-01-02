@@ -199,7 +199,7 @@ func door(a: Dictionary, n: String) -> String:
 
 func lamps(a: Dictionary) -> Array:
 	return a.lf.find("N").filter(func(c): return a.cells.has(c) and (cave.niches.get(c, false) if a == here
-			else Game.flags.get("area:" + a.file, {}).has("lamp %d,%d" % [c.x, c.y])))
+			else V3Doors.lamp_known(a.file, a.lf, c)))
 
 
 ## Where he stands, in squares of the whole map.
