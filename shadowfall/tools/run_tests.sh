@@ -3,6 +3,7 @@
 #   sh shadowfall/tools/run_tests.sh [--only=caves]
 # Without --only: one Godot a test file, as many side by side as there are processors (JOBS=n to set it), each with its
 # own save folder. The art and tools tests write to the same files, so they go one after the other.
+# PART=2/3: only the second third of the files (GitHub runs the three parts at the same time).
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 GODOT=${GODOT:-godot}
@@ -12,6 +13,7 @@ if [ $# -gt 0 ]; then
 else
   out=$(mktemp -d); export here GODOT out
   files=$(cd "$here" && find . -name 'test_*.gd' -path '*/tests/*' -not -path './.godot/*' -not -path './build/*' -not -path './levels/*' -not -path './addons/*' | sed 's#^\./##' | sort)
+  if [ -n "${PART:-}" ]; then files=$(echo "$files" | awk -v k="${PART%/*}" -v n="${PART#*/}" 'NR % n == k % n'); fi
   serial=$(echo "$files" | grep -E '^(art|tools)/' | tr '\n' ' '); export serial
   { echo serial; echo "$files" | grep -vE '^(art|tools)/'; } |
     xargs -P "${JOBS:-$(getconf _NPROCESSORS_ONLN)}" -n 1 sh -c '
