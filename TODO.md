@@ -57,6 +57,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - The Root Cellars are the model from cave 4 on: its length and its kind of layout (asked 2027-01-01). Harder each time, not longer.
     - [~] Weepingwold: The Loomways, The Dripping Stair, The Weeping Deep, The Sister's Garden (secret)
+      - [x] 2027-01-01 The Loomways (cave 4): 92 x 86, the thread you cut and ride, the great loom in the mist (background asked and loved 2027-01-01). Robot 163 s, average test player 270-356 s, 6.4 hits, 0 deaths; no person has played it yet.
+      - [~] The Dripping Stair (cave 5): designed and painted (the hanging stalactite, loved 2027-01-01); being built in the game.
     - [~] Hollowcrown: The Old Shaft, The Deep Stone Maze, The Sunken Bell
     - [ ] Drowned Mere: The Tide Cellars, The Glass Pools, The Drowned Bell Road
     - [ ] Wintermarch: The Frozen Falls, The Glacier Crossing, The Wintermarch Climb
