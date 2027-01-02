@@ -97,3 +97,19 @@ func find(letter: String) -> Array[Vector2i]:
 func start() -> Vector2i:
 	var s := find("S")
 	return s[0] if s.size() > 0 else Vector2i(1, height - 2)
+
+
+## `door 1: v3/02_the_root_cellars.txt 2` and its `door 1 lodes:`, `door 1 cut:` lines (caves/v3_doors.gd): letter ->
+## {n, file, to, lodes, cut, cells, box}.
+func doors() -> Dictionary:
+	var out := {}
+	for n in "123456789":
+		var where := setting("door " + n).split(" ", false)
+		var cells := find(n)
+		if where.size() != 2 or cells.is_empty():
+			continue
+		var box := Rect2i(cells[0], Vector2i.ONE)
+		for c in cells:
+			box = box.merge(Rect2i(c, Vector2i.ONE))
+		out[n] = {"n": n, "file": where[0], "to": where[1], "lodes": int(setting("door %s lodes" % n, "0")), "cut": setting("door %s cut" % n), "cells": cells, "box": box}
+	return out

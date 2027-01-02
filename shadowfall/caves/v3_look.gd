@@ -1015,6 +1015,7 @@ func _wood(k: float) -> Color:
 func _draw_over() -> void:
 	if not painted:
 		_plain_rock()
+	cave.doors.draw(self, over)
 	_rootlets(over, false)
 	for i in cave.roots.size():                      # pale roots under water, or its dark would hide what bars the way
 		if cave.water.has(cave.roots[i].cells[0]) and cave.roots[i].cells.any(func(c): return seen(_floor(c))):

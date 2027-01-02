@@ -245,8 +245,8 @@ func _arrive(c: Vector2i, starting := false) -> void:
 			light_waystone(c)
 		"M", "S":
 			if world.cave_of.has(c) and not _shut(c):
-				Scenes.goto("cave", {"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c,
-						"land": WorldMap.names_id(id)})
+				Scenes.goto("cave", V3Doors.from_the_map({"file": world.cave_of[c], "from": "overworld", "realm": realm, "mine": c,
+						"land": WorldMap.names_id(id)}))
 		"C":
 			if realm == "nightfall":                # the Shadow Castle: its first level (boss/castle.gd)
 				Scenes.goto("boss", {"castle": 1})
