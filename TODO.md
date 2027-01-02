@@ -57,7 +57,8 @@ Classic stays playable: the title screen offers Classic or Phase 2.
   - [~] **One grand cave per land** (asked 2027-01-01): seven massive cave systems, each with a Stone and a boss; the planned caves become their areas, joined by doors, each area with its own background. Replaces the 25 separate caves.
     - [x] 2027-01-02 The plan for all seven (diagrams approved by "go ahead and start with Emberhold"). [x] 2027-01-02 The cave map (CREATE or the touchpad): only rooms he has been in, doors he knows, lit lamps, where he is.
     - [~] Real depth (asked 2027-01-01): something far away, something close to the camera, the hero in between. The three-room sample is loved (2027-01-02). [x] 2027-01-02 Emberhold's five areas. [ ] The other lands, each with its own turn.
-    - [~] Thicker walls between sections, so you can't see what is coming (asked 2027-01-01): [x] 2027-01-02 a room is dark rock until he steps in, in Emberhold and the Loomways.
+    - [~] Thicker walls between sections, so you can't see what is coming (asked 2027-01-01): The shadow over unseen rooms looked weird and is gone (asked 2027-01-02). [x] 2027-01-02 Emberhold: real rock, 10 squares or more beside most rooms. [~] The Loomways and the Dripping Stair.
+    - [~] The floor near the foot of the screen, and a sharper background (asked 2027-01-02): [x] 2027-01-02 the camera in every new cave; the pictures in Emberhold. [ ] The Weepingwold's pictures.
     - [~] [x] 2027-01-02 Emberhold is one cave, the Underoak. Next: the Weepingwold (the Spindle joins the Loomways and the Dripping Stair).
   - [~] Every old cave is replaced by a new one in the Taproot's look, before testing (asked 2026-12-31): 25 caves and a secret one, land by land.
     - The Root Cellars are the model from cave 4 on: its length and its kind of layout (asked 2027-01-01). Harder each time, not longer.
