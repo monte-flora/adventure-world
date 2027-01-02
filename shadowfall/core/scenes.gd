@@ -52,10 +52,11 @@ func is_paused() -> bool:
 	return _pause != null
 
 
-func pause() -> void:
+## The pause screen, or another that the game waits for (ui/cave_map.gd).
+func pause(with: Node = null) -> void:
 	if _pause or current not in PAUSABLE:
 		return
-	_pause = load(PAUSE_SCENE).instantiate()
+	_pause = with if with else load(PAUSE_SCENE).instantiate()
 	_pause.process_mode = Node.PROCESS_MODE_WHEN_PAUSED
 	add_child(_pause)
 	get_tree().paused = true

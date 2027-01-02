@@ -5,6 +5,7 @@ land: emberhold
 replaces: caves/01_the_easy_moss_cave.txt
 needs: none
 system: underoak
+map: 0, 0
 mouth: yes
 door 1: v3/u1_the_lampless_walk.txt 1
 door 1 lodes: 1

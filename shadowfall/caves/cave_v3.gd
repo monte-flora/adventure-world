@@ -1140,6 +1140,14 @@ func _carved(cell: Vector2i) -> void:
 
 # ---------------------------------------------------------------- every frame
 
+## The map of what he has seen (ui/cave_map.gd).
+func _unhandled_input(event: InputEvent) -> void:
+	super(event)
+	if event.is_action_pressed("map") and CaveMap.can_open(self):
+		get_viewport().set_input_as_handled()
+		Scenes.pause(CaveMap.new(self))
+
+
 func _physics_process(dt: float) -> void:
 	super(dt)
 	if hero == null or leaving:

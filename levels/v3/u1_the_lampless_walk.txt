@@ -4,6 +4,7 @@ name: The Lampless Walk
 land: emberhold
 needs: none
 system: underoak
+map: 112, 8
 music: the_lampless_walk
 door 1: v3/01_the_taproot.txt 1
 door 1 lodes: 1

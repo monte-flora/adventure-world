@@ -21,7 +21,7 @@ const BINDINGS := {
 	"interact": [[KEY_G], [JOY_BUTTON_B], []],
 	"heal": [[KEY_Q], [JOY_BUTTON_LEFT_SHOULDER], []],
 	"tool": [[KEY_E], [], [JOY_AXIS_TRIGGER_LEFT, 1.0]],
-	"map": [[KEY_TAB], [JOY_BUTTON_BACK], []],
+	"map": [[KEY_TAB], [JOY_BUTTON_BACK, JOY_BUTTON_TOUCHPAD], []],
 	"pause": [[KEY_ESCAPE], [JOY_BUTTON_START], []],
 	"mute": [[KEY_M], [], []],
 }

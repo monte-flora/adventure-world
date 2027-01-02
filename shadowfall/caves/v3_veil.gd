@@ -145,8 +145,10 @@ func step(at_once := false) -> void:
 	if c != _last:
 		_last = c
 		for i in rooms.size():
-			if not been.has(i) and rooms[i].box.has_point(c):
-				_enter(i, at_once)
+			if rooms[i].box.has_point(c):
+				_note(i)
+				if not been.has(i):
+					_enter(i, at_once)
 	if _going.is_empty():
 		return
 	for q: Vector2i in _going.keys():
@@ -157,12 +159,16 @@ func step(at_once := false) -> void:
 	_show()
 
 
-func _enter(i: int, at_once: bool) -> void:
-	been[i] = true
-	var known: Dictionary = Game.flags.get("seen:" + cave.file, {})
-	if cave.file != "" and not rooms[i].seen:
+## He has stood in it: it is on his map (ui/cave_map.gd).
+func _note(i: int) -> void:
+	if cave.file != "":
+		var known: Dictionary = Game.flags.get("seen:" + cave.file, {})
 		known[str(i)] = true
 		Game.flags["seen:" + cave.file] = known
+
+
+func _enter(i: int, at_once: bool) -> void:
+	been[i] = true
 	for q: Vector2i in rooms[i].squares:
 		if _dark[q.y * size.x + q.x] == 0:
 			continue
