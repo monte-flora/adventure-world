@@ -18,6 +18,8 @@ def floating(rows, pieces):
         x, y = p["at"]
         if name.startswith(ON_THE_WALL) or p.get("dry"):      # dry: goes on from the piece over it, down to the old bed
             continue
+        if "edge" in p or p.get("scroll", 1) != 1:            # not in the cave he walks: close to the camera, or a shape far off in the mist
+            continue
         row = rows[int(y)] if 0 <= int(y) < len(rows) else ""
         # its middle, or both its feet when it stands over a small gap
         if not (row[int(x):int(x) + 1] in tuple(SOLID) and any(row[int(x + d):int(x + d) + 1] in tuple(SOLID) for d in (-0.4, 0.4))):
