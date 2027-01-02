@@ -37,6 +37,7 @@ func _scene(cave_size: Vector2i) -> Dictionary:
 
 func _open(root: String) -> CaveScene:
 	CaveArt.polish_root = root
+	Game.flags["caves_v3"] = false                 # the old cave, not the one that replaces it
 	Scenes.goto("cave", {"file": FILE})
 	await physics_frames(3)
 	CaveArt.polish_root = ""

@@ -16,7 +16,7 @@ def floating(rows, pieces):
     for p in pieces:
         name = os.path.basename(p["image"])
         x, y = p["at"]
-        if name.startswith(ON_THE_WALL):
+        if name.startswith(ON_THE_WALL) or p.get("dry"):      # dry: goes on from the piece over it, down to the old bed
             continue
         row = rows[int(y)] if 0 <= int(y) < len(rows) else ""
         # its middle, or both its feet when it stands over a small gap

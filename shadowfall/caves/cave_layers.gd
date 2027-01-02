@@ -31,6 +31,7 @@ var _scroll: Array = []                    # [node, base position, scroll, is a 
 var _soft: Array = []                      # [Polygon2D, its corners, scroll]: far views whose edges melt ("soft")
 var _sway: Array = []                      # [node, amplitude, speed, phase, kick]
 const NONE := Vector2i(-1, -1)
+var _dry: Array = []                       # pieces that are gone once the lake stands over them ("dry": a thread of water, whose foot is the lake then)
 var _glow: Array = []                      # [node, alpha, flicker, phase, the lode it comes from]
 var _fade: Array = []                      # front sprites that fade when the Hero is behind them
 var _near: Array = []                      # [front sprite, its spot, bottom edge]: close to the camera, it hugs the edge of the screen
@@ -209,6 +210,13 @@ func _piece(p: Dictionary) -> void:
 	if not hang and not p.has("edge") and float(p.get("scroll", 1.0)) == 1.0:      # a shape far off or close to the camera holds nothing up
 		_feet.append([s.position, size.y * s.scale.y])
 	s.modulate.a = float(p.get("alpha", 1.0))
+	if p.get("dry", false):
+		_dry.append(s)
+		var splash := Splash.new()
+		splash.position = s.position
+		splash.visible = false
+		s.set_meta("splash", splash)
+		front.add_child(splash)
 	_group(p).add_child(s)
 	if _rock and _group(p) == back and not p.get("over", false):
 		back.move_child(s, _rock.get_index())         # behind the rock: a root hangs out of it, a barrel stands in the moss
@@ -334,7 +342,13 @@ func _process(dt: float) -> void:
 		n.rotation = s[1] * sin(clock * s[2] + s[3]) + s[4] * (1.0 if n.offset.y == 0.0 else -1.0)
 	for g in _glow:
 		var f: float = 1.0 - g[2] * (0.5 + 0.35 * sin(clock * 9.0 + g[3]) + 0.15 * sin(clock * 23.0 + g[3] * 3.0))
+		var was: float = g[0].modulate.a
 		g[0].modulate.a = g[1] * f if g[4] == NONE or cave.letter(g[4]) == "*" else move_toward(g[0].modulate.a, 0.0, dt)
+		if cave is CaveV3 and not cave.marks.is_empty() and _under(g[0].position):      # a light on the old bed goes out as the lake comes over it
+			g[0].modulate.a = move_toward(was, 0.0, dt)
+	for n in _dry:
+		n.visible = not _under(n.position + Vector2(0, 32))
+		n.get_meta("splash").visible = not n.visible
 	for n in _near:                                 # sideways it slides faster than the cave; up and down it keeps to its edge, and goes as he leaves its height
 		var s: Sprite2D = n[0]
 		var off: float = n[1].y - mid.y
@@ -363,5 +377,32 @@ func _process(dt: float) -> void:
 		n.modulate.a = clampf(1.0 - absf(c[3]) / maxf(c[2], 1.0) * 0.8, 0.0, 1.0)
 
 
+func _under(at: Vector2) -> bool:
+	return cave is CaveV3 and cave.water.has(cave.cell_of(at))
+
+
 func _rect(n: Sprite2D) -> Rect2:
 	return Rect2(n.position + n.offset * n.scale, n.texture.get_size() * n.scale)
+
+
+## Where falling water meets a lake: rings that widen and a few drops thrown up.
+class Splash extends Node2D:
+	const WATER := Color("a8c0c0")
+	var t := 0.0
+
+	func _process(dt: float) -> void:
+		t += dt
+		if visible:
+			queue_redraw()
+
+	func _draw() -> void:
+		for i in 3:
+			var k := fposmod(t * 0.7 + i / 3.0, 1.0)
+			draw_set_transform(Vector2(0, 3), 0.0, Vector2(1.0, 0.22))
+			draw_arc(Vector2.ZERO, 4.0 + k * 26.0, 0.0, TAU, 20, Color(WATER, 0.5 * (1.0 - k)), 2.0)
+		draw_set_transform(Vector2.ZERO)
+		for i in 6:
+			var beat := t * 2.1 + i * 0.37
+			var k := fposmod(beat, 1.0)
+			var way := sin(floorf(beat) * 12.9 + i * 4.1)
+			draw_circle(Vector2(way * 13.0 * k, 2.0 - 40.0 * k * (1.0 - k) * (0.6 + 0.4 * absf(way))), 1.3, Color(WATER, 0.7 * (1.0 - k)))

@@ -5,7 +5,8 @@ extends RefCounted
 ## v3_moves.gd asks it. Like the rest of the robot it only presses buttons.
 
 const T := 32.0
-const LEAP := {1: 6, 0: 7}                       # squares across, by squares up (lower: 8); 2 up he jumps, or misses it half the time
+const LEAP := {1: 6, 0: 9}                       # squares across, by squares up (lower: 9); 2 up he jumps, or misses it half the time
+const WIDE := 8                                  # from here on he jumps from the very edge
 const SKIM := 3                                  # laths in one dash
 
 var bot: CaveRobot
@@ -29,9 +30,9 @@ func moves(c: Vector2i, out: Array) -> void:
 	for dy in range(-4, 2):
 		var near: int = 3 if dy > 0 else (4 if dy >= -1 else 5)
 		for d in [-1, 1]:
-			for dx in range(near + 1, LEAP.get(dy, 8) + 1):
+			for dx in range(near + 1, LEAP.get(dy, 9) + 1):
 				var t := c + Vector2i(d * dx, -dy)
-				if not m.lands(t) or (dy == 0 and bot._walkable(c, t)):
+				if not m.lands(t) or (dy == 0 and bot._walkable(c, t)) or (dx >= WIDE and m.lands(c + Vector2i(d, 0))):
 					continue
 				var top := mini(c.y, t.y)
 				if _open(c.x, t.x, top - 3, top) and _open(c.x, c.x, top - 3, c.y) and _open(t.x, t.x, top - 3, t.y):
@@ -55,7 +56,7 @@ func past_loads(c: Vector2i, out: Array) -> Array:
 func _through(c: Vector2i, t: Vector2i) -> bool:
 	for l in cave.webs.lines:
 		var row := floori((l.load.position.y - 4.0) / T)      # the one he stands in on it
-		if row < c.y or row >= t.y:
+		if row < c.y - 2 or row >= t.y:                       # (nor past one that hangs beside him: he lands on it)
 			continue
 		for x in range(mini(c.x, t.x), maxi(c.x, t.x) + 1):
 			if x != c.x and x * T >= l.load.position.x - 1.0 and (x + 1) * T <= l.load.position.x + l.load.width + 1.0:
@@ -98,22 +99,37 @@ func _leap(t: Vector2i) -> void:
 		return
 	var tx := bot._cx(t)
 	var side := signf(tx - h.position.x)
+	if absi(t.x - bot.here().x) >= WIDE:
+		await _to_the_edge(side)
+		if bot._done():
+			return
 	h.ix = side
 	h.jump_pressed = true
 	h.jump_held = true
 	var dashed := false
+	var up := false                                  # a hand may be late on the jump: no dash before it
 	for i in 120:
 		await bot._frames()
 		if bot._done():
 			return
+		up = up or h.velocity.y < -40.0
 		var dx := tx - h.position.x
 		var low := h.position.y + h.size.y / 2.0 > (t.y + 1) * T - 26.0 and h.velocity.y > 0.0
-		if not dashed and h.state == HeroSide.NORMAL and dx * side > 10.0 and ((dx * side > 4.0 * T and h.velocity.y > -40.0) or low):
+		if not dashed and h.state == HeroSide.NORMAL and dx * side > 10.0 and ((up and dx * side > 4.0 * T and h.velocity.y > -40.0) or low):
 			dashed = true
 			h.facing = int(side)
 			h.dash_pressed = true
 		h.ix = clampf(dx / 10.0, -1.0, 1.0) if absf(dx) > 3.0 else 0.0
 		if i > 4 and h.is_on_floor() and h.state == HeroSide.NORMAL:
+			break
+
+
+func _to_the_edge(side: float) -> void:
+	var edge := bot._cx(bot.here()) + side * (T / 2.0 - h.size.x / 2.0 - 1.0)
+	for i in 20:
+		h.ix = clampf((edge - h.position.x) / 12.0, -1.0, 1.0)
+		await bot._frames()
+		if bot._done() or absf(edge - h.position.x) < 2.0:
 			break
 
 
@@ -123,14 +139,9 @@ func _skim(t: Vector2i) -> void:
 		return
 	var tx := bot._cx(t)
 	var side := signf(tx - h.position.x)
-	var edge := bot._cx(bot.here()) + side * (T / 2.0 - h.size.x / 2.0 - 1.0)
-	for i in 20:
-		h.ix = clampf((edge - h.position.x) / 12.0, -1.0, 1.0)
-		await bot._frames()
-		if bot._done():
-			return
-		if absf(edge - h.position.x) < 2.0:
-			break
+	await _to_the_edge(side)
+	if bot._done():
+		return
 	h.facing = int(side)
 	h.ix = side
 	h.dash_pressed = true
