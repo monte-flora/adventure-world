@@ -12,6 +12,7 @@ door 2 cut: far
 door 3: v3/stone_1_the_crumbling_vigil.txt 2
 door 3 cut: far
 pack: "It went out in the hour they all did. I sat with it until it was cold."
+room: The Low Hearth, 0-31, 3-15
 about: A hearth under everything, from before the village. Nobody has lit it since.
 
 ################################

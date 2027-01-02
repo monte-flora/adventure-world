@@ -67,6 +67,8 @@ func rect() -> Rect2:
 
 ## Light finds it where it lies, or in the square over it. The lantern you only carry never does.
 func _physics_process(dt: float) -> void:
+	if cave and cave.veiled(position):                # nothing comes, or shoots, out of the dark
+		return
 	if not down() or cave == null or cave.hero == null:
 		super(dt)
 		return

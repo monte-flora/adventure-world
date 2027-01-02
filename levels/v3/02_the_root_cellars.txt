@@ -10,6 +10,23 @@ shut: Roots hold this door from the inside. The way down is
 door 1: v3/u1_the_lampless_walk.txt 2
 door 2: v3/u2_the_low_hearth.txt 2
 door 2 cut: here
+room: The Entry Hall, 0-56, 3-11
+room: The Hatch Stair, 24-36, 8-23
+room: The Stone Stair, 2-26, 13-27
+room: The Keepers' Row, 2-37, 26-35
+room: The Capstone, 36-46, 21-36
+room: The Old Shaft, 46-58, 8-35
+room: The Loft, 57-90, 8-17
+room: The Passage, 54-77, 13-25
+room: The Pocket, 56-64, 25-42
+room: The Weigh Room, 27-58, 33-44
+room: The Slump, 12-36, 35-65
+room: The Weighway, 56-76, 24-65
+room: The Undercroft, 12-63, 59-67
+room: The Lowest Bin, 14-43, 64-83
+room: The Lower Vault, 41-76, 71-83
+room: The Vault, 62-77, 63-76
+room: The Hoist, 74-91, 18-80
 pack: "Barley for one more winter. Nobody came down for it."
 pack 2: "The floor was sound when I stood on it. I stood on it for years."
 pack 3: "They weighed it all, every year. The beam does not lie."

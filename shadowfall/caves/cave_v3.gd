@@ -53,6 +53,7 @@ var guardian: Guardian                           # a guardian's hall (guardian.g
 var summons: Guardian.Summons                    # the moment before it: you have reached for the Stone
 var buried := {}                                 # posts of the sextons he has killed: they stay dead for this visit
 var doors: V3Doors                               # the ways into the other areas of its system, and its memory: v3_doors.gd
+var veil: V3Veil                                 # the dark over rooms he has not been in (v3_veil.gd), or null
 var look: V3Look
 var hints: V3Hints
 var down_t := 0
@@ -156,6 +157,19 @@ func build(lf: LevelFile, from_file := "") -> void:
 		light_niche(last)                             # you know the way: you start at the last niche
 		hero.position = checkpoint
 		hero.safe_spot = checkpoint
+	veil = V3Veil.make(self)
+	if veil:
+		var over := CanvasLayer.new()                  # over the dark's rim, under the words
+		over.layer = GloomLight.LAYER + 2
+		over.follow_viewport_enabled = true
+		over.add_child(veil)
+		add_child(over)
+		veil.step(true)
+
+
+## Hidden: in a room he has not been in.
+func veiled(p: Vector2) -> bool:
+	return veil != null and veil.hides(cell_of(p))
 
 
 ## Where he comes to stand in an area of a system: out of a door, at a side mouth, or at the last lamp he lit. False: at the start.
@@ -1124,6 +1138,8 @@ func _physics_process(dt: float) -> void:
 	light.lantern.radius = r * look.prize.lantern_gain()
 	_look_about()
 	hints.step()
+	if veil:
+		veil.step()
 	if look:
 		look.step()
 
