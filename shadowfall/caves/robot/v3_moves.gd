@@ -564,6 +564,8 @@ func did(kind: String, t: Vector2i) -> bool:
 				if top:
 					h.iy = -1.0 if h.state == HeroSide.CLIMB or i == 0 else 0.0
 				h.ix = clampf(to.x / 8.0, -1.0, 1.0) if absf(to.x) > 4.0 and not top else 0.0
+				if i > 40 and not top and absf(to.x) > 1.0:      # his shoulder is under a corner of rock
+					h.ix = signf(to.x)
 				await bot._frames()
 				if bot._done():
 					break
