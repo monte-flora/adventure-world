@@ -39,6 +39,7 @@ func test_every_v3_file_can_be_finished() -> void:
 	check(files.size() >= 4, "the caves are found (%d)" % files.size())
 	for f in files:
 		Game.reset()
+		CaveV3.lend_powers(f)
 		Game.max_hearts = 5
 		Game.hearts = 5
 		if "guardian_" in f:

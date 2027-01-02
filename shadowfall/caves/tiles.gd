@@ -19,12 +19,13 @@ const AIR := "."
 ##   # rock  . air  S way in  E way out  ^ shard bed  - sagging bracket  H root tangle  R hanging root
 ##   r pale root (light opens it)  ! loose stalactite  w water  , high-water mark  d silt dam  L floating log
 ##   _ rotten span  t thin floor  O boulder  B rubble  s sun ore
-##   Y a knot of dead root: solid; a blow on its lowest square, from below, makes it H for good
+##   Y a knot of dead root: solid; a blow on its lowest square, from below, makes it H for good. Y right over an L is no knot but
+##   a web line, and the L is the load it holds (y while playing)  F veil of old web (v3_webs.gd)
 ##   g glow cap  b bat roost  Z a sleeper (a z until light, a blow or a touch wakes it)  G a guardian's post (guardian.gd)
 ##   f the sexton's post, a flyer over a drop: it shoves, never wounds (v3_flyer.gd)
 ##   = the tally beam, `===#===`: a plank across the stone in its middle; the heavier side goes down
 ##   N lantern niche  u seep  T pack  C chest (G opens it)  * the lode  z k c x foes  q a stalactite's stub (only while playing)
-const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbGZYf="
+const V3 := ".#SE^-HRr!w,dLNuTC*zkcxq_tOBsgbGZYf=yF"
 const V3_SOLID := "#rd*qtBsY"
 
 

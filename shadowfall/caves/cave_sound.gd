@@ -18,6 +18,7 @@ const FAR := Vector2(9.0, 22.0)                   # ...and between bats, gusts a
 const DRONE_FAR := 11.0                           # tiles: a sexton's wings are heard from ten, before it is seen
 const DRONE := 0.5
 const CHIME := 0.45
+const HUM := 0.4
 const FELL := 0.5                                 # tiles: a shorter drop than this is a step
 
 static var _last := {}                            # sound -> the take it had last, so none comes twice running
@@ -25,6 +26,7 @@ static var _last := {}                            # sound -> the take it had las
 var cave
 var bed: AudioStreamPlayer
 var drone: AudioStreamPlayer                      # the nearest sexton's wings; null in a cave without one
+var thread: AudioStreamPlayer                     # the nearest web line; null in a cave without one
 var chime: AudioStreamPlayer                      # the prize's one note; null in a cave without one
 var air := "bed_wind"                             # what the bed plays out of the water
 var step_on := "step_earth"
@@ -54,6 +56,8 @@ func _init(c) -> void:
 	add_child(bed)
 	if not c.level.find("f").is_empty() and c is CaveV3:
 		drone = _voice("sexton_drone")
+	if c is CaveV3 and not c.level.find("y").is_empty():
+		thread = _voice("thread_hum")
 	if c is CaveV3 and not (c.level.find("*").is_empty() and c.level.find("G").is_empty()):
 		chime = _voice("prize_note")
 		chime.pitch_scale = V3Prize.pitch(c)
@@ -177,6 +181,8 @@ func _physics_process(dt: float) -> void:
 	_cave_itself(dt, now.under)
 	if drone:
 		_wings()
+	if thread:
+		_loud(thread, cave.webs.humming() * HUM, 0.02)
 	if chime:
 		_loud(chime, cave.look.prize.loud() * CHIME * (0.6 if now.under else 1.0), 0.01)
 
