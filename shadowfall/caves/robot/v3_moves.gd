@@ -448,11 +448,12 @@ func _clear(a: Vector2i, b: Vector2i, up: int) -> bool:
 			return false
 	var hi := mini(a.y, b.y)
 	var step := signi(b.x - a.x)
+	var teeth := a.y == b.y and absi(b.x - a.x) == 3 and cave.letter(a + Vector2i(step, 0)) == "^" and cave.letter(b - Vector2i(step, 0)) == "^"      # two fangs on the floor, from edge to edge
 	var x := a.x
 	while x != b.x:
 		x += step
 		for y in range(hi - (1 if absi(b.x - a.x) >= 2 and up < 3 else 0), (b.y if x == b.x else hi) + 1):
-			if not air(Vector2i(x, y)):
+			if not air(Vector2i(x, y)) and not (y == hi and teeth and x != b.x):
 				return false
 	return true
 
@@ -661,6 +662,7 @@ func open_way() -> bool:
 			for x in [-1, 1]:
 				if cave.letter(c) == "B" and ways.has(c + Vector2i(x, 0)):
 					first = mini(first, ways[c + Vector2i(x, 0)])
+	first = mini(first, webs.how_far(ways))          # nor past a line that lets a bridge down
 	var push := plan_push(ways)
 	if not push.is_empty():                          # nor past a stone that opens the way
 		first = mini(first, ways[push.from])

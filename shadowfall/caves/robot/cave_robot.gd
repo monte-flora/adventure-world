@@ -9,6 +9,7 @@ extends RefCounted
 const T := 32.0
 const AVOID := "^~!nAJ"
 const PATIENCE := 3600                           # frames (60 s) with nothing new: no square he had not been on, nothing taken, dug or opened
+const DASH_JUMP := 4                             # a dash jump counts as so many moves: where he can walk or hop there he does
 
 var cave: CaveScene
 var h: HeroSide
@@ -269,19 +270,28 @@ func route(goals: Array) -> Array:
 		v3._lands.clear()
 	var start := here()
 	var prev := {start: null}
-	var q := [start]
-	while not q.is_empty():
-		var c: Vector2i = q.pop_front()
-		if c in goals:
-			var path := []
-			while prev[c] != null:
-				path.push_front([prev[c][0], c])
-				c = prev[c][1]
-			return path
-		for m in moves(c):
-			if not prev.has(m[1]):
-				prev[m[1]] = [m[0], c]
-				q.append(m[1])
+	var far := {start: 0}
+	var due := [[start]]                             # squares by how far they are: a move counts 1, a dash jump more
+	var n := 0
+	while n < due.size():
+		for c: Vector2i in due[n]:
+			if far[c] < n:
+				continue                                # there was a shorter way
+			if c in goals:
+				var path := []
+				while prev[c] != null:
+					path.push_front([prev[c][0], c])
+					c = prev[c][1]
+				return path
+			for m in moves(c):
+				var at: int = n + (DASH_JUMP if m[0] == "dash_leap" else 1)
+				if at < far.get(m[1], 1 << 30):
+					far[m[1]] = at
+					prev[m[1]] = [m[0], c]
+					while due.size() <= at:
+						due.append([])
+					due[at].append(m[1])
+		n += 1
 	return []
 
 

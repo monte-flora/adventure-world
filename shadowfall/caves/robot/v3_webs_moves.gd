@@ -5,7 +5,7 @@ extends RefCounted
 ## v3_moves.gd asks it. Like the rest of the robot it only presses buttons.
 
 const T := 32.0
-const LEAP := {2: 5, 1: 6, 0: 7}                 # squares across, by squares up (lower: 8)
+const LEAP := {1: 6, 0: 7}                       # squares across, by squares up (lower: 8); 2 up he jumps, or misses it half the time
 const SKIM := 3                                  # laths in one dash
 
 var bot: CaveRobot
@@ -26,7 +26,7 @@ func _init(moves_of: V3Moves) -> void:
 func moves(c: Vector2i, out: Array) -> void:
 	if not Game.has_ability("dash") or "dash" not in cave.level.needs():
 		return
-	for dy in range(-4, 3):
+	for dy in range(-4, 2):
 		var near: int = 3 if dy > 0 else (4 if dy >= -1 else 5)
 		for d in [-1, 1]:
 			for dx in range(near + 1, LEAP.get(dy, 8) + 1):
@@ -146,22 +146,7 @@ func _skim(t: Vector2i) -> void:
 ## A line in reach of the sword from a square there is a way to: go, cut, and wait until the load lies still. One he
 ## can cut from its own load comes first: that one is a ride.
 func cut_a_line(ways: Dictionary) -> bool:
-	var best := {}
-	var least := 1 << 30
-	for l in cave.webs.lines:
-		if l.cut > 0:
-			continue
-		for cell: Vector2i in l.cells:
-			for x in [-1, 1]:
-				for y in [0, 1]:
-					var c := cell + Vector2i(x, y)
-					if not ways.has(c) or not m.lands(c):
-						continue
-					var on: bool = c.y == l.load.home.y - 1 and c.x >= l.load.home.x and c.x < l.load.home.x + int(l.load.width / T)
-					var n: int = ways[c] + (0 if on else 1000)
-					if n < least:
-						least = n
-						best = {"line": l, "from": c, "face": -x}
+	var best := _next_line(ways)
 	if best.is_empty():
 		return false
 	bot.log.append("cut the line %s from %s" % [str(best.line.cells[0]), str(best.from)])
@@ -182,3 +167,30 @@ func cut_a_line(ways: Dictionary) -> bool:
 		if not bot._done():
 			await bot._frames(10)
 	return true
+
+
+## {line, from: where he stands to cut it, face}, or {} when he gets to none.
+func _next_line(ways: Dictionary) -> Dictionary:
+	var best := {}
+	var least := 1 << 30
+	for l in cave.webs.lines:
+		if l.cut > 0:
+			continue
+		for cell: Vector2i in l.cells:
+			for x in [-1, 1]:
+				for y in [0, 1]:
+					var c := cell + Vector2i(x, y)
+					if not ways.has(c) or not m.lands(c):
+						continue
+					var on: bool = c.y == l.load.home.y - 1 and c.x >= l.load.home.x and c.x < l.load.home.x + int(l.load.width / T)
+					var n: int = ways[c] + (0 if on else 1000)
+					if n < least:
+						least = n
+						best = {"line": l, "from": c, "face": -x}
+	return best
+
+
+## How far he has to go for the next line (999: there is none).
+func how_far(ways: Dictionary) -> int:
+	var best := _next_line(ways)
+	return 999 if best.is_empty() else ways[best.from]
